@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.play.presentation
 
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.MIN_PLAY_CARDS
+import com.artiuillab.tieryourlife.feature.play.domain.Outcome
 import com.artiuillab.tieryourlife.feature.play.domain.Resumption
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
 import com.artiuillab.tieryourlife.feature.play.domain.duels
@@ -90,9 +91,35 @@ internal fun stageOf(session: Session): PlayStage.Dueling? {
             rounds = if (spec.kind == GameKind.Swiss) swissRounds(spec.count) else 0,
             refining = refining,
             canUndo = history.isNotEmpty(),
+            ahead = picturesAhead(session, pair),
         ),
     )
 }
+
+/**
+ * The pictures of the duels that can come next, whichever card is picked or
+ * skipped, and of the ones after those: fetched while this duel is on screen,
+ * so the next one opens with its pictures rather than grey cards.
+ */
+internal fun picturesAhead(session: Session, pair: Pair<Int, Int>, depth: Int = AHEAD_DUELS): List<String> {
+    val spec = session.game.spec
+    val seen = mutableSetOf(pair.first, pair.second)
+    val ahead = mutableListOf<Int>()
+    var level = listOf(session.game.history to pair)
+    repeat(depth) {
+        level = level.flatMap { (history, duel) ->
+            listOf(duel.first, duel.second, null).mapNotNull { winner ->
+                val after = history + Outcome(duel.first, duel.second, winner)
+                nextPair(spec, after)?.let { after to it }
+            }
+        }.distinctBy { it.second }
+        level.forEach { (_, next) -> listOf(next.first, next.second).filter(seen::add).forEach(ahead::add) }
+    }
+    return ahead.mapNotNull { session.card(it).imageUrl }
+}
+
+/** This duel's answers and the answers after them: a few new cards each, the ones already on screen left out. */
+private const val AHEAD_DUELS = 2
 
 /**
  * Where the game leaves its cards. One tier being ordered keeps them all in

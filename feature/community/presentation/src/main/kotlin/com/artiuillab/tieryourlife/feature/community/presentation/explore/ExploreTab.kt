@@ -209,6 +209,8 @@ private fun LazyGridScope.freshItems(lists: List<PublishedListSummary>, cards: C
                 summary = summary,
                 onClick = { cards.onOpen(summary) },
                 onLongClick = { cards.onLongPress(summary) },
+                // A list that arrives or leaves fades and the rest move over, rather than all of them blinking.
+                modifier = Modifier.animateItem(),
                 badge = stringResource(R.string.feed_badge_new),
             )
         }
@@ -270,6 +272,7 @@ internal fun LazyGridScope.feedItems(
                             summary = summary,
                             onClick = { cards.onOpen(summary) },
                             onLongClick = { cards.onLongPress(summary) },
+                            modifier = Modifier.animateItem(),
                             reason = reasonFor(summary),
                         )
                     }

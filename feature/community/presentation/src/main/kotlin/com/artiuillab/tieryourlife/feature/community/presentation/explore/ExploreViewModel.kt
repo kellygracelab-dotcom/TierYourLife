@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.explore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedKeys
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedSort
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
@@ -54,7 +55,7 @@ data class ExploreUiState(
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
     private val community: CommunityRepository,
-    cache: CommunityFeedCache,
+    private val cache: CommunityFeedCache,
     network: CommunityNetwork,
     preferences: AppPreferences,
     private val clock: CommunityClock,
@@ -126,10 +127,17 @@ class ExploreViewModel @Inject constructor(
         }
     }
 
-    /** Every arrival: the kept feed first, then the server, every time. */
+    /**
+     * Every arrival: the kept feed first, then the server, every time. The
+     * fresh row is read from the phone before Popular is, so the two open
+     * together rather than the row pushing the feed down a moment later.
+     */
     fun open() {
-        feed.open()
-        loadFresh()
+        viewModelScope.launch {
+            if (freshAnswer.isEmpty()) cache.read(FeedKeys.EXPLORE_FRESH)?.let { kept -> showFresh(kept.page.lists) }
+            feed.open()
+            loadFresh()
+        }
         loadSections()
     }
 
@@ -143,10 +151,15 @@ class ExploreViewModel @Inject constructor(
     private fun loadFresh() {
         viewModelScope.launch {
             community.fresh().onSuccess {
-                freshAnswer = it
-                refilterFresh()
+                showFresh(it)
+                cache.write(FeedKeys.EXPLORE_FRESH, CommunityPage(it), clock.nowMillis())
             }
         }
+    }
+
+    private fun showFresh(lists: List<PublishedListSummary>) {
+        freshAnswer = lists
+        refilterFresh()
     }
 
     private fun refilterFresh() {

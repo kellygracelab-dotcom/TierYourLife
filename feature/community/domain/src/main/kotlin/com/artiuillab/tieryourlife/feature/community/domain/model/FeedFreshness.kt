@@ -28,6 +28,9 @@ object FeedFreshness {
 object FeedKeys {
     const val EXPLORE = "explore"
     const val EXPLORE_NEWEST = "explore_newest"
+
+    /** The fresh lists over Popular, kept with it so the two open together. */
+    const val EXPLORE_FRESH = "explore_fresh"
     const val FOLLOWING = "following"
 
     fun section(sectionId: String, topicId: String? = null): String =

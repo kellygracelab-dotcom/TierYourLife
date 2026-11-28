@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeSectionStore
 import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
+import com.artiuillab.tieryourlife.feature.community.domain.model.FeedKeys
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedSort
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
@@ -271,6 +272,47 @@ class ExploreViewModelTest {
         answer.complete(Unit)
         val fresh = viewModel.state.firstWithin { it.feed.lists.map { list -> list.id } == listOf("a", "b") }
         assertEquals(listOf("a", "b"), fresh.feed.lists.map { it.id })
+    }
+
+    @Test
+    fun theKeptFreshLists_openWithTheKeptFeed_andTheAnswerIsKeptForNextTime() = runBlocking {
+        val kept = (1..4).map { summary("k$it") }
+        val cache = FakeCommunityFeedCache(
+            mapOf(
+                FeedKeys.EXPLORE to CachedFeed(CommunityPage(listOf(summary("kept"))), clock.now),
+                FeedKeys.EXPLORE_FRESH to CachedFeed(CommunityPage(kept), clock.now),
+            ),
+        )
+        val answer = CompletableDeferred<Unit>()
+        val arrived = (1..4).map { summary("n$it") }
+        val community = object : Community(freshLists = Result.success(arrived)) {
+            override suspend fun feed(
+                category: String?,
+                query: String?,
+                author: String?,
+                after: String?,
+                sort: FeedSort,
+                following: Boolean,
+                topic: String?,
+            ): Result<CommunityPage> {
+                answer.await()
+                return super.feed(category, query, author, after, sort, following, topic)
+            }
+
+            override suspend fun fresh(): Result<List<PublishedListSummary>> {
+                answer.await()
+                return super.fresh()
+            }
+        }
+        val viewModel = viewModel(community, cache)
+
+        viewModel.open()
+        val first = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        assertEquals(kept.map { it.id }, first.fresh.map { it.id })
+
+        answer.complete(Unit)
+        viewModel.state.firstWithin { it.fresh.map { list -> list.id } == arrived.map { list -> list.id } }
+        assertEquals(arrived, cache.kept[FeedKeys.EXPLORE_FRESH]?.page?.lists)
     }
 
     @Test

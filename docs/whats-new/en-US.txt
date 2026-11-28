@@ -1,5 +1,5 @@
-• A list opened from the feed shows its first pictures sooner
+• Pictures come faster: a list's first cards, the next duel's cards, no grey on a slow connection
 • Sharper card pictures on every screen, including duels and list covers
-• Pictures no longer stay grey on a slow connection
+• Community opens with its new lists in place, without flicker
 • Play: the four games as tiles, with your saved game first
 • Game modes are named the same as on the website

@@ -142,6 +142,8 @@ data class DuelState(
     val rounds: Int = 0,
     val refining: Boolean = false,
     val canUndo: Boolean = false,
+    /** The next duels' pictures, to fetch while this one is answered. */
+    val ahead: List<String> = emptyList(),
 ) {
     val progress: Float get() = if (total <= 0) 0f else ((number - 1).toFloat() / total).coerceIn(0f, 1f)
 
