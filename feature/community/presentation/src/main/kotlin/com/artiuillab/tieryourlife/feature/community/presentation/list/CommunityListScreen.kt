@@ -359,6 +359,8 @@ fun CommunityListScreenContent(
                                     onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
                                 )
                             },
+                            // The card's pictures start with the page, not after the list's answer.
+                            picturesAhead = preview.picturesWhile(loaded.arriving),
                         )
                     }
                 }
@@ -875,3 +877,5 @@ private fun ReaderStatusLine(state: CommunityListUiState.Success, lifted: Boolea
         GameStepButton(state, onTurnGame)
     }
 }
+
+private fun ListPreview?.picturesWhile(arriving: Boolean): List<String> = if (arriving) this?.previewImages.orEmpty() else emptyList()

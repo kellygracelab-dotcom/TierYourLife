@@ -44,6 +44,8 @@ sealed interface CommunityRoute {
         val resumeGame: Boolean = false,
         /** "Try a ready list": the page opens on Mine, to be ranked, as the site's does (PARITY 4.9). */
         val rankFirst: Boolean = false,
+        /** The card's first pictures, one address a line. */
+        val previewImages: String? = null,
     ) : CommunityRoute {
 
         fun preview(): ListPreview? = title?.let { known ->
@@ -61,6 +63,7 @@ sealed interface CommunityRoute {
                 rankingCount = rankingCount,
                 viewerFollowsAuthor = following.takeIf { followKnown },
                 basedOn = basedOnId?.let { BasedOn(id = it, title = basedOnTitle.orEmpty(), authorName = basedOnAuthor.orEmpty()) },
+                previewImages = previewImages?.lines()?.filter(String::isNotBlank).orEmpty(),
             )
         }
 
@@ -85,6 +88,7 @@ sealed interface CommunityRoute {
                 basedOnId = summary.basedOn?.id,
                 basedOnTitle = summary.basedOn?.title,
                 basedOnAuthor = summary.basedOn?.authorName,
+                previewImages = summary.previewImages.joinToString("\n").takeIf { it.isNotEmpty() },
             )
         }
     }
@@ -177,6 +181,7 @@ internal fun SavedStateHandle.communityListRoute() = CommunityRoute.CommunityLis
     fromBoard = get<Boolean>(CommunityRoute.CommunityList::fromBoard.name) ?: false,
     resumeGame = get<Boolean>(CommunityRoute.CommunityList::resumeGame.name) ?: false,
     rankFirst = get<Boolean>(CommunityRoute.CommunityList::rankFirst.name) ?: false,
+    previewImages = get<String>(CommunityRoute.CommunityList::previewImages.name),
 )
 
 internal fun SavedStateHandle.authorRoute() = CommunityRoute.Author(
