@@ -3,11 +3,12 @@ import copy
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from play_internal.alpha import Promoter, summary, wait_for_internal
+from play_internal.alpha import NOTE_LIMIT, Promoter, release_notes, summary, wait_for_internal
 from play_internal.github import GitHub
 from play_internal.policy import CD_PATH, OWNER_ID, REPO_ID, Stop
 from play_internal.transport import ApiError
@@ -84,8 +85,10 @@ class PromoteTests(unittest.TestCase):
         self.assertEqual("SERVED", result["outcome"])
         self.assertEqual(640, result["versionCode"])
         self.assertEqual(["completed"], [release["status"] for release in play.deployed["alpha"]["releases"]])
-        self.assertEqual([{"name": "closed-640-aaaaaaaaaaaa", "versionCodes": ["640"], "status": "completed"}],
+        self.assertEqual([{"name": "closed-640-aaaaaaaaaaaa", "versionCodes": ["640"], "status": "completed",
+                           "releaseNotes": release_notes()}],
                          play.deployed["alpha"]["releases"])
+        self.assertEqual(["en-US", "ru", "uk"], result["releaseNotes"])
         self.assertEqual(play.deployed["production"], {"track": "production", "releases": []})
         self.assertEqual(2, len(play.writes()))
 
@@ -322,3 +325,53 @@ class WorkflowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReleaseNotesTests(unittest.TestCase):
+    def test_the_repository_notes_are_three_short_languages(self):
+        notes = release_notes()
+        self.assertEqual(["en-US", "uk", "ru"], [item["language"] for item in notes])
+        for item in notes:
+            self.assertTrue(0 < len(item["text"]) <= NOTE_LIMIT, item["language"])
+            self.assertTrue(2 <= len(item["text"].splitlines()) <= 5, item["language"])
+
+    def test_notes_missing_in_one_language_send_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "en-US.txt").write_text("Fixed", encoding="utf-8")
+            Path(folder, "uk.txt").write_text("Виправлено", encoding="utf-8")
+            play = FakePlay()
+            promoter = Promoter(play, lambda code: RECEIPT, notes=lambda: release_notes(Path(folder)), sleep=lambda seconds: None)
+            with self.assertRaisesRegex(Stop, "What's new in ru is missing"):
+                promoter.promote()
+            self.assertEqual([], play.writes())
+
+    def test_notes_longer_than_play_allows_send_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for language in ("en-US", "uk", "ru"):
+                Path(folder, f"{language}.txt").write_text("x" * (NOTE_LIMIT + 1), encoding="utf-8")
+            play = FakePlay()
+            promoter = Promoter(play, lambda code: RECEIPT, notes=lambda: release_notes(Path(folder)), sleep=lambda seconds: None)
+            with self.assertRaisesRegex(Stop, "must be 1-500 characters"):
+                promoter.promote()
+            self.assertEqual([], play.writes())
+
+    def test_staging_that_drops_the_notes_is_not_confirmed(self):
+        play = FakePlay()
+        original = play.request
+
+        def without_notes(method, path, body=None, upload=False):
+            answer = original(method, path, body, upload)
+            if method == "PUT":
+                answer = copy.deepcopy(answer)
+                for release in answer["releases"]:
+                    release.pop("releaseNotes", None)
+            return answer
+
+        play.request = without_notes
+        with self.assertRaisesRegex(Stop, "Closed testing staging not confirmed"):
+            promote(play)
+        self.assertFalse(any(call[1].endswith(":commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW") for call in play.writes()))
+
+    def test_the_summary_names_the_languages(self):
+        line = summary({"outcome": "SERVED", "versionCode": 640, "signedSha256": DIGEST, "releaseNotes": ["en-US", "ru", "uk"]})
+        self.assertIn("What's new in: en-US, ru, uk.", line)

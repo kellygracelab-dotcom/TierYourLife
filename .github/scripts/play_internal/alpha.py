@@ -2,8 +2,10 @@
 
 Nothing is built, signed or uploaded: the same version code and AAB already in
 Play. Only the alpha track is written, with ERROR_IF_IN_REVIEW; production and
-other tracks are never touched, and a review is never cancelled.
+other tracks are never touched, and a review is never cancelled. Each release
+carries docs/whats-new in en-US, uk and ru, so testers read what changed.
 """
+from pathlib import Path
 import re
 import time
 
@@ -22,6 +24,26 @@ REJECTED = "RELEASE_LIFECYCLE_STATE_NOT_APPROVED"
 SETTLED = (PUBLISHED, REJECTED)
 READS_BEFORE = 6
 KNOWN_STATUSES = ("completed", "inProgress", "halted", "draft")
+NOTES = Path(__file__).resolve().parents[3] / "docs" / "whats-new"
+NOTE_LANGUAGES = ("en-US", "uk", "ru")
+# Play's own limit for a release's "What's new" in one language.
+NOTE_LIMIT = 500
+
+
+def release_notes(folder=NOTES):
+    notes = []
+    for language in NOTE_LANGUAGES:
+        path = folder / f"{language}.txt"
+        require(path.is_file(), f"What's new in {language} is missing; nothing written")
+        text = path.read_text(encoding="utf-8").strip()
+        require(0 < len(text) <= NOTE_LIMIT, f"What's new in {language} must be 1-{NOTE_LIMIT} characters; nothing written")
+        notes.append({"language": language, "text": text})
+    return notes
+
+
+def by_language(notes):
+    require(isinstance(notes, list) and all(isinstance(item, dict) for item in notes), "Invalid release notes")
+    return sorted((item.get("language"), item.get("text")) for item in notes)
 
 
 def release_codes(release):
@@ -31,8 +53,8 @@ def release_codes(release):
 
 
 class Promoter:
-    def __init__(self, api, served_receipt, *, sleep=time.sleep):
-        self.api, self.served_receipt, self.sleep = api, served_receipt, sleep
+    def __init__(self, api, served_receipt, *, notes=release_notes, sleep=time.sleep):
+        self.api, self.served_receipt, self.notes, self.sleep = api, served_receipt, notes, sleep
 
     def new_edit(self):
         edit = self.api.request("POST", "/edits", {})
@@ -126,12 +148,14 @@ class Promoter:
         if any(state not in SETTLED for state in states.values()):
             return {**base, "outcome": "SKIPPED_ALPHA_PENDING"}
         name = f"closed-{code}-{str(receipt['source']['sha'])[:12]}"
-        target = {"track": ALPHA, "releases": [{"name": name, "versionCodes": [str(code)], "status": "completed"}]}
+        notes = self.notes()
+        release = {"name": name, "versionCodes": [str(code)], "status": "completed", "releaseNotes": notes}
+        target = {"track": ALPHA, "releases": [release]}
         try:
             staged = self.api.request("PUT", f"/edits/{edit}/tracks/{ALPHA}", target)
         except ApiError:
             staged = self.api.request("GET", f"/edits/{edit}/tracks/{ALPHA}")
-        require(staged.get("track") == ALPHA and staged.get("releases") == target["releases"], "Closed testing staging not confirmed")
+        require(staged.get("track") == ALPHA and self.same_release(staged.get("releases"), release), "Closed testing staging not confirmed")
         try:
             self.api.request("POST", f"/edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW")
         except ApiError as failure:
@@ -144,7 +168,23 @@ class Promoter:
                 # Still open: nothing was committed. Something in review, most likely: next night.
                 require(failure.status in (400, 409), str(failure))
                 return {**base, "outcome": "NOT_SENT", "reason": str(failure)}
-        return {**base, **self.after_commit(code, name, digest), "releaseName": name}
+        result = {**base, **self.after_commit(code, name, digest), "releaseName": name}
+        return {**result, "releaseNotes": self.notes_shown(code)}
+
+    @staticmethod
+    def same_release(releases, release):
+        if not (isinstance(releases, list) and len(releases) == 1 and isinstance(releases[0], dict)):
+            return False
+        shown = releases[0]
+        return ({key: shown.get(key) for key in ("name", "versionCodes", "status")}
+                == {key: release[key] for key in ("name", "versionCodes", "status")}
+                and by_language(shown.get("releaseNotes", [])) == by_language(release["releaseNotes"]))
+
+    def notes_shown(self, code):
+        """The languages Play shows "What's new" in for this release, read back after the commit."""
+        track = self.api.request("GET", f"/edits/{self.new_edit()}/tracks/{ALPHA}")
+        releases = [item for item in track.get("releases", []) if item.get("versionCodes") == [str(code)]]
+        return sorted(item.get("language") for release in releases for item in release.get("releaseNotes", []))
 
     def lifecycle_before(self):
         # A refused read is sometimes only a hiccup: ask again before giving up for the night.
@@ -199,6 +239,8 @@ def summary(result):
         line += f" Internal served {result['versionCode']}, AAB SHA-256 `{result['signedSha256']}`."
     if result.get("lifecycle"):
         line += f" State: {result['lifecycle']}."
+    if "releaseNotes" in result:
+        line += f" What's new in: {', '.join(result['releaseNotes']) or 'none'}."
     if "alphaLifecycle" in result:
         line += f" Alpha lifecycle before: {result['alphaLifecycle'] or 'not readable by this account'}."
     return line + "\n"
