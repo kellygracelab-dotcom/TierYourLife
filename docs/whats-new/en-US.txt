@@ -1,3 +1,4 @@
+• A list opened from the feed shows its first pictures sooner
 • Sharper card pictures on every screen, including duels and list covers
 • Pictures no longer stay grey on a slow connection
 • Play: the four games as tiles, with your saved game first

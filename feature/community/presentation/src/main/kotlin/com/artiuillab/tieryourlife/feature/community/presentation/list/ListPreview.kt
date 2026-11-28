@@ -19,6 +19,8 @@ data class ListPreview(
     val rankingCount: Int = 0,
     val viewerFollowsAuthor: Boolean? = null,
     val basedOn: BasedOn? = null,
+    /** The first cards' pictures, as the feed card drew them. */
+    val previewImages: List<String> = emptyList(),
 )
 
 /** More than this and a row wraps, which the placeholder never does; the real board may. */

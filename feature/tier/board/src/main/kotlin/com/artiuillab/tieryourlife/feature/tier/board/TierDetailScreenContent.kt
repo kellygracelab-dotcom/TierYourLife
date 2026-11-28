@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -83,6 +84,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.ReplacingSnackbar
 import com.artiuillab.tieryourlife.core.theme.ui.text
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
 import com.artiuillab.tieryourlife.feature.tier.board.components.BoardIndex
+import com.artiuillab.tieryourlife.feature.tier.board.components.POOL_CARD
+import com.artiuillab.tieryourlife.feature.tier.board.components.PicturesAhead
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDragTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
@@ -179,6 +182,8 @@ fun TierDetailScreenContent(
     readerActions: (@Composable RowScope.() -> Unit)? = null,
     /** Under the last row, scrolling with them. */
     footer: (@Composable () -> Unit)? = null,
+    /** The first cards' pictures, known before the list's own cards are: fetched at their tiles' size meanwhile. */
+    picturesAhead: List<String> = emptyList(),
 ) {
     // Beside the board once there is room. Held back on a short window too: a
     // phone in landscape is wide enough for the column and too short for the board.
@@ -215,6 +220,7 @@ fun TierDetailScreenContent(
                 readerActions = readerActions,
                 footer = footer,
                 indexBeside = showsIndex,
+                picturesAhead = picturesAhead,
             )
         }
     }
@@ -241,6 +247,7 @@ private fun TierDetailPane(
     readerActions: (@Composable RowScope.() -> Unit)?,
     footer: (@Composable () -> Unit)?,
     indexBeside: Boolean,
+    picturesAhead: List<String>,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         when (state) {
@@ -283,6 +290,7 @@ private fun TierDetailPane(
                     readerActions = readerActions,
                     footer = footer,
                     indexBeside = indexBeside,
+                    picturesAhead = picturesAhead,
                 )
             }
 
@@ -331,6 +339,7 @@ private fun TierScreenBody(
     readerActions: (@Composable RowScope.() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     indexBeside: Boolean = false,
+    picturesAhead: List<String> = emptyList(),
 ) {
     val onBack = actions.onBack
     val onAddClick = actions.onAddClick
@@ -562,6 +571,9 @@ private fun TierScreenBody(
             else -> null
         }
         val rowDensity = TierRowDensity.of(short, poolBeside, maxWidth, indexBeside)
+        // A list with nothing ranked yet opens on its pool, whose cards come first.
+        val firstCards = if (list.tiers.all { it.isPool || it.items.isEmpty() }) POOL_CARD else DpSize(rowDensity.tileWidth, rowDensity.tileHeight)
+        PicturesAhead(picturesAhead, firstCards)
         val layoutMemory = LocalBoardLayoutMemory.current
         val oneByOne = rememberOneByOne(onMoveItem)
         val oneByOneOffered = pool != null && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
