@@ -11,6 +11,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,12 +40,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -72,7 +77,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.size.Scale
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
@@ -404,10 +412,26 @@ private fun DuelStage(
             }
         }
     }
+    PicturesAhead(duel.ahead, metrics)
     Row(horizontalArrangement = Arrangement.spacedBy(metrics.gap), verticalAlignment = Alignment.Top) {
         DuelSlot(duel.first, metrics, chosen = chosen, still = still, tag = PlayTestTags.FIRST_CARD) { pick(true) }
         between?.invoke()
         DuelSlot(duel.second, metrics, chosen = chosen?.let { !it }, still = still, tag = PlayTestTags.SECOND_CARD) { pick(false) }
+    }
+}
+
+/** The next duels' pictures, fetched at the size the cards draw them, cropped as they crop. */
+@Composable
+private fun PicturesAhead(urls: List<String>, metrics: DuelMetrics) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    LaunchedEffect(urls, metrics.width, metrics.height, density) {
+        // After the frame with this duel's own pictures asked for: what is on screen goes first.
+        withFrameNanos { }
+        val width = with(density) { metrics.width.roundToPx() }
+        val height = with(density) { metrics.height.roundToPx() }
+        val loader = SingletonImageLoader.get(context)
+        urls.forEach { url -> loader.enqueue(ImageRequest.Builder(context).data(url).size(width, height).scale(Scale.FILL).build()) }
     }
 }
 
@@ -448,11 +472,13 @@ private fun DuelCard(card: TierItem, metrics: DuelMetrics, chosen: Boolean?, sti
         picture == null -> Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
         else -> Modifier
     }
+    val press = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .width(metrics.width)
             .alpha(fade)
-            .clickable(onClick = onPick)
+            // The press shows on the card, not over its name under it.
+            .clickable(interactionSource = press, indication = null, onClick = onPick)
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
@@ -473,6 +499,7 @@ private fun DuelCard(card: TierItem, metrics: DuelMetrics, chosen: Boolean?, sti
                 }
                 .clip(shape)
                 .background(TierYourLifeMedia.current.tilePlaceholder)
+                .indication(press, ripple())
                 .then(ring),
             contentAlignment = Alignment.Center,
         ) {

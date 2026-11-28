@@ -344,10 +344,12 @@ class TierDetailViewModelTest {
 
     /** A new publication is sent only after the server's preview has been explicitly accepted. */
     private suspend fun TierDetailViewModel.publishAfterPreview() {
-        setPublic(true)
+        // On the main thread, as the screen calls it: from the test's thread its
+        // writes raced the main thread's and now and then lost "busy".
+        withContext(Dispatchers.Main) { setPublic(true) }
         publicationState.firstWithin { !it.busy }
         if (publicationState.value.preview != null) {
-            confirmPublication()
+            withContext(Dispatchers.Main) { confirmPublication() }
             publicationState.firstWithin { !it.busy }
         }
     }

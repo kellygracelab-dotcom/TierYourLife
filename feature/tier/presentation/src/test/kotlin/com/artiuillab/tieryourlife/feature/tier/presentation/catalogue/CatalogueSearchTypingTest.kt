@@ -13,8 +13,10 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.LinkRefusal
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.PictureLinks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -37,14 +39,14 @@ class CatalogueSearchTypingTest {
         val search = HeldSearch()
         val viewModel = viewModelWith(search)
 
-        viewModel.onQueryChange("Те")
-        viewModel.onQueryChange("Тео")
-        viewModel.onQueryChange("Теория")
+        viewModel.type("Те")
+        viewModel.type("Тео")
+        viewModel.type("Теория")
         assertTrue("asked before the wait was over", search.asked.isEmpty())
 
         val shown = viewModel.state.firstWithin { it is CatalogueSearchUiState.Success } as CatalogueSearchUiState.Success
 
-        assertEquals(listOf("Теория"), search.asked.distinct())
+        assertEquals(listOf("Теория"), search.asked.copied().distinct())
         assertEquals("Теория", shown.items.single().title)
     }
 
@@ -52,13 +54,13 @@ class CatalogueSearchTypingTest {
     fun newWords_cancelTheSearchOnItsWay_andOnlyTheirAnswerIsShown() = runBlocking {
         val search = HeldSearch(holding = setOf("Теор"))
         val viewModel = viewModelWith(search)
-        viewModel.onQueryChange("Теор")
+        viewModel.type("Теор")
         search.started("Теор")
 
-        viewModel.onQueryChange("Теория")
+        viewModel.type("Теория")
         val shown = viewModel.state.firstWithin { it is CatalogueSearchUiState.Success } as CatalogueSearchUiState.Success
 
-        assertEquals(listOf("Теор"), search.cancelled.toList())
+        assertEquals(listOf("Теор"), search.cancelled.copied())
         assertEquals("Теория", shown.items.single().title)
     }
 
@@ -66,16 +68,16 @@ class CatalogueSearchTypingTest {
     fun aSpaceAfterTheWords_doesNotAskForThemAgain() = runBlocking {
         val search = HeldSearch(holding = setOf("Теория"))
         val viewModel = viewModelWith(search)
-        viewModel.onQueryChange("Теория")
+        viewModel.type("Теория")
         search.started("Теория")
 
-        viewModel.onQueryChange("Теория ")
+        viewModel.type("Теория ")
         search.release("Теория")
         viewModel.state.firstWithin { it is CatalogueSearchUiState.Success }
-        viewModel.onQueryChange("Теория")
+        viewModel.type("Теория")
         delay(SETTLE_MILLIS)
 
-        assertEquals(1, search.quickAsked.count { it == "Теория" })
+        assertEquals(1, search.quickAsked.copied().count { it == "Теория" })
         assertTrue(search.cancelled.isEmpty())
     }
 
@@ -83,22 +85,28 @@ class CatalogueSearchTypingTest {
     fun theSameWordsAfterAFailure_areAskedAgain() = runBlocking {
         val search = HeldSearch(failing = setOf("Теория"))
         val viewModel = viewModelWith(search)
-        viewModel.onQueryChange("Теория")
+        viewModel.type("Теория")
         viewModel.state.firstWithin { it is CatalogueSearchUiState.Error }
 
-        viewModel.onQueryChange("Теория ")
+        viewModel.type("Теория ")
         // Waited for rather than slept on: a busy CI machine takes longer than the debounce.
-        withTimeout(5_000) { while (search.quickAsked.count { it == "Теория" } < 2) delay(20) }
+        withTimeout(5_000) { while (search.quickAsked.copied().count { it == "Теория" } < 2) delay(20) }
         delay(SETTLE_MILLIS)
 
-        assertEquals(2, search.quickAsked.count { it == "Теория" })
+        assertEquals(2, search.quickAsked.copied().count { it == "Теория" })
     }
 
     private fun viewModelWith(repository: CatalogueSearchRepository) =
         CatalogueSearchViewModel(repository, FakeAppPreferences(), NoLinks)
+
+    /** Typed on the main thread, as the field types it: from the test's thread a key raced the debounce's own writes. */
+    private suspend fun CatalogueSearchViewModel.type(query: String) = withContext(Dispatchers.Main) { onQueryChange(query) }
 }
 
 private const val SETTLE_MILLIS = 600L
+
+/** A copy taken under the list's lock: the search adds to it from another thread while the test reads. */
+private fun <T> MutableList<T>.copied(): List<T> = synchronized(this) { toList() }
 
 /** Answers each search with one card named after its words; [holding] words wait to be released or cancelled. */
 private class HeldSearch(
