@@ -152,7 +152,13 @@ The job:
    The lifecycle of every alpha release before any write is in the log and
    the receipt.
 4. Otherwise writes **only the alpha track**: the same version code, no upload,
-   release name closed-<versionCode>-<sha12>. Commit uses ERROR_IF_IN_REVIEW;
+   release name closed-<versionCode>-<sha12>, with "What's new" from
+   docs/whats-new/{en-US,uk,ru}.txt (2–5 short lines a tester can read, at most
+   500 characters each; fixes from tester reports first). A missing or too long
+   file sends nothing. Staging is confirmed only with all three notes, and the
+   receipt lists the languages Play shows (releaseNotes). The Android chat
+   rewrites the notes with each user-visible PR, for the PRs since the last
+   alpha. Commit uses ERROR_IF_IN_REVIEW;
    a review is never cancelled. A commit Play refuses while the edit stays open
    (HTTP 400/409) changed nothing: the receipt says NOT_SENT and the next night
    tries again. Any other refusal, e.g. a missing permission, fails the job.

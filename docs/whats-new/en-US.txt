@@ -1,0 +1,4 @@
+• Sharper card pictures on every screen, including duels and list covers
+• Pictures no longer stay grey on a slow connection
+• Play: the four games as tiles, with your saved game first
+• Game modes are named the same as on the website
