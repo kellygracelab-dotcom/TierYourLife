@@ -344,11 +344,28 @@ class ExploreViewModelTest {
     @Test
     fun withNoFreshListsKept_andNoRow_popularOpensAnyway() = runBlocking {
         val cache = FakeCommunityFeedCache(mapOf(FeedKeys.EXPLORE to CachedFeed(CommunityPage(listOf(summary("kept"))), clock.now)))
-        val viewModel = viewModel(Community(freshLists = Result.failure(IOException("offline"))), cache)
+        // The page from the network waits until the kept one is looked at: the two in a row could merge into one state.
+        val looked = CompletableDeferred<Unit>()
+        val community = object : Community(freshLists = Result.failure(IOException("offline"))) {
+            override suspend fun feed(
+                category: String?,
+                query: String?,
+                author: String?,
+                after: String?,
+                sort: FeedSort,
+                following: Boolean,
+                topic: String?,
+            ): Result<CommunityPage> {
+                looked.await()
+                return super.feed(category, query, author, after, sort, following, topic)
+            }
+        }
+        val viewModel = viewModel(community, cache)
 
         viewModel.open()
 
         val first = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        looked.complete(Unit)
         assertEquals(listOf("kept"), first.feed.lists.map { it.id })
         assertEquals(emptyList<PublishedListSummary>(), first.fresh)
     }
