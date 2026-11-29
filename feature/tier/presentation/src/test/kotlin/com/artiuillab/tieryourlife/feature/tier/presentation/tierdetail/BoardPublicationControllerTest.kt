@@ -411,6 +411,20 @@ class BoardPublicationControllerTest {
         }
     }
 
+    // CI 29.11: the sheet said done before the screen showed the publish on its way, and a reader in between saw neither.
+    @Test
+    fun aPublishHandedOn_reachesTheScreen_beforeTheSheetSaysTheChecksAreDone() = runTest {
+        val h = Harness(this)
+        h.community.classification = { Result.success(PublicationKind.NewList()) }
+        h.community.publishResult = Result.success(Published("p-1", "fp"))
+
+        h.controller.setPublic(public = true, asRanking = false, direct = true)
+        advanceUntilIdle()
+
+        assertEquals(listOf(true), h.checksEndedWhileSheetBusy)
+        assertFalse(h.controller.state.value.busy)
+    }
+
     private class Harness(scope: TestScope, board: TierList = copy(), account: Account = FakeAccountRepository.signedIn) {
         val repository = Boards(board)
         val community = Community()
@@ -421,9 +435,14 @@ class BoardPublicationControllerTest {
         var withdrawals = 0
         var recorded = 0
         val errors = mutableListOf<PublishError?>()
-        val controller = BoardPublicationController(
+
+        /** Each end of the checks the screen heard of, with whether the sheet's state still said busy then. */
+        val checksEndedWhileSheetBusy = mutableListOf<Boolean>()
+        val controller: BoardPublicationController = BoardPublicationController(
             repository, community, accounts, scope,
-            current = { visible }, busy = { _, _ -> }, error = { errors += it },
+            current = { visible },
+            busy = { value, _ -> if (!value) checksEndedWhileSheetBusy += controller.state.value.busy },
+            error = { errors += it },
             wantsCategory = { categoryRequests++ },
             takeDown = {
                 withdrawals++
