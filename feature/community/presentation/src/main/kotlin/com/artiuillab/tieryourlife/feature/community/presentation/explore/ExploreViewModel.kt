@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /** Explore (§2): the sections in the server's order, and the popular and the newest feed under them. */
@@ -131,14 +132,22 @@ class ExploreViewModel @Inject constructor(
      * Every arrival: the kept feed first, then the server, every time. The
      * fresh row is read from the phone before Popular is, so the two open
      * together rather than the row pushing the feed down a moment later.
+     * With none kept yet (the first open after an update), Popular waits for
+     * the server's row a little, in its skeleton (Danylo, 29.11: no flicker).
      */
     fun open() {
         viewModelScope.launch {
-            if (freshAnswer.isEmpty()) cache.read(FeedKeys.EXPLORE_FRESH)?.let { kept -> showFresh(kept.page.lists) }
+            val awaited = freshAnswer.isEmpty() && !showKeptFresh() && withTimeoutOrNull(FIRST_FRESH_WAIT_MS) { fetchFresh() } == true
             feed.open()
-            loadFresh()
+            if (!awaited) loadFresh()
         }
         loadSections()
+    }
+
+    private suspend fun showKeptFresh(): Boolean {
+        val kept = cache.read(FeedKeys.EXPLORE_FRESH) ?: return false
+        showFresh(kept.page.lists)
+        return true
     }
 
     /** Popular pulled down: its feed and the row over it. */
@@ -149,13 +158,13 @@ class ExploreViewModel @Inject constructor(
 
     /** A failure keeps what was there: the row is a bonus, never a reason for an error. */
     private fun loadFresh() {
-        viewModelScope.launch {
-            community.fresh().onSuccess {
-                showFresh(it)
-                cache.write(FeedKeys.EXPLORE_FRESH, CommunityPage(it), clock.nowMillis())
-            }
-        }
+        viewModelScope.launch { fetchFresh() }
     }
+
+    private suspend fun fetchFresh(): Boolean = community.fresh().onSuccess {
+        showFresh(it)
+        cache.write(FeedKeys.EXPLORE_FRESH, CommunityPage(it), clock.nowMillis())
+    }.isSuccess
 
     private fun showFresh(lists: List<PublishedListSummary>) {
         freshAnswer = lists
@@ -221,6 +230,9 @@ class ExploreViewModel @Inject constructor(
 
 /** Fewer than this and the row stays away: a single card is not a row. */
 internal const val FRESH_ON_TOP = 4
+
+/** Longer, and Popular opens without the row; it comes in when it does. */
+internal const val FIRST_FRESH_WAIT_MS = 3_000L
 
 internal fun freshOnTop(lists: List<PublishedListSummary>): List<PublishedListSummary> = lists.take(FRESH_ON_TOP)
 
