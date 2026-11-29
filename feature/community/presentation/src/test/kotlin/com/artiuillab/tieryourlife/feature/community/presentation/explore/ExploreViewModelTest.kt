@@ -28,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -313,6 +314,43 @@ class ExploreViewModelTest {
         answer.complete(Unit)
         viewModel.state.firstWithin { it.fresh.map { list -> list.id } == arrived.map { list -> list.id } }
         assertEquals(arrived, cache.kept[FeedKeys.EXPLORE_FRESH]?.page?.lists)
+    }
+
+    @Test
+    fun withNoFreshListsKept_popularWaitsForTheRow_soNothingMovesUnderTheFinger() = runBlocking {
+        val cache = FakeCommunityFeedCache(mapOf(FeedKeys.EXPLORE to CachedFeed(CommunityPage(listOf(summary("kept"))), clock.now)))
+        val answer = CompletableDeferred<Unit>()
+        val arrived = (1..4).map { summary("n$it") }
+        var asked = 0
+        val community = object : Community(freshLists = Result.success(arrived)) {
+            override suspend fun fresh(): Result<List<PublishedListSummary>> {
+                asked++
+                answer.await()
+                return super.fresh()
+            }
+        }
+        val viewModel = viewModel(community, cache)
+
+        viewModel.open()
+        delay(300)
+        assertEquals(FeedPhase.Loading, viewModel.state.value.feed.phase)
+
+        answer.complete(Unit)
+        val first = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        assertEquals(arrived.map { it.id }, first.fresh.map { it.id })
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun withNoFreshListsKept_andNoRow_popularOpensAnyway() = runBlocking {
+        val cache = FakeCommunityFeedCache(mapOf(FeedKeys.EXPLORE to CachedFeed(CommunityPage(listOf(summary("kept"))), clock.now)))
+        val viewModel = viewModel(Community(freshLists = Result.failure(IOException("offline"))), cache)
+
+        viewModel.open()
+
+        val first = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        assertEquals(listOf("kept"), first.feed.lists.map { it.id })
+        assertEquals(emptyList<PublishedListSummary>(), first.fresh)
     }
 
     @Test
