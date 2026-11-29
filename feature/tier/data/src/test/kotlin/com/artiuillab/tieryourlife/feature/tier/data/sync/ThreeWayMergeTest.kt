@@ -66,6 +66,87 @@ class ThreeWayMergeTest {
         assertNull(merge.merge(agreed, BoardSide(board.copy(title = "Mine"), tiers, base.items), BoardSide(board.copy(title = "Theirs"), tiers, base.items)))
     }
 
+    @Test
+    fun aGameStartedOnTheSiteAndOnThePhone_isOneBoard_withTheLaterGame() {
+        val agreed = merge.agreedOf("agreed", BoardSide(board.copy(play = game(100, 3)), tiers, base.items))
+        val phone = BoardSide(board.copy(play = game(200, 1)), tiers, base.items)
+        val site = BoardSide(board.copy(play = game(300, 0)), tiers, base.items)
+
+        assertEquals(game(300, 0), merge.merge(agreed, phone, site)!!.board.play)
+        assertEquals(game(300, 0), merge.merge(agreed, site, phone)!!.board.play)
+    }
+
+    @Test
+    fun theSameGamePlayedOnBothSides_keepsTheOneWithMoreAnswers() {
+        val agreed = merge.agreedOf("agreed", BoardSide(board.copy(play = game(100, 3)), tiers, base.items))
+        val phone = BoardSide(board.copy(play = game(100, 9)), tiers, base.items)
+        val site = BoardSide(board.copy(play = game(100, 5)), tiers, base.items)
+
+        assertEquals(game(100, 9), merge.merge(agreed, phone, site)!!.board.play)
+        assertEquals(game(100, 9), merge.merge(agreed, site, phone)!!.board.play)
+    }
+
+    @Test
+    fun aGameGoneOnOneSide_andPlayedOnTheOther_staysWithItsAnswers() {
+        val agreed = merge.agreedOf("agreed", BoardSide(board.copy(play = game(100, 3)), tiers, base.items))
+        val gone = BoardSide(board, tiers, base.items)
+
+        assertEquals(game(100, 6), merge.merge(agreed, gone, BoardSide(board.copy(play = game(100, 6)), tiers, base.items))!!.board.play)
+        assertEquals(game(100, 6), merge.merge(agreed, BoardSide(board.copy(play = game(100, 6)), tiers, base.items), gone)!!.board.play)
+        // Gone on one side only, the other untouched: gone, as any field changed on one side.
+        assertNull(merge.merge(agreed, gone, BoardSide(board.copy(play = game(100, 3)), tiers, base.items))!!.board.play)
+    }
+
+    @Test
+    fun withNoAgreement_aBoardDifferingOnlyInItsGame_isOneBoard_withTheNewerGame() {
+        val phone = BoardSide(board.copy(play = game(200, 4)), tiers, base.items)
+        val site = BoardSide(board.copy(play = game(300, 0)), tiers, base.items)
+        val noGame = BoardSide(board, tiers, base.items)
+
+        assertEquals(game(300, 0), merge.mergeGameOnly(phone, site)!!.board.play)
+        assertEquals(game(300, 0), merge.mergeGameOnly(site, phone)!!.board.play)
+        assertEquals(game(200, 4), merge.mergeGameOnly(noGame, phone)!!.board.play)
+        assertEquals(game(200, 4), merge.mergeGameOnly(phone, noGame)!!.board.play)
+    }
+
+    @Test
+    fun withNoAgreement_anythingElseDiffering_stillKeepsBoth() {
+        val phone = BoardSide(board.copy(play = game(200, 4)), tiers, base.items)
+
+        assertNull(merge.mergeGameOnly(phone, BoardSide(board.copy(play = game(300, 0), title = "Theirs"), tiers, base.items)))
+        assertNull(merge.mergeGameOnly(phone, side(card("alien", 1, 0), card("doom", 1, 1, title = "Doom II"), card("quake", 2, 0))))
+        assertNull(merge.mergeGameOnly(phone, side(card("alien", 1, 0), card("quake", 2, 0), card("doom", 2, 1))))
+    }
+
+    @Test
+    fun aGameOnBothSides_besideCardsChangedOnEither_isStillOneBoard() {
+        val agreed = merge.agreedOf("agreed", BoardSide(board.copy(play = game(100, 3)), tiers, base.items))
+        val phone = BoardSide(board.copy(play = game(100, 4)), tiers, listOf(card("alien", 1, 0), card("doom", 1, 1, title = "Doom II"), card("quake", 2, 0)))
+        val site = BoardSide(board.copy(play = game(500, 0), title = "Films I've seen"), tiers, base.items)
+
+        val merged = merge.merge(agreed, phone, site)!!
+
+        assertEquals(game(500, 0), merged.board.play)
+        assertEquals("Films I've seen", merged.board.title)
+        assertEquals("Doom II", merged.tiers.flatMap { it.items }.single { it.uid == "doom" }.title)
+    }
+
+    @Test
+    fun aGameOnBothSides_doesNotHideAFieldChangedOnBoth() {
+        val agreed = merge.agreedOf("agreed", BoardSide(board.copy(play = game(100, 3)), tiers, base.items))
+
+        assertNull(
+            merge.merge(
+                agreed,
+                BoardSide(board.copy(play = game(100, 4), title = "Mine"), tiers, base.items),
+                BoardSide(board.copy(play = game(200, 0), title = "Theirs"), tiers, base.items),
+            ),
+        )
+    }
+
+    private fun game(startedAt: Long, answers: Int) =
+        """{"kind":"duel","count":8,"seed":1,"ids":["alien","doom","quake"],"history":[${List(answers) { "[0,1,0]" }.joinToString(",")}],"round":0,"startedAt":$startedAt}"""
+
     private fun MergedBoard.placed() = tiers.associate { it.tier.uid to it.items.map { item -> item.uid } }
 
     private fun side(vararg items: TierItemEntity) = BoardSide(board, tiers, items.toList())

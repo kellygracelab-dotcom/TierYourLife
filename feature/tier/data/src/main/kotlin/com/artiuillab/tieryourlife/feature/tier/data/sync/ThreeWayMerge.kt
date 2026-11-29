@@ -29,9 +29,15 @@ internal class BoardSide(val board: TierListEntity, val tiers: List<TierEntity>,
 /** The merged board, ready for `replaceContents`; the star and this phone's own fields are the caller's. */
 internal class MergedBoard(val board: TierListEntity, val tiers: List<IncomingTier>)
 
-private class Field<E>(val name: String, val read: (E) -> String?, val take: (into: E, from: E) -> E)
+/** [settle] decides a field changed on both sides, where that is never a second board. */
+private class Field<E>(
+    val name: String,
+    val read: (E) -> String?,
+    val settle: ((here: String?, there: String?) -> Pick)? = null,
+    val take: (into: E, from: E) -> E,
+)
 
-private enum class Pick { OURS, THEIRS }
+internal enum class Pick { OURS, THEIRS }
 
 /** Changed on both sides in the same field of the same thing: only then is the account's kept as a second board. */
 private class Conflict : Exception()
@@ -42,7 +48,8 @@ private class Conflict : Exception()
  * and of each card is taken from the side that changed it; a card added on one
  * side stays, one removed on one side and untouched on the other goes. Order
  * within a tier follows the side that reordered it, the other side's cards in
- * where they stood there. Null only when one field of one thing changed on both.
+ * where they stood there. Null only when one field of one thing changed on both;
+ * the game is never that field, the newer one stays ([newerGame]).
  */
 internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
 
@@ -77,6 +84,16 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
         MergedBoard(board, ordered)
     } catch (expected: Conflict) {
         null
+    }
+
+    /**
+     * No last agreement to merge from: one board still when nothing but the
+     * game differs, the newer game on it (Coordinator and Web, 29.11).
+     */
+    fun mergeGameOnly(ours: BoardSide, theirs: BoardSide): MergedBoard? {
+        val bare = { side: BoardSide -> agreedOf("", BoardSide(side.board.copy(play = null), side.tiers, side.items)) }
+        val base = bare(ours)
+        return if (base == bare(theirs)) merge(base, ours, theirs) else null
     }
 
     /** A card with the uid of the tier it is in, so moving it is a field like any other. */
@@ -146,7 +163,17 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
 
     private fun <E> mergeFields(fields: List<Field<E>>, before: Map<String, String?>, ours: E, theirs: E): E =
         fields.fold(ours) { merged, field ->
-            when (pick(before[field.name], field.read(ours), field.read(theirs), field.name in before)) {
+            val here = field.read(ours)
+            val there = field.read(theirs)
+            val was = before[field.name]
+            val settle = field.settle
+            val decided = when {
+                settle == null || here == there -> pick(was, here, there, field.name in before)
+                field.name in before && here == was -> Pick.THEIRS
+                field.name in before && there == was -> Pick.OURS
+                else -> settle(here, there)
+            }
+            when (decided) {
                 Pick.OURS -> merged
                 Pick.THEIRS -> field.take(merged, theirs)
             }
@@ -173,7 +200,7 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
         Field("authorName", { it.authorName }) { into, from -> into.copy(authorName = from.authorName) },
         Field("deletedAt", { it.deletedAt?.toString() }) { into, from -> into.copy(deletedAt = from.deletedAt) },
         Field("anonymous", { it.anonymous.toString() }) { into, from -> into.copy(anonymous = from.anonymous) },
-        Field("play", { board -> board.play?.let { BoardFingerprint.canonicalPlay(it) ?: it } }) { into, from -> into.copy(play = from.play) },
+        Field("play", { board -> board.play?.let { BoardFingerprint.canonicalPlay(it) ?: it } }, ::newerGame) { into, from -> into.copy(play = from.play) },
         Field("origin", { listOf(it.takenFrom, it.originVersion).joinToString() }) { into, from ->
             into.copy(takenFrom = from.takenFrom, originVersion = from.originVersion)
         },
