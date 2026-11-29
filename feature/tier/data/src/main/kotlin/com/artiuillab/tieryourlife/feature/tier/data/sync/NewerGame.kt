@@ -21,18 +21,12 @@ private fun ageOf(play: String?): GameAge? {
  * A board's game changed both on this phone and elsewhere (Coordinator, 29.11):
  * never a second board, the cards being the same. The newer game stays,
  * started later or as late with more answers, as `latestGame` offers it; the
- * account's when they are as new. A game ended on one side while the same game
- * went on on the other stays ended; a new game started on the other stays.
- * The site decides the same, so both arrive at one board.
+ * account's when they are as new. A game on one side only stays: no game never
+ * wins, so no answers are lost. The site decides the same (Web, 29.11), so
+ * both arrive at one board.
  */
-internal fun newerGame(before: String?, here: String?, there: String?): Pick {
-    val was = ageOf(before)?.startedAt
-    val ours = ageOf(here)
-    val theirs = ageOf(there)
-    return when {
-        ours == null -> if (theirs != null && theirs.startedAt != was) Pick.THEIRS else Pick.OURS
-        theirs == null -> if (ours.startedAt != was) Pick.OURS else Pick.THEIRS
-        compareValuesBy(ours, theirs, { it.startedAt }, { it.answers }) > 0 -> Pick.OURS
-        else -> Pick.THEIRS
-    }
+internal fun newerGame(here: String?, there: String?): Pick {
+    val ours = ageOf(here) ?: return Pick.THEIRS
+    val theirs = ageOf(there) ?: return Pick.OURS
+    return if (compareValuesBy(ours, theirs, { it.startedAt }, { it.answers }) > 0) Pick.OURS else Pick.THEIRS
 }

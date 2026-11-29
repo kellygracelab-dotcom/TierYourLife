@@ -33,7 +33,7 @@ internal class MergedBoard(val board: TierListEntity, val tiers: List<IncomingTi
 private class Field<E>(
     val name: String,
     val read: (E) -> String?,
-    val settle: ((before: String?, here: String?, there: String?) -> Pick)? = null,
+    val settle: ((here: String?, there: String?) -> Pick)? = null,
     val take: (into: E, from: E) -> E,
 )
 
@@ -84,6 +84,16 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
         MergedBoard(board, ordered)
     } catch (expected: Conflict) {
         null
+    }
+
+    /**
+     * No last agreement to merge from: one board still when nothing but the
+     * game differs, the newer game on it (Coordinator and Web, 29.11).
+     */
+    fun mergeGameOnly(ours: BoardSide, theirs: BoardSide): MergedBoard? {
+        val bare = { side: BoardSide -> agreedOf("", BoardSide(side.board.copy(play = null), side.tiers, side.items)) }
+        val base = bare(ours)
+        return if (base == bare(theirs)) merge(base, ours, theirs) else null
     }
 
     /** A card with the uid of the tier it is in, so moving it is a field like any other. */
@@ -161,7 +171,7 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
                 settle == null || here == there -> pick(was, here, there, field.name in before)
                 field.name in before && here == was -> Pick.THEIRS
                 field.name in before && there == was -> Pick.OURS
-                else -> settle(was, here, there)
+                else -> settle(here, there)
             }
             when (decided) {
                 Pick.OURS -> merged
