@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeepBoardRequest
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptBoardRevisionDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptItemDto
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -168,6 +169,30 @@ class BoardDuplicatesTest : SyncEngineBench() {
         assertEquals(listOf("Alien", "Doom here"), titlesHere(uid))
     }
 
+    // 29.11, "Movies I've watched": a game started on the site and another on the phone, one board.
+    @Test
+    fun aGameStartedOnTheSiteAndOnThePhone_isOneBoard_withTheLaterGame() = runBlocking {
+        val uid = givenBoard("Alien", "Doom")
+        val account = TheAccount()
+        engine(api = account).sync()
+
+        val stored = boards.server.getValue(uid)
+        boards.server[uid] = stored.copy(revision = stored.revision + 1, fingerprint = "site-${stored.revision + 1}", play = Json.parseToJsonElement(game(300)))
+        dao.setPlay(dao.boardByUid(uid)!!.id, game(200))
+        engine(api = account).sync()
+
+        assertEquals(1, dao.boardsOf(someone).size)
+        assertEquals(Json.parseToJsonElement(game(300)), Json.parseToJsonElement(dao.boardByUid(uid)!!.play!!))
+        assertEquals(Json.parseToJsonElement(game(300)), boards.server.getValue(uid).play)
+        // Agreed again: the next run sends nothing.
+        val writes = boards.kept.size
+        engine(api = account).sync()
+        assertEquals(writes, boards.kept.size)
+    }
+
+    private fun game(startedAt: Long) =
+        """{"kind":"duel","count":2,"seed":1,"ids":[],"history":[],"round":0,"startedAt":$startedAt}"""
+
     /** As the account: a read gives back whole what a write sent. [loseAnswer]: that write is kept, its answer lost. */
     private inner class TheAccount(private val loseAnswer: Int? = null) : BoardsApi by boards {
         private var writes = 0
@@ -175,7 +200,7 @@ class BoardDuplicatesTest : SyncEngineBench() {
         override suspend fun keep(uid: String, request: KeepBoardRequestDto): Response<KeptBoardRevisionDto> {
             val answer = boards.keep(uid, request)
             if (answer.isSuccessful) {
-                boards.server[uid] = boards.server.getValue(uid).copy(tiers = request.tiers, items = request.items)
+                boards.server[uid] = boards.server.getValue(uid).copy(tiers = request.tiers, items = request.items, play = request.play)
             }
             writes++
             if (writes == loseAnswer) throw IOException("The answer never came")
