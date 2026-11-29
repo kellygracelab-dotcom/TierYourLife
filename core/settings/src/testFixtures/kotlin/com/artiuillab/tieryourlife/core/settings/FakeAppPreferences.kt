@@ -195,6 +195,22 @@ class FakeAppPreferences(
         awaiting = ids
     }
 
+    private var updatesWaiting = emptySet<String>()
+
+    override fun updatesUnderReview(): Set<String> = updatesWaiting
+
+    override fun setUpdatesUnderReview(ids: Set<String>) {
+        updatesWaiting = ids
+    }
+
+    private var refused = emptyMap<String, String>()
+
+    override fun refusedUpdates(): Map<String, String> = refused
+
+    override fun setRefusedUpdates(reasons: Map<String, String>) {
+        refused = reasons
+    }
+
     override fun lastPublishingAccount(): String? = publishingAccount
 
     override fun setLastPublishingAccount(account: String?) {

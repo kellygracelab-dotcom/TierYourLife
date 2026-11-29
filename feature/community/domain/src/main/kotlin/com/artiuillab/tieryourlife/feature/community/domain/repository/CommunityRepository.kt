@@ -240,4 +240,6 @@ data class Published(
     val droppedPictures: Int = 0,
     /** True when the list waits for approval before the feed; anyone with its link sees it already. */
     val awaitingApproval: Boolean = false,
+    /** True when this Update of a list people see waits for staff: they see it as it was meanwhile. */
+    val updateUnderReview: Boolean = false,
 )

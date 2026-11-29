@@ -300,6 +300,10 @@
     <string name="card_unnamed">بطاقة</string>
     <string name="list_awaiting_approval">ستظهر في الخلاصة بعد المراجعة. ويمكن لأي شخص لديه الرابط رؤيتها الآن.</string>
     <string name="board_updated_awaiting">تم التحديث. ستظهر في الخلاصة بعد المراجعة.</string>
+    <string name="board_updated_under_review">تم التحديث. سيرى الآخرون التغييرات بعد المراجعة.</string>
+    <string name="list_update_under_review">التحديث قيد المراجعة. حتى ذلك الحين يرى الآخرون النسخة السابقة.</string>
+    <string name="list_update_refused">لم تتم الموافقة على تحديثك الأخير. يرى الآخرون النسخة السابقة.</string>
+    <string name="list_update_refused_because">لم تتم الموافقة على تحديثك الأخير: %1$s. يرى الآخرون النسخة السابقة.</string>
     <string name="board_waiting_for_connection">في انتظار الاتصال</string>
     <string name="board_still_updating">لا يزال التحديث جاريًا — يمكنك المتابعة</string>
     <string name="board_could_not_update">تعذّر التحديث. تغييراتك محفوظة هنا.</string>

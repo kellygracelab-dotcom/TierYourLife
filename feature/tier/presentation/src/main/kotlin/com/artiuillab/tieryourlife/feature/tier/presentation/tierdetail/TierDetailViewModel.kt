@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
+import com.artiuillab.tieryourlife.core.settings.notePublished
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessages
 import com.artiuillab.tieryourlife.core.theme.messages.guard
@@ -20,6 +21,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Carrying
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.InlinePublishCarrier
@@ -119,9 +121,15 @@ class TierDetailViewModel @Inject constructor(
         get() = _screen.value.publish.awaitingApproval
         set(value) = updatePublish { it.copy(awaitingApproval = value) }
 
+    private var updateReview: UpdateReview?
+        get() = _screen.value.publish.updateReview
+        set(value) = updatePublish { it.copy(updateReview = value) }
+
     /** As the last check of what is published said; a run of sync asks again. */
     private fun readAwaitingApproval(list: TierList?) {
-        awaitingApproval = list?.publishedId?.let { it in preferences?.awaitingApproval().orEmpty() } == true
+        val id = list?.publishedId
+        awaitingApproval = id != null && id in preferences?.awaitingApproval().orEmpty()
+        updateReview = id?.let { UpdateReview.of(it in preferences?.updatesUnderReview().orEmpty(), preferences?.refusedUpdates()?.get(it)) }
     }
 
     private fun updatePublish(change: (PublishState) -> PublishState) =
@@ -129,12 +137,10 @@ class TierDetailViewModel @Inject constructor(
 
     /** With none given, a publish lives as long as this screen does. */
     private val carrier = publishCarrier
-        ?: InlinePublishCarrier(viewModelScope, community, RecordPublished(repository, community, ::storeAwaitingApproval))
+        ?: InlinePublishCarrier(viewModelScope, community, RecordPublished(repository, community, ::storeStanding))
 
-    private fun storeAwaitingApproval(id: String, waiting: Boolean) {
-        val store = preferences ?: return
-        val ids = store.awaitingApproval()
-        store.setAwaitingApproval(if (waiting) ids + id else ids - id)
+    private fun storeStanding(published: Published) {
+        preferences?.notePublished(published.id, published.awaitingApproval, published.updateUnderReview)
     }
 
     // The publish button's state, from the checks before a publish and from the carrier after.
@@ -295,12 +301,14 @@ class TierDetailViewModel @Inject constructor(
             }
             if (recorded) showPublished(null, null)
             awaitingApproval = false
+            updateReview = null
             return
         }
         // Before anything waits: reading the list back would land after the
         // switch stops showing it as pending, and spring it back for a frame.
         showPublished(published, list.newTopicName?.takeIf { published.topicId != null && list.topicId == null })
         awaitingApproval = !published.ranking && published.awaitingApproval
+        updateReview = UpdateReview.Waiting.takeIf { published.updateUnderReview }
         // As sent; the reading after says whether the board changed meanwhile.
         publishedIsBehind = false
         announcePublished(list, published)
@@ -321,6 +329,7 @@ class TierDetailViewModel @Inject constructor(
             ranking = published.ranking,
             droppedPictures = published.droppedPictures,
             awaitingApproval = published.awaitingApproval,
+            updateUnderReview = published.updateUnderReview,
         )
     }
 

@@ -316,6 +316,7 @@ private val UserMessage.Published.opensLiveSheet: Boolean
 private fun UserMessage.Published.text(resources: Resources): String = when {
     droppedPictures > 0 -> UserMessage.PicturesDropped(droppedPictures).text(resources)
     ranking -> resources.getString(R.string.board_ranked_short)
+    updated && updateUnderReview -> resources.getString(R.string.board_updated_under_review)
     updated && awaitingApproval -> resources.getString(R.string.board_updated_awaiting)
     updated -> resources.getString(R.string.board_updated_short)
     else -> resources.getString(R.string.board_published_short)
@@ -384,6 +385,7 @@ private fun TierScreenBody(
             onSetPublic = actions.onSetPublic,
             publishedIsBehind = actions.publishedIsBehind,
             awaitingApproval = actions.awaitingApproval,
+            updateReview = actions.updateReview,
             onUpdatePublished = actions.onUpdatePublished,
             onPublish = actions.onPublish,
             onSetCategory = actions.onSetCategory,

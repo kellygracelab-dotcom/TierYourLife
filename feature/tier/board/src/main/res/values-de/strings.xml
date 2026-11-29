@@ -240,6 +240,10 @@
     <string name="card_unnamed">Karte</string>
     <string name="list_awaiting_approval">Sie erscheint nach einer Prüfung im Feed. Mit dem Link ist sie schon jetzt sichtbar.</string>
     <string name="board_updated_awaiting">Aktualisiert. Sie erscheint nach einer Prüfung im Feed.</string>
+    <string name="board_updated_under_review">Aktualisiert. Andere sehen die Änderungen nach einer Prüfung.</string>
+    <string name="list_update_under_review">Aktualisierung wird geprüft. Bis dahin sehen andere die vorige Version.</string>
+    <string name="list_update_refused">Deine letzte Aktualisierung wurde nicht freigegeben. Andere sehen die vorige Version.</string>
+    <string name="list_update_refused_because">Deine letzte Aktualisierung wurde nicht freigegeben: %1$s. Andere sehen die vorige Version.</string>
     <string name="board_waiting_for_connection">Warte auf Verbindung</string>
     <string name="board_still_updating">Wird noch aktualisiert – du kannst weitermachen</string>
     <string name="board_could_not_update">Aktualisieren hat nicht geklappt. Deine Änderungen sind hier sicher.</string>

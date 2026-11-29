@@ -22,6 +22,8 @@ sealed interface UserMessage {
         val droppedPictures: Int = 0,
         /** Out by its link, in the feed only once approved. */
         val awaitingApproval: Boolean = false,
+        /** An Update others see only once staff approve it. */
+        val updateUnderReview: Boolean = false,
     ) : UserMessage
 
     /** The list was kept, but it waits for a moderator before anyone else can see it. */

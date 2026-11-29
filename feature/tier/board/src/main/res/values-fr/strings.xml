@@ -255,6 +255,10 @@
     <string name="card_unnamed">Carte</string>
     <string name="list_awaiting_approval">Elle apparaîtra dans le fil après une vérification. Avec le lien, elle est déjà visible.</string>
     <string name="board_updated_awaiting">Mise à jour. Elle apparaîtra dans le fil après une vérification.</string>
+    <string name="board_updated_under_review">Mise à jour. Les autres verront les changements après une vérification.</string>
+    <string name="list_update_under_review">Mise à jour en cours de vérification. D\'ici là, les autres voient la version précédente.</string>
+    <string name="list_update_refused">Ta dernière mise à jour n\'a pas été approuvée. Les autres voient la version précédente.</string>
+    <string name="list_update_refused_because">Ta dernière mise à jour n\'a pas été approuvée : %1$s. Les autres voient la version précédente.</string>
     <string name="board_waiting_for_connection">En attente de connexion</string>
     <string name="board_still_updating">Mise à jour en cours — vous pouvez continuer</string>
     <string name="board_could_not_update">Mise à jour impossible. Vos modifications sont en sécurité ici.</string>

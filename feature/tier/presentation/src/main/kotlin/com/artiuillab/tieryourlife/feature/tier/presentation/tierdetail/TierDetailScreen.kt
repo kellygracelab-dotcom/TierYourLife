@@ -108,6 +108,7 @@ fun TierDetailScreen(
                 onSetPublic = viewModel::setPublic,
                 publishedIsBehind = publish.publishedIsBehind,
                 awaitingApproval = publish.awaitingApproval,
+                updateReview = publish.updateReview,
                 waitingForConnection = publish.waitingForConnection,
                 onUpdatePublished = viewModel::updatePublished,
                 onSeeInCommunity = onSeeInCommunity,

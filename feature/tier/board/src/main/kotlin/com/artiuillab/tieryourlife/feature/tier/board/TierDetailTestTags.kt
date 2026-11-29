@@ -65,6 +65,7 @@ object TierDetailTestTags {
     const val SETTINGS_SHARE_LINK = "tier_detail_settings_share_link"
     const val UNPUBLISHED_CHANGES = "tier_detail_unpublished_changes"
     const val AWAITING_APPROVAL = "tier_detail_awaiting_approval"
+    const val UPDATE_REVIEW = "tier_detail_update_review"
     const val PUBLISH_PROGRESS = "tier_detail_publish_progress"
     const val NAMES_ON_CARDS = "tier_detail_names_on_cards"
     const val READER_ACTIONS = "tier_detail_reader_actions"

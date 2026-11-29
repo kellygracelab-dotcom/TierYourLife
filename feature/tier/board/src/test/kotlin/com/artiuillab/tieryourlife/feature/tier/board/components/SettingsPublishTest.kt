@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.TierListSettingsScreenContent
@@ -123,6 +124,30 @@ class SettingsPublishTest {
     }
 
     @Test
+    fun anUpdateUnderReview_saysOthersSeeThePreviousVersion() {
+        show(previewTierList.copy(publishedId = "p"), updateReview = UpdateReview.Waiting)
+        composeRule.onNodeWithText("Update under review. Until then others see the previous version.").assertExists()
+    }
+
+    @Test
+    fun aRefusedUpdate_saysWhy() {
+        show(previewTierList.copy(publishedId = "p"), updateReview = UpdateReview.Refused("Words in a card"))
+        composeRule.onNodeWithText("Your last update was not approved: Words in a card. Others see the previous version.").assertExists()
+    }
+
+    @Test
+    fun aRefusedUpdate_withNoReason_stillSaysSo() {
+        show(previewTierList.copy(publishedId = "p"), updateReview = UpdateReview.Refused(""))
+        composeRule.onNodeWithText("Your last update was not approved. Others see the previous version.").assertExists()
+    }
+
+    @Test
+    fun aRanking_saysNothingOfAnUpdateUnderReview() {
+        show(previewTierList.copy(takenFrom = "source", rankingOf = "source", publishedId = "p", authorName = "Ann"), updateReview = UpdateReview.Waiting)
+        composeRule.onNodeWithTag(TierDetailTestTags.UPDATE_REVIEW).assertDoesNotExist()
+    }
+
+    @Test
     @Config(qualifiers = "+ru")
     fun inRankings_inRussian() {
         show(previewTierList.copy(takenFrom = "source", rankingOf = "source", publishedId = "p", authorName = "Ann"))
@@ -130,7 +155,13 @@ class SettingsPublishTest {
         capture("settings_ranked_ru")
     }
 
-    private fun show(list: TierList, behind: Boolean = false, dark: Boolean = false, publicPending: Boolean? = null) {
+    private fun show(
+        list: TierList,
+        behind: Boolean = false,
+        dark: Boolean = false,
+        publicPending: Boolean? = null,
+        updateReview: UpdateReview? = null,
+    ) {
         composeRule.setContent {
             TierYourLifeTheme(darkTheme = dark) {
                 Surface(color = MaterialTheme.colorScheme.background) {
@@ -142,6 +173,7 @@ class SettingsPublishTest {
                     signedIn = true,
                     publishedIsBehind = behind,
                     publicPending = publicPending,
+                    updateReview = updateReview,
                     onSetPublic = { setPublic += it },
                     onPublish = { published += it },
                     onSeeInCommunity = { viewed++ },

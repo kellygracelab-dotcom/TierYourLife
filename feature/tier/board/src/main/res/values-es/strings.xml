@@ -255,6 +255,10 @@
     <string name="card_unnamed">Tarjeta</string>
     <string name="list_awaiting_approval">Aparecerá en el feed tras una revisión. Con el enlace ya se puede ver.</string>
     <string name="board_updated_awaiting">Actualizada. Aparecerá en el feed tras una revisión.</string>
+    <string name="board_updated_under_review">Actualizada. Los demás verán los cambios tras una revisión.</string>
+    <string name="list_update_under_review">Actualización en revisión. Mientras tanto, los demás ven la versión anterior.</string>
+    <string name="list_update_refused">Tu última actualización no se aprobó. Los demás ven la versión anterior.</string>
+    <string name="list_update_refused_because">Tu última actualización no se aprobó: %1$s. Los demás ven la versión anterior.</string>
     <string name="board_waiting_for_connection">Esperando conexión</string>
     <string name="board_still_updating">Sigue actualizándose; puedes seguir</string>
     <string name="board_could_not_update">No se pudo actualizar. Tus cambios están a salvo aquí.</string>

@@ -90,6 +90,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ViewCarouselIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.LocalSections
@@ -123,6 +124,7 @@ fun TierListSettingsScreenContent(
     onSetPublic: (Boolean) -> Unit = {},
     publishedIsBehind: Boolean = false,
     awaitingApproval: Boolean = false,
+    updateReview: UpdateReview? = null,
     onUpdatePublished: () -> Unit = {},
     /** The bar's publish, so both places say and do the same; null falls back to [onSetPublic] and [onUpdatePublished]. */
     onPublish: ((Publishing) -> Unit)? = null,
@@ -179,6 +181,7 @@ fun TierListSettingsScreenContent(
                         publishError = publishError,
                         publishedIsBehind = publishedIsBehind,
                         awaitingApproval = awaitingApproval,
+                        updateReview = updateReview,
                         publicPending = publicPending,
                         onPublish = onPublish,
                         onSetPublic = onSetPublic,
@@ -572,6 +575,7 @@ private fun PublicationGroup(
     publishError: PublishError?,
     publishedIsBehind: Boolean,
     awaitingApproval: Boolean,
+    updateReview: UpdateReview?,
     publicPending: Boolean?,
     onPublish: ((Publishing) -> Unit)?,
     onSetPublic: (Boolean) -> Unit,
@@ -595,6 +599,7 @@ private fun PublicationGroup(
         error = publishError,
         behind = publishedIsBehind,
         awaiting = awaitingApproval,
+        updateReview = updateReview,
         onPublish = onPublish ?: { kind -> if (kind == Publishing.Update) onUpdatePublished() else onSetPublic(true) },
         onAddCards = onAddCards,
         // A ranking's original has its own row just under: no second button for it here.
@@ -760,6 +765,7 @@ private fun PublishSection(
     error: PublishError?,
     behind: Boolean,
     awaiting: Boolean,
+    updateReview: UpdateReview?,
     onPublish: (Publishing) -> Unit,
     onAddCards: () -> Unit,
     onOpenInCommunity: (() -> Unit)?,
@@ -776,6 +782,7 @@ private fun PublishSection(
     onAddCards = onAddCards,
     behind = behind,
     awaiting = awaiting,
+    updateReview = updateReview,
     onOpenInCommunity = onOpenInCommunity,
     onShareLink = onShareLink,
 )
@@ -794,6 +801,7 @@ private fun PublishSection(
     onAddCards: () -> Unit,
     behind: Boolean,
     awaiting: Boolean = false,
+    updateReview: UpdateReview? = null,
     onOpenInCommunity: (() -> Unit)? = null,
     onShareLink: (() -> Unit)? = null,
 ) {
@@ -813,6 +821,7 @@ private fun PublishSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (updateReview != null && asRankingOf == null) UpdateReviewLine(updateReview)
             PublishedActions(
                 behind = behind,
                 busy = busy,
@@ -995,4 +1004,20 @@ private fun PublishError.messageRes(): Int = when (this) {
     PublishError.Offline -> R.string.list_settings_public_offline
     PublishError.NotVerified -> R.string.list_settings_public_unverified
     PublishError.Unknown -> R.string.list_settings_public_failed
+}
+
+/** To the author alone: everybody else still sees the list as staff last let it out. */
+@Composable
+private fun UpdateReviewLine(review: UpdateReview) {
+    val refused = review as? UpdateReview.Refused
+    Text(
+        text = when {
+            refused == null -> stringResource(R.string.list_update_under_review)
+            refused.reason.isEmpty() -> stringResource(R.string.list_update_refused)
+            else -> stringResource(R.string.list_update_refused_because, refused.reason)
+        },
+        modifier = Modifier.testTag(TierDetailTestTags.UPDATE_REVIEW),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (refused != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

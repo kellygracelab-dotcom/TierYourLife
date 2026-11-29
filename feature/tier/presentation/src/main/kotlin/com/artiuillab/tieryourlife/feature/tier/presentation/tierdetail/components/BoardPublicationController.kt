@@ -317,8 +317,9 @@ internal class BoardPublicationController(
 
     private fun finish(ticket: Int) {
         if (ticket == generation) {
-            mutable.value = mutable.value.copy(busy = false)
+            // The screen first: a publish just handed on must already show as on its way once the checks say they are done.
             busy(false, null)
+            mutable.value = mutable.value.copy(busy = false)
         }
     }
     private fun fail(reason: PublishError) {

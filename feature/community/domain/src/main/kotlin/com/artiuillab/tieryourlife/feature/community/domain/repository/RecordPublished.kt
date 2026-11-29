@@ -13,8 +13,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 class RecordPublished(
     private val boards: TierRepository,
     private val community: CommunityRepository,
-    /** Whether the list waits for approval before the feed, by its id. */
-    private val awaitingApproval: (id: String, waiting: Boolean) -> Unit = { _, _ -> },
+    /** What the answer said of a list's standing: approval before the feed, an Update waiting for staff. */
+    private val standing: (Published) -> Unit = {},
 ) {
     suspend operator fun invoke(sent: TierList, published: Published, originVersion: Long?) {
         if (sent.takenFrom != null) {
@@ -32,7 +32,7 @@ class RecordPublished(
             // Said once and done: from now on no topic here leaves the list's as it is.
             boards.setTopic(sent.id, null, null, null)
         }
-        if (!published.ranking) awaitingApproval(published.id, published.awaitingApproval)
+        if (!published.ranking) standing(published)
     }
 
     private suspend fun waitingName(list: TierList, topicId: String): String? {
