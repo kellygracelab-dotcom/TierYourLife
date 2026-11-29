@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.data.publish
 
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.core.settings.notePublished
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
@@ -89,9 +90,8 @@ class BackgroundPublishCarrier internal constructor(
     /** Guarded by itself: a Take it down a moment after the tap must find the trip already there. */
     private val trips = mutableMapOf<Long, Trip>()
 
-    private val record = RecordPublished(boards, community) { id, waiting ->
-        val ids = preferences.awaitingApproval()
-        preferences.setAwaitingApproval(if (waiting) ids + id else ids - id)
+    private val record = RecordPublished(boards, community) {
+        preferences.notePublished(it.id, it.awaitingApproval, it.updateUnderReview)
     }
 
     override fun send(request: CarryRequest) {

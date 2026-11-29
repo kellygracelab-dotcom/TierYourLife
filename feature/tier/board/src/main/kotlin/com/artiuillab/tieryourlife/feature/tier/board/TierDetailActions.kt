@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.board
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 
@@ -19,6 +20,8 @@ data class TierDetailActions(
     val publishedIsBehind: Boolean = false,
     /** Out, and in the feed only once approved. */
     val awaitingApproval: Boolean = false,
+    /** What staff make of the author's last Update; others see the approved list meanwhile. */
+    val updateReview: UpdateReview? = null,
     /** A publish on its way, waiting for a connection. */
     val waitingForConnection: Boolean = false,
     val onUpdatePublished: () -> Unit = {},

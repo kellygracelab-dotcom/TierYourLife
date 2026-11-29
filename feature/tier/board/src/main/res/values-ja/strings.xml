@@ -225,6 +225,10 @@
     <string name="card_unnamed">カード</string>
     <string name="list_awaiting_approval">確認後にフィードに表示されます。リンクからは今すぐ見られます。</string>
     <string name="board_updated_awaiting">更新しました。確認後にフィードに表示されます。</string>
+    <string name="board_updated_under_review">更新しました。ほかの人には確認後に変更が表示されます。</string>
+    <string name="list_update_under_review">更新を確認中です。それまでは、ほかの人には前のバージョンが表示されます。</string>
+    <string name="list_update_refused">前回の更新は承認されませんでした。ほかの人には前のバージョンが表示されます。</string>
+    <string name="list_update_refused_because">前回の更新は承認されませんでした：%1$s。ほかの人には前のバージョンが表示されます。</string>
     <string name="board_waiting_for_connection">接続を待っています</string>
     <string name="board_still_updating">まだ更新中です。このまま続けられます</string>
     <string name="board_could_not_update">更新できませんでした。変更はここに保存されています。</string>

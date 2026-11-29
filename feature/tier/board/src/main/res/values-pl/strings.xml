@@ -270,6 +270,10 @@
     <string name="card_unnamed">Karta</string>
     <string name="list_awaiting_approval">Pojawi się w kanale po sprawdzeniu. Przez link jest dostępna już teraz.</string>
     <string name="board_updated_awaiting">Zaktualizowano. Pojawi się w kanale po sprawdzeniu.</string>
+    <string name="board_updated_under_review">Zaktualizowano. Inni zobaczą zmiany po sprawdzeniu.</string>
+    <string name="list_update_under_review">Aktualizacja jest sprawdzana. Do tego czasu inni widzą poprzednią wersję.</string>
+    <string name="list_update_refused">Twoja ostatnia aktualizacja nie została zatwierdzona. Inni widzą poprzednią wersję.</string>
+    <string name="list_update_refused_because">Twoja ostatnia aktualizacja nie została zatwierdzona: %1$s. Inni widzą poprzednią wersję.</string>
     <string name="board_waiting_for_connection">Czekam na połączenie</string>
     <string name="board_still_updating">Wciąż aktualizuję — możesz działać dalej</string>
     <string name="board_could_not_update">Nie udało się zaktualizować. Twoje zmiany są tu bezpieczne.</string>

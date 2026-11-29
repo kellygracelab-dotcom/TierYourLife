@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
 
@@ -35,6 +36,8 @@ data class PublishState(
     val categoryWanted: Boolean = false,
     /** Out, but waiting for approval before the feed: its link opens all the same. */
     val awaitingApproval: Boolean = false,
+    /** What staff make of the author's last Update; others see the approved list meanwhile. */
+    val updateReview: UpdateReview? = null,
     /** A publish on its way failed for want of a connection, and goes once one is back. */
     val waitingForConnection: Boolean = false,
 )

@@ -1,7 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 
 import androidx.lifecycle.SavedStateHandle
-import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
@@ -257,33 +256,6 @@ class TierDetailViewModelTest {
         assertEquals(UserMessage.PublishedUnderReview, said.await())
     }
 
-    // Danylo, 26.11: a new list waits for approval before the feed, its link working already.
-    @Test
-    fun setPublic_waitingForApproval_saysSo_andTheBoardKeepsSayingItUntilApproved() = runBlocking {
-        val preferences = FakeAppPreferences()
-        val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent", awaitingApproval = true)))
-        val accounts = FakeAccountRepository(FakeAccountRepository.signedIn)
-        val viewModel = TierDetailViewModel(FakeTierRepository(listWithOneCard()), community, accounts, savedStateHandle(), preferences = preferences)
-        viewModel.board.firstWithin { it is TierDetailUiState.Success }
-        val said = async { viewModel.userMessages.first() }
-
-        viewModel.publishAfterPreview()
-        viewModel.screen.firstWithin { !it.publish.publishing }
-
-        assertEquals(UserMessage.Published(updated = false, awaitingApproval = true), said.await())
-        assertTrue(viewModel.screen.value.publish.awaitingApproval)
-        assertEquals(setOf("p-1"), preferences.awaitingApproval())
-
-        // Opened again, the board says it from what the last check of what is published said.
-        val reopened = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, accounts, savedStateHandle(), preferences = preferences)
-        reopened.screen.firstWithin { it.board is TierDetailUiState.Success && it.publish.awaitingApproval }
-
-        preferences.setAwaitingApproval(emptySet())
-        val approved = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, accounts, savedStateHandle(), preferences = preferences)
-        approved.board.firstWithin { it is TierDetailUiState.Success }
-        assertFalse(approved.screen.value.publish.awaitingApproval)
-    }
-
     @Test
     fun setPublic_withPicturesFromOtherSitesLeftOut_saysHowMany() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
@@ -340,18 +312,6 @@ class TierDetailViewModelTest {
         assertTrue(community.unpublished.isEmpty())
         assertEquals(listOf(1L to null), repository.rankingsSet)
         assertNull((viewModel.screen.value.board as TierDetailUiState.Success).list.rankingOf)
-    }
-
-    /** A new publication is sent only after the server's preview has been explicitly accepted. */
-    private suspend fun TierDetailViewModel.publishAfterPreview() {
-        // On the main thread, as the screen calls it: from the test's thread its
-        // writes raced the main thread's and now and then lost "busy".
-        withContext(Dispatchers.Main) { setPublic(true) }
-        publicationState.firstWithin { !it.busy }
-        if (publicationState.value.preview != null) {
-            withContext(Dispatchers.Main) { confirmPublication() }
-            publicationState.firstWithin { !it.busy }
-        }
     }
 
     /** A board whose new topic name the server took, answering with an id and, when asked about it, with [status]. */

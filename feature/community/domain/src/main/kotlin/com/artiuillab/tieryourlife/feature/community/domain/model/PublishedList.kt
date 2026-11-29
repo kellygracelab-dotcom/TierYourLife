@@ -50,6 +50,8 @@ data class PublishedListSummary(
     val collageUrl: String? = null,
     /** On the author's own list: it waits for approval before the feed, and opens by its link all the same. */
     val awaitingApproval: Boolean = false,
+    /** On the author's own list: what staff make of their last Update of it. */
+    val updateReview: UpdateReview? = null,
 ) {
     /** Shown without its author, and leading to no profile. */
     val editorial: Boolean get() = EditorialAuthors.isEditorial(authorUid, anonymous)

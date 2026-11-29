@@ -164,6 +164,16 @@ interface AppPreferences {
 
     fun setAwaitingApproval(ids: Set<String>) = Unit
 
+    /** This account's published ids whose last Update waits for staff, as the last check of what is published said. */
+    fun updatesUnderReview(): Set<String> = emptySet()
+
+    fun setUpdatesUnderReview(ids: Set<String>) = Unit
+
+    /** Staff's reasons for refusing this account's last Update, by published id; each until that list is published again. */
+    fun refusedUpdates(): Map<String, String> = emptyMap()
+
+    fun setRefusedUpdates(reasons: Map<String, String>) = Unit
+
     /** The account the last check of what is published ran for: a different one now means somebody switched. */
     fun lastPublishingAccount(): String? = null
 

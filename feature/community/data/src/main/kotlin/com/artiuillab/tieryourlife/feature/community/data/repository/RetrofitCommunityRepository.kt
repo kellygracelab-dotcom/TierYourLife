@@ -72,6 +72,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.SuggestedAutho
 import com.artiuillab.tieryourlife.feature.community.domain.model.TooManyFollowed
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.community.domain.model.Withdrawal
 import com.artiuillab.tieryourlife.feature.community.domain.model.isOwnList
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
@@ -479,6 +480,7 @@ internal fun PublishedIdDto.toPublished(fingerprint: String) = Published(
     underReview = underReview,
     droppedPictures = droppedPictures.coerceAtLeast(0),
     awaitingApproval = awaitingApproval,
+    updateUnderReview = updateUnderReview && !ranking,
 )
 
 private const val TOO_MANY_FOLLOWING = "TOO_MANY_FOLLOWING"
@@ -551,6 +553,7 @@ internal fun PublishedListSummaryDto.toSummary(me: String? = null) = PublishedLi
     boardUid = boardUid?.takeIf { it.isNotBlank() },
     collageUrl = collageUrl.webPictureOrNull(),
     awaitingApproval = awaitingApproval,
+    updateReview = UpdateReview.of(updateUnderReview, updateRefused?.reason),
 )
 
 /** Old lists stored the word "null" as a cover; only a web address is a picture. */

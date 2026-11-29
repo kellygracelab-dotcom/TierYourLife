@@ -3,7 +3,10 @@ package com.artiuillab.tieryourlife.feature.community.data.repository
 import com.artiuillab.tieryourlife.core.network.networkJson
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedIdDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListSummaryDto
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,5 +27,27 @@ class AwaitingApprovalAnswerTest {
         val mine = """{"id":"p-1","title":"Films","authorName":"Ann","itemCount":3,"updatedAt":1,"awaitingApproval":true}"""
 
         assertTrue(networkJson.decodeFromString(PublishedListSummaryDto.serializer(), mine).toSummary().awaitingApproval)
+    }
+
+    // Proxy #223, 29.11: an Update of a list people see may wait for staff; they see the approved list meanwhile.
+    @Test
+    fun `an Update's answer says whether it waits for staff`() {
+        val waiting = networkJson.decodeFromString(PublishedIdDto.serializer(), """{"id":"p-1","revision":7,"updateUnderReview":true}""")
+        val clean = networkJson.decodeFromString(PublishedIdDto.serializer(), """{"id":"p-1","revision":7}""")
+
+        assertTrue(waiting.toPublished("sent").updateUnderReview)
+        assertFalse(clean.toPublished("sent").updateUnderReview)
+    }
+
+    @Test
+    fun `one's own lists say which Update waits and why one was refused`() {
+        fun mine(extra: String) = networkJson.decodeFromString(
+            PublishedListSummaryDto.serializer(),
+            """{"id":"p-1","title":"Films","authorName":"Ann","itemCount":3,"updatedAt":1$extra}""",
+        ).toSummary().updateReview
+
+        assertEquals(UpdateReview.Waiting, mine(""","updateUnderReview":true"""))
+        assertEquals(UpdateReview.Refused("Words in a card"), mine(""","updateRefused":{"reason":" Words in a card ","at":1764400000000}"""))
+        assertNull(mine(""))
     }
 }

@@ -241,6 +241,10 @@
     <string name="card_unnamed">Card</string>
     <string name="list_awaiting_approval">It will appear in the feed after a check. Anyone with the link can see it now.</string>
     <string name="board_updated_awaiting">Updated. It will appear in the feed after a check.</string>
+    <string name="board_updated_under_review">Updated. Others will see the changes after a check.</string>
+    <string name="list_update_under_review">Update under review. Until then others see the previous version.</string>
+    <string name="list_update_refused">Your last update was not approved. Others see the previous version.</string>
+    <string name="list_update_refused_because">Your last update was not approved: %1$s. Others see the previous version.</string>
     <string name="board_waiting_for_connection">Waiting for connection</string>
     <string name="board_still_updating">Still updating — you can keep going</string>
     <string name="board_could_not_update">Couldn’t update. Your changes are safe here.</string>

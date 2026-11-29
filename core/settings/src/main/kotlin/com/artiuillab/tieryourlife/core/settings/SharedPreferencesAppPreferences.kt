@@ -46,6 +46,8 @@ private const val KEY_SEND_USAGE = "sendUsage"
 private const val KEY_PUBLISHED_OWNERS = "published_owners"
 private const val KEY_LAST_PUBLISHING_ACCOUNT = "last_publishing_account"
 private const val KEY_AWAITING_APPROVAL = "awaiting_approval"
+private const val KEY_UPDATES_UNDER_REVIEW = "updates_under_review"
+private const val KEY_REFUSED_UPDATES = "refused_updates"
 private const val KEY_ACCOUNT_ERASED_NOTICE = "account_erased_where"
 private const val KEY_ERASED_ACCOUNT_TO_LEAVE = "erased_account_to_leave"
 
@@ -148,6 +150,19 @@ class SharedPreferencesAppPreferences @Inject constructor(
 
     override fun setAwaitingApproval(ids: Set<String>) {
         prefs.edit { if (ids.isEmpty()) remove(KEY_AWAITING_APPROVAL) else putStringSet(KEY_AWAITING_APPROVAL, ids.toSet()) }
+    }
+
+    override fun updatesUnderReview(): Set<String> = prefs.getStringSet(KEY_UPDATES_UNDER_REVIEW, null).orEmpty().toSet()
+
+    override fun setUpdatesUnderReview(ids: Set<String>) {
+        prefs.edit { if (ids.isEmpty()) remove(KEY_UPDATES_UNDER_REVIEW) else putStringSet(KEY_UPDATES_UNDER_REVIEW, ids.toSet()) }
+    }
+
+    override fun refusedUpdates(): Map<String, String> = entriesIn(KEY_REFUSED_UPDATES).associate { it.id to it.label }
+
+    override fun setRefusedUpdates(reasons: Map<String, String>) {
+        val records = reasons.entries.fold(emptySet<String>()) { records, (id, reason) -> HiddenRecords.with(records, id, reason) }
+        prefs.edit { if (records.isEmpty()) remove(KEY_REFUSED_UPDATES) else putStringSet(KEY_REFUSED_UPDATES, records) }
     }
 
     override fun lastPublishingAccount(): String? = prefs.getString(KEY_LAST_PUBLISHING_ACCOUNT, null)

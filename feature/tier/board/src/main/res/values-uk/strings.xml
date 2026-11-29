@@ -270,6 +270,10 @@
     <string name="card_unnamed">Картка</string>
     <string name="list_awaiting_approval">У стрічці з’явиться після перевірки, за посиланням доступно вже зараз.</string>
     <string name="board_updated_awaiting">Оновлено. У стрічці з’явиться після перевірки.</string>
+    <string name="board_updated_under_review">Оновлено. Інші побачать зміни після перевірки.</string>
+    <string name="list_update_under_review">Оновлення на перевірці. Поки інші бачать попередню версію.</string>
+    <string name="list_update_refused">Останнє оновлення не схвалено. Інші бачать попередню версію.</string>
+    <string name="list_update_refused_because">Останнє оновлення не схвалено: %1$s. Інші бачать попередню версію.</string>
     <string name="board_waiting_for_connection">Чекаємо на з’єднання</string>
     <string name="board_still_updating">Ще оновлюємо — можна продовжувати</string>
     <string name="board_could_not_update">Не вдалося оновити. Ваші зміни збережено тут.</string>

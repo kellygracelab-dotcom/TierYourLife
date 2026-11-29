@@ -24,6 +24,10 @@ data class PublishedListSummaryDto(
     val anonymous: Boolean = false,
     /** True while the list waits for approval before the feed: its link opens all the same. Absent otherwise. */
     val awaitingApproval: Boolean = false,
+    /** To its author alone: their last Update waits for staff, and this is that Update. */
+    val updateUnderReview: Boolean = false,
+    /** To its author alone, until they publish again: staff refused their last Update. */
+    val updateRefused: UpdateRefusedDto? = null,
     val topicId: String? = null,
     val topicName: String? = null,
     val rankingCount: Int = 0,
@@ -198,6 +202,14 @@ data class PublishedIdDto(
     val droppedPictures: Int = 0,
     /** True when a new list waits for approval before the feed; its link opens all the same. */
     val awaitingApproval: Boolean = false,
+    /** True when this Update waits for staff; everybody else sees the list as it was meanwhile. */
+    val updateUnderReview: Boolean = false,
+)
+
+@Serializable
+data class UpdateRefusedDto(
+    val reason: String = "",
+    val at: Long = 0,
 )
 
 @Serializable
