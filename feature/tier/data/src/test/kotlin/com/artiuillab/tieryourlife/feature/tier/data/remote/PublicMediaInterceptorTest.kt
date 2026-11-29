@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+private const val PICTURE_HOST = "tieryourlife-img.web.app"
 private const val STORAGE = "https://firebasestorage.googleapis.com/v0/b/tieryourlife.firebasestorage.app/o/"
 
 class PublicMediaInterceptorTest {
@@ -22,8 +23,41 @@ class PublicMediaInterceptorTest {
                 val url = "$STORAGE$kind${slash}item-1${slash}w-ab12_34?alt=media&token=old-download-token"
                 val sent = send(Request.Builder().url(url).build())
 
-                assertEquals("https://tieryourlife.com/img/original/$kind/item-1/w-ab12_34", sent.url.toString())
+                assertEquals("https://tieryourlife-img.web.app/img/original/$kind/item-1/w-ab12_34", sent.url.toString())
             }
+        }
+    }
+
+    @Test
+    fun theSitesPictures_comeFromItsPictureHost_underTheSameAddressForTheCache() {
+        for (address in listOf(
+            "https://tieryourlife.com/img/400/published/list-1/w-ab12",
+            "https://tieryourlife.com/img/original/avatars/user-1/face",
+            "https://tieryourlife.com/img/collage/list-1.webp?v=7&s=2",
+            "https://tieryourlife.web.app/img/480/sections/food/art?v=3",
+        )) {
+            val original = Request.Builder().url(address).header("Cookie", "private-cookie").build()
+
+            val sent = send(original)
+
+            assertEquals(address.replace("tieryourlife.com", PICTURE_HOST).replace("tieryourlife.web.app", PICTURE_HOST), sent.url.toString())
+            assertNull(sent.header("Cookie"))
+            assertEquals(address, original.url.toString())
+        }
+    }
+
+    @Test
+    fun theSitesOtherPages_andOtherHosts_goAsTheyWere() {
+        for (address in listOf(
+            "https://tieryourlife.com/",
+            "https://tieryourlife.com/l/list-1",
+            "https://tieryourlife.com/api/feed",
+            "http://tieryourlife.com/img/400/published/list-1/w-ab12",
+            "https://u:p@tieryourlife.com/img/400/published/list-1/w-ab12",
+            "https://tieryourlife.com.evil.example/img/400/published/list-1/w-ab12",
+            "https://images.igdb.com/img/cover.jpg",
+        )) {
+            assertEquals(address, send(Request.Builder().url(address).build()).url.toString())
         }
     }
 
@@ -32,7 +66,7 @@ class PublicMediaInterceptorTest {
         val url = "${STORAGE}published%2Fcatalogue%2Fw-0123456789abcdef0123456789abcdef?alt=media"
 
         assertEquals(
-            "https://tieryourlife.com/img/original/published/catalogue/w-0123456789abcdef0123456789abcdef",
+            "https://tieryourlife-img.web.app/img/original/published/catalogue/w-0123456789abcdef0123456789abcdef",
             send(Request.Builder().url(url).build()).url.toString(),
         )
     }
@@ -79,7 +113,7 @@ class PublicMediaInterceptorTest {
             "https://firebasestorage.googleapis.com:8443/v0/b/tieryourlife.firebasestorage.app/o/published%2Flist-1%2Fphoto?alt=media",
             "http://firebasestorage.googleapis.com/v0/b/tieryourlife.firebasestorage.app/o/published%2Flist-1%2Fphoto?alt=media",
             "https://images.igdb.com/igdb/image/upload/t_cover_big/coqa1.jpg",
-            "https://tieryourlife.com/img/original/published/list-1/photo",
+            "https://tieryourlife-img.web.app/img/original/published/list-1/photo",
         )
         for (url in unchanged) {
             val original = Request.Builder().url(url).header("Authorization", "unchanged").build()
@@ -95,7 +129,7 @@ class PublicMediaInterceptorTest {
         val url = "${STORAGE}published%2Flist-1%2Fphoto?alt=media"
         val head = send(Request.Builder().url(url).head().build())
         assertEquals("HEAD", head.method)
-        assertEquals("https://tieryourlife.com/img/original/published/list-1/photo", head.url.toString())
+        assertEquals("https://tieryourlife-img.web.app/img/original/published/list-1/photo", head.url.toString())
 
         val original = Request.Builder().url(url).post("test body".toRequestBody()).build()
         val post = send(original)
@@ -109,7 +143,7 @@ class PublicMediaInterceptorTest {
         val id = "a".repeat(128)
         val picture = "p".repeat(1024 - "published//$id".length)
         val atLimit = "${STORAGE}published%2F$id%2F$picture?alt=media"
-        assertEquals("https://tieryourlife.com/img/original/published/$id/$picture", send(Request.Builder().url(atLimit).build()).url.toString())
+        assertEquals("https://tieryourlife-img.web.app/img/original/published/$id/$picture", send(Request.Builder().url(atLimit).build()).url.toString())
 
         for (url in listOf(
             "${STORAGE}published%2F${id}a%2Fphoto?alt=media",
