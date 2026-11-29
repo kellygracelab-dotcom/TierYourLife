@@ -46,7 +46,8 @@ class SmallCardCopiesTest {
         assertEquals(400, copyWidthFor(Size(156, 228)))
         assertEquals(400, copyWidthFor(Size(400, 300)))
         assertEquals(800, copyWidthFor(Size(482, 678)))
-        assertNull(copyWidthFor(Size(900, 1200)))
+        assertEquals(1200, copyWidthFor(Size(900, 1200)))
+        assertNull(copyWidthFor(Size(1300, 1800)))
         assertNull(copyWidthFor(Size.ORIGINAL))
     }
 
@@ -59,8 +60,10 @@ class SmallCardCopiesTest {
         assertEquals(Cover.Copy(400), nextFor(200, 150, 200, tall, Scale.FILL))
         // A duel card on a small screen: 400 wide is 300 high, the 800 copy covers it.
         assertEquals(Cover.Copy(800), nextFor(400, 300, 400, Tile(252, 357), Scale.FILL))
-        // On an ordinary one 678 high needs 904 wide: no copy is, so the original.
-        assertEquals(Cover.Original, nextFor(800, 600, 800, Tile(482, 678), Scale.FILL))
+        // On an ordinary one 678 high needs 904 wide: the 1200 copy covers it.
+        assertEquals(Cover.Copy(1200), nextFor(800, 600, 800, Tile(482, 678), Scale.FILL))
+        // A panorama 2:1 would need 1356 wide: no copy is, so the original.
+        assertEquals(Cover.Original, nextFor(1200, 600, 1200, Tile(482, 678), Scale.FILL))
         // A copy narrower than asked is the whole picture already.
         assertEquals(Cover.Enough, nextFor(150, 100, 200, tall, Scale.FILL))
         // Fitted, one side reaching the tile is enough.
@@ -86,12 +89,37 @@ class SmallCardCopiesTest {
     }
 
     @Test
-    fun aWidePictureWiderThanEveryCopyNeeds_comesAsTheOriginal() = runBlocking {
+    fun aWideDuelPicture_comesAsThe1200Copy_notTheOriginal() = runBlocking {
         sizes["https://tieryourlife.com/img/800/published/list-1/w-ab12"] = 800 to 600
+        sizes["https://tieryourlife.com/img/1200/published/list-1/w-ab12"] = 1200 to 900
+
+        load(PUBLISHED, 482, 678)
+
+        assertEquals(
+            listOf<Any>(
+                "https://tieryourlife.com/img/800/published/list-1/w-ab12",
+                "https://tieryourlife.com/img/1200/published/list-1/w-ab12",
+            ),
+            asked,
+        )
+    }
+
+    @Test
+    fun aPanoramaWiderThanEveryCopyNeeds_comesAsTheOriginal() = runBlocking {
+        sizes["https://tieryourlife.com/img/800/published/list-1/w-ab12"] = 800 to 400
 
         load(PUBLISHED, 482, 678)
 
         assertEquals(listOf<Any>("https://tieryourlife.com/img/800/published/list-1/w-ab12", PUBLISHED), asked)
+    }
+
+    @Test
+    fun aBigDuelCard_takesThe1200Copy() = runBlocking {
+        sizes["https://tieryourlife.com/img/1200/published/list-1/w-ab12"] = 1200 to 1800
+
+        load(PUBLISHED, 720, 1080)
+
+        assertEquals(listOf<Any>("https://tieryourlife.com/img/1200/published/list-1/w-ab12"), asked)
     }
 
     @Test
@@ -151,7 +179,7 @@ class SmallCardCopiesTest {
             "file:///data/pictures/own.jpg",
         )
         for (url in unchanged) load(url, 137, 200)
-        load(PUBLISHED, 900, 1200)
+        load(PUBLISHED, 1300, 1800)
 
         assertEquals(unchanged + PUBLISHED, asked)
     }
