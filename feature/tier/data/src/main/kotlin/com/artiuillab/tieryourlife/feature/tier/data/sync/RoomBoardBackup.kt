@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
+import android.database.sqlite.SQLiteException
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
@@ -7,7 +8,9 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.image.TierImageStore
 import com.artiuillab.tieryourlife.feature.tier.data.remote.api.BoardRemoval
 import com.artiuillab.tieryourlife.feature.tier.data.remote.api.BoardsApi
+import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptBoardSummaryDto
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardBackup
 import retrofit2.HttpException
 import timber.log.Timber
@@ -60,41 +63,53 @@ class RoomBoardBackup @Inject constructor(
      * account's rows: the rest are other accounts' boards. Not while a run is
      * under way: it would send back up what was just deleted.
      */
-    override suspend fun stopAndDelete(): Boolean = lock.ahead {
-        val account = signedInAs() ?: return@ahead false
+    override suspend fun stopAndDelete(): BackupStop = lock.ahead {
+        val account = signedInAs() ?: return@ahead BackupStop.Failed
         try {
-            // The index too: a board another phone sent, not yet brought down
-            // here, is part of the copy that a new phone would start with.
+            // "Your lists stay here" holds only for what is here: a list another
+            // device sent, or a newer version of one, waits for the next run.
+            val live = liveInAccount()
+            if (!allHere(account, live)) return@ahead BackupStop.NotAllHere
             // Each record goes with its board, so one left halfway is sent
             // back up by the next run rather than read as a delete.
-            liveInAccount().forEach { uid ->
-                api.forget(uid, BoardRemoval.CLOUD)
-                dao.forget(account, uid)
+            live.forEach { board ->
+                api.forget(board.uid, BoardRemoval.CLOUD)
+                dao.forget(account, board.uid)
             }
             dao.syncRecordsOf(account).forEach { record -> dao.forget(account, record.listUid) }
             dao.forgetPicturesOf(account)
             preferences.setLastSyncedAtMs(null)
             preferences.setBoardRefusal(account, null)
             preferences.setBackUpBoards(account, false)
-            true
+            BackupStop.Stopped
         } catch (e: IOException) {
             Timber.w(e, "Could not delete every kept board; backup stays on")
-            false
+            BackupStop.Failed
         } catch (e: HttpException) {
             Timber.w(e, "The account would not delete every kept board; backup stays on")
-            false
+            BackupStop.Failed
+        } catch (e: SQLiteException) {
+            Timber.w(e, "This phone could not read or write its boards; backup stays on")
+            BackupStop.Failed
         }
     }
 
-    private suspend fun liveInAccount(): List<String> {
-        val live = mutableListOf<String>()
+    private suspend fun liveInAccount(): List<KeptBoardSummaryDto> {
+        val live = mutableListOf<KeptBoardSummaryDto>()
         var after: String? = null
         do {
             val page = api.index(after)
-            page.boards.filterNot { it.deleted }.mapTo(live) { it.uid }
+            page.boards.filterNot { it.deleted }.forEach { live += it }
             after = page.next
         } while (after != null)
         return live
+    }
+
+    /** Every live board is on this phone, at the revision the account holds or later. */
+    private suspend fun allHere(account: String, live: List<KeptBoardSummaryDto>): Boolean {
+        val here = dao.boardsOf(account).mapTo(mutableSetOf()) { it.uid }
+        val agreed = dao.syncRecordsOf(account).associate { it.listUid to it.revision }
+        return live.all { board -> board.uid in here && (agreed[board.uid] ?: -1) >= board.revision }
     }
 
     private fun signedInAs(): String? = (accounts.current() as? Account.SignedIn)?.recordKey
