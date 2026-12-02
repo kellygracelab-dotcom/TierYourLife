@@ -183,7 +183,7 @@ internal class PrivateRankingProgress(
      */
     suspend fun saveCopy(which: Showing, languageTag: String, value: RankingChoice? = choice): Long = writes.withLock {
         val account = owner
-        val current = state.value as CommunityListUiState.Success
+        val current = checkNotNull(state.value as? CommunityListUiState.Success) { "The list left the screen" }
         val original = requireNotNull(source)
         check(ready && isCurrentOwner && !current.arriving)
         val mine = if (which == Showing.Theirs) current.theirs else current.mine
@@ -194,7 +194,11 @@ internal class PrivateRankingProgress(
         }
         val id = if (known != null) {
             val now = tiers.getTierListById(known.id) ?: known
-            tiers.arrangeBoard(now.id, now.itemLayout(), now.layoutOf(original, mine))
+            // Changed since it was read (Codex A10): its own edits stand, and nothing says Saved.
+            if (!tiers.arrangeBoard(now.id, now.itemLayout(), now.layoutOf(original, mine))) {
+                savedCopy = null
+                error("The copy changed while it was being saved")
+            }
             known.id
         } else {
             tiers.createRankingCopy(keeping(mine, original, current, languageTag), listId, original.summary.updatedAtMillis, value)
@@ -203,7 +207,7 @@ internal class PrivateRankingProgress(
         if (value != null) tiers.setRankingChoice(id, value)
         savedCopy = tiers.getTierListById(id)
         choice = value
-        state.value = (state.value as CommunityListUiState.Success).copy(mine = mine, showing = Showing.Mine, arranged = true)
+        state.update { if (it is CommunityListUiState.Success) it.copy(mine = mine, showing = Showing.Mine, arranged = true) else it }
         drafts.keep(listId, draftOf(original, mine).copy(choice = choice, savedBoardUid = savedCopy?.uid, title = original.summary.title, section = original.summary.category), account)
         id
     }
