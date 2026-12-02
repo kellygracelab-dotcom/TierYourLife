@@ -15,12 +15,12 @@ class TooLargePictureSyncTest : SyncEngineBench() {
     private class Recording : Pictures {
         val sent = mutableListOf<String>()
 
-        override suspend fun put(pictureId: String, bytes: ByteArray): Boolean {
+        override suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean {
             sent += pictureId
             return true
         }
 
-        override suspend fun get(pictureId: String): ByteArray? = null
+        override suspend fun get(owner: String, pictureId: String): ByteArray? = null
     }
 
     private suspend fun coverOf(uid: String, cover: String) {
