@@ -39,6 +39,8 @@
     </plurals>
     <string name="community_not_saved_yet">Deine Version ist noch nicht gespeichert.</string>
     <string name="community_open_failed">Diese Liste ließ sich nicht öffnen</string>
+    <string name="community_list_gone">Diese Liste ist nicht mehr verfügbar</string>
+    <string name="community_list_gone_back">Zurück</string>
     <string name="community_rank_it_your_way">Ordne sie frei.</string>
     <string name="community_save_authors_list">Liste des Autors speichern</string>
     <string name="community_save_my_list">Meine Liste speichern</string>

@@ -39,6 +39,8 @@
     </plurals>
     <string name="community_not_saved_yet">Sürümünüz henüz kaydedilmedi.</string>
     <string name="community_open_failed">Bu liste açılamadı</string>
+    <string name="community_list_gone">Bu liste artık mevcut değil</string>
+    <string name="community_list_gone_back">Geri dön</string>
     <string name="community_rank_it_your_way">Nasıl isterseniz öyle sıralayın.</string>
     <string name="community_save_authors_list">Yazarın listesini kaydet</string>
     <string name="community_save_my_list">Listemi kaydet</string>

@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowA
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.CommunityRoute
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -230,10 +231,31 @@ class ListFirstFrameTest {
         val opened = FakeOpenedLists(theList)
         val viewModel = viewModel(community = Answering(failure = ListGone()), kept = opened)
 
-        viewModel.state.firstWithin { it == CommunityListUiState.Error }
+        viewModel.state.firstWithin { it == CommunityListUiState.Gone }
 
         assertEquals(listOf("abc"), opened.forgotten)
         assertNull(opened.kept["abc"])
+    }
+
+    // Codex A05: Save on the kept copy, the list gone while it saved; the save's end crashed the page.
+    @Test
+    fun cachedSaveSurvivesGoneDuringRefresh() = runBlocking {
+        val server = CompletableDeferred<Unit>()
+        val community = Answering(gate = server, failure = ListGone())
+        val tiers = SlowSave()
+        val viewModel = viewModel(community = community, tiers = tiers, kept = FakeOpenedLists(theList))
+        viewModel.state.firstWithin { (it as? CommunityListUiState.Success)?.arriving == false }
+
+        withContext(Dispatchers.Main) { viewModel.saveToMyLists() }
+        tiers.saving.await()
+        server.complete(Unit)
+        viewModel.state.firstWithin { it == CommunityListUiState.Gone }
+        tiers.release.complete(Unit)
+
+        // The save ran to its end, and the page still says the list is gone.
+        assertEquals("abc", community.taken.await())
+        withContext(Dispatchers.Main) {}
+        assertEquals(CommunityListUiState.Gone, viewModel.state.value)
     }
 
     @Test
@@ -329,5 +351,24 @@ private class Answering(
     override suspend fun followState(authorUid: String): Result<FollowState> {
         followStateAsked++
         return Result.success(FollowState(following = false))
+    }
+
+    val taken = CompletableDeferred<String>()
+
+    override suspend fun noteTaken(publishedId: String): Result<Unit> {
+        taken.complete(publishedId)
+        return Result.success(Unit)
+    }
+}
+
+/** A save that waits to be let through. */
+private class SlowSave : TierRepository by RecordingTierRepository() {
+    val saving = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+
+    override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
+        saving.complete(Unit)
+        release.await()
+        return 7
     }
 }

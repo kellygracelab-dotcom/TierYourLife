@@ -41,6 +41,8 @@
     </plurals>
     <string name="community_not_saved_yet">Ваша версія ще не збережена.</string>
     <string name="community_open_failed">Не вдалося відкрити цей список</string>
+    <string name="community_list_gone">Цей список більше недоступний</string>
+    <string name="community_list_gone_back">Назад</string>
     <string name="community_rank_it_your_way">Розкладіть його як забажаєте.</string>
     <string name="community_save_authors_list">Зберегти список автора</string>
     <string name="community_save_my_list">Зберегти мій список</string>
