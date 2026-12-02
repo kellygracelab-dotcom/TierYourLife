@@ -158,8 +158,7 @@ class RoomTierRepository internal constructor(
     }
 
     private fun isBehind(board: TierList): Boolean =
-        board.publishedFingerprint != null &&
-            PublishFingerprint.of(board, imageStore::pictureIdOf) != board.publishedFingerprint
+        board.publishedFingerprint?.let { !PublishFingerprint.holds(it, board, imageStore::pictureIdOf) } ?: false
 
     override suspend fun isKnownBehind(board: TierList): Boolean =
         board.publishedId != null && withContext(Dispatchers.Default) { isBehind(board) }
