@@ -38,6 +38,8 @@
     </plurals>
     <string name="community_not_saved_yet">自分のバージョンはまだ保存されていません。</string>
     <string name="community_open_failed">このリストを開けませんでした</string>
+    <string name="community_list_gone">このリストはもう表示できません</string>
+    <string name="community_list_gone_back">戻る</string>
     <string name="community_rank_it_your_way">好きなように並べてください。</string>
     <string name="community_save_authors_list">作者のリストを保存</string>
     <string name="community_save_my_list">自分のリストを保存</string>

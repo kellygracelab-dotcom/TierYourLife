@@ -43,6 +43,8 @@
     </plurals>
     <string name="community_not_saved_yet">نسختك لم تُحفظ بعد.</string>
     <string name="community_open_failed">تعذّر فتح هذه القائمة</string>
+    <string name="community_list_gone">لم تعد هذه القائمة متاحة</string>
+    <string name="community_list_gone_back">رجوع</string>
     <string name="community_rank_it_your_way">رتّبها كما يحلو لك.</string>
     <string name="community_save_authors_list">حفظ قائمة المؤلف</string>
     <string name="community_save_my_list">حفظ قائمتي</string>

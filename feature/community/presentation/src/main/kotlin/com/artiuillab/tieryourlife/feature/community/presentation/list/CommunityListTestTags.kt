@@ -5,6 +5,8 @@ internal object CommunityListTestTags {
     const val THEIRS_RANKING = "community_list_theirs_ranking"
     const val BACK_TO_YOURS = "community_list_back_to_yours"
     const val SCREEN = "community_list_screen"
+    const val GONE = "community_list_gone"
+    const val GONE_BACK = "community_list_gone_back"
     const val SKELETON = "community_list_skeleton"
     const val FOLLOW = "community_list_follow"
     const val SAVE = "community_list_save"
