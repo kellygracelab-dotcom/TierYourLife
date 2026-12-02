@@ -40,6 +40,8 @@
     </plurals>
     <string name="community_not_saved_yet">Tu versión todavía no está guardada.</string>
     <string name="community_open_failed">No se pudo abrir esta lista</string>
+    <string name="community_list_gone">Esta lista ya no está disponible</string>
+    <string name="community_list_gone_back">Volver</string>
     <string name="community_rank_it_your_way">Ordénala como quieras.</string>
     <string name="community_save_authors_list">Guardar la lista del autor</string>
     <string name="community_save_my_list">Guardar mi lista</string>

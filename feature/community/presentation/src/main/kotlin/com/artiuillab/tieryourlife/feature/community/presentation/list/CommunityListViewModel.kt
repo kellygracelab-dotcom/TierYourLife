@@ -244,7 +244,10 @@ class CommunityListViewModel @Inject constructor(
             onFailure = { error ->
                 if (error is ListGone) openedLists.forget(publishedId)
                 val onScreen = _state.value as? CommunityListUiState.Success
-                if (error is ListGone || onScreen == null || onScreen.arriving) _state.value = CommunityListUiState.Error
+                when {
+                    error is ListGone -> _state.value = CommunityListUiState.Gone
+                    onScreen == null || onScreen.arriving -> _state.value = CommunityListUiState.Error
+                }
             },
         )
     }
@@ -378,16 +381,16 @@ class CommunityListViewModel @Inject constructor(
         if (current.own || current.arriving) return
         if (current.saving || current.savedId != null) return
         val which = if (current.twoHalves && !current.arranged) current.showing else Showing.Mine
-        _state.update { (it as CommunityListUiState.Success).copy(saving = true) }
+        _state.value = current.copy(saving = true)
 
         viewModelScope.launch {
             var newId: Long? = null
             val saved = messages.guard("Saving a community list") {
                 newId = progress.saveCopy(which, languageTag)
             }
-            _state.update { current ->
-                current as CommunityListUiState.Success
-                current.copy(saving = false, savedId = newId.takeIf { saved })
+            // The list may have gone from the screen meanwhile (Codex A05).
+            _state.update { now ->
+                if (now is CommunityListUiState.Success) now.copy(saving = false, savedId = newId.takeIf { saved }) else now
             }
             if (saved) {
                 usage.boardMade(ranked = current.mine.displayMode == TierListDisplayMode.FLAT_RANKED)

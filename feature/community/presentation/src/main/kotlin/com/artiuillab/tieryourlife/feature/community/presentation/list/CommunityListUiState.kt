@@ -146,7 +146,11 @@ sealed interface CommunityListUiState {
             get() = !own && savedId == null && !savesTheAuthors && !minePlaced
     }
 
+    /** A failure that may pass: trying again can work. */
     data object Error : CommunityListUiState
+
+    /** The list is no longer there: trying again leads to the same place, so the way out is back. */
+    data object Gone : CommunityListUiState
 }
 
 data class CoverCredit(val imageUrl: String, val attribution: PictureAttribution)
