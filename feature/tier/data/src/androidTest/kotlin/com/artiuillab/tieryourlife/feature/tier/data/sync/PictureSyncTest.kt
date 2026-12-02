@@ -82,6 +82,29 @@ class PictureSyncTest {
         assertEquals(setOf("pic-1", "pic-2"), vault.written.toSet())
     }
 
+    // Codex A01: somebody else signed in while the upload waited, and the picture went to their folder.
+    @Test
+    fun pictureUploadKeepsOriginalOwner() = runBlocking {
+        val vault = FakePictures()
+        var switched = false
+        val sync = PictureSync(dao, images, vault, OnWifiAlways, OnWifiAlways) {
+            if (!switched) vault.signedIn = BEN
+            switched = true
+            UploadRoom.Left(5, 0)
+        }
+        givenCard(pictureId = "pic-1", bytes = byteArrayOf(1))
+
+        assertEquals(emptySet<String>(), sync.sendNow(ANN, listOf("pic-1")))
+        sync.push(ANN)
+
+        assertTrue(vault.folders.isEmpty())
+        assertTrue(dao.sentPictureIds(ANN).isEmpty())
+
+        vault.signedIn = ANN
+        sync.push(ANN)
+        assertEquals(mapOf(ANN to setOf("pic-1")), vault.folders)
+    }
+
     // Recording it anyway would lose it quietly, which is the one outcome the
     // whole of this exists to prevent.
     @Test
@@ -256,6 +279,7 @@ class PictureSyncTest {
 }
 
 private const val ANN = "uid-ann"
+private const val BEN = "uid-ben"
 private const val BOB = "uid-bob"
 
 /** Wi-Fi always: these cases are about what moves, not when it is allowed to. */
@@ -327,6 +351,7 @@ private object OnWifiAlways : AppPreferences, Connection {
     override fun markConflictSeen(listUid: String) = Unit
 }
 
+/** One folder per owner, as the store keeps them; [signedIn] null stands for whoever the work began with. */
 private class FakePictures(
     val held: MutableMap<String, ByteArray> = mutableMapOf(),
     private val refuse: Boolean = false,
@@ -334,16 +359,20 @@ private class FakePictures(
 
     val written = mutableListOf<String>()
     val read = mutableListOf<String>()
+    var signedIn: String? = null
+    val folders = mutableMapOf<String, MutableSet<String>>()
 
-    override suspend fun put(pictureId: String, bytes: ByteArray): Boolean {
+    override suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean {
         written += pictureId
-        if (refuse) return false
+        if (refuse || signedIn?.let { it != owner } == true) return false
         held[pictureId] = bytes
+        folders.getOrPut(owner) { mutableSetOf() } += pictureId
         return true
     }
 
-    override suspend fun get(pictureId: String): ByteArray? {
+    override suspend fun get(owner: String, pictureId: String): ByteArray? {
         read += pictureId
+        if (signedIn?.let { it != owner } == true) return null
         return held[pictureId]
     }
 }
