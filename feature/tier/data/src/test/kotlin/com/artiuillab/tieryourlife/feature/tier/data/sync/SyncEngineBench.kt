@@ -236,15 +236,15 @@ abstract class SyncEngineBench {
     }
 
     protected object NoPictures : Pictures {
-        override suspend fun put(pictureId: String, bytes: ByteArray) = true
+        override suspend fun put(owner: String, pictureId: String, bytes: ByteArray) = true
 
-        override suspend fun get(pictureId: String): ByteArray? = null
+        override suspend fun get(owner: String, pictureId: String): ByteArray? = null
     }
 
     protected class Holding(private val pictureId: String) : Pictures {
-        override suspend fun put(pictureId: String, bytes: ByteArray) = true
+        override suspend fun put(owner: String, pictureId: String, bytes: ByteArray) = true
 
-        override suspend fun get(pictureId: String): ByteArray? = byteArrayOf(1, 2, 3).takeIf { pictureId == this.pictureId }
+        override suspend fun get(owner: String, pictureId: String): ByteArray? = byteArrayOf(1, 2, 3).takeIf { pictureId == this.pictureId }
     }
 
     /** Pictures wait for Wi-Fi, which keeps them out of a test about boards. */

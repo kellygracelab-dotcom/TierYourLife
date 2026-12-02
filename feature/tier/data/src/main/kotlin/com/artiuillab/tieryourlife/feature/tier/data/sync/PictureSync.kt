@@ -57,7 +57,7 @@ class PictureSync @Inject constructor(
         for (pictureId in withinToday(waiting)) {
             if (stopped()) return
             val bytes = images.read(pictureId) ?: continue
-            if (vault.put(pictureId, bytes)) {
+            if (vault.put(account, pictureId, bytes)) {
                 dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
             } else {
                 Timber.d("Picture %s did not go up; it will be tried again", pictureId)
@@ -94,7 +94,7 @@ class PictureSync @Inject constructor(
 
         withinToday(pictureIds.filterNot { it in sent }).forEach { pictureId ->
             val bytes = images.read(pictureId) ?: return@forEach
-            if (vault.put(pictureId, bytes)) {
+            if (vault.put(account, pictureId, bytes)) {
                 dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
                 sent += pictureId
             } else {
@@ -107,7 +107,7 @@ class PictureSync @Inject constructor(
     /** A picture the server put in the account's folder, onto this phone; already up there, so never sent back. */
     suspend fun bringHome(account: String, pictureId: String): String? {
         if (images.holds(pictureId)) return images.pathFor(pictureId)
-        val bytes = vault.get(pictureId) ?: return null
+        val bytes = vault.get(account, pictureId) ?: return null
         val path = images.write(pictureId, bytes)
         dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
         return path
@@ -141,7 +141,7 @@ class PictureSync @Inject constructor(
         try {
             for ((itemUid, pictureId) in missing) {
                 if (stopped()) break
-                val bytes = vault.get(pictureId)
+                val bytes = vault.get(account, pictureId)
                 if (bytes != null) {
                     dao.setItemImage(itemUid, images.write(pictureId, bytes))
                     // Already up there, so it never needs sending back.
@@ -152,7 +152,7 @@ class PictureSync @Inject constructor(
             }
             for (pictureId in missingCovers) {
                 if (stopped()) break
-                val bytes = vault.get(pictureId)
+                val bytes = vault.get(account, pictureId)
                 if (bytes != null) {
                     dao.coverArrived(images.write(pictureId, bytes))
                     dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
