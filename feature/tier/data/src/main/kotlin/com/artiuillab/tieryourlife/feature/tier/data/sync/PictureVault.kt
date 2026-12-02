@@ -18,9 +18,11 @@ import javax.inject.Singleton
  */
 interface Pictures {
 
-    suspend fun put(pictureId: String, bytes: ByteArray): Boolean
+    /** Into [owner]'s folder only, and only while [owner] is the one signed in; false otherwise. */
+    suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean
 
-    suspend fun get(pictureId: String): ByteArray?
+    /** From [owner]'s folder only, and only while [owner] is the one signed in; null otherwise. */
+    suspend fun get(owner: String, pictureId: String): ByteArray?
 }
 
 @Singleton
@@ -29,15 +31,15 @@ class PictureVault @Inject constructor(
     private val auth: FirebaseAuth,
 ) : Pictures {
 
-    override suspend fun put(pictureId: String, bytes: ByteArray): Boolean {
-        val reference = referenceTo(pictureId) ?: return false
+    override suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean {
+        val reference = referenceTo(owner, pictureId) ?: return false
         return runSuspendCatching { reference.putBytes(bytes, pictureMetadata()).await() }
             .onFailure { Timber.w(it, "Uploading a picture failed") }
             .isSuccess
     }
 
-    override suspend fun get(pictureId: String): ByteArray? {
-        val reference = referenceTo(pictureId) ?: return null
+    override suspend fun get(owner: String, pictureId: String): ByteArray? {
+        val reference = referenceTo(owner, pictureId) ?: return null
         return runSuspendCatching { reference.getBytes(MAX_PICTURE_BYTES).await() }
             .onFailure { error ->
                 val failure = downloadFailureOf(error)
@@ -46,10 +48,13 @@ class PictureVault @Inject constructor(
             .getOrNull()
     }
 
-    /** Null for a guest: boards are only kept for somebody signed in, and asking is not an error. */
-    private fun referenceTo(pictureId: String) = auth.currentUser
-        ?.takeIf { !it.isAnonymous }
-        ?.let { user -> storage.reference.child("users/${user.uid}/pictures/$pictureId") }
+    /**
+     * Null for a guest, and for anyone but [owner]: whoever signed in since the
+     * work began must neither receive the owner's bytes nor hand theirs back.
+     */
+    private fun referenceTo(owner: String, pictureId: String) = auth.currentUser
+        ?.takeIf { !it.isAnonymous && it.uid == owner }
+        ?.let { storage.reference.child("users/$owner/pictures/$pictureId") }
 
     private companion object {
         /** The same ceiling the rules enforce on the way in. */
