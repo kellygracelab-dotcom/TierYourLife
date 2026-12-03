@@ -42,6 +42,7 @@ class AccountBoardBehindTest : SyncEngineBench() {
         private val cards: List<Pair<String, String?>> = listOf("Hades" to null, "Celeste" to null, "Inside" to null),
         private val arrangement: List<Int?> = listOf(0, 0, null),
         private val shown: Boolean = true,
+        private val tier: Tier = plainTier,
     ) : FakeCommunityRepository() {
         var opened = 0
 
@@ -64,7 +65,7 @@ class AccountBoardBehindTest : SyncEngineBench() {
             return Result.success(
                 PublishedList(
                     summary = summary,
-                    tiers = listOf(Tier(id = 0, label = "S", colorLight = "#111111", colorDark = "#EEEEEE", items = emptyList())),
+                    tiers = listOf(tier),
                     items = cards.mapIndexed { index, (title, picture) -> TierItem(id = index.toLong(), title = title, imageUrl = picture) },
                     arrangement = arrangement,
                 ),
@@ -169,6 +170,66 @@ class AccountBoardBehindTest : SyncEngineBench() {
         assertEquals(PublishFingerprint.UNKNOWN, here.publishedFingerprint)
     }
 
+    // Codex A09: only a caption edited, not yet sent; the board must still offer Update, and keep its caption.
+    @Test
+    fun restoredMetadataOnlyEditRemainsBehind() = runBlocking {
+        val here = syncAgainst(Published(tier = plainTier.copy(caption = "Played twice")))
+
+        assertEquals(PublishFingerprint.UNKNOWN, here.publishedFingerprint)
+        assertTrue(behind(here))
+        assertNull(dao.tiersOf(here.id).first { !it.isPool }.caption)
+    }
+
+    @Test
+    fun restoredColourOnlyEditRemainsBehind() = runBlocking {
+        val here = syncAgainst(Published(tier = plainTier.copy(colorDark = "#000000")))
+
+        assertEquals(PublishFingerprint.UNKNOWN, here.publishedFingerprint)
+        assertEquals("#EEEEEE", dao.tiersOf(here.id).first { !it.isPool }.colorDark)
+    }
+
+    // The server keeps a caption's spaces collapsed and colours as sent; neither is an edit.
+    @Test
+    fun theListsOwnSpellingOfTheSameTier_isNotBehind() = runBlocking {
+        val here = syncAgainst(Published(tier = plainTier.copy(caption = "Played twice", colorDark = "#eeeeee"))) { board ->
+            val s = dao.tiersOf(board.id).first { !it.isPool }
+            dao.updateTier(s.copy(caption = " Played  twice "))
+        }
+
+        assertFalse(behind(here))
+    }
+
+    // A fingerprint kept from before rows counted cannot tell which tier a card is in; the list is
+    // asked once. Here two cards traded tiers: same counts, same cards, and behind.
+    @Test
+    fun aFingerprintFromBeforeRowsCounted_isComparedWithItsList() = runBlocking {
+        val swapped = Published(cards = listOf("Hades" to null, "Inside" to null, "Celeste" to null))
+        val here = syncAgainst(swapped) { board -> keepLegacyFingerprint(board) }
+
+        assertEquals(PublishFingerprint.UNKNOWN, here.publishedFingerprint)
+        assertTrue(behind(here))
+        assertEquals(1, swapped.opened)
+    }
+
+    // The same list: the fingerprint is made anew, rows and all, and Update stays quiet.
+    @Test
+    fun aFingerprintFromBeforeRowsCounted_matchingItsList_isMadeAnew() = runBlocking {
+        val same = Published()
+        val here = syncAgainst(same) { board -> keepLegacyFingerprint(board) }
+
+        assertFalse(PublishFingerprint.isLegacy(here.publishedFingerprint!!))
+        assertFalse(behind(here))
+        assertEquals(1, same.opened)
+    }
+
+    /** As a publish before rows counted recorded it. */
+    private suspend fun keepLegacyFingerprint(board: TierListEntity) {
+        val accounts = FakeAccountRepository(initial = FakeAccountRepository.signedIn)
+        val ownership = BoardOwnership(accounts, database.ownerDao(), database.guestBoardsDao(), FakeAppPreferences())
+        val domain = RoomTierRepository(database.tierDao(), images, ownership).getTierListById(board.id)!!
+        dao.settlePublishedFingerprint(someone, board.uid, "pub-1", null, PublishFingerprint.legacyOf(domain, images::pictureIdOf))
+    }
+
     @Test
     fun aListThatWouldNotOpen_isTriedAgainNextRun() = runBlocking {
         val community = Published(shown = false)
@@ -193,3 +254,6 @@ class AccountBoardBehindTest : SyncEngineBench() {
         assertFalse(cardsDifferFromPublished(listOf(2, 1), emptyList(), publishedTotal = 3))
     }
 }
+
+/** The list's one ranked tier, as the board holds it. */
+private val plainTier = Tier(id = 0, label = "S", colorLight = "#111111", colorDark = "#EEEEEE", items = emptyList())

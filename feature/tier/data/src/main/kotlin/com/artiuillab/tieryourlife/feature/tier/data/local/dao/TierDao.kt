@@ -153,8 +153,15 @@ interface TierDao {
 
     // Both together, always: an id without the fingerprint that goes with it
     // would claim the published copy is behind the moment anybody looked.
-    @Query("UPDATE tier_lists SET publishedId = :publishedId, publishedFingerprint = :fingerprint WHERE id = :id")
+    // The revision is the list's: another id, or none, and it no longer says anything.
+    @Query(
+        "UPDATE tier_lists SET publishedId = :publishedId, publishedFingerprint = :fingerprint, " +
+            "publishedRevision = CASE WHEN publishedId IS :publishedId THEN publishedRevision ELSE NULL END WHERE id = :id",
+    )
     suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?)
+
+    @Query("UPDATE tier_lists SET publishedRevision = :revision WHERE id = :id AND publishedId IS NOT NULL")
+    suspend fun setPublishedRevision(id: Long, revision: Long?)
 
     @Query("UPDATE tier_lists SET rankingOf = :listId WHERE id = :id")
     suspend fun setRankingOf(id: Long, listId: String?)

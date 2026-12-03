@@ -45,16 +45,35 @@ internal fun cardsDifferFromPublished(
 /** A card as its published list holds it: its tier among the ranked ones, null in the pool; its name; its picture. */
 internal data class ListedCard(val tier: Int?, val title: String, val picture: String?)
 
+/** A ranked tier as publishing sends it. */
+internal data class ListedTier(val label: String, val caption: String?, val colorLight: String, val colorDark: String) {
+
+    /** As the server keeps it: the caption's spaces collapsed, none when empty; colours in either case. */
+    fun sameAs(there: ListedTier): Boolean =
+        label == there.label &&
+            caption.kept() == there.caption.kept() &&
+            colorLight.equals(there.colorLight, ignoreCase = true) &&
+            colorDark.equals(there.colorDark, ignoreCase = true)
+
+    private fun String?.kept(): String? = this?.replace(SPACES, " ")?.trim()?.take(MAX_CAPTION)?.ifEmpty { null }
+
+    private companion object {
+        val SPACES = Regex("\\s+")
+        const val MAX_CAPTION = 60
+    }
+}
+
 /**
- * Whether the published list still shows the board: the title, the tiers, and
- * every card in its place with its name and picture. What cannot be told for
- * sure, a list from before cards' places were kept, says no.
+ * Whether the published list still shows the board: the title, the tiers with
+ * their captions and colours (Codex A09), and every card in its place with its
+ * name and picture. What cannot be told for sure, a list from before cards'
+ * places were kept, says no.
  */
-internal fun sameAsPublished(title: String, tiers: List<String>, cards: List<ListedCard>, list: PublishedList): Boolean {
-    if (list.arrangement.size != list.items.size || cards.size != list.items.size) return false
+internal fun sameAsPublished(title: String, tiers: List<ListedTier>, cards: List<ListedCard>, list: PublishedList): Boolean {
+    if (list.arrangement.size != list.items.size || cards.size != list.items.size || tiers.size != list.tiers.size) return false
     val listed = list.items.mapIndexed { index, item -> ListedCard(list.arrangement[index], item.title, item.imageUrl) }
     return title == list.summary.title &&
-        tiers == list.tiers.map { it.label } &&
+        tiers.zip(list.tiers).all { (here, there) -> here.sameAs(ListedTier(there.label, there.caption, there.colorLight, there.colorDark)) } &&
         cards.zip(listed).all { (here, there) -> here.tier == there.tier && here.title == there.title && samePicture(here.picture, there.picture) }
 }
 

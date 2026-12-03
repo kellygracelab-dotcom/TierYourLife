@@ -72,6 +72,9 @@ interface TierRepository {
 
     suspend fun setRankingChoice(id: Long, choice: RankingChoice) = Unit
 
+    /** The published list's revision, kept for its next Update; only on a board that is out as a list. */
+    suspend fun setPublishedRevision(id: Long, revision: Long?) = Unit
+
     suspend fun setRankingOrigin(id: Long, sourceVersion: Long) = Unit
 
     suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?)

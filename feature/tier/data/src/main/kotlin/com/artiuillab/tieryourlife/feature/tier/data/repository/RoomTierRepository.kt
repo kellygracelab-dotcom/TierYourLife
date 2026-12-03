@@ -141,6 +141,10 @@ class RoomTierRepository internal constructor(
         dao.setPublished(id, publishedId, fingerprint)
     }
 
+    override suspend fun setPublishedRevision(id: Long, revision: Long?) {
+        dao.setPublishedRevision(id, revision)
+    }
+
     override suspend fun setRankingOf(id: Long, listId: String?) {
         dao.setRankingOf(id, listId)
     }
@@ -158,8 +162,7 @@ class RoomTierRepository internal constructor(
     }
 
     private fun isBehind(board: TierList): Boolean =
-        board.publishedFingerprint != null &&
-            PublishFingerprint.of(board, imageStore::pictureIdOf) != board.publishedFingerprint
+        board.publishedFingerprint?.let { !PublishFingerprint.holds(it, board, imageStore::pictureIdOf) } ?: false
 
     override suspend fun isKnownBehind(board: TierList): Boolean =
         board.publishedId != null && withContext(Dispatchers.Default) { isBehind(board) }

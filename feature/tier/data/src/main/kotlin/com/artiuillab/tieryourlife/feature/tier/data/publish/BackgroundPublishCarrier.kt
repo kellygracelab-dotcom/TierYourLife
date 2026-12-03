@@ -122,7 +122,7 @@ class BackgroundPublishCarrier internal constructor(
             return
         }
         val board = boards.getTierListById(note.boardId)
-        if (board == null || fingerprintOf(board) != note.fingerprint || !signedInAs(note.owner)) {
+        if (board == null || !PublishFingerprint.holds(note.fingerprint, board, pictures::pictureIdOf) || !signedInAs(note.owner)) {
             Timber.i("Not resuming the publish of board %d: changed or gone since", note.boardId)
             backup.drop(note.boardId)
             return
@@ -174,6 +174,8 @@ class BackgroundPublishCarrier internal constructor(
                 .onFailure { Timber.w(it, "Recording a carried publish failed") }
             return Carried.Out(id, request.sending, published)
         }
+        runSuspendCatching { record.refused(request.sending, answer.exceptionOrNull()) }
+            .onFailure { Timber.w(it, "Recording a refused publish failed") }
         val reason = (answer.exceptionOrNull() as? PublishRefused)?.error ?: PublishError.Unknown
         return if (reason == PublishError.Offline) null else Carried.Refused(id, request.board.publishedId != null, reason)
     }

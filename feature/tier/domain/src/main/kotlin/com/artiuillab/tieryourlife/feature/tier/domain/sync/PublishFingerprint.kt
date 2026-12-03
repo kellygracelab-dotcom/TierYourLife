@@ -15,7 +15,23 @@ object PublishFingerprint {
     /** Of a list whose content this phone never saw sent; no digest is ever this, so the board reads as behind. */
     const val UNKNOWN = "unknown"
 
-    fun of(list: TierList, pictureIdOf: (String?) -> String?): String {
+    /**
+     * Since Codex A06 the rows count too: S=[a, b], A=[c] and S=[a], A=[b, c]
+     * send the same cards in the same order, only in other tiers.
+     */
+    fun of(list: TierList, pictureIdOf: (String?) -> String?): String = VERSION + digest(list, pictureIdOf, rows = true)
+
+    /** Whether [stored] is still what [list] would send; one kept from before rows counted is read as it was made. */
+    fun holds(stored: String, list: TierList, pictureIdOf: (String?) -> String?): Boolean =
+        stored == if (isLegacy(stored)) legacyOf(list, pictureIdOf) else of(list, pictureIdOf)
+
+    /** As fingerprints were made before rows counted, to read one kept from then. */
+    fun legacyOf(list: TierList, pictureIdOf: (String?) -> String?): String = digest(list, pictureIdOf, rows = false)
+
+    /** Made before rows counted: it cannot tell a card moved across a tier boundary, so the list is asked once. */
+    fun isLegacy(stored: String): Boolean = stored != UNKNOWN && !stored.startsWith(VERSION)
+
+    private fun digest(list: TierList, pictureIdOf: (String?) -> String?, rows: Boolean): String {
         val digest = MessageDigest.getInstance("SHA-256")
         fun eat(value: String?) {
             // Length-prefixed, so "ab" + "c" is not "a" + "bc".
@@ -35,14 +51,17 @@ object PublishFingerprint {
             eat(tier.colorLight)
             eat(tier.colorDark)
         }
-        // Every card, in the order publishing sends them.
-        list.tiers.flatMap { it.items }.forEach { item ->
-            eat(item.title)
-            eat(picture(item.imageUrl, pictureIdOf))
-            // A mark no eaten value starts with, and only when there is one: older copies keep their fingerprint.
-            item.credit?.let { credit ->
-                digest.update(CREDIT.toByteArray())
-                eat(credit)
+        // Every card, in the order publishing sends them, each row opened by a mark.
+        list.tiers.forEach { tier ->
+            if (rows) digest.update(ROW.toByteArray())
+            tier.items.forEach { item ->
+                eat(item.title)
+                eat(picture(item.imageUrl, pictureIdOf))
+                // A mark no eaten value starts with, and only when there is one: older copies keep their fingerprint.
+                item.credit?.let { credit ->
+                    digest.update(CREDIT.toByteArray())
+                    eat(credit)
+                }
             }
         }
         // Only when true, last: every copy published before this keeps its fingerprint, and is not suddenly behind.
@@ -67,4 +86,7 @@ object PublishFingerprint {
     // Neither a digit nor "~": nothing [eat] writes begins like these.
     private const val CREDIT = "&"
     private const val TOPIC = "#"
+    private const val ROW = "/"
+
+    private const val VERSION = "v2:"
 }

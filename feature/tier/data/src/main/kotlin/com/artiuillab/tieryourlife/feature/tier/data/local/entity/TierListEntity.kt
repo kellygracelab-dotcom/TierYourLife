@@ -25,6 +25,12 @@ data class TierListEntity(
      * display-mode change does not claim the copy is stale.
      */
     val publishedFingerprint: String? = null,
+    /**
+     * The list's revision this board's last Update or publish was answered
+     * with: sent back as baseRevision, so a newer Update from elsewhere is
+     * not written over unseen. Null when not known, and nothing is checked.
+     */
+    val publishedRevision: Long? = null,
     /** Set on a copy taken from someone else's published list. */
     val authorName: String? = null,
     val category: String? = null,

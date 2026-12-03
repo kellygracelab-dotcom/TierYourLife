@@ -105,7 +105,7 @@ interface BoardSyncDao {
     suspend fun boardsOf(owner: String): List<TierListEntity>
 
     /** Not touching editedAt: nothing about the board changed, and stamping it would make every phone re-send an identical board. */
-    @Query("UPDATE tier_lists SET publishedId = NULL WHERE publishedId IN (:goneIds) AND ownerUid = :owner")
+    @Query("UPDATE tier_lists SET publishedId = NULL, publishedRevision = NULL WHERE publishedId IN (:goneIds) AND ownerUid = :owner")
     suspend fun forgetPublished(owner: String, goneIds: List<String>)
 
     /**
@@ -121,15 +121,17 @@ interface BoardSyncDao {
 
     /**
      * A board that came from the account knows its list's id but not what was
-     * sent. Once compared with the list: its own fingerprint when the two
-     * match, [PublishFingerprint.UNKNOWN] when not, which reads as behind
-     * until the next Update. Leaves editedAt alone, as [relinkPublished] does.
+     * sent, and one kept from before rows counted cannot tell every move.
+     * Once compared with the list: its own fingerprint when the two match,
+     * [PublishFingerprint.UNKNOWN] when not, which reads as behind until the
+     * next Update. Only over the fingerprint it was compared with ([was]);
+     * leaves editedAt alone, as [relinkPublished] does.
      */
     @Query(
         "UPDATE tier_lists SET publishedFingerprint = :fingerprint " +
-            "WHERE uid = :uid AND ownerUid = :owner AND publishedId = :publishedId AND publishedFingerprint IS NULL",
+            "WHERE uid = :uid AND ownerUid = :owner AND publishedId = :publishedId AND publishedFingerprint IS :was",
     )
-    suspend fun settlePublishedFingerprint(owner: String, uid: String, publishedId: String, fingerprint: String)
+    suspend fun settlePublishedFingerprint(owner: String, uid: String, publishedId: String, was: String?, fingerprint: String)
 
     @Query("UPDATE tier_lists SET title = :title WHERE uid = :uid")
     suspend fun renameBoard(uid: String, title: String)
