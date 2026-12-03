@@ -373,7 +373,7 @@ class BoardSyncEngine @Inject constructor(
     private suspend fun settleStar(account: String, board: TierListEntity, record: BoardSyncEntity, there: BoardStar) {
         val here = board.star
         val star = laterStar(here, there)
-        if (star != here) dao.setStar(board.id, star.at, star.changedAt)
+        if (star != here) dao.replaceStar(board.id, star.at, star.changedAt, board.favouritedAt, board.favouriteChangedAt)
         val known = listOfNotNull(record.favouriteChangedAt, there.changedAt).maxOrNull()
         when {
             // An edit since goes up with its own step next run, the star with it.
@@ -502,7 +502,7 @@ class BoardSyncEngine @Inject constructor(
         val here = board.star
         val star = laterStar(here, theirs.star)
         if (star != here) {
-            dao.setStar(board.id, star.at, star.changedAt)
+            dao.replaceStar(board.id, star.at, star.changedAt, board.favouritedAt, board.favouriteChangedAt)
             return remember(account, board.uid, theirs.revision, fingerprint, accountStar = theirs.favouriteChangedAt)
         }
         if (!here.isNewerThan(theirs.favouriteChangedAt)) {

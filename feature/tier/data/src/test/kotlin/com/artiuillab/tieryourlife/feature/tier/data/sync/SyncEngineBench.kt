@@ -162,6 +162,9 @@ abstract class SyncEngineBench {
         var refusalBody = ""
         var onKeep: () -> Unit = {}
 
+        /** Before the account answers a write, whatever it will answer: something done here meanwhile. */
+        var beforeKeep: suspend (String) -> Unit = {}
+
         /** As the proxy's shared copies: catalogue address to ours, named back for the ones a write shows. */
         var copies: Map<String, String> = emptyMap()
         var onIndex: suspend () -> Unit = {}
@@ -189,6 +192,7 @@ abstract class SyncEngineBench {
         }
 
         override suspend fun keep(uid: String, request: KeepBoardRequestDto): Response<KeptBoardRevisionDto> {
+            beforeKeep(uid)
             if (keepFails) throw IOException("offline")
             refuseWithCode?.let { code -> return Response.error(code, refusalBody.toResponseBody("application/json".toMediaType())) }
             if (uid in refuseUids) return Response.error(HTTP_TOO_LARGE, refusalBody.toResponseBody("application/json".toMediaType()))

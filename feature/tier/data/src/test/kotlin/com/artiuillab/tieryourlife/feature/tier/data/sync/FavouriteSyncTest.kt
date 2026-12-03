@@ -89,7 +89,7 @@ class FavouriteSyncTest : SyncEngineBench() {
     @Test
     fun aStarFromBefore_goesUpOnce() = runBlocking {
         val uid = keptBoard()
-        dao.setStar(dao.boardByUid(uid)!!.id, at = T1, changedAt = null)
+        dao.replaceStar(dao.boardByUid(uid)!!.id, at = T1, changedAt = null, seenAt = null, seenChangedAt = null)
 
         engine().sync()
         engine().sync()
@@ -168,6 +168,47 @@ class FavouriteSyncTest : SyncEngineBench() {
 
         assertEquals(T1, dao.boardByUid("remote-1")!!.favouritedAt)
         assertEquals(emptySet<String>(), engine().unsent())
+    }
+
+    // Codex A11: the star taken off here while a run's answer was on its way is the later change.
+    @Test
+    fun lateSyncCannotUndoNewerStar() = runBlocking {
+        val sent = keptBoard()
+        val starred = givenLocalBoard("Games").also { engine().sync() }
+        starHere(sent, at = T1, changedAt = T1)
+        starHere(starred, at = T1, changedAt = T1)
+        starThere(starred, at = T2, changedAt = T2)
+        // The run read both boards; the first one's star goes up, and meanwhile the second is unstarred here.
+        boards.beforeKeep = { uid -> if (uid == sent) starHere(starred, at = null, changedAt = T3) }
+
+        engine().sync()
+
+        assertNull(dao.boardByUid(starred)!!.favouritedAt)
+        assertEquals(T3, dao.boardByUid(starred)!!.favouriteChangedAt)
+        boards.beforeKeep = {}
+        engine().sync()
+        assertEquals(T3, boards.server.getValue(starred).favouriteChangedAt)
+        assertNull(boards.server.getValue(starred).favouritedAt)
+    }
+
+    @Test
+    fun lateSyncCannotUndoNewerStar_inARefusal() = runBlocking {
+        val uid = keptBoard()
+        val fingerprint = fingerprintOf(uid)
+        starHere(uid, at = T1, changedAt = T1)
+        boards.refuseNextWith = boards.server.getValue(uid).copy(revision = 5, favouritedAt = T2, favouriteChangedAt = T2)
+        boards.beforeKeep = { starHere(uid, at = null, changedAt = T3) }
+
+        engine().sync()
+
+        assertNull(dao.boardByUid(uid)!!.favouritedAt)
+        assertEquals(T3, dao.boardByUid(uid)!!.favouriteChangedAt)
+        boards.beforeKeep = {}
+        engine().sync()
+        assertEquals(T3, boards.kept.last().second.favouriteChangedAt)
+        assertEquals(T3, boards.server.getValue(uid).favouriteChangedAt)
+        assertEquals("the star is not an edit", fingerprint, fingerprintOf(uid))
+        assertEquals(1, dao.boardsOf(someone).size)
     }
 
     private companion object {

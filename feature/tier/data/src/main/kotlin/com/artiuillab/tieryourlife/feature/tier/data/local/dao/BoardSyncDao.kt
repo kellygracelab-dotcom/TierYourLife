@@ -44,9 +44,16 @@ interface BoardSyncDao {
     @Query("SELECT * FROM board_sync WHERE account = :account AND listUid = :listUid")
     suspend fun syncRecordOf(account: String, listUid: String): BoardSyncEntity?
 
-    // Not a column the edited trigger watches: the star is not an edit.
-    @Query("UPDATE tier_lists SET favouritedAt = :at, favouriteChangedAt = :changedAt WHERE id = :id")
-    suspend fun setStar(id: Long, at: Long?, changedAt: Long?)
+    /**
+     * Not a column the edited trigger watches: the star is not an edit. Only over the star [seenAt]
+     * and [seenChangedAt] a run read: one put on or taken off here since is later than any answer
+     * already on its way, and stays (Codex A11). False when it did.
+     */
+    @Query(
+        "UPDATE tier_lists SET favouritedAt = :at, favouriteChangedAt = :changedAt " +
+            "WHERE id = :id AND favouritedAt IS :seenAt AND favouriteChangedAt IS :seenChangedAt",
+    )
+    suspend fun replaceStar(id: Long, at: Long?, changedAt: Long?, seenAt: Long?, seenChangedAt: Long?): Int
 
     @Query("DELETE FROM board_sync WHERE account = :account AND listUid = :listUid")
     suspend fun forget(account: String, listUid: String)
