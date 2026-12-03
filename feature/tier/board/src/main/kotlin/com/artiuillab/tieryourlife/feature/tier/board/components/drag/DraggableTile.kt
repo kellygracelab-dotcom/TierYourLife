@@ -41,8 +41,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -90,6 +92,10 @@ fun DraggableTile(
     val textRoom by rememberUpdatedState(LocalTextCardRoom.current)
     val baseViewConfiguration = LocalViewConfiguration.current
     val detailsLabel = stringResource(R.string.tier_detail_card_details)
+    // A screen reader picks the card the way a tap does (Codex AU03); the tier then takes it with its own action.
+    val pickLabel = stringResource(
+        if (picking?.selectedId == item.id) R.string.tier_detail_card_let_go else R.string.tier_detail_card_pick,
+    )
     val dragViewConfiguration = remember(baseViewConfiguration) {
         ShortLongPressViewConfiguration(baseViewConfiguration, DRAG_LONG_PRESS_TIMEOUT_MILLIS)
     }
@@ -118,6 +124,14 @@ fun DraggableTile(
                     onClick(label = detailsLabel) {
                         onDoubleTap(item.id)
                         true
+                    }
+                    if (picking != null) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(pickLabel) {
+                                currentPicking?.onPick(item.id)
+                                true
+                            },
+                        )
                     }
                 }
                 .onKeyEvent { event ->

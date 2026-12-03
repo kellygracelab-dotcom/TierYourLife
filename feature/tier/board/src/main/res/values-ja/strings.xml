@@ -170,6 +170,9 @@
     <string name="tier_detail_picture_license">ライセンス</string>
     <string name="tier_detail_picture_source">出典</string>
     <string name="tier_detail_card_details">カードの詳細</string>
+    <string name="tier_detail_card_pick">選んで移動</string>
+    <string name="tier_detail_card_let_go">選択を解除</string>
+    <string name="tier_detail_place_here">ここに置く</string>
     <string name="tier_detail_credits_close">閉じる</string>
     <string name="list_settings_public_changed_elsewhere">別の端末でリストが変更されました。もう一度公開してください。</string>
     <string name="list_settings_cover_adjust">位置を調整</string>
@@ -220,7 +223,7 @@
     <plurals name="tip_play">
         <item quantity="other">%1$d枚を手で並べるのは大変？&lt;b&gt;プレイ&lt;/b&gt;：2枚から良い方を選ぶだけでティアが埋まります。</item>
     </plurals>
-    <string name="tip_add">名前を入力すると、画像は自動で付きます。</string>
+    <string name="tip_add">名前を入力するか、検索結果を選ぶとその画像が付きます。</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">カード</string>
     <string name="list_awaiting_approval">確認後にフィードに表示されます。リンクからは今すぐ見られます。</string>

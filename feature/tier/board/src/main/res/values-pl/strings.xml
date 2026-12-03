@@ -203,6 +203,9 @@
     <string name="tier_detail_picture_license">Licencja</string>
     <string name="tier_detail_picture_source">Źródło</string>
     <string name="tier_detail_card_details">Szczegóły karty</string>
+    <string name="tier_detail_card_pick">Wybierz do przeniesienia</string>
+    <string name="tier_detail_card_let_go">Puść</string>
+    <string name="tier_detail_place_here">Połóż tutaj</string>
     <string name="tier_detail_credits_close">Zamknij</string>
     <string name="list_settings_public_changed_elsewhere">Lista zmieniła się na innym urządzeniu. Spróbuj opublikować ją ponownie.</string>
     <string name="list_settings_cover_adjust">Dopasuj położenie</string>
@@ -265,7 +268,7 @@
         <item quantity="many">Nie chcesz układać %1$d kart ręcznie? &lt;b&gt;Graj&lt;/b&gt;: wybieraj lepszą z dwóch, a poziomy same się wypełnią.</item>
         <item quantity="other">Nie chcesz układać %1$d karty ręcznie? &lt;b&gt;Graj&lt;/b&gt;: wybieraj lepszą z dwóch, a poziomy same się wypełnią.</item>
     </plurals>
-    <string name="tip_add">Wpisz nazwę — obrazek dobierze się sam.</string>
+    <string name="tip_add">Wpisz nazwę albo wybierz wynik, żeby dostać jego obrazek.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Karta</string>
     <string name="list_awaiting_approval">Pojawi się w kanale po sprawdzeniu. Przez link jest dostępna już teraz.</string>

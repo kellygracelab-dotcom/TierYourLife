@@ -176,6 +176,25 @@ class OneByOneTest {
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
     }
 
+    // Codex AU04: a new board with no cards showed "0 cards" and "Every card is placed" together.
+    @Test
+    fun emptyBoardIsNotAnnouncedAsCompleted() {
+        list = board(poolCards = 0, ranked = 0)
+        setBoard()
+
+        composeRule.onAllNodesWithText("Every card is placed", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertDoesNotExist()
+        composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
+    }
+
+    @Test
+    fun aBoardWithOneCardLeft_isNotCompletedEither() {
+        list = board(poolCards = 1, ranked = 0)
+        setBoard()
+
+        composeRule.onAllNodesWithText("Every card is placed", useUnmergedTree = true).assertCountEquals(0)
+    }
+
     @Test
     fun aTrayWithCards_keepsItsCountAndTheSwitch() {
         setBoard()
@@ -214,11 +233,11 @@ class OneByOneTest {
         )
     }
 
-    private fun board(poolCards: Int) = TierList(
+    private fun board(poolCards: Int, ranked: Int = 1) = TierList(
         id = 1,
         title = "Films",
         tiers = listOf(
-            tier(TIER_A, "S", listOf(TierItem(id = RANKED, title = "Ranked", imageUrl = null))),
+            tier(TIER_A, "S", List(ranked) { TierItem(id = RANKED + it, title = "Ranked", imageUrl = null) }),
             tier(TIER_B, "A", emptyList()),
             tier(POOL, "Pool", List(poolCards) { TierItem(id = POOL_FIRST + it, title = "Card $it", imageUrl = null) }, isPool = true),
         ),

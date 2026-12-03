@@ -805,6 +805,7 @@ private fun TierScreenBody(
                             countWhenEmpty = actions.emptyPoolCounted,
                             oneByOnePanel = oneByOnePanel,
                             countsCardsLeft = actions.poolCountsCardsLeft,
+                            anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
                         )
                     }
                 }

@@ -181,6 +181,9 @@
     <string name="tier_detail_picture_license">Lisans</string>
     <string name="tier_detail_picture_source">Kaynak</string>
     <string name="tier_detail_card_details">Kart ayrıntıları</string>
+    <string name="tier_detail_card_pick">Taşımak için seç</string>
+    <string name="tier_detail_card_let_go">Bırak</string>
+    <string name="tier_detail_place_here">Buraya koy</string>
     <string name="tier_detail_credits_close">Kapat</string>
     <string name="list_settings_public_changed_elsewhere">Bu liste başka bir cihazda değişti. Yeniden yayınlamayı deneyin.</string>
     <string name="list_settings_cover_adjust">Konumu ayarla</string>
@@ -235,7 +238,7 @@
         <item quantity="one">%1$d kartı elle yerleştirmek istemiyor musun? &lt;b&gt;Oyna&lt;/b&gt;: ikisinden iyisini seç, seviyeler dolsun.</item>
         <item quantity="other">%1$d kartı elle yerleştirmek istemiyor musun? &lt;b&gt;Oyna&lt;/b&gt;: ikisinden iyisini seç, seviyeler dolsun.</item>
     </plurals>
-    <string name="tip_add">Bir ad yaz, resmi kendiliğinden gelsin.</string>
+    <string name="tip_add">Bir ad yaz ya da resmini getirmek için bir sonuç seç.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Kart</string>
     <string name="list_awaiting_approval">Bir kontrolden sonra akışta görünecek. Bağlantıyla şimdiden görülebilir.</string>
