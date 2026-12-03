@@ -18,6 +18,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.lists.TierListsExportStri
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.buildTierListsExport
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardBackup
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -109,7 +110,11 @@ class SettingsViewModel @Inject constructor(
     fun stopBackingUp() {
         viewModelScope.launch {
             // Still on and still holding the copy: the switch shows that, and this says why.
-            if (!backup.stopAndDelete()) messages.send(UserMessage.ActionFailed)
+            when (backup.stopAndDelete()) {
+                BackupStop.Stopped -> Unit
+                BackupStop.NotAllHere -> messages.send(UserMessage.BackupNotAllHere)
+                BackupStop.Failed -> messages.send(UserMessage.ActionFailed)
+            }
             loadBackupSettings()
         }
     }

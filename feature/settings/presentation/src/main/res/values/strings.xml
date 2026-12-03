@@ -46,6 +46,7 @@
     <string name="settings_backup_label">Back up my lists</string>
     <string name="settings_backup_note">Your photos and generated cards go to your account, where only you can see them. Publishing a list copies its pictures into the feed, where anyone can.</string>
     <string name="settings_backup_off_body">Nothing on this phone is deleted: your lists stay here. The copy in your account is deleted, on your other devices the lists move to their trash, and a new phone will start empty. Turn it back on and they go up again.</string>
+    <string name="settings_backup_not_all_here">Some lists in your account are not on this phone yet. Backup stays on until they arrive, so nothing is lost. Try again in a moment.</string>
     <string name="settings_backup_off_cancel">Cancel</string>
     <string name="settings_backup_off_confirm">Stop and delete</string>
     <string name="settings_backup_off_title">Stop backing up?</string>

@@ -9,6 +9,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 import com.artiuillab.tieryourlife.feature.tier.data.remote.api.BoardRemoval
 import com.artiuillab.tieryourlife.feature.tier.data.repository.BoardOwnership
 import com.artiuillab.tieryourlife.feature.tier.data.repository.RoomTierRepository
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -454,7 +455,7 @@ class BoardSyncEngineTest : SyncEngineBench() {
         engine(preferences = preferences, accounts = accounts).sync()
         val backup = RoomBoardBackup(preferences, dao, images, boards, accounts, lock)
 
-        assertTrue(backup.stopAndDelete())
+        assertEquals(BackupStop.Stopped, backup.stopAndDelete())
         assertEquals(listOf(true, true), listOf(films, games).map { boards.server.getValue(it).deleted })
         assertEquals(setOf(BoardRemoval.CLOUD), boards.removals.map { it.second }.toSet())
         backup.start()

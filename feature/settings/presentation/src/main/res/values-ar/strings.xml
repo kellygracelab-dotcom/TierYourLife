@@ -54,6 +54,7 @@
     <string name="settings_backup_label">احتفظ بنسخة من قوائمي</string>
     <string name="settings_backup_note">تنتقل صورك وبطاقاتك المُولّدة إلى حسابك، ولا يراها سواك. والنشر ينسخ صور القائمة إلى المجتمع حيث يراها الجميع.</string>
     <string name="settings_backup_off_body">لا يُحذف شيء من هذا الهاتف: تبقى قوائمك هنا. تُحذف النسخة في حسابك، وتنتقل القوائم على أجهزتك الأخرى إلى سلة المهملات، وسيبدأ الهاتف الجديد فارغًا. أعد تشغيله فتُرفع من جديد.</string>
+    <string name="settings_backup_not_all_here">بعض القوائم في حسابك لم تصل إلى هذا الهاتف بعد. يبقى النسخ الاحتياطي مفعّلًا حتى تصل، فلا يضيع شيء. حاول مرة أخرى بعد قليل.</string>
     <string name="settings_backup_off_cancel">إلغاء</string>
     <string name="settings_backup_off_confirm">إيقاف وحذف</string>
     <string name="settings_backup_off_title">إيقاف النسخ الاحتياطي؟</string>
