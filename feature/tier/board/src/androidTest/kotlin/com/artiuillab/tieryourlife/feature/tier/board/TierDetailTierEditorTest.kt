@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -30,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val PANEL_WAIT_MILLIS = 5_000L
+private const val SWATCH_TAPS = 3
 
 @RunWith(AndroidJUnit4::class)
 class TierDetailTierEditorTest : TierDetailScreenTestBase() {
@@ -360,10 +363,21 @@ class TierDetailTierEditorTest : TierDetailScreenTestBase() {
 
     // The swatch sits low in the sheet on the 320×640 emulator: scrolled to first, and the
     // panel waited for, the slider's own checks never start on a sheet that is still settling.
+    // A tap while the sheet still slides up lands beside the swatch, so it is tapped until it
+    // reads as chosen; tapping a chosen swatch again would change nothing, but is not done.
     private fun chooseCustomColour() {
-        composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_CUSTOM_SWATCH).performScrollTo().performClick()
+        val swatch = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_CUSTOM_SWATCH)
+        repeat(SWATCH_TAPS) {
+            if (swatch.isChosen()) return@repeat
+            swatch.performScrollTo().performClick()
+            composeRule.waitForIdle()
+        }
+        swatch.assertIsSelected()
         composeRule.waitUntil(PANEL_WAIT_MILLIS) {
             composeRule.onAllNodesWithTag(TierDetailTestTags.TIER_EDITOR_HUE_SLIDER).fetchSemanticsNodes().size == 1
         }
     }
+
+    private fun SemanticsNodeInteraction.isChosen(): Boolean =
+        fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.Selected) { null } == true
 }
