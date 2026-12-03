@@ -136,6 +136,8 @@ fun PoolSheet(
     oneByOnePanel: (@Composable (beside: Boolean) -> Unit)? = null,
     /** A reader's pool is the cards still to place: its head counts what is left rather than naming the pool. */
     countsCardsLeft: Boolean = false,
+    /** Whether any card sits in a tier: a board with none has nothing placed, however empty its pool. */
+    anyPlaced: Boolean = true,
 ) {
     var expanded by rememberSaveable(pool.id, side) { mutableStateOf(poolOpensOnItsOwn(side, readOnly, pool.items.size)) }
     val memory = LocalBoardLayoutMemory.current
@@ -230,7 +232,7 @@ fun PoolSheet(
                 return@Column
             }
             accessories?.invoke(!expanded)
-            TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft)
+            TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, anyPlaced)
         }
         SheetCards(
             pool = pool,
@@ -263,19 +265,22 @@ private fun TrayHead(
     panelInTray: Boolean,
     countWhenEmpty: Boolean,
     countsCardsLeft: Boolean,
+    anyPlaced: Boolean,
 ) {
     val count = pool.items.size
     val adds = !readOnly && onAddClick != null
     if (!stripCounts(countWhenEmpty, count, readOnly) || panelInTray && !adds) return
     // Nothing left to place on one's own board: it says so, nothing offers to place one by one, and Add leads.
-    val allPlaced = adds && count == 0 && LocalTierPlacing.current == null
+    // A board with no cards at all has placed nothing (Codex AU04): it keeps its count of none, and Add still leads.
+    val nothingToPlace = adds && count == 0 && LocalTierPlacing.current == null
+    val allPlaced = nothingToPlace && anyPlaced
     StripHead(
         pool = pool,
         expanded = expanded,
         readOnly = readOnly,
         onAddClick = onAddClick,
         onGenerateClick = onGenerateClick,
-        toggle = toggle.takeUnless { panelInTray || allPlaced },
+        toggle = toggle.takeUnless { panelInTray || nothingToPlace },
         title = when {
             panelInTray -> null
             allPlaced -> stringResource(R.string.one_by_one_done)
@@ -283,6 +288,7 @@ private fun TrayHead(
         },
         countsCardsLeft = countsCardsLeft,
         allPlaced = allPlaced,
+        addLeads = nothingToPlace,
     )
 }
 
@@ -479,6 +485,8 @@ private fun StripHead(
     title: String?,
     countsCardsLeft: Boolean,
     allPlaced: Boolean = false,
+    /** Nothing waits in the pool: Add is the next step, whether or not anything was placed. */
+    addLeads: Boolean = allPlaced,
 ) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val adds = !readOnly && onAddClick != null
     // The count and the chips sit on one line while they fit. When they do
@@ -488,7 +496,7 @@ private fun StripHead(
     // Every count is measured beside the switch and the last word beside its mark, so the strip keeps its lines down to none.
     val titles = title?.let { poolTitles(pool.items.size, countsCardsLeft) }
     if (!headFitsOneLine(titles, stringResource(R.string.one_by_one_done).takeIf { adds }, adds, maxWidth)) {
-        StripHeadInTwoLines(title, onAddClick.takeIf { adds }, onGenerateClick, toggle, allPlaced)
+        StripHeadInTwoLines(title, onAddClick.takeIf { adds }, onGenerateClick, toggle, allPlaced, addLeads)
         return@BoxWithConstraints
     }
     Row(
@@ -526,7 +534,7 @@ private fun StripHead(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 toggle?.invoke(true)
-                if (adds && onAddClick != null) StripAddChips(onAddClick, onGenerateClick, filled = allPlaced)
+                if (adds && onAddClick != null) StripAddChips(onAddClick, onGenerateClick, filled = addLeads)
             }
         }
     }
@@ -540,6 +548,7 @@ private fun StripHeadInTwoLines(
     onGenerateClick: () -> Unit,
     toggle: (@Composable (worded: Boolean) -> Unit)?,
     allPlaced: Boolean = false,
+    addLeads: Boolean = allPlaced,
 ) {
     Column(
         modifier = Modifier
@@ -562,7 +571,7 @@ private fun StripHeadInTwoLines(
             Row(Modifier.fillMaxWidth().heightIn(min = SWITCH_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
                 toggle?.invoke(true)
                 Spacer(Modifier.weight(1f))
-                onAddClick?.let { StripAddChips(it, onGenerateClick, filled = allPlaced) }
+                onAddClick?.let { StripAddChips(it, onGenerateClick, filled = addLeads) }
             }
         }
     }

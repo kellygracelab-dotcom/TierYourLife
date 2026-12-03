@@ -203,6 +203,9 @@
     <string name="tier_detail_picture_license">Лицензия</string>
     <string name="tier_detail_picture_source">Источник</string>
     <string name="tier_detail_card_details">Детали карточки</string>
+    <string name="tier_detail_card_pick">Выбрать для переноса</string>
+    <string name="tier_detail_card_let_go">Отпустить</string>
+    <string name="tier_detail_place_here">Положить сюда</string>
     <string name="tier_detail_credits_close">Закрыть</string>
     <string name="list_settings_public_changed_elsewhere">Список изменился на другом устройстве. Повторите публикацию.</string>
     <string name="list_settings_cover_adjust">Настроить положение</string>
@@ -265,7 +268,7 @@
         <item quantity="many">Не хочется раскладывать %1$d карточек вручную? &lt;b&gt;Играть&lt;/b&gt;: выбирайте лучшую из двух, и уровни заполнятся.</item>
         <item quantity="other">Не хочется раскладывать %1$d карточки вручную? &lt;b&gt;Играть&lt;/b&gt;: выбирайте лучшую из двух, и уровни заполнятся.</item>
     </plurals>
-    <string name="tip_add">Введите название — картинка подберётся сама.</string>
+    <string name="tip_add">Введите название или выберите результат — с ним придёт картинка.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Карточка</string>
     <string name="list_awaiting_approval">В ленте появится после проверки, по ссылке доступно уже сейчас.</string>

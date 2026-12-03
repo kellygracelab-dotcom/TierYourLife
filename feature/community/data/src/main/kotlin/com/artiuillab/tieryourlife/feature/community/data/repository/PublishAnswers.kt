@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.isTooManyWebPic
 import com.artiuillab.tieryourlife.feature.community.data.remote.isWebPicturesToday
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyDetail
+import com.artiuillab.tieryourlife.feature.community.data.remote.proxyRevision
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import retrofit2.HttpException
@@ -28,7 +29,8 @@ internal fun Throwable.asPublishError(): PublishError = when {
         HTTP_NOT_FOUND -> PublishError.ListGone
         HTTP_CONFLICT -> when (proxyCode()) {
             PUBLICATION_CHANGED -> PublishError.ChangedElsewhere
-            "LIST_CHANGED" -> PublishError.SourceChanged
+            // With a revision it is our own list that moved on; without, the one it was copied from.
+            "LIST_CHANGED" -> if (proxyRevision() != null) PublishError.ChangedElsewhere else PublishError.SourceChanged
             TOO_MANY_PENDING_TOPICS -> PublishError.TooManyPendingTopics
             RANK_INSTEAD -> PublishError.RankInstead
             TOO_MANY_LISTS -> publicationQuotaRefusal()

@@ -192,6 +192,9 @@
     <string name="tier_detail_picture_license">Licença</string>
     <string name="tier_detail_picture_source">Fonte</string>
     <string name="tier_detail_card_details">Detalhes do cartão</string>
+    <string name="tier_detail_card_pick">Escolher para mover</string>
+    <string name="tier_detail_card_let_go">Soltar</string>
+    <string name="tier_detail_place_here">Colocar aqui</string>
     <string name="tier_detail_credits_close">Fechar</string>
     <string name="list_settings_public_changed_elsewhere">A lista mudou em outro dispositivo. Tente publicá-la novamente.</string>
     <string name="list_settings_cover_adjust">Ajustar posição</string>
@@ -250,7 +253,7 @@
         <item quantity="many">Prefere não posicionar %1$d cards à mão? &lt;b&gt;Jogar&lt;/b&gt;: escolha o melhor de dois e os níveis se preenchem.</item>
         <item quantity="other">Prefere não posicionar %1$d cards à mão? &lt;b&gt;Jogar&lt;/b&gt;: escolha o melhor de dois e os níveis se preenchem.</item>
     </plurals>
-    <string name="tip_add">Digite um nome e a imagem vem junto.</string>
+    <string name="tip_add">Digite um nome ou escolha um resultado para trazer a imagem dele.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Cartão</string>
     <string name="list_awaiting_approval">Vai aparecer no feed depois de uma verificação. Com o link, já dá para ver.</string>

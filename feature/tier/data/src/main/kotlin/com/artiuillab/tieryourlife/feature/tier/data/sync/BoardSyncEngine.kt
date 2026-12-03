@@ -836,6 +836,7 @@ internal fun TierListEntity.keepingLocalFieldsOf(here: TierListEntity): TierList
 
 private fun TierListEntity.keepingLocalOnlyFieldsOf(here: TierListEntity) = copy(
     publishedFingerprint = here.publishedFingerprint,
+    publishedRevision = here.publishedRevision,
     topicId = here.topicId,
     topicName = here.topicName,
     newTopicName = here.newTopicName,

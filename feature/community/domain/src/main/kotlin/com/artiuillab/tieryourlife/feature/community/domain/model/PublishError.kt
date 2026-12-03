@@ -62,4 +62,8 @@ sealed interface PublishError {
     data object Unknown : PublishError
 }
 
-class PublishRefused(val error: PublishError) : Exception(error.toString())
+class PublishRefused(
+    val error: PublishError,
+    /** With [PublishError.ChangedElsewhere] from an Update: the revision the list has now. */
+    val revision: Long? = null,
+) : Exception(error.toString())
