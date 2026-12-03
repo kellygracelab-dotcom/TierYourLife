@@ -65,4 +65,5 @@
     <string name="publication_limit_until">Du kannst nach %1$s eine weitere neue Liste veröffentlichen. Private Listen und Ranglisten sind weiterhin verfügbar.</string>
     <string name="tip_got_it">Verstanden</string>
     <string name="tip_no_more">Keine Tipps mehr</string>
+    <string name="refusal_rules_not_accepted">Nicht veröffentlicht: Den Regeln für öffentliche Inhalte wurde nicht zugestimmt. Wurden sie nicht angezeigt, aktualisiere die App.</string>
 </resources>

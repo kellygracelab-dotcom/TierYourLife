@@ -56,6 +56,9 @@ sealed interface PublishError {
     /** Play would not vouch for this installation. Retrying will not help. */
     data object NotVerified : PublishError
 
+    /** The rules for public content were declined, or could not be shown. */
+    data object RulesNotAccepted : PublishError
+
     data object Unknown : PublishError
 }
 

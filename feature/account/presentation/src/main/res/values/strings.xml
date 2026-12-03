@@ -87,4 +87,15 @@
     <string name="merge_action_move_in">Move them into %1$s</string>
     <string name="merge_action_keep_here">Keep them on this phone only</string>
     <string name="merge_account_fallback">your account</string>
+    <string name="public_rules_title">Rules for what you post on TierYourLife</string>
+    <string name="public_rules_intro">Before anything of yours goes public, please read and accept these rules.</string>
+    <string name="public_rules_r1">What you publish (lists, rankings, the cards and pictures in them, topic and section names, your name and photo on them) is public: anybody can see it, under your name.</string>
+    <string name="public_rules_r2">Post only what you may share: your own photographs, or pictures whose owner or licence allows it. Never anybody’s private details (an address, a phone number, a private photo).</string>
+    <string name="public_rules_r3">No sexual content or nudity.</string>
+    <string name="public_rules_r4">No hate, harassment or bullying: nothing that attacks or demeans people for who they are, and no threats.</string>
+    <string name="public_rules_r5">No graphic violence, and nothing that promotes self-harm, terrorism or crime.</string>
+    <string name="public_rules_r6">No spam, scams or impersonation.</string>
+    <string name="public_rules_r7">Report anything that breaks these rules. The team may hide or remove it and may stop an account from posting.</string>
+    <string name="public_rules_accept">I accept</string>
+    <string name="public_rules_decline">Not now</string>
 </resources>

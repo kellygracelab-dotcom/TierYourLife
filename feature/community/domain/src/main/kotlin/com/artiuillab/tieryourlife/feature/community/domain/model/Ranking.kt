@@ -49,6 +49,7 @@ enum class RankingRefusal {
     NotAccepted,
     TooManyWebPictures,
     WebPicturesToday,
+    RulesNotAccepted,
     Failed,
 }
 

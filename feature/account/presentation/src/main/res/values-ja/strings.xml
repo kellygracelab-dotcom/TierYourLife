@@ -84,4 +84,15 @@
     <string name="merge_action_move_in">%1$sに移す</string>
     <string name="merge_action_keep_here">この端末だけに残す</string>
     <string name="merge_account_fallback">Googleアカウント</string>
+    <string name="public_rules_title">TierYourLife に投稿する内容のルール</string>
+    <string name="public_rules_intro">あなたのものが公開される前に、このルールを読んで同意してください。</string>
+    <string name="public_rules_r1">公開するもの(リスト、ランキング、その中のカードや画像、トピック名やセクション名、そこに付くあなたの名前と写真)は公開されます。誰でもあなたの名前で見ることができます。</string>
+    <string name="public_rules_r2">共有してよいものだけを投稿してください。自分で撮った写真、または所有者やライセンスが認める画像です。他人の個人情報(住所、電話番号、私的な写真)は決して投稿しないでください。</string>
+    <string name="public_rules_r3">性的なコンテンツやヌードは禁止です。</string>
+    <string name="public_rules_r4">ヘイト、嫌がらせ、いじめは禁止です。人をその属性を理由に攻撃したりおとしめたりするもの、脅迫も禁止です。</string>
+    <string name="public_rules_r5">生々しい暴力、自傷行為・テロ・犯罪を助長するものは禁止です。</string>
+    <string name="public_rules_r6">スパム、詐欺、なりすましは禁止です。</string>
+    <string name="public_rules_r7">ルールに違反するものは報告してください。チームはそれを非表示または削除し、アカウントの投稿を停止することがあります。</string>
+    <string name="public_rules_accept">同意する</string>
+    <string name="public_rules_decline">今はしない</string>
 </resources>

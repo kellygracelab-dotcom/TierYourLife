@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote
 
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import retrofit2.Response
@@ -9,17 +10,19 @@ import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Tag
 
 /**
  * The account's lists begun, on the boards function. Only the caller's own: no uid in the address.
  * Writes answer with the whole response, as a refused one carries what the account holds.
+ * Each goes for the account the round began with, or not at all (Codex A02).
  */
 interface StartedApi {
     @GET("boards/started")
-    suspend fun index(@Query("since") since: Long? = null): StartedIndexDto
+    suspend fun index(@Query("since") since: Long?, @Tag expectedUser: ExpectedUser): StartedIndexDto
 
     @PUT("boards/started/{listId}")
-    suspend fun keep(@Path("listId") listId: String, @Body body: KeepStartedDto): Response<KeptStartedDto>
+    suspend fun keep(@Path("listId") listId: String, @Body body: KeepStartedDto, @Tag expectedUser: ExpectedUser): Response<KeptStartedDto>
 
     @DELETE("boards/started/{listId}")
     suspend fun remove(
@@ -27,6 +30,7 @@ interface StartedApi {
         @Query("reason") reason: String,
         @Query("basedOn") basedOn: Long?,
         @Query("changedAt") changedAt: Long,
+        @Tag expectedUser: ExpectedUser,
     ): Response<KeptStartedDto>
 }
 

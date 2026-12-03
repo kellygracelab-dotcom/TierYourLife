@@ -56,7 +56,7 @@ private data class IdTokenClaimsDto(
     @SerialName("sub") val subject: String? = null,
 )
 
-private fun Response.refusalCode(): String? =
+internal fun Response.refusalCode(): String? =
     runCatching { networkJson.decodeFromString<RefusalCodeDto>(peekBody(REFUSAL_PEEK_BYTES).string()).code }.getOrNull()
 
 /** Identity hint for local actor binding/erasure dispatch, never authentication; the proxy verifies the token. */
