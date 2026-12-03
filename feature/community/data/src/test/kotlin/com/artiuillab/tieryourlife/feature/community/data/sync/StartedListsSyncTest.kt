@@ -1,5 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.sync
 
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
+import com.artiuillab.tieryourlife.core.network.ExpectedUserMismatch
 import com.artiuillab.tieryourlife.core.network.networkJson
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
@@ -279,6 +281,66 @@ class StartedListsSyncTest {
         assertEquals(HALF, phone.read())
     }
 
+    // Codex A02: the account changed during a round; nothing after goes for the next one, nothing of it lands in the first's files.
+    @Test
+    fun startedRoundIsBoundToAccount() = runBlocking {
+        val phone = Device("phone")
+        phone.keep(1_000, HALF)
+        phone.clock = 1_100
+        phone.drafts.keep(OTHER_LIST, HALF, "ann")
+        val bob = Account.SignedIn(email = null, photoUrl = null, uid = "bob")
+        server.afterKeep = {
+            server.session = "bob"
+            phone.accounts.accounts.value = bob
+        }
+
+        phone.sync.sync()
+
+        assertEquals(listOf("ann"), server.callers)
+        assertEquals(1, server.lists.size)
+        val waiting = if (server.lists.keys.single() == LIST) OTHER_LIST else LIST
+        assertTrue("the second list waits for ann", checkNotNull(phone.drafts.record("ann", waiting)).dirty)
+        assertNull(phone.drafts.cursor("ann"))
+        assertTrue(phone.drafts.records("bob").isEmpty())
+    }
+
+    // Codex A04: sent at T1, changed here at T3, answered with another device's T2 — T3 stays and goes next.
+    @Test
+    fun oldReplyPreservesNewerDraft() = runBlocking {
+        val tablet = Device("tablet")
+        tablet.keep(2_000, HALF.copy(rows = listOf(listOf(1), listOf(0))))
+        tablet.sync.sync()
+        val phone = Device("phone")
+        phone.keep(1_000, HALF)
+        server.afterKeep = { phone.keep(3_000, LATER) }
+
+        phone.sync.sync()
+
+        assertEquals(LATER, phone.read())
+        assertTrue(checkNotNull(phone.drafts.record("ann", LIST)).dirty)
+        server.afterKeep = {}
+        phone.sync.sync()
+        assertEquals(LATER.rows, server.lists.getValue(LIST).rows)
+        assertEquals(3_000L, server.lists.getValue(LIST).changedAt)
+    }
+
+    @Test
+    fun aRefusalForSize_leavesANewerDraftToGo() = runBlocking {
+        val phone = Device("phone")
+        phone.keep(1_000, HALF)
+        server.refuse = 413
+        server.afterKeep = { phone.keep(3_000, LATER) }
+
+        phone.sync.sync()
+
+        assertEquals(LATER, phone.read())
+        assertTrue(checkNotNull(phone.drafts.record("ann", LIST)).dirty)
+        server.refuse = null
+        server.afterKeep = {}
+        phone.sync.sync()
+        assertEquals(LATER.rows, server.lists.getValue(LIST).rows)
+    }
+
     private fun game() = SavedGame(
         spec = GameSpec(GameKind.Hill, count = 4, seed = 7),
         ids = listOf(0, 1, 2, 3),
@@ -290,8 +352,10 @@ class StartedListsSyncTest {
 
     private companion object {
         const val LIST = "list"
+        const val OTHER_LIST = "other"
         val GAME_KEY = startedGameKey(LIST, 7)
         val HALF = RankingDraft(7, listOf(listOf(0), listOf(1)), listOf(2, 3), title = "Films", section = "movies")
+        val LATER = RankingDraft(7, listOf(listOf(0, 1), listOf(2)), listOf(3), title = "Films", section = "movies")
     }
 }
 
@@ -305,16 +369,36 @@ private class FakeStartedServer : StartedApi {
     var attempts = 0
     private var clock = 10_000L
 
+    /** Whose session the requests would carry, as the token interceptor sees it. */
+    var session = "ann"
+    val callers = mutableListOf<String>()
+    var afterKeep: suspend () -> Unit = {}
+
+    private fun caller(expected: ExpectedUser) {
+        if (expected.uid != session) throw ExpectedUserMismatch()
+        callers += expected.uid
+    }
+
     fun lastKeepOf(listId: String) = keeps[listId]
 
-    override suspend fun index(since: Long?): StartedIndexDto {
+    override suspend fun index(since: Long?, expectedUser: ExpectedUser): StartedIndexDto {
+        caller(expectedUser)
         answer()
         val newer = lists.values.filter { it.updatedAt > (since ?: 0) }
         return StartedIndexDto(newer.filter { it.removed == null }, newer.filter { it.removed != null }, clock)
     }
 
-    override suspend fun keep(listId: String, body: KeepStartedDto): Response<KeptStartedDto> {
+    override suspend fun keep(listId: String, body: KeepStartedDto, expectedUser: ExpectedUser): Response<KeptStartedDto> {
+        caller(expectedUser)
         attempts++
+        try {
+            return keepNow(listId, body)
+        } finally {
+            afterKeep()
+        }
+    }
+
+    private fun keepNow(listId: String, body: KeepStartedDto): Response<KeptStartedDto> {
         answer()?.let { return it }
         val there = lists[listId]
         if (there != null && body.basedOn != there.updatedAt && body.changedAt <= there.changedAt) return conflict(there)
@@ -338,7 +422,8 @@ private class FakeStartedServer : StartedApi {
         return Response.success(KeptStartedDto(listId, kept.updatedAt, kept.placed))
     }
 
-    override suspend fun remove(listId: String, reason: String, basedOn: Long?, changedAt: Long): Response<KeptStartedDto> {
+    override suspend fun remove(listId: String, reason: String, basedOn: Long?, changedAt: Long, expectedUser: ExpectedUser): Response<KeptStartedDto> {
+        caller(expectedUser)
         attempts++
         answer()?.let { return it }
         val there = lists[listId]
