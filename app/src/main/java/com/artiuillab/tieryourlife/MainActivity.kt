@@ -19,7 +19,7 @@ import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
 import com.artiuillab.tieryourlife.feature.account.domain.repository.PublicRulesConsent
-import com.artiuillab.tieryourlife.feature.account.presentation.rules.PublicRulesHost
+import com.artiuillab.tieryourlife.navigation.PublicRulesOverlay
 import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
                     viewModel.setLanguageTag(tag)
                     applyLocale(tag)
                 },
-                overlay = { PublicRulesHost(publicRules) },
+                overlay = { PublicRulesOverlay(publicRules) },
             )
         }
     }
