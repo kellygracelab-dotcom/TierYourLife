@@ -177,6 +177,8 @@ data class PublishListRequestDto(
     /** The published list the cards were taken from; the server decides whether this is a ranking of it. */
     val takenFrom: String? = null,
     val sourceVersion: Long? = null,
+    /** On an Update, the list's revision this board last heard; a newer one is refused, nothing written. */
+    val baseRevision: Long? = null,
 )
 
 @Serializable
@@ -204,6 +206,8 @@ data class PublishedIdDto(
     val awaitingApproval: Boolean = false,
     /** True when this Update waits for staff; everybody else sees the list as it was meanwhile. */
     val updateUnderReview: Boolean = false,
+    /** The list's revision now: the next baseRevision. */
+    val revision: Long? = null,
 )
 
 @Serializable
