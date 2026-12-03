@@ -50,6 +50,7 @@
     <string name="settings_backup_label">Kopia moich list</string>
     <string name="settings_backup_note">Twoje zdjęcia i wygenerowane karty trafiają na twoje konto, gdzie widzisz je tylko Ty. Publikacja kopiuje obrazy listy do kanału, gdzie widzą je wszyscy.</string>
     <string name="settings_backup_off_body">Z tego telefonu nic nie zostanie usunięte: listy zostają tutaj. Kopia na koncie zostanie usunięta, na twoich innych urządzeniach listy trafią do kosza, a nowy telefon zacznie od pustego. Po ponownym włączeniu trafią na konto jeszcze raz.</string>
+    <string name="settings_backup_not_all_here">Niektóre listy z Twojego konta nie dotarły jeszcze na ten telefon. Kopia zapasowa pozostaje włączona, dopóki nie dotrą, więc nic nie zginie. Spróbuj ponownie za chwilę.</string>
     <string name="settings_backup_off_cancel">Anuluj</string>
     <string name="settings_backup_off_confirm">Usuń kopię</string>
     <string name="settings_backup_off_title">Przestać tworzyć kopię?</string>

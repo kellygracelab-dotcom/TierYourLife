@@ -252,6 +252,26 @@ class RankingChoiceJourneyTest {
         assertEquals(1L, fixture.boards.saved?.originVersion)
     }
 
+    // Codex A10: the copy changed between reading and writing it; the save said it was done anyway, and published.
+    @Test fun saveExistingCopyHandlesLayoutConflict() = onMain {
+        val fixture = ChoiceFixture(signedIn = true)
+        val first = open(fixture)
+        placeSeven(first)
+        first.choices.choose(public = false, languageTag = "")
+        first.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
+        val vm = open(fixture, RankingDrafts.None)
+        val before = fixture.boards.saved
+        fixture.boards.refuseArranging = true
+
+        vm.choices.choose(public = true, languageTag = "")
+        val after = vm.state.firstWithin { !(it as CommunityListUiState.Success).saving } as CommunityListUiState.Success
+
+        assertEquals(0, fixture.shown)
+        assertEquals(before, fixture.boards.saved)
+        assertEquals(7, after.mine.tiers.first().items.size)
+        assertEquals(1, fixture.boards.created)
+    }
+
     @Test fun theCopyTakesTheListsCoverFromTheCommunity_notACollage() = onMain {
         val fixture = ChoiceFixture(cover = "https://tieryourlife.web.app/img/original/published/abc/cover")
         val vm = open(fixture)
@@ -407,6 +427,9 @@ private class ChoiceBoards : TierRepository by RecordingTierRepository() {
     @Volatile var saved: TierList? = null
 
     @Volatile var created = 0
+
+    /** Stands in for the copy changing on its board between reading and writing it. */
+    @Volatile var refuseArranging = false
     override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
         created++
         saved = board.copy(
@@ -427,7 +450,7 @@ private class ChoiceBoards : TierRepository by RecordingTierRepository() {
     }
     override suspend fun arrangeBoard(id: Long, expected: Map<Long, List<Long>>, target: Map<Long, List<Long>>): Boolean {
         val before = saved ?: return false
-        if (before.itemLayout() != expected) return false
+        if (refuseArranging || before.itemLayout() != expected) return false
         val cards = before.tiers.flatMap { it.items }.associateBy { it.id }
         saved = before.copy(tiers = before.tiers.map { tier -> tier.copy(items = target.getValue(tier.id).map(cards::getValue)) })
         return true

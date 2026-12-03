@@ -24,12 +24,12 @@ class OwnCoverSyncTest : SyncEngineBench() {
     private class Recording(private val held: Map<String, ByteArray> = emptyMap()) : Pictures {
         val sent = mutableListOf<String>()
 
-        override suspend fun put(pictureId: String, bytes: ByteArray): Boolean {
+        override suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean {
             sent += pictureId
             return true
         }
 
-        override suspend fun get(pictureId: String): ByteArray? = held[pictureId]
+        override suspend fun get(owner: String, pictureId: String): ByteArray? = held[pictureId]
     }
 
     private suspend fun coverOf(uid: String, cover: String?) {

@@ -44,6 +44,7 @@
     <string name="settings_backup_label">リストをバックアップ</string>
     <string name="settings_backup_note">写真と生成カードはあなたのアカウントに保存され、見られるのはあなただけです。公開すると画像はフィードに複製され、誰でも見られます。</string>
     <string name="settings_backup_off_body">この端末からは何も削除されません。リストはここに残ります。アカウント内のコピーは削除され、ほかの端末ではリストがゴミ箱に移り、新しい端末は空の状態から始まります。もう一度オンにすると、再びアップロードされます。</string>
+    <string name="settings_backup_not_all_here">アカウントの一部のリストがまだこのスマホに届いていません。届くまでバックアップはオンのままなので、何も失われません。少し待ってからもう一度お試しください。</string>
     <string name="settings_backup_off_cancel">キャンセル</string>
     <string name="settings_backup_off_confirm">停止して削除</string>
     <string name="settings_backup_off_title">バックアップを停止しますか？</string>

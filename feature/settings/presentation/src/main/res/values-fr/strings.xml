@@ -48,6 +48,7 @@
     <string name="settings_backup_label">Sauvegarder mes listes</string>
     <string name="settings_backup_note">Vos photos et cartes générées vont dans votre compte, où vous seul les voyez. Publier copie les images dans le fil, où tout le monde les voit.</string>
     <string name="settings_backup_off_body">Rien n’est supprimé sur ce téléphone : vos listes y restent. La copie dans votre compte est supprimée, sur vos autres appareils les listes passent à la corbeille, et un nouveau téléphone démarrera vide. Réactivez-la et elles seront de nouveau envoyées.</string>
+    <string name="settings_backup_not_all_here">Certaines listes de ton compte ne sont pas encore sur ce téléphone. La sauvegarde reste activée jusqu\'à leur arrivée, pour ne rien perdre. Réessaie dans un instant.</string>
     <string name="settings_backup_off_cancel">Annuler</string>
     <string name="settings_backup_off_confirm">Arrêter et supprimer</string>
     <string name="settings_backup_off_title">Arrêter la sauvegarde ?</string>

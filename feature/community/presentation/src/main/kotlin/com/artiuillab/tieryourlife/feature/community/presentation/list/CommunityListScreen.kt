@@ -282,6 +282,31 @@ fun CommunityListScreenContent(
                     }
                 }
 
+                Phase.Gone -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        Modifier
+                            .atMost(ContentWidth.Message)
+                            .testTag(CommunityListTestTags.GONE),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.community_list_gone),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        TextButton(onClick = onBack, modifier = Modifier.testTag(CommunityListTestTags.GONE_BACK)) {
+                            Text(stringResource(R.string.community_list_gone_back))
+                        }
+                    }
+                }
+
                 Phase.Ready -> {
                     // While the fade runs the state may already be another phase's.
                     val loaded = state as? CommunityListUiState.Success ?: return@Crossfade
@@ -784,13 +809,14 @@ internal val CommunityListUiState.Success.foldsToRankIt: Boolean
         savedId == null &&
         shown.tiers.firstOrNull { it.isPool }?.items.isNullOrEmpty()
 
-private enum class Phase { Loading, Ready, Error }
+private enum class Phase { Loading, Ready, Error, Gone }
 
 private val CommunityListUiState.phase: Phase
     get() = when (this) {
         CommunityListUiState.Loading -> Phase.Loading
         is CommunityListUiState.Success -> Phase.Ready
         CommunityListUiState.Error -> Phase.Error
+        CommunityListUiState.Gone -> Phase.Gone
     }
 
 private val previewList = TierList(

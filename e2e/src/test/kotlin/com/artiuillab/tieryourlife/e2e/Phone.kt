@@ -166,9 +166,9 @@ class Phone(requestedIdentity: Identity) : Closeable {
     }
 
     private object PicturesStayHere : Pictures {
-        override suspend fun put(pictureId: String, bytes: ByteArray): Boolean = false
+        override suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean = false
 
-        override suspend fun get(pictureId: String): ByteArray? = null
+        override suspend fun get(owner: String, pictureId: String): ByteArray? = null
     }
 
     private object Metered : Connection {

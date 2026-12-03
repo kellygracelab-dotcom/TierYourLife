@@ -48,6 +48,7 @@
     <string name="settings_backup_label">Guardar minhas listas</string>
     <string name="settings_backup_note">Suas fotos e cartões gerados vão para sua conta, onde só você os vê. Publicar copia as imagens para o feed, onde qualquer um as vê.</string>
     <string name="settings_backup_off_body">Nada neste telefone é apagado: suas listas ficam aqui. A cópia na sua conta é apagada, nos seus outros dispositivos as listas vão para a lixeira e um telefone novo começará vazio. Ao ligar de novo, elas sobem outra vez.</string>
+    <string name="settings_backup_not_all_here">Algumas listas da sua conta ainda não estão neste celular. O backup continua ligado até elas chegarem, para nada se perder. Tente de novo daqui a pouco.</string>
     <string name="settings_backup_off_cancel">Cancelar</string>
     <string name="settings_backup_off_confirm">Parar e apagar</string>
     <string name="settings_backup_off_title">Parar de guardar cópia?</string>

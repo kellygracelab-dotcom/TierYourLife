@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptBoardDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptItemDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptTierDto
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupRefusal
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -263,7 +264,7 @@ class SyncFindingsTest : SyncEngineBench() {
         engine(preferences = preferences, accounts = accounts).sync()
         givenLocalBoard("Games", owner = "ann")
         val backup = RoomBoardBackup(preferences, dao, images, boards, accounts, lock)
-        var stopped: Deferred<Boolean>? = null
+        var stopped: Deferred<BackupStop>? = null
         boards.onIndex = {
             boards.onIndex = {}
             stopped = async { backup.stopAndDelete() }
@@ -272,21 +273,48 @@ class SyncFindingsTest : SyncEngineBench() {
 
         engine(preferences = preferences, accounts = accounts).sync()
 
-        assertEquals(true, stopped?.await())
+        assertEquals(BackupStop.Stopped, stopped?.await())
         assertTrue(boards.server.values.all { it.deleted })
         assertFalse(preferences.backUpBoards("ann"))
         assertTrue(dao.syncRecordsOf("ann").isEmpty())
     }
 
+    // Codex AD03: off took out a list the site had sent and this phone had not brought
+    // down, though the dialog promised every list stays here. Now it waits for it.
     @Test
-    fun stopAndDelete_takesOutBoardsThisPhoneNeverBroughtDown() = runBlocking {
-        val preferences = FakeAppPreferences()
+    fun stopAndDelete_waitsForBoardsThisPhoneNeverBroughtDown() = runBlocking {
+        val preferences = FakeAppPreferences().apply { setBackUpBoards("ann", true) }
         val accounts = FakeAccountRepository(initial = ann)
         boards.server["from-the-site"] = theirBoard("from-the-site", title = "Games", revision = 1)
+        val backup = RoomBoardBackup(preferences, dao, images, boards, accounts, lock)
 
-        assertTrue(RoomBoardBackup(preferences, dao, images, boards, accounts, lock).stopAndDelete())
+        assertEquals(BackupStop.NotAllHere, backup.stopAndDelete())
+        assertEquals(false, boards.server.getValue("from-the-site").deleted)
+        assertTrue(boards.removals.isEmpty())
+        assertTrue(preferences.backUpBoards("ann"))
 
+        engine(preferences = preferences, accounts = accounts).sync()
+        assertEquals(BackupStop.Stopped, backup.stopAndDelete())
         assertEquals(true, boards.server.getValue("from-the-site").deleted)
+        assertEquals("Games", dao.boardByUid("from-the-site")!!.title)
+    }
+
+    // The same for a newer version another device sent of a board this phone holds.
+    @Test
+    fun stopAndDelete_waitsForANewerVersionFromElsewhere() = runBlocking {
+        val preferences = FakeAppPreferences().apply { setBackUpBoards("ann", true) }
+        val accounts = FakeAccountRepository(initial = ann)
+        val uid = givenLocalBoard("Films", owner = "ann")
+        engine(preferences = preferences, accounts = accounts).sync()
+        boards.server[uid] = theirBoard(uid, title = "Films, renamed on the site", revision = 2, fingerprint = "theirs-2")
+        val backup = RoomBoardBackup(preferences, dao, images, boards, accounts, lock)
+
+        assertEquals(BackupStop.NotAllHere, backup.stopAndDelete())
+        assertEquals(false, boards.server.getValue(uid).deleted)
+
+        engine(preferences = preferences, accounts = accounts).sync()
+        assertEquals(BackupStop.Stopped, backup.stopAndDelete())
+        assertEquals("Films, renamed on the site", dao.boardByUid(uid)!!.title)
     }
 
     // A11: the account collapses spaces and cuts at 80; the phone that typed
