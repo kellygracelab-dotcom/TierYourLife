@@ -46,7 +46,8 @@ class PublicRulesInterceptor(private val gate: () -> PublicRulesGate?) : Interce
     }
 }
 
-private val NOT_A_LIST = setOf("classify", "search-misses", "report")
+// Two words after lists that are not a list: "stats" is the anonymous counts every Play build sends at its start.
+private val NOT_A_LIST = setOf("classify", "search-misses", "report", "stats")
 
 /**
  * The routes the contract names: a list published or updated, a ranking shown, one's name and face on
