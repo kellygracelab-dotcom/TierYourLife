@@ -148,24 +148,17 @@ fun SettingsScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.exports.collect { outcome ->
+            val again = tellExport(context, outcome, snackbarHostState, failedMessage, tryAgainLabel, shareLabel)
+            if (again) viewModel.export(outcome.destination, buildExportStrings(context))
+        }
+    }
+
     val createDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
     ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        viewModel.exportText(exportStrings) { exported ->
-            coroutineScope.launch {
-                attemptWriteExport(
-                    context = context,
-                    uri = uri,
-                    text = exported.text,
-                    listCount = exported.listCount,
-                    snackbarHostState = snackbarHostState,
-                    failedMessage = failedMessage,
-                    tryAgainLabel = tryAgainLabel,
-                    shareLabel = shareLabel,
-                )
-            }
-        }
+        if (uri != null) viewModel.export(uri.toString(), exportStrings)
     }
 
     SettingsScreenContent(
@@ -228,41 +221,26 @@ private fun stuckSince(settings: BackupSettings): String? {
     ).toString()
 }
 
-private suspend fun attemptWriteExport(
+/** Says how the export ended; true when the person asked to try it again. */
+private suspend fun tellExport(
     context: Context,
-    uri: Uri,
-    text: String,
-    listCount: Int,
+    outcome: ExportOutcome,
     snackbarHostState: SnackbarHostState,
     failedMessage: String,
     tryAgainLabel: String,
     shareLabel: String,
-) {
-    val succeeded = runCatching {
-        context.contentResolver.openOutputStream(uri)?.use { stream ->
-            stream.write(text.toByteArray(Charsets.UTF_8))
-        } ?: error("openOutputStream returned null")
-    }.onFailure { Timber.w(it, "Exporting lists failed") }.isSuccess
-
+): Boolean {
     snackbarHostState.currentSnackbarData?.dismiss()
-    if (succeeded) {
-        val message = context.resources.getQuantityString(R.plurals.snack_export_done, listCount, listCount)
-        val result = snackbarHostState.showSnackbar(
-            message = message,
-            actionLabel = shareLabel,
-            duration = SnackbarDuration.Short,
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            shareExportedFile(context, uri)
+    return when (outcome) {
+        is ExportOutcome.Written -> {
+            val message = context.resources.getQuantityString(R.plurals.snack_export_done, outcome.listCount, outcome.listCount)
+            val result = snackbarHostState.showSnackbar(message = message, actionLabel = shareLabel, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) shareExportedFile(context, outcome.destination.toUri())
+            false
         }
-    } else {
-        val result = snackbarHostState.showSnackbar(
-            message = failedMessage,
-            actionLabel = tryAgainLabel,
-            duration = SnackbarDuration.Short,
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            attemptWriteExport(context, uri, text, listCount, snackbarHostState, failedMessage, tryAgainLabel, shareLabel)
+        is ExportOutcome.Failed -> {
+            val result = snackbarHostState.showSnackbar(message = failedMessage, actionLabel = tryAgainLabel, duration = SnackbarDuration.Short)
+            result == SnackbarResult.ActionPerformed
         }
     }
 }
