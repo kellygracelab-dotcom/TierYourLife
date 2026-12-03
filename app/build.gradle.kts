@@ -25,6 +25,11 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
 
+    // Only the app's own eleven: a library's Italian beside the app's English read as two languages at once.
+    androidResources {
+        localeFilters += listOf("en", "uk", "ru", "es", "pt-rBR", "de", "fr", "pl", "tr", "ja", "ar")
+    }
+
     defaultConfig {
         applicationId = "com.artiuillab.tieryourlife"
         minSdk = 26

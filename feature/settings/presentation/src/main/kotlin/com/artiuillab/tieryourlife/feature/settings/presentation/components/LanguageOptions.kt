@@ -1,18 +1,19 @@
 package com.artiuillab.tieryourlife.feature.settings.presentation.components
 
 import android.content.Context
-import androidx.core.os.ConfigurationCompat
+import androidx.core.app.LocaleManagerCompat
 import com.artiuillab.tieryourlife.feature.settings.presentation.R
 
 internal data class LanguageOption(
-    val persistTag: String?,
+    val persistTag: String,
     val matchTag: String,
     val nativeName: String,
     val englishNameRes: Int,
 )
 
+/** Each language the app is written in; English is chosen as English, apart from following the device. */
 internal val LanguageOptions = listOf(
-    LanguageOption(persistTag = null, matchTag = "en", nativeName = "English", englishNameRes = R.string.language_default),
+    LanguageOption(persistTag = "en", matchTag = "en", nativeName = "English", englishNameRes = R.string.language_name_en),
     LanguageOption(persistTag = "uk", matchTag = "uk", nativeName = "Українська", englishNameRes = R.string.language_name_uk),
     LanguageOption(persistTag = "ru", matchTag = "ru", nativeName = "Русский", englishNameRes = R.string.language_name_ru),
     LanguageOption(persistTag = "es", matchTag = "es", nativeName = "Español", englishNameRes = R.string.language_name_es),
@@ -30,14 +31,27 @@ internal val LanguageOptions = listOf(
     LanguageOption(persistTag = "ar", matchTag = "ar", nativeName = "العربية", englishNameRes = R.string.language_name_ar),
 )
 
-internal fun currentLanguageOption(context: Context, storedTag: String?): LanguageOption {
-    if (storedTag != null) {
-        return LanguageOptions.firstOrNull { it.persistTag == storedTag } ?: LanguageOptions.first()
-    }
-    val resolvedTag = ConfigurationCompat.getLocales(context.resources.configuration)[0]?.toLanguageTag()
-        ?: return LanguageOptions.first()
-    return LanguageOptions.firstOrNull { option ->
-        resolvedTag.equals(option.matchTag, ignoreCase = true) ||
-            resolvedTag.startsWith("${option.matchTag}-", ignoreCase = true)
-    } ?: LanguageOptions.first()
+private val English = LanguageOptions.first()
+
+/** What the app shows: the one chosen here, or else what the device's languages come to. */
+internal fun currentLanguageOption(context: Context, storedTag: String?): LanguageOption =
+    storedTag?.let(::chosenOption) ?: deviceLanguageOption(context)
+
+/** A tag stored by an older app, English then meaning the device's language, reads as the language it names. */
+internal fun chosenOption(storedTag: String): LanguageOption =
+    LanguageOptions.firstOrNull { it.persistTag.equals(storedTag, ignoreCase = true) } ?: optionFor(listOf(storedTag))
+
+internal fun deviceLanguageOption(context: Context): LanguageOption {
+    val system = LocaleManagerCompat.getSystemLocales(context)
+    return optionFor((0 until system.size()).mapNotNull { system[it]?.toLanguageTag() })
 }
+
+/**
+ * As Android picks the app's text from the device's languages, in their order:
+ * the first one written here, its own region first, else another region of it
+ * (pt-PT reads the Brazilian text); English when none is, as for Italian alone.
+ */
+internal fun optionFor(deviceTags: List<String>): LanguageOption = deviceTags.firstNotNullOfOrNull { tag ->
+    LanguageOptions.firstOrNull { tag.equals(it.matchTag, ignoreCase = true) }
+        ?: LanguageOptions.firstOrNull { it.matchTag.substringBefore('-').equals(tag.substringBefore('-'), ignoreCase = true) }
+} ?: English

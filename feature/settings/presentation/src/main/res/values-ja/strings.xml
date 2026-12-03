@@ -18,7 +18,8 @@
     <string name="hidden_title">非表示にしたもの</string>
     <string name="hidden_unnamed_list">非表示にしたリスト</string>
     <string name="hidden_unnamed_person">非表示にした人</string>
-    <string name="language_default">デフォルト</string>
+    <string name="language_device">端末の言語</string>
+    <string name="language_name_en">英語</string>
     <string name="language_name_ar">アラビア語 · 右から左</string>
     <string name="language_name_de">ドイツ語</string>
     <string name="language_name_es">スペイン語</string>

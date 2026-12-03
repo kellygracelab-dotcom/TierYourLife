@@ -18,7 +18,8 @@
     <string name="hidden_title">Gizlenenler</string>
     <string name="hidden_unnamed_list">Gizlediğiniz bir liste</string>
     <string name="hidden_unnamed_person">Gizlediğiniz biri</string>
-    <string name="language_default">Varsayılan</string>
+    <string name="language_device">Cihaz dili</string>
+    <string name="language_name_en">İngilizce</string>
     <string name="language_name_ar">Arapça · sağdan sola</string>
     <string name="language_name_de">Almanca</string>
     <string name="language_name_es">İspanyolca</string>
