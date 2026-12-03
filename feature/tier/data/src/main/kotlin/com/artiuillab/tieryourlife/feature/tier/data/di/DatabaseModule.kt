@@ -21,6 +21,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_20
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_21_22
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_22_23
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_23_24
+import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_24_25
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_2_3
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_3_4
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_4_5
@@ -58,6 +59,7 @@ object DatabaseModule {
             MIGRATION_21_22,
             MIGRATION_22_23,
             MIGRATION_23_24,
+            MIGRATION_24_25,
         )
         .addCallback(FORGET_GALLERY_COVERS)
         // No destructive fallback of any kind. Opening a newer database with an

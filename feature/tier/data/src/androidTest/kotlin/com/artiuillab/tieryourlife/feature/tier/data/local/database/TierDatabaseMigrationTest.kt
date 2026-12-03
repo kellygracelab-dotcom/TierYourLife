@@ -88,6 +88,24 @@ class TierDatabaseMigrationTest {
         }
     }
 
+    // Codex AD07: no board knows its list's revision yet; its published id and fingerprint stay.
+    @Test
+    fun migration24To25_keepsEveryPublishedList_withNoRevisionYet() {
+        helper.createDatabase(TEST_DB, 24).apply {
+            execSQL("INSERT INTO tier_lists (id, title, uid, ownerUid, publishedId, publishedFingerprint) VALUES (1, 'Films', 'board-1', 'alice', 'pub-1', 'v1')")
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, 25, true, MIGRATION_24_25)
+
+        migrated.query("SELECT publishedId, publishedFingerprint, publishedRevision FROM tier_lists").use {
+            check(it.moveToFirst())
+            assertEquals("pub-1", it.getString(0))
+            assertEquals("v1", it.getString(1))
+            assertTrue(it.isNull(2))
+        }
+    }
+
     // A star from before keeps its place and goes up once: no change of it was timed yet, here or as heard.
     @Test
     fun migration23To24_keepsEveryStar_untimed() {

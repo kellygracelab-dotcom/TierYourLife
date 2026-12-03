@@ -115,6 +115,7 @@ class RoomBoardMerge internal constructor(
             ownerUid = owner,
             publishedId = null,
             publishedFingerprint = null,
+            publishedRevision = null,
             rankingOf = null,
             play = fresh.play(board.play),
         )

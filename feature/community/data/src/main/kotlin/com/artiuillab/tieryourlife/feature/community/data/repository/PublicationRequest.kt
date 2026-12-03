@@ -51,6 +51,8 @@ internal fun TierList.toRequest(images: OwnPictures, uploaded: Set<String>) = Pu
     boardUid = uid.trim().takeIf { it.length in 1..MAX_BOARD_UID },
     takenFrom = takenFrom,
     sourceVersion = originVersion,
+    // Our own list's version, apart from the source's above (Codex AD07).
+    baseRevision = publishedRevision?.takeIf { publishedId != null },
     tiers = tiers.filterNot { it.isPool }.map {
         PublishedTierDto(it.label, it.caption, it.colorLight, it.colorDark)
     },

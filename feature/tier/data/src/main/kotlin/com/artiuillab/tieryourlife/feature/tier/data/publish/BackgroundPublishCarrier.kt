@@ -174,6 +174,8 @@ class BackgroundPublishCarrier internal constructor(
                 .onFailure { Timber.w(it, "Recording a carried publish failed") }
             return Carried.Out(id, request.sending, published)
         }
+        runSuspendCatching { record.refused(request.sending, answer.exceptionOrNull()) }
+            .onFailure { Timber.w(it, "Recording a refused publish failed") }
         val reason = (answer.exceptionOrNull() as? PublishRefused)?.error ?: PublishError.Unknown
         return if (reason == PublishError.Offline) null else Carried.Refused(id, request.board.publishedId != null, reason)
     }

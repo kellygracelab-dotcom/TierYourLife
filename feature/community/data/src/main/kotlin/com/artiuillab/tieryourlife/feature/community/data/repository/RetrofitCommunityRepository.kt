@@ -33,6 +33,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.isPicturesCheck
 import com.artiuillab.tieryourlife.feature.community.data.remote.likeRefusal
 import com.artiuillab.tieryourlife.feature.community.data.remote.proposalError
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
+import com.artiuillab.tieryourlife.feature.community.data.remote.proxyRevision
 import com.artiuillab.tieryourlife.feature.community.data.remote.rankingRefusal
 import com.artiuillab.tieryourlife.feature.community.data.remote.refusalError
 import com.artiuillab.tieryourlife.feature.community.data.remote.toWithdrawal
@@ -373,7 +374,7 @@ class RetrofitCommunityRepository @Inject constructor(
         throw e
     } catch (e: Exception) {
         Timber.w(e, "Publishing failed")
-        Result.failure(if (e is PublishRefused) e else PublishRefused(e.asPublishError()))
+        Result.failure(if (e is PublishRefused) e else PublishRefused(e.asPublishError(), e.proxyRevision()))
     }
 
     /** Null when it cannot be read: the board then holds the id alone, as before. */
@@ -481,6 +482,7 @@ internal fun PublishedIdDto.toPublished(fingerprint: String) = Published(
     droppedPictures = droppedPictures.coerceAtLeast(0),
     awaitingApproval = awaitingApproval,
     updateUnderReview = updateUnderReview && !ranking,
+    revision = revision,
 )
 
 private const val TOO_MANY_FOLLOWING = "TOO_MANY_FOLLOWING"
