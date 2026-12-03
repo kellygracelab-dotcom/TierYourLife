@@ -52,8 +52,11 @@ import com.artiuillab.tieryourlife.feature.community.presentation.author.compone
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorFace
 import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityFeedList
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListActionsSheet
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportReceipt
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.file
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownName
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownTitle
 import com.artiuillab.tieryourlife.feature.community.presentation.feed.CommunityFeed
@@ -92,6 +95,7 @@ fun AuthorScreen(
             onBack()
         },
         onReport = viewModel::report,
+        onReportAuthor = viewModel::reportAuthor,
         onToggleFollow = viewModel::toggleFollow,
         userMessages = viewModel.userMessages,
         followRefusals = viewModel.followRefusals,
@@ -107,7 +111,8 @@ fun AuthorScreenContent(
     modifier: Modifier = Modifier,
     onHideList: (id: String, title: String) -> Unit = { _, _ -> },
     onHideAuthor: () -> Unit = {},
-    onReport: (id: String, title: String, ReportReason, String?) -> Unit = { _, _, _, _ -> },
+    onReport: (id: String, title: String, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _, _ -> },
+    onReportAuthor: (ReportReason, String?, OnFiled) -> Unit = { _, _, _ -> },
     onToggleFollow: () -> Unit = {},
     moderatorAction: ModeratorAction? = null,
     onToggleModerator: () -> Unit = {},
@@ -118,7 +123,9 @@ fun AuthorScreenContent(
     val languageTag = currentLanguageTag()
     var actionsFor by remember { mutableStateOf<PublishedListSummary?>(null) }
     var reportFor by remember { mutableStateOf<PublishedListSummary?>(null) }
-    var reportedFrom by remember { mutableStateOf<PublishedListSummary?>(null) }
+    val receipt = remember { mutableStateOf<ReportReceipt<PublishedListSummary>?>(null) }
+    var reportingAuthor by remember { mutableStateOf(false) }
+    val authorReceipt = remember { mutableStateOf<ReportReceipt<String>?>(null) }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxSize().testTag(AuthorTestTags.SCREEN)) {
@@ -196,6 +203,10 @@ fun AuthorScreenContent(
                     authorActionsVisible = false
                     onHideAuthor()
                 },
+                onReport = {
+                    authorActionsVisible = false
+                    reportingAuthor = true
+                },
                 moderatorAction = moderatorAction,
                 onModeratorAction = {
                     authorActionsVisible = false
@@ -228,18 +239,42 @@ fun AuthorScreenContent(
                 onDismiss = { reportFor = null },
                 onSend = { reason, note ->
                     reportFor = null
-                    onReport(summary.id, summary.title, reason, note)
-                    reportedFrom = summary
+                    receipt.file(summary) { filed -> onReport(summary.id, summary.title, reason, note, filed) }
                 },
             )
         }
 
-        reportedFrom?.let { summary ->
+        receipt.value?.let { filed ->
             ReportSentDialog(
-                authorName = summary.authorName,
-                onDismiss = { reportedFrom = null },
+                authorName = filed.about.authorName,
+                sent = filed.sent,
+                onDismiss = { receipt.value = null },
                 onHideAuthor = {
-                    reportedFrom = null
+                    receipt.value = null
+                    onHideAuthor()
+                },
+            )
+        }
+
+        if (ready != null && reportingAuthor) {
+            ReportDialog(
+                title = stringResource(R.string.report_person, shownName(ready.name)),
+                onDismiss = { reportingAuthor = false },
+                onSend = { reason, note ->
+                    reportingAuthor = false
+                    authorReceipt.file(ready.name) { filed -> onReportAuthor(reason, note, filed) }
+                },
+            )
+        }
+
+        authorReceipt.value?.let { filed ->
+            ReportSentDialog(
+                authorName = filed.about,
+                sent = filed.sent,
+                title = stringResource(R.string.report_filed_title),
+                onDismiss = { authorReceipt.value = null },
+                onHideAuthor = {
+                    authorReceipt.value = null
                     onHideAuthor()
                 },
             )

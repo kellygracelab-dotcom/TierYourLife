@@ -99,6 +99,11 @@
     <string name="report_reason_violence">Gewalt oder verstörende Inhalte</string>
     <string name="report_sent_body">Ein Mensch prüft Meldungen. Bis dahin bleibt sie für andere vielleicht sichtbar.</string>
     <string name="report_sent_title">Gemeldet und für dich ausgeblendet</string>
+    <string name="report_sending_title">Meldung wird gesendet…</string>
+    <string name="report_sending_body">Sie zählt, sobald der Server sie annimmt. Klappt das nicht, sagen wir es dir.</string>
+    <string name="report_person">%1$s melden</string>
+    <string name="report_ranking">Dieses Ranking melden</string>
+    <string name="report_filed_title">Gemeldet</string>
     <string name="report_title">Diese Liste melden</string>
     <string name="community_your_topics">Deine Themen</string>
     <string name="community_topic_pending_chip">%1$s · wartet</string>

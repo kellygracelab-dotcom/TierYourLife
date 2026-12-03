@@ -1,6 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +65,8 @@ internal fun RankingsSheet(
     onLoadMore: () -> Unit,
     onWithdraw: () -> Unit,
     onLike: (Ranking) -> Unit = {},
+    /** Somebody else's placing reported on a long press; null where nothing can be reported. */
+    onReport: ((Ranking) -> Unit)? = null,
     /** What the page has to say while the sheet covers it, a guest's Like answered first of all. */
     snackbars: SnackbarHostState? = null,
 ) {
@@ -93,6 +95,7 @@ internal fun RankingsSheet(
                     note = whenPlaced(ranking.updatedAtMillis),
                     selected = onBoard(state, ranking),
                     onClick = { onChoose(ranking) },
+                    onLongClick = onReport?.takeUnless { ranking.mine }?.let { report -> { report(ranking) } },
                     modifier = Modifier.testTag(CommunityListTestTags.ranking(ranking.uid)),
                     trailing = if (ranking.mine) {
                         {
@@ -189,6 +192,7 @@ private fun RankingRow(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     face: (@Composable () -> Unit)? = null,
 ) {
@@ -196,7 +200,11 @@ private fun RankingRow(
         modifier = modifier
             .fillMaxWidth()
             .semantics { this.selected = selected }
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.report_ranking) else null,
+            )
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

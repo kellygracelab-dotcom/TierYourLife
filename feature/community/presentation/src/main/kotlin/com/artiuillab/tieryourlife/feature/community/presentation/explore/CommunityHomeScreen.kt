@@ -69,6 +69,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.matchesSearch
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.LocalOwnFace
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OwnFaceViewModel
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.SignInToFollow
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.followingSentence
@@ -100,7 +101,7 @@ class FeedCallbacks(
     val onApplyHeld: () -> Unit = {},
     val onHideList: (PublishedListSummary) -> Unit = {},
     val onHideAuthor: (uid: String, name: String) -> Unit = { _, _ -> },
-    val onReport: (PublishedListSummary, ReportReason, String?) -> Unit = { _, _, _ -> },
+    val onReport: (PublishedListSummary, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _ -> },
 )
 
 /** Explore's own requests beyond its feed; sections go by id. */
@@ -174,7 +175,7 @@ fun CommunityHomeScreen(
                 onApplyHeld = explore.feed::applyHeld,
                 onHideList = { explore.hideList(it) },
                 onHideAuthor = explore::hideAuthor,
-                onReport = { summary, reason, note -> explore.report(summary, reason, note) },
+                onReport = { summary, reason, note, filed -> explore.report(summary, reason, note, onFiled = filed) },
             ),
             newestFeed = FeedCallbacks(
                 onOpen = explore::openNewest,
@@ -185,7 +186,7 @@ fun CommunityHomeScreen(
                 onApplyHeld = explore.newest::applyHeld,
                 onHideList = { explore.hideList(it, fromNewest = true) },
                 onHideAuthor = explore::hideAuthor,
-                onReport = { summary, reason, note -> explore.report(summary, reason, note, fromNewest = true) },
+                onReport = { summary, reason, note, filed -> explore.report(summary, reason, note, fromNewest = true, onFiled = filed) },
             ),
             followingFeed = FeedCallbacks(
                 onOpen = following::open,

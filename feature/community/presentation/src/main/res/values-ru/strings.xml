@@ -103,6 +103,11 @@
     <string name="report_reason_violence">Насилие или шокирующий контент</string>
     <string name="report_sent_body">Жалобы разбирает человек. До этого список может оставаться видным другим.</string>
     <string name="report_sent_title">Жалоба отправлена, список скрыт</string>
+    <string name="report_sending_title">Отправляем жалобу…</string>
+    <string name="report_sending_body">Она засчитается, когда сервер её примет. Если не получится, мы скажем.</string>
+    <string name="report_person">Пожаловаться на %1$s</string>
+    <string name="report_ranking">Пожаловаться на рейтинг</string>
+    <string name="report_filed_title">Жалоба отправлена</string>
     <string name="report_title">Пожаловаться на список</string>
     <string name="community_your_topics">Ваши темы</string>
     <string name="community_topic_pending_chip">%1$s · ждёт</string>

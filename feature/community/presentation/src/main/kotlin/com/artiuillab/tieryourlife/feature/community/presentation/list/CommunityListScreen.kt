@@ -56,8 +56,11 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorLine
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListActionsSheet
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportReceipt
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.file
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.sentenceFor
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
@@ -131,6 +134,7 @@ fun CommunityListScreen(
             onBack()
         },
         onReport = viewModel::report,
+        rankingReports = RankingReports(onReport = viewModel::reportRanking, onHideAuthor = viewModel::hideAuthor),
         onToggleFollow = viewModel::toggleFollow,
         onOpenList = onOpenList,
         onOpenRankings = viewModel.rankings::load,
@@ -193,7 +197,8 @@ fun CommunityListScreenContent(
     onAuthorClick: (uid: String, name: String, photoUrl: String?) -> Unit = { _, _, _ -> },
     onHide: () -> Unit = {},
     onHideAuthor: (uid: String, name: String) -> Unit = { _, _ -> },
-    onReport: (ReportReason, String?) -> Unit = { _, _ -> },
+    onReport: (ReportReason, String?, OnFiled) -> Unit = { _, _, _ -> },
+    rankingReports: RankingReports = RankingReports(),
     onToggleFollow: () -> Unit = {},
     onOpenList: (String) -> Unit = {},
     onOpenRankings: () -> Unit = {},
@@ -235,7 +240,7 @@ fun CommunityListScreenContent(
     }
     var reportVisible by remember { mutableStateOf(false) }
     var coverVisible by remember { mutableStateOf(false) }
-    var reportedFrom by remember { mutableStateOf(false) }
+    var reportRankingFor by remember { mutableStateOf<Ranking?>(null) }
     var rankingsVisible by remember { mutableStateOf(false) }
     var removeRankingVisible by remember { mutableStateOf(false) }
     val openRankings = {
@@ -405,9 +410,12 @@ fun CommunityListScreenContent(
                     onLoadMore = onLoadMoreRankings,
                     onWithdraw = { removeRankingVisible = true },
                     onLike = onLikeRanking,
+                    onReport = { reportRankingFor = it },
                     snackbars = sheetSnackbars,
                 )
             }
+
+            RankingReport(reportRankingFor, onDismiss = { reportRankingFor = null }, reports = rankingReports)
 
             if (actionsVisible) {
                 ListMenu(
@@ -437,31 +445,14 @@ fun CommunityListScreenContent(
 
             CoverSheet(loaded.list.title, loaded.cover.takeIf { coverVisible }, onDismiss = { coverVisible = false })
 
-            if (reportVisible) {
-                ReportDialog(
-                    onDismiss = { reportVisible = false },
-                    onSend = { reason, note ->
-                        reportVisible = false
-                        onReport(reason, note)
-                        reportedFrom = true
-                    },
-                )
-            }
-
-            // Backing out only once the reader has read it: the list is already gone from their feed.
-            if (reportedFrom) {
-                ReportSentDialog(
-                    authorName = loaded.authorName.takeUnless { loaded.editorial },
-                    onDismiss = {
-                        reportedFrom = false
-                        onBack()
-                    },
-                    onHideAuthor = {
-                        reportedFrom = false
-                        onHideAuthor(loaded.authorUid, loaded.authorName)
-                    },
-                )
-            }
+            ListReport(
+                asking = reportVisible,
+                onDismiss = { reportVisible = false },
+                authorName = loaded.authorName.takeUnless { loaded.editorial },
+                onReport = onReport,
+                onBack = onBack,
+                onHideAuthor = { onHideAuthor(loaded.authorUid, loaded.authorName) },
+            )
         }
         ListSnackbar(
             host = snackbars,
@@ -906,3 +897,74 @@ private fun ReaderStatusLine(state: CommunityListUiState.Success, lifted: Boolea
 }
 
 private fun ListPreview?.picturesWhile(arriving: Boolean): List<String> = if (arriving) this?.previewImages.orEmpty() else emptyList()
+
+/** Reporting a reader's placing from the rankings sheet, and hiding its author without leaving the list. */
+class RankingReports(
+    val onReport: (Ranking, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _ -> },
+    val onHideAuthor: (uid: String, name: String) -> Unit = { _, _ -> },
+)
+
+/** A reader's placing reported from the rankings sheet, and the receipt once the server took it. */
+@Composable
+private fun RankingReport(target: Ranking?, onDismiss: () -> Unit, reports: RankingReports) {
+    val receipt = remember { mutableStateOf<ReportReceipt<Ranking>?>(null) }
+    target?.let { ranking ->
+        ReportDialog(
+            title = stringResource(R.string.report_ranking),
+            onDismiss = onDismiss,
+            onSend = { reason, note ->
+                onDismiss()
+                receipt.file(ranking) { filed -> reports.onReport(ranking, reason, note, filed) }
+            },
+        )
+    }
+    receipt.value?.let { filed ->
+        ReportSentDialog(
+            authorName = filed.about.authorName,
+            sent = filed.sent,
+            title = stringResource(R.string.report_filed_title),
+            onDismiss = { receipt.value = null },
+            onHideAuthor = {
+                receipt.value = null
+                reports.onHideAuthor(filed.about.uid, filed.about.authorName)
+            },
+        )
+    }
+}
+
+/** The list reported from its menu; once the server took it, the reader is back where they came from after reading the receipt. */
+@Composable
+private fun ListReport(
+    asking: Boolean,
+    onDismiss: () -> Unit,
+    authorName: String?,
+    onReport: (ReportReason, String?, OnFiled) -> Unit,
+    onBack: () -> Unit,
+    onHideAuthor: () -> Unit,
+) {
+    val receipt = remember { mutableStateOf<ReportReceipt<Unit>?>(null) }
+    if (asking) {
+        ReportDialog(
+            onDismiss = onDismiss,
+            onSend = { reason, note ->
+                onDismiss()
+                receipt.file(Unit) { filed -> onReport(reason, note, filed) }
+            },
+        )
+    }
+    // Backing out only once the reader has read it: the list is already gone from their feed.
+    receipt.value?.let { filed ->
+        ReportSentDialog(
+            authorName = authorName,
+            sent = filed.sent,
+            onDismiss = {
+                receipt.value = null
+                if (filed.sent) onBack()
+            },
+            onHideAuthor = {
+                receipt.value = null
+                onHideAuthor()
+            },
+        )
+    }
+}

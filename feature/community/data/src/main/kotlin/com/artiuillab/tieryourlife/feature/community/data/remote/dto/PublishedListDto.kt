@@ -222,6 +222,17 @@ data class ReportRequestDto(
     val note: String? = null,
 )
 
+/** `POST /lists/report`: whom or what of theirs, why, and the reporter's words. */
+@Serializable
+data class SubjectReportRequestDto(
+    val target: ReportTargetDto,
+    val reason: String,
+    val note: String? = null,
+)
+
+@Serializable
+data class ReportTargetDto(val kind: String, val uid: String, val listId: String? = null)
+
 @Serializable
 data class BasedOnDto(
     val id: String,

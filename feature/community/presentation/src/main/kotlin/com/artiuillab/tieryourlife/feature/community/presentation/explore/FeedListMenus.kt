@@ -8,7 +8,9 @@ import androidx.compose.runtime.setValue
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListActionsSheet
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportReceipt
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.file
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownTitle
 
 /**
@@ -26,7 +28,7 @@ internal fun FeedListMenus(
     onOpenAuthor: (uid: String, name: String, photoUrl: String?) -> Unit,
 ) {
     var reportFor by remember { mutableStateOf<PublishedListSummary?>(null) }
-    var reportedFrom by remember { mutableStateOf<PublishedListSummary?>(null) }
+    val receipt = remember { mutableStateOf<ReportReceipt<PublishedListSummary>?>(null) }
 
     target?.takeUnless { it.mine && it.editorial }?.let { summary ->
         ListActionsSheet(
@@ -57,17 +59,18 @@ internal fun FeedListMenus(
             onDismiss = { reportFor = null },
             onSend = { reason, note ->
                 reportFor = null
-                feed.onReport(summary, reason, note)
-                reportedFrom = summary
+                receipt.file(summary) { filed -> feed.onReport(summary, reason, note, filed) }
             },
         )
     }
-    reportedFrom?.let { summary ->
+    receipt.value?.let { filed ->
+        val summary = filed.about
         ReportSentDialog(
             authorName = summary.authorName.takeUnless { summary.editorial },
-            onDismiss = { reportedFrom = null },
+            sent = filed.sent,
+            onDismiss = { receipt.value = null },
             onHideAuthor = {
-                reportedFrom = null
+                receipt.value = null
                 feed.onHideAuthor(summary.authorUid, summary.authorName)
             },
         )

@@ -67,7 +67,12 @@ class CommunityListScreenTest {
     @Test
     fun reporting_sendsTheReason_andSaysWhatHappensNext() {
         var reported: ReportReason? = null
-        setScreen(onReport = { reason, _ -> reported = reason })
+        setScreen(
+            onReport = { reason, _, filed ->
+                reported = reason
+                filed(true)
+            },
+        )
 
         openOverflow()
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_REPORT).performClick()
@@ -216,7 +221,7 @@ class CommunityListScreenTest {
     private fun setScreen(
         state: CommunityListUiState = successState(),
         onHide: () -> Unit = {},
-        onReport: (ReportReason, String?) -> Unit = { _, _ -> },
+        onReport: (ReportReason, String?, (Boolean) -> Unit) -> Unit = { _, _, filed -> filed(true) },
     ) {
         composeRule.setContent {
             TierYourLifeTheme {

@@ -10,7 +10,9 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.EditorialAutho
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
@@ -211,15 +213,27 @@ class AuthorViewModel @Inject constructor(
         preferences.hideAuthor(route.authorUid, shown)
     }
 
-    fun report(publishedId: String, title: String, reason: ReportReason, note: String?) {
+    fun report(publishedId: String, title: String, reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
         hideList(publishedId, title)
         viewModelScope.launch {
-            community.report(publishedId, reason, note).onFailure {
+            community.report(publishedId, reason, note).onSuccess { onFiled(true) }.onFailure {
                 Timber.w(it, "Could not file the report")
                 // Back on the page, so it can be reported again; hidden, it never could.
                 preferences.unhideList(publishedId)
                 load()
                 messages.send(reportFailure(it))
+                onFiled(false)
+            }
+        }
+    }
+
+    /** The person themselves, not one of their lists: nothing hides until the reader asks for it. */
+    fun reportAuthor(reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
+        viewModelScope.launch {
+            community.report(ReportSubject.Author(route.authorUid), reason, note).onSuccess { onFiled(true) }.onFailure {
+                Timber.w(it, "Could not file the report about a person")
+                messages.send(reportFailure(it))
+                onFiled(false)
             }
         }
     }

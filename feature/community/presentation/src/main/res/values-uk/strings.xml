@@ -103,6 +103,11 @@
     <string name="report_reason_violence">Насильство або шокуючий контент</string>
     <string name="report_sent_body">Скарги розглядає людина. До того список може залишатися видимим іншим.</string>
     <string name="report_sent_title">Скаргу надіслано, список сховано</string>
+    <string name="report_sending_title">Надсилаємо скаргу…</string>
+    <string name="report_sending_body">Вона зарахується, коли сервер її прийме. Якщо не вийде, ми скажемо.</string>
+    <string name="report_person">Поскаржитися на %1$s</string>
+    <string name="report_ranking">Поскаржитися на рейтинг</string>
+    <string name="report_filed_title">Скаргу надіслано</string>
     <string name="report_title">Поскаржитися на список</string>
     <string name="community_your_topics">Ваші теми</string>
     <string name="community_topic_pending_chip">%1$s · чекає</string>

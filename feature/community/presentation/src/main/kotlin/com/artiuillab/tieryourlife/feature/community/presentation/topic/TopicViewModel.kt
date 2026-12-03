@@ -13,6 +13,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListS
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.ExploreSearch
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.SearchScope
@@ -202,13 +203,23 @@ class TopicViewModel @Inject constructor(
         }
     }
 
-    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?) {
+    /** Everything from this person goes from the topic's lists now, and stays gone when it opens again. */
+    fun hideAuthor(authorUid: String, name: String) {
+        preferences.hideAuthor(authorUid, name)
+        _state.update { current ->
+            val now = current.feed as? CommunityFeed.Ready ?: return@update current
+            current.copy(feed = now.copy(lists = now.lists.filterNot(preferences::hides)))
+        }
+    }
+
+    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
         hideList(summary)
         viewModelScope.launch {
-            community.report(summary.id, reason, note).onFailure { error ->
+            community.report(summary.id, reason, note).onSuccess { onFiled(true) }.onFailure { error ->
                 Timber.w(error, "Could not file the report")
                 preferences.unhideList(summary.id)
                 messages.send(reportFailure(error))
+                onFiled(false)
             }
         }
     }

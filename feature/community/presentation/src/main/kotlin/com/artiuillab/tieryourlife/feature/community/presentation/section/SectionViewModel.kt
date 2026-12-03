@@ -21,6 +21,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCatalog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CommunityNotice
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.ExploreSearch
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedLoader
@@ -300,7 +301,8 @@ class SectionViewModel @Inject constructor(
 
     fun hideAuthor(authorUid: String, name: String) = menu.hideAuthor(loaders.values.toList(), authorUid, name)
 
-    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?) = menu.report(feed, summary, reason, note)
+    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, onFiled: OnFiled = {}) =
+        menu.report(feed, summary, reason, note, onFiled)
 }
 
 private const val SENT_TO_TOPIC = "sentToMergedTopic"

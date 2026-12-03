@@ -30,8 +30,11 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListActionsSheet
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportReceipt
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.file
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownTitle
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CardActions
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedCallbacks
@@ -94,6 +97,7 @@ fun TopicScreen(
             onLoadMore = viewModel::loadMore,
             onHideList = viewModel::hideList,
             onReport = viewModel::report,
+            onHideAuthor = viewModel::hideAuthor,
             onNotThisTopic = viewModel::notThisTopic,
         ),
         userMessages = viewModel.userMessages,
@@ -123,7 +127,8 @@ class TopicActions(
     val onRetry: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
     val onHideList: (PublishedListSummary) -> Unit = {},
-    val onReport: (PublishedListSummary, ReportReason, String?) -> Unit = { _, _, _ -> },
+    val onReport: (PublishedListSummary, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _ -> },
+    val onHideAuthor: (uid: String, name: String) -> Unit = { _, _ -> },
     val onNotThisTopic: (PublishedListSummary) -> Unit = {},
 )
 
@@ -140,7 +145,7 @@ fun TopicScreenContent(
 ) {
     var actionsFor by remember { mutableStateOf<PublishedListSummary?>(null) }
     var reportFor by remember { mutableStateOf<PublishedListSummary?>(null) }
-    var reportedFrom by remember { mutableStateOf<PublishedListSummary?>(null) }
+    val receipt = remember { mutableStateOf<ReportReceipt<PublishedListSummary>?>(null) }
     // How many times "not this topic" was said; each one gets a word back, since nothing on screen changes.
     var told by remember { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
@@ -219,17 +224,21 @@ fun TopicScreenContent(
             onDismiss = { reportFor = null },
             onSend = { reason, note ->
                 reportFor = null
-                actions.onReport(summary, reason, note)
-                reportedFrom = summary
+                receipt.file(summary) { filed -> actions.onReport(summary, reason, note, filed) }
             },
         )
     }
 
-    reportedFrom?.let { summary ->
+    receipt.value?.let { filed ->
+        val summary = filed.about
         ReportSentDialog(
             authorName = summary.authorName.takeUnless { summary.editorial },
-            onDismiss = { reportedFrom = null },
-            onHideAuthor = { reportedFrom = null },
+            sent = filed.sent,
+            onDismiss = { receipt.value = null },
+            onHideAuthor = {
+                receipt.value = null
+                actions.onHideAuthor(summary.authorUid, summary.authorName)
+            },
         )
     }
 }

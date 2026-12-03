@@ -99,6 +99,11 @@
     <string name="report_reason_violence">Violence or shocking content</string>
     <string name="report_sent_body">A person reviews reports by hand. Until then it may stay up for other people.</string>
     <string name="report_sent_title">Reported, and hidden for you</string>
+    <string name="report_sending_title">Sending your report…</string>
+    <string name="report_sending_body">It counts once the server takes it. If it cannot, you will be told.</string>
+    <string name="report_person">Report %1$s</string>
+    <string name="report_ranking">Report this ranking</string>
+    <string name="report_filed_title">Reported</string>
     <string name="report_title">Report this list</string>
     <string name="community_your_topics">Your topics</string>
     <string name="community_topic_pending_chip">%1$s · waiting</string>

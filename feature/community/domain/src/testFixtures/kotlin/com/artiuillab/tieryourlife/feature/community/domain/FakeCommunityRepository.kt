@@ -14,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingsPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionLookup
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionNameCheck
@@ -144,6 +145,9 @@ open class FakeCommunityRepository : CommunityRepository {
     override suspend fun refreshAuthor(): Result<Unit> = Result.success(Unit)
 
     override suspend fun report(publishedId: String, reason: ReportReason, note: String?): Result<Unit> =
+        Result.success(Unit)
+
+    override suspend fun report(subject: ReportSubject, reason: ReportReason, note: String?): Result<Unit> =
         Result.success(Unit)
 
     override suspend fun reports(): Result<List<ModerationReport>> =

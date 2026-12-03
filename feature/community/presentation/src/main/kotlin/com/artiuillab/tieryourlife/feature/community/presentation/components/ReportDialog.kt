@@ -44,13 +44,14 @@ internal const val REPORT_NOTE_MAX_LENGTH = 500
 fun ReportDialog(
     onDismiss: () -> Unit,
     onSend: (ReportReason, String?) -> Unit,
+    title: String = stringResource(R.string.report_title),
 ) {
     var reason by remember { mutableStateOf<ReportReason?>(null) }
     var note by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.report_title)) },
+        title = { Text(title) },
         text = {
             Column(
                 Modifier

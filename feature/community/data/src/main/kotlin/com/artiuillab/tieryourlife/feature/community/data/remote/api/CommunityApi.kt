@@ -25,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SectionProp
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SectionsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShowRankingRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShownRankingDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SubjectReportRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SuggestedAuthorsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TakeDownRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicDto
@@ -213,4 +214,7 @@ interface CommunityApi {
 
     @POST("lists/{id}/report")
     suspend fun report(@Path("id") id: String, @Body request: ReportRequestDto)
+
+    @POST("lists/report")
+    suspend fun reportSubject(@Body request: SubjectReportRequestDto)
 }

@@ -25,6 +25,8 @@ object CommunityTestTags {
     const val REPORT_DIALOG = "community_report_dialog"
     const val REPORT_NOTE = "community_report_note"
     const val REPORT_SEND = "community_report_send"
+    const val REPORT_SENDING = "community_report_sending"
+    const val REPORT_SENT = "community_report_sent"
     fun communityCard(id: String): String = "community_card_$id"
     fun communityCardAuthor(id: String): String = "community_card_author_$id"
     fun communityCardTopic(id: String): String = "community_card_topic_$id"
