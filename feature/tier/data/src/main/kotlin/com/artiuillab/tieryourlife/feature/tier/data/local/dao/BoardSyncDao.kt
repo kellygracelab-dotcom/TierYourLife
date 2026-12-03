@@ -105,7 +105,7 @@ interface BoardSyncDao {
     suspend fun boardsOf(owner: String): List<TierListEntity>
 
     /** Not touching editedAt: nothing about the board changed, and stamping it would make every phone re-send an identical board. */
-    @Query("UPDATE tier_lists SET publishedId = NULL WHERE publishedId IN (:goneIds) AND ownerUid = :owner")
+    @Query("UPDATE tier_lists SET publishedId = NULL, publishedRevision = NULL WHERE publishedId IN (:goneIds) AND ownerUid = :owner")
     suspend fun forgetPublished(owner: String, goneIds: List<String>)
 
     /**

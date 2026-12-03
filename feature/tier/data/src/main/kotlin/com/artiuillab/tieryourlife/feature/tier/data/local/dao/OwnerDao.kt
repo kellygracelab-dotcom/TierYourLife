@@ -41,7 +41,7 @@ interface OwnerDao {
 
     /** Its published lists and rankings went with the account, so no board here is out as one any more. */
     @Query(
-        "UPDATE tier_lists SET ownerUid = NULL, publishedId = NULL, publishedFingerprint = NULL, rankingOf = NULL " +
+        "UPDATE tier_lists SET ownerUid = NULL, publishedId = NULL, publishedFingerprint = NULL, publishedRevision = NULL, rankingOf = NULL " +
             "WHERE ownerUid = :owner",
     )
     suspend fun makeGuestBoards(owner: String): Int

@@ -192,6 +192,9 @@
     <string name="tier_detail_picture_license">Licence</string>
     <string name="tier_detail_picture_source">Source</string>
     <string name="tier_detail_card_details">Détails de la carte</string>
+    <string name="tier_detail_card_pick">Choisir pour déplacer</string>
+    <string name="tier_detail_card_let_go">Lâcher</string>
+    <string name="tier_detail_place_here">Placer ici</string>
     <string name="tier_detail_credits_close">Fermer</string>
     <string name="list_settings_public_changed_elsewhere">Cette liste a changé sur un autre appareil. Réessayez de la publier.</string>
     <string name="list_settings_cover_adjust">Ajuster la position</string>
@@ -250,7 +253,7 @@
         <item quantity="many">Pas envie de placer %1$d cartes à la main ? &lt;b&gt;Jouer&lt;/b&gt; : choisissez la meilleure des deux, les niveaux se remplissent.</item>
         <item quantity="other">Pas envie de placer %1$d cartes à la main ? &lt;b&gt;Jouer&lt;/b&gt; : choisissez la meilleure des deux, les niveaux se remplissent.</item>
     </plurals>
-    <string name="tip_add">Tapez un nom, l’image arrive avec.</string>
+    <string name="tip_add">Tapez un nom, ou choisissez un résultat pour avoir son image.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Carte</string>
     <string name="list_awaiting_approval">Elle apparaîtra dans le fil après une vérification. Avec le lien, elle est déjà visible.</string>

@@ -340,6 +340,7 @@ private class RecordingTierDao : TierDao {
     override suspend fun getPreviewImages(tierListId: Long, limit: Int): List<String> = emptyList()
 
     override suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?) = Unit
+    override suspend fun setPublishedRevision(id: Long, revision: Long?) = Unit
 
     override suspend fun setRankingOf(id: Long, listId: String?) = Unit
     override suspend fun setRankingChoice(id: Long, owner: String?, choice: String) = Unit

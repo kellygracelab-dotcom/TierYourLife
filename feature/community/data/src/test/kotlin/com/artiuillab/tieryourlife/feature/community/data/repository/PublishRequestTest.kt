@@ -187,6 +187,17 @@ class PublishRequestTest {
         assertNull(board.toRequest(Pictures, uploaded = emptySet()).takenFrom)
     }
 
+    // Codex AD07: an Update says which revision of our own list it replaces; the source's version stays its own field.
+    @Test
+    fun `an Update names the revision it replaces, a new publication none`() {
+        val update = board.copy(publishedId = "p1", publishedRevision = 4, takenFrom = "src-1", originVersion = 900).toRequest(Pictures, uploaded = emptySet())
+
+        assertEquals(4L, update.baseRevision)
+        assertEquals(900L, update.sourceVersion)
+        assertNull(board.copy(publishedRevision = 4).toRequest(Pictures, uploaded = emptySet()).baseRevision)
+        assertNull(board.copy(publishedId = "p1").toRequest(Pictures, uploaded = emptySet()).baseRevision)
+    }
+
     // Danylo 16.11: no more anonymous publishing. Left out, the server keeps an old anonymous list so and names a new one.
     @Test
     fun `whether a list goes out anonymously is never said, not even for one that was`() {

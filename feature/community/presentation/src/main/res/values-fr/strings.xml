@@ -179,6 +179,7 @@
     <string name="explore_following">Abonné</string>
     <string name="explore_search_hint">Rechercher dans la communauté</string>
     <string name="section_search">Rechercher</string>
+    <string name="section_back">Retour</string>
     <string name="search_within">Dans %1$s</string>
     <string name="search_everywhere">Rechercher partout</string>
     <string name="explore_search_nothing">Aucun résultat.</string>

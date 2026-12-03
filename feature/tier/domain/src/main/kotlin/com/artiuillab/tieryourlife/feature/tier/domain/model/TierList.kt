@@ -13,6 +13,8 @@ data class TierList(
      * as "behind".
      */
     val publishedFingerprint: String? = null,
+    /** The list's revision as this board last heard it; what an Update says it replaces. Null: not known. */
+    val publishedRevision: Long? = null,
     /** Set on a copy taken from someone else's published list. */
     val authorName: String? = null,
     /** The id of the section this list sits in: one of [ListCategory]'s or any approved one. Required before publishing. */
