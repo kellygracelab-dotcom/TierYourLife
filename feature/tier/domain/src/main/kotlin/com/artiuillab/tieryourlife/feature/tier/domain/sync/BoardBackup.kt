@@ -55,6 +55,22 @@ interface BoardBackup {
     /** Nothing else has to happen: the next run sends what the account is missing. */
     fun start()
 
-    /** "Off" has to mean the copy is gone, or the switch is a lie. Nothing local is touched. */
-    suspend fun stopAndDelete(): Boolean
+    /**
+     * "Off" has to mean the copy is gone, or the switch is a lie. Nothing local
+     * is touched, so nothing goes while the account holds a list, or a version
+     * of one, this phone has not brought down.
+     */
+    suspend fun stopAndDelete(): BackupStop
+}
+
+/** How turning the copy off went. */
+enum class BackupStop {
+    /** Off, and the copy is gone. */
+    Stopped,
+
+    /** Still on: the account holds lists, or newer versions, not on this phone yet; deleting them would lose them. */
+    NotAllHere,
+
+    /** Still on: the copy could not be deleted, or not all of it. */
+    Failed,
 }

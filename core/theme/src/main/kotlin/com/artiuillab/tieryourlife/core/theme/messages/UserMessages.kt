@@ -9,6 +9,9 @@ import timber.log.Timber
 sealed interface UserMessage {
     data object ActionFailed : UserMessage
 
+    /** Backup stays on: the account holds lists not on this phone yet, and turning it off would delete them. */
+    data object BackupNotAllHere : UserMessage
+
     /**
      * A published list was left alone rather than deleted, because the copy in
      * the community could not be taken down.

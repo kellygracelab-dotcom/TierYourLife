@@ -46,6 +46,7 @@
     <string name="settings_backup_label">Listelerimin yedeğini al</string>
     <string name="settings_backup_note">Fotoğraflarınız ve üretilen kartlar hesabınıza gider, orada yalnızca siz görürsünüz. Yayımlamak, listenin görsellerini herkesin gördüğü akışa kopyalar.</string>
     <string name="settings_backup_off_body">Bu telefondan hiçbir şey silinmez: listeleriniz burada kalır. Hesabınızdaki kopya silinir, diğer cihazlarınızda listeler çöp kutusuna taşınır ve yeni bir telefon boş başlar. Yeniden açarsanız listeler tekrar yüklenir.</string>
+    <string name="settings_backup_not_all_here">Hesabındaki bazı listeler henüz bu telefona gelmedi. Hiçbir şey kaybolmasın diye yedekleme onlar gelene kadar açık kalır. Biraz sonra tekrar dene.</string>
     <string name="settings_backup_off_cancel">İptal</string>
     <string name="settings_backup_off_confirm">Durdur ve sil</string>
     <string name="settings_backup_off_title">Yedekleme durdurulsun mu?</string>
