@@ -177,6 +177,7 @@
     <string name="explore_following">Gefolgt</string>
     <string name="explore_search_hint">In der Community suchen</string>
     <string name="section_search">Suchen</string>
+    <string name="section_back">Zurück</string>
     <string name="search_within">In %1$s</string>
     <string name="search_everywhere">Überall suchen</string>
     <string name="explore_search_nothing">Nichts gefunden.</string>

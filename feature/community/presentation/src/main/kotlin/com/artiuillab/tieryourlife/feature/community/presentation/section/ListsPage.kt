@@ -172,7 +172,7 @@ private fun PageFeed(head: PageHead, body: PageBody, layout: HomeLayout, headerS
                     }
                 }
             }
-            if (headerShown) CollapsingBar(head, grid, onBack)
+            if (headerShown) CollapsingBar(head, grid, onBack, layout)
             NewListsPill(
                 visible = feed.newListsWaiting,
                 onClick = {
@@ -231,7 +231,7 @@ private fun PageHeader(head: PageHead, modifier: Modifier = Modifier) {
  * 64dp bar with the name and a compact Follow, on the surface colour (§3.1).
  */
 @Composable
-private fun CollapsingBar(head: PageHead, grid: LazyGridState, onBack: () -> Unit) {
+private fun CollapsingBar(head: PageHead, grid: LazyGridState, onBack: () -> Unit, layout: HomeLayout) {
     val density = LocalDensity.current
     val travel = with(density) { (HEADER_HEIGHT - 64.dp).toPx() }
     val collapsed by remember(grid) {
@@ -240,17 +240,25 @@ private fun CollapsingBar(head: PageHead, grid: LazyGridState, onBack: () -> Uni
         }
     }
     val onImage = collapsed < 1f
-    Row(
+    val backLabel = stringResource(R.string.section_back)
+    // On a wide window the header stands narrower than the window: the arrow keeps to it, over its picture (Codex BU08).
+    Box(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface.copy(alpha = collapsed))
-            .statusBarsPadding()
+            .statusBarsPadding(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+    Row(
+        Modifier
+            .then(if (layout == HomeLayout.Wide) Modifier.widthIn(max = WideContentMax) else Modifier)
+            .fillMaxWidth()
             .height(64.dp)
             .padding(start = 4.dp, end = 12.dp)
             .testTag(SectionTestTags.BAR),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = backLabel }) {
             BackArrowIcon(24.dp, if (onImage) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!onImage) {
@@ -267,6 +275,7 @@ private fun CollapsingBar(head: PageHead, grid: LazyGridState, onBack: () -> Uni
             Spacer(Modifier.weight(1f))
         }
         head.onSearch?.let { SearchButton(it, if (onImage) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
     }
 }
 
