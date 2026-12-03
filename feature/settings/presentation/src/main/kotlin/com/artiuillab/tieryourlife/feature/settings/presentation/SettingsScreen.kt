@@ -61,6 +61,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.topBarHeight
 import com.artiuillab.tieryourlife.core.theme.layout.topBarTitleStyle
+import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
 import com.artiuillab.tieryourlife.core.theme.tips.LocalTipMemory
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
@@ -135,13 +136,16 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val failedMessage = stringResource(R.string.snack_export_failed)
     val actionFailedMessage = stringResource(ThemeR.string.snack_action_failed)
+    val notAllHereMessage = stringResource(R.string.settings_backup_not_all_here)
     val tryAgainLabel = stringResource(ThemeR.string.action_try_again)
     val shareLabel = stringResource(R.string.action_share)
     val noMailMessage = stringResource(R.string.settings_feedback_no_mail, AppLinks.FEEDBACK_EMAIL)
     val exportStrings = buildExportStrings(context)
 
     LaunchedEffect(Unit) {
-        viewModel.userMessages.collect { snackbarHostState.showSnackbar(actionFailedMessage) }
+        viewModel.userMessages.collect {
+            snackbarHostState.showSnackbar(if (it == UserMessage.BackupNotAllHere) notAllHereMessage else actionFailedMessage)
+        }
     }
 
     val createDocumentLauncher = rememberLauncherForActivityResult(

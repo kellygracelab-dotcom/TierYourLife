@@ -46,6 +46,7 @@
     <string name="settings_backup_label">Meine Listen sichern</string>
     <string name="settings_backup_note">Deine Fotos und erzeugten Karten liegen in deinem Konto, wo nur du sie siehst. Beim Veröffentlichen werden die Bilder in den Feed kopiert, wo alle sie sehen.</string>
     <string name="settings_backup_off_body">Auf diesem Telefon wird nichts gelöscht: Deine Listen bleiben hier. Die Kopie in deinem Konto wird gelöscht, auf deinen anderen Geräten landen die Listen im Papierkorb, und ein neues Telefon fängt leer an. Schaltest du es wieder ein, werden sie erneut hochgeladen.</string>
+    <string name="settings_backup_not_all_here">Einige Listen in deinem Konto sind noch nicht auf diesem Telefon. Die Sicherung bleibt an, bis sie da sind, damit nichts verloren geht. Versuch es gleich noch einmal.</string>
     <string name="settings_backup_off_cancel">Abbrechen</string>
     <string name="settings_backup_off_confirm">Beenden und löschen</string>
     <string name="settings_backup_off_title">Sicherung beenden?</string>

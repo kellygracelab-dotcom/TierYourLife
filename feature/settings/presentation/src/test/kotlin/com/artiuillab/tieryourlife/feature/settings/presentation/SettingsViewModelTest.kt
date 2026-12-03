@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardBackup
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -123,11 +124,20 @@ class SettingsViewModelTest {
     // would not say why turning it off did nothing.
     @Test
     fun turningBackupOff_whenTheCopyCannotBeDeleted_saysSo() = runBlocking {
-        val viewModel = viewModel(backup = FakeBackup(deletes = false))
+        val viewModel = viewModel(backup = FakeBackup(BackupStop.Failed))
 
         viewModel.stopBackingUp()
 
         assertEquals(UserMessage.ActionFailed, withTimeout(WAIT_MILLIS) { viewModel.userMessages.first() })
+    }
+
+    @Test
+    fun turningBackupOff_withListsNotHereYet_saysTheyAreOnTheirWay() = runBlocking {
+        val viewModel = viewModel(backup = FakeBackup(BackupStop.NotAllHere))
+
+        viewModel.stopBackingUp()
+
+        assertEquals(UserMessage.BackupNotAllHere, withTimeout(WAIT_MILLIS) { viewModel.userMessages.first() })
     }
 
     @Test
@@ -163,7 +173,7 @@ private object NoCredits : GenerationCredits {
     override fun lastKnown(): Int? = null
 }
 
-private class FakeBackup(private val deletes: Boolean = true) : BoardBackup {
+private class FakeBackup(private val stop: BackupStop = BackupStop.Stopped) : BoardBackup {
     override suspend fun settings() = settingsNow()
 
     override fun settingsNow() = BackupSettings(
@@ -175,7 +185,7 @@ private class FakeBackup(private val deletes: Boolean = true) : BoardBackup {
 
     override fun setPicturesOnWifiOnly(wifiOnly: Boolean) = Unit
     override fun start() = Unit
-    override suspend fun stopAndDelete(): Boolean = deletes
+    override suspend fun stopAndDelete(): BackupStop = stop
 }
 
 private class FakeCommunity(
