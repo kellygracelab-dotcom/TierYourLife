@@ -1,5 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -23,6 +25,7 @@ class RecordPublished(
         }
         // A ranking has no id of its own: it is out as part of the list it answers.
         boards.setPublished(sent.id, published.takeUnless { it.ranking }?.id, published.fingerprint)
+        if (!published.ranking) boards.setPublishedRevision(sent.id, published.revision)
         boards.setRankingOf(sent.id, published.takeIf { it.ranking }?.id)
         val topicId = published.topicId
         if (topicId != null) {
@@ -33,6 +36,17 @@ class RecordPublished(
             boards.setTopic(sent.id, null, null, null)
         }
         if (!published.ranking) standing(published)
+    }
+
+    /**
+     * An Update refused because the list moved on since this board last heard
+     * of it (Codex AD07): the board keeps all it has, and learns the revision,
+     * so the author's next Update, after being told, replaces it on purpose.
+     */
+    suspend fun refused(sent: TierList, failure: Throwable?) {
+        val refusal = failure as? PublishRefused ?: return
+        val revision = refusal.revision ?: return
+        if (refusal.error == PublishError.ChangedElsewhere && sent.publishedId != null) boards.setPublishedRevision(sent.id, revision)
     }
 
     private suspend fun waitingName(list: TierList, topicId: String): String? {

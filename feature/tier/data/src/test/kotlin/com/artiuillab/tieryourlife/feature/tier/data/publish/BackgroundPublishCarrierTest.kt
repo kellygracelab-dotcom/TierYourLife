@@ -145,6 +145,46 @@ class BackgroundPublishCarrierTest {
         assertTrue(h.boards.published.isEmpty())
     }
 
+    // Codex AD07: the answer's revision is what the next Update says it replaces.
+    @Test
+    fun anUpdate_keepsTheRevisionItWasAnswered() = runTest {
+        val h = Harness(this)
+        h.community.answers += Result.success(Published("pub-1", "fp", revision = 5))
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+
+        assertEquals(listOf(BOARD to 5L), h.boards.revisions)
+    }
+
+    // Another device updated the list first: the board keeps all it has, learns the list's revision,
+    // and only the author's next tap, after being told, replaces it.
+    @Test
+    fun aListChangedElsewhere_keepsTheBoard_andLearnsItsRevision() = runTest {
+        val h = Harness(this)
+        h.community.answers += Result.failure(PublishRefused(PublishError.ChangedElsewhere, revision = 8))
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+
+        assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.ChangedElsewhere), h.ended.single())
+        assertTrue(h.boards.published.isEmpty())
+        assertEquals(listOf(BOARD to 8L), h.boards.revisions)
+        assertEquals(1, h.community.sent.size)
+    }
+
+    // A copied list that changed says nothing about our own list's revision.
+    @Test
+    fun aSourceThatChanged_teachesNoRevision() = runTest {
+        val h = Harness(this)
+        h.community.answers += Result.failure(PublishRefused(PublishError.SourceChanged))
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+
+        assertTrue(h.boards.revisions.isEmpty())
+    }
+
     @Test
     fun theAppClosedOnIt_theBackupFinishesIt_fromTheBoardOnThisPhone() = runTest {
         val before = Harness(this)
@@ -223,6 +263,11 @@ class BackgroundPublishCarrierTest {
         override suspend fun getTierListById(id: Long): TierList? = board.takeIf { it.id == id }
         override suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?) {
             published += id to publishedId
+        }
+
+        val revisions = mutableListOf<Pair<Long, Long?>>()
+        override suspend fun setPublishedRevision(id: Long, revision: Long?) {
+            revisions += id to revision
         }
     }
 

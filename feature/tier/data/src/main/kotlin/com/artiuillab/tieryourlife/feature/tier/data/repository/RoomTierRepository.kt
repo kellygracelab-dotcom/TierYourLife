@@ -141,6 +141,10 @@ class RoomTierRepository internal constructor(
         dao.setPublished(id, publishedId, fingerprint)
     }
 
+    override suspend fun setPublishedRevision(id: Long, revision: Long?) {
+        dao.setPublishedRevision(id, revision)
+    }
+
     override suspend fun setRankingOf(id: Long, listId: String?) {
         dao.setRankingOf(id, listId)
     }

@@ -129,6 +129,16 @@ class PublishAnswersTest {
         assertNull(board.copy(newTopicName = null).topicToLearn(PublishedIdDto(id = "p", topicId = "t", ranking = true)))
     }
 
+    // Codex AD07: our own list moved on since this board heard of it; the copied list moving on is another matter.
+    @Test
+    fun `a list changed since its revision is told apart from a source that changed`() {
+        val ours = refusal(409, """{"code":"LIST_CHANGED","revision":7}""")
+
+        assertEquals(PublishError.ChangedElsewhere, ours.asPublishError())
+        assertEquals(PublishError.SourceChanged, refusal(409, """{"code":"LIST_CHANGED","version":1700000000000}""").asPublishError())
+        assertEquals(PublishError.SourceChanged, refusal(409, """{"code":"LIST_CHANGED"}""").asPublishError())
+    }
+
     private fun refusal(code: Int, body: String) =
         HttpException(Response.error<Unit>(code, body.toResponseBody("application/json".toMediaType())))
 }

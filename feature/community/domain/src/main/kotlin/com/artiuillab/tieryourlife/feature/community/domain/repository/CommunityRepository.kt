@@ -242,4 +242,6 @@ data class Published(
     val awaitingApproval: Boolean = false,
     /** True when this Update of a list people see waits for staff: they see it as it was meanwhile. */
     val updateUnderReview: Boolean = false,
+    /** The list's revision now, the board's next baseRevision; null from a server that does not say. */
+    val revision: Long? = null,
 )

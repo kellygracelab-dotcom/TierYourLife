@@ -182,6 +182,9 @@
     <string name="tier_detail_picture_license">License</string>
     <string name="tier_detail_picture_source">Source</string>
     <string name="tier_detail_card_details">Card details</string>
+    <string name="tier_detail_card_pick">Pick to move</string>
+    <string name="tier_detail_card_let_go">Let go</string>
+    <string name="tier_detail_place_here">Place here</string>
     <string name="tier_detail_credits_close">Close</string>
     <string name="list_settings_public_changed_elsewhere">This list changed on another device. Try publishing again.</string>
     <string name="list_settings_cover_adjust">Adjust position</string>
@@ -236,7 +239,7 @@
         <item quantity="one">Rather not place %1$d by hand? &lt;b&gt;Play&lt;/b&gt;: pick the better of two and the tiers fill in.</item>
         <item quantity="other">Rather not place %1$d by hand? &lt;b&gt;Play&lt;/b&gt;: pick the better of two and the tiers fill in.</item>
     </plurals>
-    <string name="tip_add">Type a name — the picture comes with it.</string>
+    <string name="tip_add">Type a name, or pick a result to bring its picture.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Card</string>
     <string name="list_awaiting_approval">It will appear in the feed after a check. Anyone with the link can see it now.</string>
