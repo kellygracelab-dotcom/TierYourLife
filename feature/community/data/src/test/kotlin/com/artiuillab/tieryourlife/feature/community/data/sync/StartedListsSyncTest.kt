@@ -178,12 +178,16 @@ class StartedListsSyncTest {
         phone.sync.sync()
         assertEquals(StartedRemoval.DONE, server.lists.getValue(LIST).removed)
 
-        // Never in the account: there is nothing there to take out.
+        // Not known to be in the account: it may be there all the same (a first keep whose answer was lost), so the
+        // removal goes too, and leaves a Tombstone that no device shows.
         val fresh = Device("fresh")
         fresh.clock = 5_000
         fresh.drafts.keep("other", HALF.copy(savedBoardUid = "board"), "ann")
         fresh.sync.sync()
-        assertFalse("other" in server.lists)
+        assertEquals(StartedRemoval.SAVED, server.lists.getValue("other").removed)
+        val tablet = Device("tablet")
+        tablet.sync.sync()
+        assertFalse(tablet.drafts.started("ann").any { it.listId == "other" })
     }
 
     @Test
@@ -339,6 +343,47 @@ class StartedListsSyncTest {
         server.afterKeep = {}
         phone.sync.sync()
         assertEquals(LATER.rows, server.lists.getValue(LIST).rows)
+    }
+
+    /** Codex A07: the account took the first keep, its answer was lost, then the list was discarded here. */
+    @Test
+    fun lostFirstAckDoesNotResurrectDiscardedDraft() = runBlocking {
+        val phone = Device("phone")
+        phone.keep(1_000, HALF)
+        server.afterKeep = { throw IOException("the answer was lost") }
+        phone.sync.sync()
+        server.afterKeep = {}
+        assertEquals(HALF.rows, server.lists.getValue(LIST).rows)
+
+        phone.keep(2_000, HALF.copy(rows = listOf(emptyList(), emptyList()), pool = listOf(0, 1, 2, 3)))
+        phone.sync.sync()
+        phone.sync.sync()
+
+        assertEquals(StartedRemoval.DISCARD, server.lists.getValue(LIST).removed)
+        assertTrue(phone.drafts.started("ann").isEmpty())
+        val tablet = Device("tablet")
+        tablet.sync.sync()
+        assertTrue(tablet.drafts.started("ann").isEmpty())
+    }
+
+    /** Codex A13: a game this phone could not keep is asked for again, at the same version, with its moves. */
+    @Test
+    fun failedGameRestoreRetriesSameVersion() = runBlocking {
+        val phone = Device("phone")
+        phone.keep(1_000, HALF)
+        phone.games.save(GAME_KEY, game())
+        phone.sync.sync()
+
+        val tablet = Device("tablet")
+        tablet.games.writes = false
+        tablet.sync.sync()
+        assertNull(tablet.games.load(GAME_KEY))
+        assertNull(tablet.read())
+
+        tablet.games.writes = true
+        tablet.sync.sync()
+        assertEquals(HALF, tablet.read())
+        assertEquals(game().history, checkNotNull(tablet.games.load(GAME_KEY)).history)
     }
 
     private fun game() = SavedGame(
