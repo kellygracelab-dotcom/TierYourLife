@@ -69,6 +69,66 @@ class FileSavedGamesTest {
         }
     }
 
+    private val gamesFolder get() = File(folder.root, "play/saved-games.games")
+
+    private fun gameFileOf(key: String): File =
+        gamesFolder.listFiles()!!.single { String(java.util.Base64.getUrlDecoder().decode(it.name.removeSuffix(".json"))) == key }
+
+    /** Codex A14: one game that will not open for a while costs neither the others nor itself. */
+    @Test
+    fun aGameThatWillNotOpen_leavesTheOthers_andIsNotWrittenOver() = runBlocking {
+        store().save("board:3", game)
+        store().save("list:abc", game.copy(round = 1))
+        val held = gameFileOf("board:3")
+        val aside = File(folder.root, "aside.json")
+        held.renameTo(aside)
+        held.mkdir()
+
+        val meanwhile = store()
+        assertNull(meanwhile.load("board:3"))
+        assertTrue(meanwhile.save("list:abc", game.copy(round = 2)))
+        assertTrue(meanwhile.save("board:9", game.copy(round = 3)))
+
+        held.delete()
+        aside.renameTo(held)
+        val after = store()
+        assertEquals(game, after.load("board:3"))
+        assertEquals(2, after.load("list:abc")?.round)
+        assertEquals(3, after.load("board:9")?.round)
+    }
+
+    /** Codex PERF 9: a move rewrites its own game, not every game kept. */
+    @Test
+    fun aMove_writesOnlyItsOwnGame() = runBlocking {
+        val games = store()
+        games.save("board:3", game)
+        games.save("list:abc", game.copy(round = 1))
+        val other = gameFileOf("board:3").readBytes()
+        gameFileOf("board:3").setLastModified(0)
+
+        games.save("list:abc", game.copy(round = 2))
+
+        assertEquals(0L, gameFileOf("board:3").lastModified())
+        assertTrue(other.contentEquals(gameFileOf("board:3").readBytes()))
+    }
+
+    @Test
+    fun theSingleFileFromBefore_isMovedIn_gameByGame_andGoes() = runBlocking {
+        val single = File(folder.root, "play/saved-games.json").apply {
+            parentFile?.mkdirs()
+            writeText(
+                """{"lastKind":"Hill","games":{"board:3":{"kind":"Hill","count":3,"seed":1,"refine":false,"ids":[1,2,3],""" +
+                    """"history":[[0,1,1]],"round":0,"startedAt":5},"list:abc":{"kind":"Swiss","count":3,"seed":2,""" +
+                    """"refine":false,"ids":[4,5,6],"history":[],"round":1,"startedAt":6}}}""",
+            )
+        }
+
+        assertEquals(setOf("board:3", "list:abc"), store().keys())
+        assertFalse(single.exists())
+        assertEquals(1, store().load("list:abc")?.round)
+        assertEquals(GameKind.Hill, store().lastKind())
+    }
+
     @Test
     fun discarding_forgetsOneBoardsGame_andKeepsTheOthers() = runBlocking {
         val games = store()
