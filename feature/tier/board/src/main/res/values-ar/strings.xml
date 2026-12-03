@@ -225,6 +225,9 @@
     <string name="tier_detail_picture_license">الترخيص</string>
     <string name="tier_detail_picture_source">المصدر</string>
     <string name="tier_detail_card_details">تفاصيل البطاقة</string>
+    <string name="tier_detail_card_pick">اختيار للنقل</string>
+    <string name="tier_detail_card_let_go">إلغاء الاختيار</string>
+    <string name="tier_detail_place_here">ضع هنا</string>
     <string name="tier_detail_credits_close">إغلاق</string>
     <string name="list_settings_public_changed_elsewhere">تغيّرت القائمة على جهاز آخر. حاول نشرها مجددًا.</string>
     <string name="list_settings_cover_adjust">ضبط الموضع</string>
@@ -295,7 +298,7 @@
         <item quantity="many">لا تريد ترتيب %1$d بطاقة يدويًا؟ &lt;b&gt;العب&lt;/b&gt;: اختر الأفضل من اثنتين وتمتلئ المستويات.</item>
         <item quantity="other">لا تريد ترتيب %1$d بطاقة يدويًا؟ &lt;b&gt;العب&lt;/b&gt;: اختر الأفضل من اثنتين وتمتلئ المستويات.</item>
     </plurals>
-    <string name="tip_add">اكتب اسمًا وستأتي الصورة معه.</string>
+    <string name="tip_add">اكتب اسمًا، أو اختر نتيجة لتأتي صورتها.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">بطاقة</string>
     <string name="list_awaiting_approval">ستظهر في الخلاصة بعد المراجعة. ويمكن لأي شخص لديه الرابط رؤيتها الآن.</string>

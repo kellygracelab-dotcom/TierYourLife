@@ -184,6 +184,7 @@
     <string name="explore_following">Seguindo</string>
     <string name="explore_search_hint">Buscar na comunidade</string>
     <string name="section_search">Pesquisar</string>
+    <string name="section_back">Voltar</string>
     <string name="search_within">Em %1$s</string>
     <string name="search_everywhere">Pesquisar em tudo</string>
     <string name="explore_search_nothing">Nada encontrado.</string>

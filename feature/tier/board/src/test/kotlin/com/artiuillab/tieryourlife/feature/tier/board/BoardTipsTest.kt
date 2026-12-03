@@ -1,9 +1,12 @@
 package com.artiuillab.tieryourlife.feature.tier.board
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -151,6 +154,15 @@ class BoardTipsTest {
         show(board(placed = 0, inPool = 10), InMemoryTipMemory())
 
         composeRule.onNodeWithTag(TipTestTags.BUBBLE).assertDoesNotExist()
+    }
+
+    // Codex AU02: a name alone makes a card without a picture; only a chosen result brings one.
+    @Test
+    fun addHintMatchesNameOnlyAndCataloguePaths() {
+        show(board(placed = 0, inPool = 0), tips())
+
+        composeRule.onNodeWithText("Type a name, or pick a result to bring its picture.", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onAllNodesWithText("the picture comes with it", substring = true, useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

@@ -203,6 +203,9 @@
     <string name="tier_detail_picture_license">Ліцензія</string>
     <string name="tier_detail_picture_source">Джерело</string>
     <string name="tier_detail_card_details">Деталі картки</string>
+    <string name="tier_detail_card_pick">Вибрати для перенесення</string>
+    <string name="tier_detail_card_let_go">Відпустити</string>
+    <string name="tier_detail_place_here">Покласти сюди</string>
     <string name="tier_detail_credits_close">Закрити</string>
     <string name="list_settings_public_changed_elsewhere">Список змінився на іншому пристрої. Повторіть публікацію.</string>
     <string name="list_settings_cover_adjust">Налаштувати положення</string>
@@ -265,7 +268,7 @@
         <item quantity="many">Не хочеться розкладати %1$d карток вручну? &lt;b&gt;Грати&lt;/b&gt;: обирайте кращу з двох, і рівні заповняться.</item>
         <item quantity="other">Не хочеться розкладати %1$d картки вручну? &lt;b&gt;Грати&lt;/b&gt;: обирайте кращу з двох, і рівні заповняться.</item>
     </plurals>
-    <string name="tip_add">Введіть назву — картинка підбереться сама.</string>
+    <string name="tip_add">Введіть назву або виберіть результат — з ним прийде картинка.</string>
     <!-- Spoken for a card that shows only its picture; never drawn on it. -->
     <string name="card_unnamed">Картка</string>
     <string name="list_awaiting_approval">У стрічці з’явиться після перевірки, за посиланням доступно вже зараз.</string>

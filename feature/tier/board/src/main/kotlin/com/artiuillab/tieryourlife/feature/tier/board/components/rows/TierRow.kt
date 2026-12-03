@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -100,6 +102,7 @@ fun TierRow(
     val rowDensity = LocalTierRowDensity.current
     val placing = LocalTierPlacing.current?.takeUnless { tier.isPool }
     val currentPlacing by rememberUpdatedState(placing)
+    val placeHereLabel = stringResource(R.string.tier_detail_place_here)
     val isHovered = dragController.isDragging && dragController.hoveredTierId == tier.id
     val surface = MaterialTheme.colorScheme.surface
     val rowBackground = if (isHovered) rowTintFor(colors.band, surface, ROW_HOVER_TINT_ALPHA) else colors.rowTint
@@ -151,7 +154,18 @@ fun TierRow(
                 .testTag(TierDetailTestTags.tierRow(tier.id))
                 .then(
                     // A card picked by a tap goes where the row is tapped; a card's own tap is its own.
-                    if (placing != null) Modifier.pointerInput(tier.id) { detectTapGestures { currentPlacing?.invoke(tier.id) } } else Modifier,
+                    if (placing != null) {
+                        Modifier
+                            .pointerInput(tier.id) { detectTapGestures { currentPlacing?.invoke(tier.id) } }
+                            .semantics {
+                                onClick(label = placeHereLabel) {
+                                    currentPlacing?.invoke(tier.id)
+                                    true
+                                }
+                            }
+                    } else {
+                        Modifier
+                    },
                 )
                 .background(rowBackground)
                 .then(

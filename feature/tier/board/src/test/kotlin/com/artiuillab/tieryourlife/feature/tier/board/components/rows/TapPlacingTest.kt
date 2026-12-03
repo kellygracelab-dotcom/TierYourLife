@@ -5,11 +5,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.InMemoryBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
@@ -73,6 +77,35 @@ class TapPlacingTest {
         assertEquals(emptyList<Triple<Long, Long, Int>>(), moves)
     }
 
+    // Codex AU03: "tap a card, then the tier" works for a screen reader too, through the tree's own actions.
+    @Test
+    fun firstMoveWorksThroughSemantics() {
+        setBoard()
+        val card = composeRule.onNodeWithTag(TierDetailTestTags.tile(POOL_FIRST))
+        assertEquals("Card details", card.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick)?.label)
+
+        customAction(card, "Pick to move")
+        val row = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(TIER_B))
+        assertEquals("Place here", row.fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick)?.label)
+        row.performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(listOf(Triple(POOL_FIRST, TIER_B, 0)), moves)
+        val rowNow = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(TIER_B)).fetchSemanticsNode().config
+        assertEquals(null, rowNow.getOrNull(SemanticsActions.OnClick))
+    }
+
+    @Test
+    fun aPickedCard_offersToLetGo() {
+        setBoard()
+        val card = composeRule.onNodeWithTag(TierDetailTestTags.tile(POOL_FIRST))
+        customAction(card, "Pick to move")
+
+        customAction(card, "Let go")
+
+        assertEquals(null, composeRule.onNodeWithTag(TierDetailTestTags.tierRow(TIER_B)).fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick))
+        assertEquals(emptyList<Triple<Long, Long, Int>>(), moves)
+    }
+
     @Test
     fun aCardOnTheBoard_movesFromItsTierToAnother() {
         setBoard()
@@ -107,6 +140,11 @@ class TapPlacingTest {
         composeRule.onNodeWithTag(TierDetailTestTags.tierRow(TIER_B)).performClick()
 
         assertEquals(listOf(Triple(POOL_FIRST + 1, TIER_B, 0)), moves)
+    }
+
+    private fun customAction(node: SemanticsNodeInteraction, label: String) {
+        val action = node.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == label }
+        composeRule.runOnIdle { action.action() }
     }
 
     private fun setBoard() {

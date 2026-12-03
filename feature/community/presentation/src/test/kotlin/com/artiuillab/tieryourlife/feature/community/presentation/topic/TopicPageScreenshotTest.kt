@@ -5,9 +5,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImagePreviewHandler
@@ -19,9 +23,12 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListS
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.presentation.feed.CommunityFeed
+import com.artiuillab.tieryourlife.feature.community.presentation.section.SectionTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +85,8 @@ class TopicPageScreenshotTest {
         feed = CommunityFeed.Ready(Lists),
     )
 
+    private var backs = 0
+
     private fun capture(name: String, state: TopicUiState = pokemon, dark: Boolean = false) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
@@ -94,7 +103,7 @@ class TopicPageScreenshotTest {
     }
 
     @Composable
-    private fun Page(state: TopicUiState) = TopicScreenContent(state = state, onBack = {})
+    private fun Page(state: TopicUiState) = TopicScreenContent(state = state, onBack = { backs++ })
 
     @Test
     fun light() {
@@ -130,6 +139,29 @@ class TopicPageScreenshotTest {
     @Test
     @Config(qualifiers = "en-w1280dp-h800dp-land-mdpi")
     fun tablet() = capture("topic_page_tablet")
+
+    // Codex BU08: on a light tablet the white arrow stood on the pale margin beside the header, and had no name.
+    @Test
+    @Config(qualifiers = "en-w1280dp-h800dp-land-mdpi")
+    fun sectionBackHasNameAndContrastOnWideLayouts() {
+        capture("topic_page_tablet")
+
+        val back = composeRule.onNodeWithContentDescription("Back")
+        val arrow = back.getBoundsInRoot()
+        val header = composeRule.onNodeWithTag(SectionTestTags.HEADER).getBoundsInRoot()
+        assertTrue("$arrow outside $header", arrow.left >= header.left && arrow.right <= header.right && arrow.bottom <= header.bottom)
+        back.performClick()
+        assertEquals(1, backs)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
+    fun theBackOnAFlip_isNamedToo() {
+        capture("topic_page_flip_open", dark = true)
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        assertEquals(1, backs)
+    }
 
     @Test
     @Config(qualifiers = "en-w360dp-h380dp-xhdpi")
