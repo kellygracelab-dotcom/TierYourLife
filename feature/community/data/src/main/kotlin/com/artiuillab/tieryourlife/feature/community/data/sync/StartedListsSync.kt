@@ -140,11 +140,8 @@ class StartedListsSync internal constructor(
         val changedAt = maxOf(record.lastChange, gameAt)
         val reason = removalOf(record)
         if (reason != null) {
-            if (record.updatedAt == null) {
-                // The account never had it: nothing there to take out.
-                drafts.write(record.copy(dirty = false, removed = reason))
-                return
-            }
+            // Sent with no version too: a first keep the account took but whose answer was lost is still there,
+            // and would come back at the next read (Codex A07). For a list never kept it leaves a Tombstone only.
             val answer = api.remove(listId, reason, record.updatedAt, changedAt, round.actor)
             settle(owner, record, answer, round) { kept -> record.copy(updatedAt = kept.updatedAt, dirty = false, removed = reason) }
             return
@@ -230,6 +227,9 @@ class StartedListsSync internal constructor(
             if (removed == StartedRemoval.DISCARD) games.discard(startedGameKey(listId, mine.version))
             return
         }
+        // The game first: a game the phone could not keep leaves the arrangement at its older version, so the
+        // next read brings both again rather than passing the version by without its game (Codex A13).
+        keepGame(listId, theirs)
         val placed = theirs.rows.flatten().toSet()
         drafts.write(
             DraftRecord(
@@ -247,14 +247,20 @@ class StartedListsSync internal constructor(
                 dirty = false,
             ),
         )
+    }
+
+    private suspend fun keepGame(listId: String, theirs: StartedListDto) {
         val key = startedGameKey(listId, theirs.listVersion)
         val game = theirs.play?.let { SharedGameJson.decode(it.toString()) }
         if (game == null) {
             games.discard(key)
-        } else {
-            val here = game.local(itemId = { it.toLongOrNull() }, tierId = { if (it == POOL) POOL_TIER else it.toLongOrNull() })
-            // Kept in the file, as a game of someone else's list always is, and touched when the account last was.
-            games.save(key, here.copy(onBoard = false, touchedAt = maxOf(here.startedAt, theirs.changedAt)))
+            return
+        }
+        val here = game.local(itemId = { it.toLongOrNull() }, tierId = { if (it == POOL) POOL_TIER else it.toLongOrNull() })
+        // Kept in the file, as a game of someone else's list always is, and touched when the account last was.
+        if (!games.save(key, here.copy(onBoard = false, touchedAt = maxOf(here.startedAt, theirs.changedAt)))) {
+            // Thrown as the network's failure is: the round stops here, before the cursor passes this version.
+            throw IOException("The game of a list begun could not be kept")
         }
     }
 
