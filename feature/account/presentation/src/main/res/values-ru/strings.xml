@@ -93,4 +93,15 @@
     <string name="merge_action_move_in">Перенести в аккаунт %1$s</string>
     <string name="merge_action_keep_here">Оставить только на этом телефоне</string>
     <string name="merge_account_fallback">Google</string>
+    <string name="public_rules_title">Правила для того, что вы публикуете в TierYourLife</string>
+    <string name="public_rules_intro">Прежде чем что-то ваше станет публичным, прочитайте и примите эти правила.</string>
+    <string name="public_rules_r1">То, что вы публикуете (списки, рейтинги, карточки и картинки в них, названия тем и разделов, ваше имя и фото на них), публично: это может увидеть любой, под вашим именем.</string>
+    <string name="public_rules_r2">Публикуйте только то, чем вправе делиться: свои фотографии или картинки, чей владелец или лицензия это разрешает. Никогда — чужие личные данные (адрес, номер телефона, личное фото).</string>
+    <string name="public_rules_r3">Никакого сексуального контента и обнажённости.</string>
+    <string name="public_rules_r4">Никакой ненависти, травли и оскорблений: ничего, что нападает на людей или унижает их за то, кто они, и никаких угроз.</string>
+    <string name="public_rules_r5">Никакого натуралистичного насилия и ничего, что пропагандирует самоповреждение, терроризм или преступления.</string>
+    <string name="public_rules_r6">Никакого спама, мошенничества и выдачи себя за другого.</string>
+    <string name="public_rules_r7">Сообщайте обо всём, что нарушает эти правила. Команда может скрыть или удалить это и запретить аккаунту публиковать.</string>
+    <string name="public_rules_accept">Принимаю</string>
+    <string name="public_rules_decline">Не сейчас</string>
 </resources>

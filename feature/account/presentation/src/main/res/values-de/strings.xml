@@ -87,4 +87,15 @@
     <string name="merge_action_move_in">In das Konto %1$s verschieben</string>
     <string name="merge_action_keep_here">Nur auf diesem Telefon behalten</string>
     <string name="merge_account_fallback">Google</string>
+    <string name="public_rules_title">Regeln für deine Beiträge auf TierYourLife</string>
+    <string name="public_rules_intro">Bevor etwas von dir öffentlich wird, lies bitte diese Regeln und stimme ihnen zu.</string>
+    <string name="public_rules_r1">Was du veröffentlichst (Listen, Rankings, die Karten und Bilder darin, Themen- und Bereichsnamen, dein Name und Foto daran), ist öffentlich: Jeder kann es sehen, unter deinem Namen.</string>
+    <string name="public_rules_r2">Teile nur, was du teilen darfst: deine eigenen Fotos oder Bilder, deren Inhaber oder Lizenz es erlaubt. Niemals private Angaben anderer (eine Adresse, eine Telefonnummer, ein privates Foto).</string>
+    <string name="public_rules_r3">Keine sexuellen Inhalte oder Nacktheit.</string>
+    <string name="public_rules_r4">Kein Hass, keine Belästigung und kein Mobbing: nichts, was Menschen dafür angreift oder herabwürdigt, wer sie sind, und keine Drohungen.</string>
+    <string name="public_rules_r5">Keine drastische Gewalt und nichts, was Selbstverletzung, Terrorismus oder Straftaten fördert.</string>
+    <string name="public_rules_r6">Kein Spam, kein Betrug und kein Ausgeben als jemand anderes.</string>
+    <string name="public_rules_r7">Melde alles, was gegen diese Regeln verstößt. Das Team kann es ausblenden oder entfernen und einem Konto das Posten untersagen.</string>
+    <string name="public_rules_accept">Ich stimme zu</string>
+    <string name="public_rules_decline">Nicht jetzt</string>
 </resources>

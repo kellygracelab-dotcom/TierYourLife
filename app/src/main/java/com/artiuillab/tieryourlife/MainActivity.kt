@@ -18,6 +18,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
+import com.artiuillab.tieryourlife.feature.account.domain.repository.PublicRulesConsent
+import com.artiuillab.tieryourlife.feature.account.presentation.rules.PublicRulesHost
 import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -26,10 +28,14 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import javax.inject.Inject
 
 // AppCompatActivity provides per-app locale support below API 33.
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var publicRules: PublicRulesConsent
 
     private val appPreferences: AppPreferences by lazy(LazyThreadSafetyMode.NONE) {
         EntryPointAccessors.fromApplication(
@@ -82,6 +88,7 @@ class MainActivity : AppCompatActivity() {
                     viewModel.setLanguageTag(tag)
                     applyLocale(tag)
                 },
+                overlay = { PublicRulesHost(publicRules) },
             )
         }
     }

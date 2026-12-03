@@ -71,4 +71,5 @@
     <string name="publication_limit_until">Podrás publicar otra lista nueva después de %1$s. Puedes seguir guardando listas privadas y publicando clasificaciones.</string>
     <string name="tip_got_it">Entendido</string>
     <string name="tip_no_more">No más consejos</string>
+    <string name="refusal_rules_not_accepted">No publicado: no se aceptaron las normas del contenido público. Si no aparecieron, actualiza la app.</string>
 </resources>

@@ -99,4 +99,15 @@
     <string name="merge_action_move_in">انقلها إلى حساب %1$s</string>
     <string name="merge_action_keep_here">أبقِها على هذا الهاتف فقط</string>
     <string name="merge_account_fallback">Google</string>
+    <string name="public_rules_title">قواعد ما تنشره على TierYourLife</string>
+    <string name="public_rules_intro">قبل أن يصبح أي شيء لك عامًا، يُرجى قراءة هذه القواعد والموافقة عليها.</string>
+    <string name="public_rules_r1">ما تنشره (القوائم والتصنيفات والبطاقات والصور فيها وأسماء الموضوعات والأقسام واسمك وصورتك عليها) عام: يمكن لأي شخص رؤيته باسمك.</string>
+    <string name="public_rules_r2">انشر فقط ما يحق لك مشاركته: صورك الخاصة، أو صورًا يسمح بها مالكها أو ترخيصها. لا تنشر أبدًا البيانات الخاصة لأي شخص (عنوانًا أو رقم هاتف أو صورة خاصة).</string>
+    <string name="public_rules_r3">لا محتوى جنسيًا ولا عُري.</string>
+    <string name="public_rules_r4">لا كراهية ولا تحرش ولا تنمر: لا شيء يهاجم الناس أو يحط من قدرهم بسبب هويتهم، ولا تهديدات.</string>
+    <string name="public_rules_r5">لا عنف صادم، ولا شيء يروّج لإيذاء النفس أو الإرهاب أو الجريمة.</string>
+    <string name="public_rules_r6">لا رسائل مزعجة ولا احتيال ولا انتحال شخصية.</string>
+    <string name="public_rules_r7">أبلغ عن أي شيء يخالف هذه القواعد. قد يخفيه الفريق أو يزيله وقد يمنع حسابًا من النشر.</string>
+    <string name="public_rules_accept">أوافق</string>
+    <string name="public_rules_decline">ليس الآن</string>
 </resources>

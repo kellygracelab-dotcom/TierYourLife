@@ -59,4 +59,5 @@
     <string name="publication_limit_until">新しいリストは%1$s以降に公開できます。非公開リストの保存とランキングの公開は引き続き利用できます。</string>
     <string name="tip_got_it">OK</string>
     <string name="tip_no_more">ヒントを表示しない</string>
+    <string name="refusal_rules_not_accepted">公開されませんでした:公開コンテンツのルールに同意していません。ルールが表示されなかった場合は、アプリを更新してください。</string>
 </resources>

@@ -142,6 +142,8 @@ dependencies {
     implementation(projects.navigation)
     implementation(projects.feature.account.data)
     implementation(projects.feature.account.domain)
+    // The rules for public content are shown over every screen.
+    implementation(projects.feature.account.presentation)
     implementation(projects.feature.tier.data)
     implementation(projects.feature.community.data)
     implementation(projects.feature.aistudio.data)

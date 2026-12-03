@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.data.repository
 
+import com.artiuillab.tieryourlife.core.network.RulesNotAccepted
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishListRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedIdDto
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
@@ -127,6 +128,13 @@ class PublishAnswersTest {
 
         assertNull(board.topicToLearn(PublishedIdDto(id = "p", topicId = "t-horror")))
         assertNull(board.copy(newTopicName = null).topicToLearn(PublishedIdDto(id = "p", topicId = "t", ranking = true)))
+    }
+
+    // Codex AD08: declined here, or refused by the proxy for the rules, the board says why rather than that it was banned.
+    @Test
+    fun `rules not accepted are named as such`() {
+        assertEquals(PublishError.RulesNotAccepted, RulesNotAccepted().asPublishError())
+        assertEquals(PublishError.RulesNotAccepted, refusal(403, """{"code":"RULES_NOT_ACCEPTED","rules":{}}""").asPublishError())
     }
 
     private fun refusal(code: Int, body: String) =

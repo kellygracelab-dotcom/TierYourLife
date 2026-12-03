@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.repository
 
 import com.artiuillab.tieryourlife.core.network.ExpectedUserMismatch
+import com.artiuillab.tieryourlife.core.network.RulesNotAccepted
 import com.artiuillab.tieryourlife.feature.community.data.remote.banNotice
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishListRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedIdDto
@@ -18,9 +19,10 @@ import java.io.IOException
 
 internal fun Throwable.asPublishError(): PublishError = when {
     this is ExpectedUserMismatch -> PublishError.NotSignedIn
+    this is RulesNotAccepted -> PublishError.RulesNotAccepted
     isAppUnverified() -> PublishError.NotVerified
     this is HttpException -> when (code()) {
-        HTTP_FORBIDDEN -> banNotice()?.let { PublishError.Banned(it.untilMillis) }
+        HTTP_FORBIDDEN -> if (proxyCode() == RULES_NOT_ACCEPTED) PublishError.RulesNotAccepted else banNotice()?.let { PublishError.Banned(it.untilMillis) }
             // Replacing a list another account published: this board's link is not this person's.
             ?: if (proxyCode() == NOT_YOURS) PublishError.ListGone else PublishError.NotSignedIn
         HTTP_NOT_FOUND -> PublishError.ListGone
@@ -83,6 +85,7 @@ private const val RANK_INSTEAD = "RANK_INSTEAD"
 private const val PUBLICATION_CHANGED = "PUBLICATION_CHANGED"
 private const val CURSOR_GONE = "CURSOR_GONE"
 private const val NOT_YOURS = "NOT_YOURS"
+private const val RULES_NOT_ACCEPTED = "RULES_NOT_ACCEPTED"
 private const val CATEGORY = "category"
 private const val TOPIC_UNAVAILABLE = "TOPIC_UNAVAILABLE"
 private const val HTTP_BAD_REQUEST = 400
