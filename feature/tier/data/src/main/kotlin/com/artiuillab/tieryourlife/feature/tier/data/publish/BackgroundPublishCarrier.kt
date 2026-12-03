@@ -122,7 +122,7 @@ class BackgroundPublishCarrier internal constructor(
             return
         }
         val board = boards.getTierListById(note.boardId)
-        if (board == null || fingerprintOf(board) != note.fingerprint || !signedInAs(note.owner)) {
+        if (board == null || !PublishFingerprint.holds(note.fingerprint, board, pictures::pictureIdOf) || !signedInAs(note.owner)) {
             Timber.i("Not resuming the publish of board %d: changed or gone since", note.boardId)
             backup.drop(note.boardId)
             return
