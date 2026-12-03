@@ -2,13 +2,13 @@ package com.artiuillab.tieryourlife.feature.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ColourChoice
 import com.artiuillab.tieryourlife.core.settings.ColourSetting
 import com.artiuillab.tieryourlife.core.settings.Features
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessages
-import com.artiuillab.tieryourlife.core.theme.messages.guard
 import com.artiuillab.tieryourlife.core.theme.messages.logFailures
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
@@ -21,18 +21,30 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardBackup
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
-data class ExportedText(val text: String, val listCount: Int)
+/** How an export ended, said once: the file holds all of it, or nothing was kept. */
+sealed interface ExportOutcome {
+    val destination: String
+
+    data class Written(override val destination: String, val listCount: Int) : ExportOutcome
+
+    data class Failed(override val destination: String) : ExportOutcome
+}
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -43,6 +55,7 @@ class SettingsViewModel @Inject constructor(
     private val backup: BoardBackup,
     private val preferences: AppPreferences,
     private val colourChoice: ColourChoice,
+    private val exportWriter: ExportWriter,
 ) : ViewModel() {
 
     /** The colour the app is drawn in; a choice recolours it at once and goes to the account. */
@@ -164,17 +177,29 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun exportText(strings: TierListsExportStrings, onResult: (ExportedText) -> Unit) {
+    private val exportOutcomes = Channel<ExportOutcome>(Channel.BUFFERED)
+
+    /** Each export's end, delivered once, after a turn of the screen too. */
+    val exports: Flow<ExportOutcome> = exportOutcomes.receiveAsFlow()
+
+    /**
+     * Builds and writes off the main thread. Once begun the write is seen to its end, so the outcome
+     * says what the file holds even when the screen goes meanwhile.
+     */
+    fun export(destination: String, strings: TierListsExportStrings) {
         viewModelScope.launch {
-            var exported: ExportedText? = null
-            messages.guard("Exporting lists") {
-                val lists = repository.getAllTierLists()
-                exported = ExportedText(
-                    text = buildTierListsExport(lists, strings),
-                    listCount = lists.size,
-                )
+            val outcome = withContext(NonCancellable) {
+                runSuspendCatching {
+                    val lists = repository.getAllTierLists()
+                    val text = withContext(Dispatchers.Default) { buildTierListsExport(lists, strings) }
+                    exportWriter.write(destination, text)
+                    ExportOutcome.Written(destination, lists.size)
+                }.getOrElse {
+                    Timber.w(it, "Exporting lists failed")
+                    ExportOutcome.Failed(destination)
+                }
             }
-            exported?.let(onResult)
+            exportOutcomes.send(outcome)
         }
     }
 }

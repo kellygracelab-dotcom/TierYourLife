@@ -14,17 +14,22 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationRepo
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
+import com.artiuillab.tieryourlife.feature.tier.domain.lists.TierListsExportStrings
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardBackup
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 
 /**
  * The settings screen is read the moment it opens, so what it can only learn
@@ -157,15 +162,62 @@ class SettingsViewModelTest {
         community: CommunityRepository = FakeCommunity(),
         account: AccountRepository = FakeAccountRepository(),
         backup: BoardBackup = FakeBackup(),
+        repository: RecordingTierRepository = RecordingTierRepository(),
+        exportWriter: ExportWriter = ExportWriter { _, _ -> },
     ) = SettingsViewModel(
-        repository = RecordingTierRepository(),
+        repository = repository,
         accountRepository = account,
         generationCredits = NoCredits,
         community = community,
         backup = backup,
         preferences = preferences,
         colourChoice = ColourChoice(preferences),
+        exportWriter = exportWriter,
     )
+
+    private val exportStrings = TierListsExportStrings(
+        header = "Lists",
+        exportedOn = "Today",
+        listCountText = { "$it lists" },
+        rankedCountText = { "$it ranked" },
+        unrankedCountText = { "$it unranked" },
+        tierWithCaptionFormat = "%s %s",
+        tierPlainFormat = "%s",
+        tierEmptyLabel = "-",
+        unrankedHeading = "Unranked",
+    )
+
+    /** Codex AD13: a slow provider holds nothing on the screen, and the end is said once, as it is. */
+    @Test
+    fun anExport_isWrittenAside_andItsEndSaidOnce() = runBlocking {
+        val writing = CompletableDeferred<Unit>()
+        val written = mutableListOf<Pair<String, String>>()
+        val viewModel = viewModel(
+            repository = RecordingTierRepository(publishedIdOfFirstList = "p1"),
+            exportWriter = ExportWriter { destination, text ->
+                writing.await()
+                written += destination to text
+            },
+        )
+
+        viewModel.export("content://exports/lists.txt", exportStrings)
+        assertTrue(written.isEmpty())
+        writing.complete(Unit)
+
+        assertEquals(ExportOutcome.Written("content://exports/lists.txt", 1), withTimeout(WAIT_MILLIS) { viewModel.exports.first() })
+        assertEquals("content://exports/lists.txt", written.single().first)
+        assertTrue(written.single().second.contains("Local copy"))
+        assertNull(withTimeoutOrNull(SHORT_MILLIS) { viewModel.exports.first() })
+    }
+
+    @Test
+    fun anExportTheProviderRefuses_isSaidToHaveFailed_forTheSameFile() = runBlocking {
+        val viewModel = viewModel(exportWriter = ExportWriter { _, _ -> throw IOException("provider gone") })
+
+        viewModel.export("content://exports/lists.txt", exportStrings)
+
+        assertEquals(ExportOutcome.Failed("content://exports/lists.txt"), withTimeout(WAIT_MILLIS) { viewModel.exports.first() })
+    }
 }
 
 private object NoCredits : GenerationCredits {
@@ -213,3 +265,4 @@ private class FakeCommunity(
 }
 
 private const val WAIT_MILLIS = 5_000L
+private const val SHORT_MILLIS = 300L
