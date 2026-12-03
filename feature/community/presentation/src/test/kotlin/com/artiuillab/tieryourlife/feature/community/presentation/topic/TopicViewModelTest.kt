@@ -200,6 +200,38 @@ class TopicViewModelTest {
         assertEquals(UserMessage.TargetIsStaff, withTimeout(WAIT_MILLIS) { viewModel.userMessages.first() })
     }
 
+    // Codex AU16: hiding the author from a report's receipt in a topic hides their lists there, now and when it opens again.
+    @Test
+    fun hidingAnAuthorFromATopic_hidesTheirLists_andKeepsThemHidden() = runBlocking {
+        val preferences = FakeAppPreferences()
+        val community = TopicFake(lists = listOf(published("a"), published("b")))
+        val viewModel = topicFor(community, preferences)
+        viewModel.state.firstWithin { it.feed is CommunityFeed.Ready }
+
+        viewModel.hideAuthor("author-a", "Ann")
+        val now = (viewModel.state.value.feed as CommunityFeed.Ready).lists.map { it.id }
+        val again = topicFor(community, preferences).state.firstWithin { it.feed is CommunityFeed.Ready }
+
+        assertEquals(listOf("b"), now)
+        assertEquals(listOf("b"), (again.feed as CommunityFeed.Ready).lists.map { it.id })
+    }
+
+    @Test
+    fun aTopicReport_isReceiptedOnlyOnceTheServerTookIt() = runBlocking {
+        val taken = topicFor(TopicFake(lists = listOf(published("a"))))
+        val refused = topicFor(TopicFake(lists = listOf(published("a")), reportRefusal = TargetIsStaff()))
+        val list = (taken.state.firstWithin { it.feed is CommunityFeed.Ready }.feed as CommunityFeed.Ready).lists.single()
+        refused.state.firstWithin { it.feed is CommunityFeed.Ready }
+        val answers = CompletableDeferred<Boolean>()
+        val refusals = CompletableDeferred<Boolean>()
+
+        taken.report(list, ReportReason.Spam, null) { answers.complete(it) }
+        refused.report(list, ReportReason.Spam, null) { refusals.complete(it) }
+
+        assertTrue(withTimeout(WAIT_MILLIS) { answers.await() })
+        assertFalse(withTimeout(WAIT_MILLIS) { refusals.await() })
+    }
+
     private fun topicFor(
         community: TopicFake,
         preferences: FakeAppPreferences = FakeAppPreferences(),

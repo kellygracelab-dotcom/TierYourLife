@@ -103,6 +103,11 @@
     <string name="report_reason_violence">Przemoc lub drastyczne treści</string>
     <string name="report_sent_body">Zgłoszenia rozpatruje człowiek. Do tego czasu inni mogą wciąż ją widzieć.</string>
     <string name="report_sent_title">Zgłoszono i ukryto dla ciebie</string>
+    <string name="report_sending_title">Wysyłamy zgłoszenie…</string>
+    <string name="report_sending_body">Liczy się, gdy serwer je przyjmie. Jeśli się nie uda, powiemy.</string>
+    <string name="report_person">Zgłoś: %1$s</string>
+    <string name="report_ranking">Zgłoś ten ranking</string>
+    <string name="report_filed_title">Zgłoszono</string>
     <string name="report_title">Zgłoś tę listę</string>
     <string name="community_your_topics">Twoje tematy</string>
     <string name="community_topic_pending_chip">%1$s · czeka</string>

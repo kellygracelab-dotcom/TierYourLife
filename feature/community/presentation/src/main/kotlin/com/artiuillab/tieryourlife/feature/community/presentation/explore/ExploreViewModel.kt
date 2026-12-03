@@ -16,6 +16,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCatalog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowTarget
@@ -212,8 +213,8 @@ class ExploreViewModel @Inject constructor(
         refilterFresh()
     }
 
-    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, fromNewest: Boolean = false) {
-        menu.report(loaderOf(fromNewest), summary, reason, note)
+    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, fromNewest: Boolean = false, onFiled: OnFiled = {}) {
+        menu.report(loaderOf(fromNewest), summary, reason, note, onFiled)
         loaderOf(!fromNewest).refilter()
         refilterFresh()
     }

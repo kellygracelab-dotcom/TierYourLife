@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.TargetIsStaff
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCatalog
 import com.artiuillab.tieryourlife.feature.community.presentation.R
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -83,11 +84,11 @@ internal class ListMenuActions(
         loaders.forEach { it.refilter() }
     }
 
-    fun report(loader: FeedLoader, summary: PublishedListSummary, reason: ReportReason, note: String?) {
+    fun report(loader: FeedLoader, summary: PublishedListSummary, reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
         preferences.hideList(summary.id, summary.title)
         loader.refilter(loader.pane.value.justHidden + (summary.id to true))
         scope.launch {
-            community.report(summary.id, reason, note).onFailure {
+            community.report(summary.id, reason, note).onSuccess { onFiled(true) }.onFailure {
                 Timber.w(it, "Could not file the report")
                 preferences.unhideList(summary.id)
                 loader.refilter(loader.pane.value.justHidden - summary.id)
@@ -98,6 +99,7 @@ internal class ListMenuActions(
                         else -> CommunityNotice.ActionFailed
                     },
                 )
+                onFiled(false)
             }
         }
     }

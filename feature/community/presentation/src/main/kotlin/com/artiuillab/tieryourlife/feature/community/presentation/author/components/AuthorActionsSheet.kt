@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
 import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
+import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.HideIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PersonIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -31,9 +32,9 @@ import com.artiuillab.tieryourlife.feature.community.presentation.components.Aut
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownName
 
 /**
- * What a reader can do about a person rather than a list. Reporting is not
- * offered here on purpose: a complaint needs something to look at, and the
- * lists below carry that on a long press.
+ * What a reader can do about a person rather than a list: hide everything of
+ * theirs, or report the person themselves, their name and picture (Play §2.2).
+ * A list of theirs is reported from its own long press.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +43,7 @@ fun AuthorActionsSheet(
     photoUrl: String?,
     onDismiss: () -> Unit,
     onHideAuthor: () -> Unit,
+    onReport: () -> Unit = {},
     /** The owner's one extra line; null for everyone else. */
     moderatorAction: ModeratorAction? = null,
     onModeratorAction: () -> Unit = {},
@@ -117,6 +119,24 @@ fun AuthorActionsSheet(
                 Spacer(Modifier.width(16.dp))
                 Text(
                     text = stringResource(R.string.community_action_hide_author, shownName(name)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onReport)
+                    .testTag(AuthorTestTags.ACTION_REPORT_AUTHOR)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FlagIcon(20.dp, MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.width(16.dp))
+                Text(
+                    text = stringResource(R.string.report_person, shownName(name)),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,

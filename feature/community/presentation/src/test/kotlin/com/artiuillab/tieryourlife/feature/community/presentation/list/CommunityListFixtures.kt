@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.RankingRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingsPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -107,6 +108,14 @@ internal class TestCommunity(
     override suspend fun report(publishedId: String, reason: ReportReason, note: String?): Result<Unit> {
         reportRefusal?.let { return Result.failure(it) }
         reported += publishedId
+        return Result.success(Unit)
+    }
+
+    val subjects = mutableListOf<ReportSubject>()
+
+    override suspend fun report(subject: ReportSubject, reason: ReportReason, note: String?): Result<Unit> {
+        reportRefusal?.let { return Result.failure(it) }
+        subjects += subject
         return Result.success(Unit)
     }
 

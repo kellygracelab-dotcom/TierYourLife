@@ -97,6 +97,11 @@
     <string name="report_reason_violence">暴力的・衝撃的なコンテンツ</string>
     <string name="report_sent_body">通報は人が確認します。それまでは他の人には表示されたままのことがあります。</string>
     <string name="report_sent_title">通報しました。あなたには非表示になります</string>
+    <string name="report_sending_title">報告を送信中…</string>
+    <string name="report_sending_body">サーバーが受け付けた時点で報告になります。送れなかった場合はお知らせします。</string>
+    <string name="report_person">%1$s を報告</string>
+    <string name="report_ranking">このランキングを報告</string>
+    <string name="report_filed_title">報告しました</string>
     <string name="report_title">このリストを通報</string>
     <string name="community_your_topics">あなたのトピック</string>
     <string name="community_topic_pending_chip">%1$s · 承認待ち</string>

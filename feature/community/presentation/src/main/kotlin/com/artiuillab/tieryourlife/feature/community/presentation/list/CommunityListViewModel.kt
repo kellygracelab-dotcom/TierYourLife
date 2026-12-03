@@ -17,10 +17,13 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
+import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
@@ -92,6 +95,7 @@ class CommunityListViewModel @Inject constructor(
         accounts = accounts,
         mineReady = { progress.isCurrentOwner },
         savedBoard = { tiers.getCopiesOf(publishedId).firstOrNull() },
+        hiddenAuthors = { preferences.hiddenAuthorUids() },
     )
 
     /** Told once a ranking was shown, or that it takes signing in. */
@@ -417,18 +421,32 @@ class CommunityListViewModel @Inject constructor(
 
     fun hideAuthor(authorUid: String, name: String) {
         preferences.hideAuthor(authorUid, name)
+        rankings.dropAuthor(authorUid)
+    }
+
+    /** Somebody's placing of this list: it goes to a person as it is, and nothing hides until the reader asks. */
+    fun reportRanking(ranking: Ranking, reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
+        if (ranking.mine) return
+        viewModelScope.launch {
+            community.report(ReportSubject.RankingOf(publishedId, ranking.uid), reason, note).onSuccess { onFiled(true) }.onFailure {
+                Timber.w(it, "Could not file the report about a ranking")
+                messages.send(reportFailure(it))
+                onFiled(false)
+            }
+        }
     }
 
     /** Off this reader's screen at once; whether it comes down for everyone is a person's decision. */
-    fun report(reason: ReportReason, note: String?) {
+    fun report(reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
         if ((_state.value as? CommunityListUiState.Success)?.own == true) return
         hide()
         viewModelScope.launch {
-            community.report(publishedId, reason, note).onFailure {
+            community.report(publishedId, reason, note).onSuccess { onFiled(true) }.onFailure {
                 Timber.w(it, "Could not file the report")
                 // Shown again in the feed, so it can be reported again; hidden, it never could.
                 preferences.unhideList(publishedId)
                 messages.send(reportFailure(it))
+                onFiled(false)
             }
         }
     }

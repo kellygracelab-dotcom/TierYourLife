@@ -40,6 +40,8 @@ internal class ListRankings(
     private val accounts: AccountRepository,
     private val mineReady: () -> Boolean = { true },
     private val savedBoard: suspend () -> TierList? = { null },
+    /** Whose placings this reader hid along with everything else of theirs; their own is never among them. */
+    private val hiddenAuthors: () -> Set<String> = { emptySet() },
 ) {
     /** The list as the server handed it over, for placing its cards a reader's way. */
     private var opened: PublishedList? = null
@@ -158,8 +160,9 @@ internal class ListRankings(
                         // The first page is the server's order from the top: what was known before it goes.
                         val before = if (after == null) emptyList() else current.rankings
                         val known = before.mapTo(mutableSetOf()) { it.uid }
+                        val hidden = hiddenAuthors()
                         current.copy(
-                            rankings = before + page.rankings.filterNot { it.uid in known },
+                            rankings = before + page.rankings.filterNot { it.uid in known || (!it.mine && it.uid in hidden) },
                             rankingsLoading = false,
                             moreRankings = page.nextCursor != null,
                             rankingShown = current.rankingShown || page.rankings.any { it.mine },
@@ -183,6 +186,15 @@ internal class ListRankings(
                     if (!quietly) messages.send(UserMessage.ActionFailed)
                 },
             )
+        }
+    }
+
+    /** A person this reader just hid: their placing leaves the sheet, and the board if it was there. */
+    fun dropAuthor(uid: String) {
+        if ((state.value as? CommunityListUiState.Success)?.chosenRanking?.uid == uid) choose(null)
+        state.update { current ->
+            if (current !is CommunityListUiState.Success) return@update current
+            current.copy(rankings = current.rankings.filterNot { it.uid == uid && !it.mine })
         }
     }
 

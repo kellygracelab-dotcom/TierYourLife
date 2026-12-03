@@ -16,6 +16,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportsToday
 import com.artiuillab.tieryourlife.feature.community.domain.model.TargetIsStaff
 import com.artiuillab.tieryourlife.feature.community.domain.model.TooManyFollowed
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
@@ -26,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TrashEntry
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +39,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -430,6 +434,65 @@ class CommunityListViewModelTest {
 
         assertEquals(UserMessage.TargetIsStaff, withTimeout(5_000) { viewModel.userMessages.first() })
         assertTrue("back in the feed", preferences.hiddenListIds().isEmpty())
+    }
+
+    // Codex AU16: the receipt waits for the server, and a refusal takes it back.
+    @Test
+    fun reportReceiptRequiresAcceptance() = onMain {
+        val taken = viewModel()
+        taken.state.firstWithin { it is CommunityListUiState.Success }
+        val refused = viewModel(community = TestCommunity(reportRefusal = ReportsToday()))
+        refused.state.firstWithin { it is CommunityListUiState.Success }
+        val answers = CompletableDeferred<Boolean>()
+        val refusals = CompletableDeferred<Boolean>()
+
+        taken.report(ReportReason.Spam, null) { answers.complete(it) }
+        refused.report(ReportReason.Spam, null) { refusals.complete(it) }
+
+        assertTrue(withTimeout(5_000) { answers.await() })
+        assertFalse(withTimeout(5_000) { refusals.await() })
+        assertEquals(UserMessage.ReportsToday, withTimeout(5_000) { refused.userMessages.first() })
+    }
+
+    // Play §2.2: somebody's placing goes to a person as theirs, on this list; the reader's own cannot be.
+    @Test
+    fun aRankingIsReportedAsThatPersonsOnThisList() = onMain {
+        val kyle = Ranking("r1", "Kyle H.", null, arrangement = listOf(1, 0), tierLabels = listOf("Top", "Next"), updatedAtMillis = 0)
+        val community = TestCommunity(rankings = listOf(kyle))
+        val viewModel = viewModel(community = community)
+        viewModel.state.firstWithin { it is CommunityListUiState.Success }
+        val filed = CompletableDeferred<Boolean>()
+
+        viewModel.reportRanking(myOldRanking, ReportReason.Spam, null)
+        viewModel.reportRanking(kyle, ReportReason.Hate, "follows me around") { filed.complete(it) }
+
+        assertTrue(withTimeout(5_000) { filed.await() })
+        assertEquals(listOf(ReportSubject.RankingOf("abc", "r1")), community.subjects)
+    }
+
+    // A hidden person's placing leaves the sheet now, and is not read back in when it opens again.
+    @Test
+    fun aHiddenAuthorsRanking_isGone_andStaysGone() = onMain {
+        val kyle = Ranking("r1", "Kyle H.", null, arrangement = listOf(1, 0), tierLabels = listOf("Top", "Next"), updatedAtMillis = 0)
+        val olena = Ranking("r2", "Olena M.", null, arrangement = listOf(0, 1), tierLabels = listOf("Top", "Next"), updatedAtMillis = 0)
+        val preferences = FakeAppPreferences()
+        val community = TestCommunity(rankings = listOf(kyle, olena))
+        val viewModel = viewModel(community = community, preferences = preferences)
+        viewModel.state.firstWithin { it is CommunityListUiState.Success }
+        viewModel.rankings.load()
+        viewModel.state.firstWithin { (it as? CommunityListUiState.Success)?.rankings?.size == 2 }
+        viewModel.rankings.choose(kyle)
+
+        viewModel.hideAuthor("r1", "Kyle H.")
+        val now = viewModel.state.value as CommunityListUiState.Success
+        val again = viewModel(community = community, preferences = preferences)
+        again.state.firstWithin { it is CommunityListUiState.Success }
+        again.rankings.load()
+        val reread = again.state.firstWithin { (it as? CommunityListUiState.Success)?.rankings?.isNotEmpty() == true }
+
+        assertEquals(listOf("r2"), now.rankings.map { it.uid })
+        assertNull(now.chosenRanking)
+        assertEquals(listOf("r2"), (reread as CommunityListUiState.Success).rankings.map { it.uid })
     }
 
     private fun ownCommunity(anonymous: Boolean = false, unpublishFails: Boolean = false) = TestCommunity(

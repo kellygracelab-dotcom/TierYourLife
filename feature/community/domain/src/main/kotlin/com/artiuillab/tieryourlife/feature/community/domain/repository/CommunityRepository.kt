@@ -14,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingsPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionLookup
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionNameCheck
@@ -211,6 +212,9 @@ interface CommunityRepository {
 
     /** Files a complaint for a person to read. Nothing comes down on its own. */
     suspend fun report(publishedId: String, reason: ReportReason, note: String?): Result<Unit>
+
+    /** Files a complaint about a person or their ranking. Nothing comes down on its own either. */
+    suspend fun report(subject: ReportSubject, reason: ReportReason, note: String?): Result<Unit>
 
     /**
      * Complaints waiting to be read. Fails for everyone but the one person

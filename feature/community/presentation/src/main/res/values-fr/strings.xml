@@ -101,6 +101,11 @@
     <string name="report_reason_violence">Violence ou contenu choquant</string>
     <string name="report_sent_body">Une personne examine les signalements. D’ici là, elle peut rester visible.</string>
     <string name="report_sent_title">Signalée et masquée pour vous</string>
+    <string name="report_sending_title">Envoi du signalement…</string>
+    <string name="report_sending_body">Il compte dès que le serveur l’accepte. Sinon, vous serez prévenu.</string>
+    <string name="report_person">Signaler %1$s</string>
+    <string name="report_ranking">Signaler ce classement</string>
+    <string name="report_filed_title">Signalé</string>
     <string name="report_title">Signaler cette liste</string>
     <string name="community_your_topics">Vos thèmes</string>
     <string name="community_topic_pending_chip">%1$s · en attente</string>

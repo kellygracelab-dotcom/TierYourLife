@@ -4,9 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportsToday
 import com.artiuillab.tieryourlife.feature.community.domain.model.TooManyFollowed
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
@@ -105,6 +109,30 @@ class AuthorViewModelTest {
         Unit
     }
 
+    // Play §2.2: the person themselves can be reported from their profile; it goes as them, and the receipt waits for the server.
+    @Test
+    fun reportingThePerson_sendsThemAsTheSubject() = runBlocking {
+        val community = ReportingFake()
+        val viewModel = authorFor(OwnerMemory(), uid = "u7", community = community)
+        val filed = CompletableDeferred<Boolean>()
+
+        viewModel.reportAuthor(ReportReason.Hate, "x") { filed.complete(it) }
+
+        assertEquals(true, withTimeout(WAIT_MILLIS) { filed.await() })
+        assertEquals(listOf<ReportSubject>(ReportSubject.Author("u7")), community.subjects)
+    }
+
+    @Test
+    fun aReportThePersonCannotTake_isSaid_andNotReceipted() = runBlocking {
+        val viewModel = authorFor(OwnerMemory(), community = ReportingFake(refusal = ReportsToday()))
+        val filed = CompletableDeferred<Boolean>()
+
+        viewModel.reportAuthor(ReportReason.Spam, null) { filed.complete(it) }
+
+        assertFalse(withTimeout(WAIT_MILLIS) { filed.await() })
+        assertEquals(UserMessage.ReportsToday, withTimeout(WAIT_MILLIS) { viewModel.userMessages.first() })
+    }
+
     private fun authorFor(
         owner: OwnerMemory,
         uid: String = "u1",
@@ -124,6 +152,16 @@ private class AppointingFake : FakeCommunityRepository() {
 
     override suspend fun appointModerator(uid: String, name: String?, photoUrl: String?): Result<Unit> {
         appointed.complete(uid to name)
+        return Result.success(Unit)
+    }
+}
+
+private class ReportingFake(private val refusal: Exception? = null) : FakeCommunityRepository() {
+    val subjects = mutableListOf<ReportSubject>()
+
+    override suspend fun report(subject: ReportSubject, reason: ReportReason, note: String?): Result<Unit> {
+        refusal?.let { return Result.failure(it) }
+        subjects += subject
         return Result.success(Unit)
     }
 }

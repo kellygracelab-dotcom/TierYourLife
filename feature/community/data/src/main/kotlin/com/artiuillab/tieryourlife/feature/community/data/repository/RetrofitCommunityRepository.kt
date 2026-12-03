@@ -15,10 +15,12 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedLi
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedTierDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.RankingDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ReportRequestDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ReportTargetDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SearchMissDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SectionProposalDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShowRankingRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShownRankingDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SubjectReportRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TakeDownRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicMergeRequestDto
@@ -64,6 +66,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingsPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionLookup
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionNameCheck
@@ -402,6 +405,15 @@ class RetrofitCommunityRepository @Inject constructor(
     ): Result<Unit> = attempt("Filing a report") {
         api.report(publishedId, ReportRequestDto(reason.id, note?.takeIf { it.isNotBlank() }))
     }
+
+    override suspend fun report(subject: ReportSubject, reason: ReportReason, note: String?): Result<Unit> =
+        attempt("Filing a report about a person") {
+            val target = when (subject) {
+                is ReportSubject.RankingOf -> ReportTargetDto(kind = "ranking", uid = subject.uid, listId = subject.listId)
+                is ReportSubject.Author -> ReportTargetDto(kind = "author", uid = subject.uid)
+            }
+            api.reportSubject(SubjectReportRequestDto(target, reason.id, note?.takeIf { it.isNotBlank() }))
+        }
 
     override suspend fun reports(): Result<List<ModerationReport>> = attempt("Reading the report queue") {
         api.reports().reports.map { it.toDomain() }

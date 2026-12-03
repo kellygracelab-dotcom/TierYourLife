@@ -107,6 +107,11 @@
     <string name="report_reason_violence">عنف أو محتوى صادم</string>
     <string name="report_sent_body">يراجع شخص البلاغات. وحتى ذلك قد تظل ظاهرة للآخرين.</string>
     <string name="report_sent_title">تم الإبلاغ وأُخفيت عنك</string>
+    <string name="report_sending_title">جارٍ إرسال البلاغ…</string>
+    <string name="report_sending_body">يُحتسب عندما يقبله الخادم. وإن تعذّر ذلك فسنخبرك.</string>
+    <string name="report_person">الإبلاغ عن %1$s</string>
+    <string name="report_ranking">الإبلاغ عن هذا التصنيف</string>
+    <string name="report_filed_title">تم الإبلاغ</string>
     <string name="report_title">الإبلاغ عن هذه القائمة</string>
     <string name="community_your_topics">مواضيعك</string>
     <string name="community_topic_pending_chip">%1$s · بالانتظار</string>

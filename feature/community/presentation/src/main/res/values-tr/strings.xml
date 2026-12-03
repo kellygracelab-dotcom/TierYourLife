@@ -99,6 +99,11 @@
     <string name="report_reason_violence">Şiddet veya rahatsız edici içerik</string>
     <string name="report_sent_body">Şikayetleri bir kişi inceler. O ana kadar başkaları hâlâ görebilir.</string>
     <string name="report_sent_title">Bildirildi ve sizin için gizlendi</string>
+    <string name="report_sending_title">Bildirimin gönderiliyor…</string>
+    <string name="report_sending_body">Sunucu kabul ettiğinde sayılır. Olmazsa sana söyleriz.</string>
+    <string name="report_person">%1$s kişisini bildir</string>
+    <string name="report_ranking">Bu sıralamayı bildir</string>
+    <string name="report_filed_title">Bildirildi</string>
     <string name="report_title">Bu listeyi bildir</string>
     <string name="community_your_topics">Konularınız</string>
     <string name="community_topic_pending_chip">%1$s · bekliyor</string>

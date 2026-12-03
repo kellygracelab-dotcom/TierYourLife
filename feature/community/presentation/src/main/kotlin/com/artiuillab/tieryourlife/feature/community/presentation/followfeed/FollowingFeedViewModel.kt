@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCatalog
+import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CommunityNotice
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedLoader
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPane
@@ -194,7 +195,8 @@ class FollowingFeedViewModel @Inject constructor(
 
     fun hideAuthor(authorUid: String, name: String) = menu.hideAuthor(listOf(feed), authorUid, name)
 
-    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?) = menu.report(feed, summary, reason, note)
+    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, onFiled: OnFiled = {}) =
+        menu.report(feed, summary, reason, note, onFiled)
 
     fun refreshHidden() = feed.refilter()
 }

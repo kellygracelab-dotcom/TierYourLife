@@ -101,6 +101,11 @@
     <string name="report_reason_violence">Violência ou conteúdo chocante</string>
     <string name="report_sent_body">Uma pessoa analisa as denúncias. Até lá, outros ainda podem vê-la.</string>
     <string name="report_sent_title">Denunciada e oculta para você</string>
+    <string name="report_sending_title">Enviando sua denúncia…</string>
+    <string name="report_sending_body">Ela vale assim que o servidor aceitar. Se não der, avisaremos.</string>
+    <string name="report_person">Denunciar %1$s</string>
+    <string name="report_ranking">Denunciar este ranking</string>
+    <string name="report_filed_title">Denunciado</string>
     <string name="report_title">Denunciar esta lista</string>
     <string name="community_your_topics">Seus temas</string>
     <string name="community_topic_pending_chip">%1$s · aguardando</string>
