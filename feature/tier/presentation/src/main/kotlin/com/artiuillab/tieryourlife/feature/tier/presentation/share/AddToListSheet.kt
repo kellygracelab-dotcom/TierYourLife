@@ -43,10 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.LinkPicture
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.LinkStatus
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.components.relativeTimeText
+import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
 object AddToListTestTags {
     const val SHEET = "add_to_list_sheet"
@@ -54,6 +56,7 @@ object AddToListTestTags {
     const val NEW_LIST = "add_to_list_new"
     const val NEW_LIST_NAME = "add_to_list_new_name"
     const val TO_POOL = "add_to_list_to_pool"
+    const val FULL = "add_to_list_full"
     fun list(id: Long) = "add_to_list_list_$id"
 }
 
@@ -93,7 +96,8 @@ fun AddToListContent(
     var title by rememberSaveable { mutableStateOf(shared.subject?.trim()?.take(MAX_TITLE).orEmpty()) }
     var newListTitle by rememberSaveable { mutableStateOf(defaultNewListTitle) }
     val found = state.picture is LinkPicture.Found
-    val canAdd = !state.saving && state.canAdd(title) && (state.chosen != null || newListTitle.isNotBlank())
+    val chosenIsFull = state.chosen != null && state.chosen == state.full
+    val canAdd = !state.saving && !chosenIsFull && state.canAdd(title) && (state.chosen != null || newListTitle.isNotBlank())
 
     Column(
         modifier = Modifier
@@ -114,6 +118,14 @@ fun AddToListContent(
             modifier = Modifier.padding(top = 18.dp),
         )
         ListChooser(state, onChoose)
+        if (chosenIsFull) {
+            Text(
+                stringResource(ThemeR.string.snack_board_full, TierList.MAX_CARDS),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp).testTag(AddToListTestTags.FULL),
+            )
+        }
         if (state.chosen == null) {
             OutlinedTextField(
                 value = newListTitle,

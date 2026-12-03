@@ -67,5 +67,8 @@ data class TierList(
     companion object {
         /** The account takes 20 tiers on a board and counts the pool among them, as the site does. */
         const val MAX_RANKED_TIERS = 19
+
+        /** Cards on one board the account keeps, the trash apart; one more and the board never backs up again. */
+        const val MAX_CARDS = 2000
     }
 }

@@ -32,6 +32,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -377,33 +378,52 @@ class TierDetailViewModel @Inject constructor(
 
     fun addItemToPool(title: String, imageUrl: String?) {
         mutate("Adding item to pool") {
-            repository.addItemToPool(tierListId, title, imageUrl)
-            usage.step(UsageStep.FirstCard)
+            withinTheBoard {
+                repository.addItemToPool(tierListId, title, imageUrl)
+                usage.step(UsageStep.FirstCard)
+            }
         }
     }
 
     fun addItemsToPool(items: List<PoolItemDraft>) {
         mutate("Adding items to pool") {
-            repository.addItemsToPool(tierListId, items)
-            if (items.isNotEmpty()) usage.step(UsageStep.FirstCard)
+            withinTheBoard {
+                repository.addItemsToPool(tierListId, items)
+                if (items.isNotEmpty()) usage.step(UsageStep.FirstCard)
+            }
         }
     }
 
     fun addManualItem(title: String, photoUris: List<String>) {
         mutate("Adding a manual item") {
-            if (photoUris.isEmpty()) {
-                repository.addItemToPool(tierListId, title, imageUrl = null)
-            } else {
-                val itemTitle = if (photoUris.size == 1) title else ""
-                photoUris.forEach { photoUri ->
-                    val newItemId = repository.addItemToPool(tierListId, itemTitle, imageUrl = null)
-                    repository.attachImageToItem(newItemId, photoUri)
-                    usage.count(UsageFeature.PictureOwn)
+            withinTheBoard {
+                if (photoUris.isEmpty()) {
+                    repository.addItemToPool(tierListId, title, imageUrl = null)
+                } else {
+                    val itemTitle = if (photoUris.size == 1) title else ""
+                    photoUris.forEachIndexed { index, photoUri ->
+                        val newItemId = try {
+                            repository.addItemToPool(tierListId, itemTitle, imageUrl = null)
+                        } catch (full: BoardFull) {
+                            throw BoardFull(added = index).initCause(full)
+                        }
+                        repository.attachImageToItem(newItemId, photoUri)
+                        usage.count(UsageFeature.PictureOwn)
+                    }
                 }
+                usage.step(UsageStep.FirstCard)
             }
-            usage.step(UsageStep.FirstCard)
         }
         if (photoUris.isNotEmpty()) sayWhenTheyWait(photoUris.size)
+    }
+
+    /** A full board is said as it is, with what to do: not the plain "That did not work". */
+    private suspend fun withinTheBoard(add: suspend () -> Unit) {
+        try {
+            add()
+        } catch (full: BoardFull) {
+            messages.send(UserMessage.BoardFull(most = TierList.MAX_CARDS, someWentIn = full.added > 0))
+        }
     }
 
     /** Kept here either way; past today's limit for the account they go up tomorrow, which is said once for the choice. */

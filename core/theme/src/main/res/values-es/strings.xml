@@ -45,6 +45,8 @@
     <string name="refusal_pictures_checked_today">Hoy ya no se pueden comprobar más fotos. Inténtalo más tarde.</string>
     <string name="snack_reports_today">Hoy ya no se pueden enviar más denuncias. Inténtalo más tarde.</string>
     <string name="snack_uploads_today">Hoy has añadido muchas imágenes. Se guardan en este teléfono y se sincronizarán mañana.</string>
+    <string name="snack_board_full">Esta lista ya tiene %1$d tarjetas, el máximo que una lista puede sincronizar. Quita algunas o añade estas a otra lista.</string>
+    <string name="snack_board_full_some">No cupieron todas: una lista admite hasta %1$d tarjetas. Añade el resto a otra lista.</string>
     <string name="refusal_too_many_web_pictures">Una lista puede tener hasta 200 imágenes de otros sitios. Quita algunas e inténtalo de nuevo.</string>
     <plurals name="snack_pictures_dropped">
         <item quantity="one">Publicada. No se pudo añadir %1$d imagen de otro sitio.</item>

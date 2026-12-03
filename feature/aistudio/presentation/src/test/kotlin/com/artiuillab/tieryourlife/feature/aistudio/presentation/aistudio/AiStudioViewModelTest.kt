@@ -3,13 +3,17 @@ package com.artiuillab.tieryourlife.feature.aistudio.presentation.aistudio
 import androidx.lifecycle.SavedStateHandle
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.aistudio.domain.credits.GenerationCredits
 import com.artiuillab.tieryourlife.feature.aistudio.domain.generation.CardImageGenerator
 import com.artiuillab.tieryourlife.feature.aistudio.domain.generation.GenerationOutcome
 import com.artiuillab.tieryourlife.feature.aistudio.domain.library.GeneratedCardSaver
+import com.artiuillab.tieryourlife.feature.aistudio.domain.library.NoRoomForTheCard
 import com.artiuillab.tieryourlife.feature.aistudio.domain.model.GeneratedCardImage
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -139,6 +143,18 @@ class AiStudioViewModelTest {
         viewModel.state.firstWithin { it.exchanges.last().addedItemId != null }
 
         assertEquals(listOf(1L, 2L), viewModel.addedItemIds)
+    }
+
+    @Test
+    fun aFullList_saysSo_andTheCardCanStillGoElsewhere() = runBlocking {
+        val viewModel = viewModel(FakeCardImageGenerator(), FakeGeneratedCardSaver(full = true))
+        viewModel.send("A neon street")
+        val exchangeId = viewModel.state.firstWithin { it.exchanges.single().phase is AiExchangePhase.Result }.exchanges.single().id
+
+        viewModel.addToList(exchangeId, "My card")
+
+        assertEquals(UserMessage.BoardFull(2000, someWentIn = false), withTimeout(5_000) { viewModel.userMessages.first() })
+        assertNull(viewModel.state.value.exchanges.single().addedItemId)
     }
 
     @Test
@@ -310,12 +326,13 @@ private class FakeGenerationCredits(private val balance: Int? = null) : Generati
     override suspend fun remaining(): Int? = balance
 }
 
-private class FakeGeneratedCardSaver : GeneratedCardSaver {
+private class FakeGeneratedCardSaver(private val full: Boolean = false) : GeneratedCardSaver {
     var nextId = 1L
     val calls = mutableListOf<Triple<Long, String, String>>()
 
     override suspend fun save(tierListId: Long, title: String, imageUri: String): Long {
         calls += Triple(tierListId, title, imageUri)
+        if (full) throw NoRoomForTheCard(most = 2000)
         return nextId++
     }
 }

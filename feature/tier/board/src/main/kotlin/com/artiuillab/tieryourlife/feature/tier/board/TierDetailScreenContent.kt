@@ -472,6 +472,7 @@ private fun TierScreenBody(
                     UserMessage.StillUpdating -> resources.getString(R.string.board_still_updating)
                     UserMessage.UploadsToday -> resources.getString(ThemeR.string.snack_uploads_today)
                     is UserMessage.PicturesDropped -> message.text(resources)
+                    is UserMessage.BoardFull -> message.text(resources)
                     else -> actionFailedMessage
                 },
             )

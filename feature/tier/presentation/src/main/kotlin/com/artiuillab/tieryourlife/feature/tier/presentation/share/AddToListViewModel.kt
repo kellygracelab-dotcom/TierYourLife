@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.share
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.LinkPicture
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.LinkRefusal
@@ -35,6 +36,8 @@ data class AddToListUiState(
     /** Null for a new list. */
     val chosen: Long? = null,
     val saving: Boolean = false,
+    /** The list that turned the card away, holding as many as one list keeps; another can take it. */
+    val full: Long? = null,
 )
 
 /**
@@ -87,7 +90,8 @@ class AddToListViewModel @Inject constructor(
                     listOf(PoolItemDraft(title = title, imageUrl = found?.imageUrl, credit = found?.credit, attribution = found?.attribution)),
                 )
             }
-            _state.update { it.copy(saving = false) }
+            val full = (added.exceptionOrNull() as? BoardFull)?.let { chosen?.id }
+            _state.update { it.copy(saving = false, full = full ?: it.full) }
             if (added.isSuccess) onAdded(chosen?.title ?: newListTitle) else Timber.w(added.exceptionOrNull(), "A shared card was not added")
         }
     }

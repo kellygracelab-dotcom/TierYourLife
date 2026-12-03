@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.data.repository
 
+import com.artiuillab.tieryourlife.feature.tier.data.local.dao.NO_ROOM
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.NewPoolItem
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.NewTemplateTier
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.TierDao
@@ -12,6 +13,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.mapper.toEntity
 import com.artiuillab.tieryourlife.feature.tier.data.mapper.toRemoved
 import com.artiuillab.tieryourlife.feature.tier.data.mapper.toStoredCoverImageUrls
 import com.artiuillab.tieryourlife.feature.tier.data.mapper.toSummaries
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
@@ -224,17 +226,21 @@ class RoomTierRepository internal constructor(
         imageUrl: String?,
         source: TierItemSource,
     ): Long {
-        return dao.addItemToPool(tierListId, title, imageUrl, source.name)
+        val id = dao.addItemToPool(tierListId, title, imageUrl, source.name)
+        if (id == NO_ROOM) throw BoardFull(added = 0)
+        return id
     }
 
     override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) {
-        val kept = items.map { draft ->
+        // No picture fetched for a card that will not fit.
+        val kept = items.take(dao.roomOn(tierListId).coerceAtLeast(0)).map { draft ->
             val url = draft.imageUrl
             // A copy that could not be made leaves the address: a picture that may go is better than none.
             val imageUrl = if (draft.keepCopy && url != null) imageStore.downloadToInternalStorage(url) ?: url else url
             NewPoolItem(title = draft.title, imageUrl = imageUrl, credit = draft.credit, attribution = draft.attribution)
         }
-        dao.addItemsToPool(tierListId, kept)
+        val added = dao.addItemsToPool(tierListId, kept)
+        if (added < items.size) throw BoardFull(added)
     }
 
     override suspend fun keepPicture(sourceUri: String): String = withContext(Dispatchers.IO) {

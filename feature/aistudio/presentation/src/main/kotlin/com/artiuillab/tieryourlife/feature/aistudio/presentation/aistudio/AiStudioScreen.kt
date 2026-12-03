@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +40,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
+import com.artiuillab.tieryourlife.core.theme.ui.text
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.R
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.aistudio.components.AiComposer
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.aistudio.components.AiStudioTopBar
@@ -107,9 +109,12 @@ internal fun AiStudioScreenContent(
     var namingExchangeId by remember { mutableStateOf<Long?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val actionFailedMessage = stringResource(R.string.snack_action_failed)
+    val resources = LocalResources.current
 
     LaunchedEffect(Unit) {
-        userMessages.collect { snackbarHostState.showSnackbar(actionFailedMessage) }
+        userMessages.collect { message ->
+            snackbarHostState.showSnackbar(if (message is UserMessage.BoardFull) message.text(resources) else actionFailedMessage)
+        }
     }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {

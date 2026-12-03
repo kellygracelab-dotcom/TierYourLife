@@ -45,6 +45,8 @@
     <string name="refusal_pictures_checked_today">Plus aucune photo ne peut être vérifiée aujourd’hui. Réessayez plus tard.</string>
     <string name="snack_reports_today">Plus aucun signalement ne peut être envoyé aujourd’hui. Réessayez plus tard.</string>
     <string name="snack_uploads_today">Vous avez ajouté beaucoup d’images aujourd’hui. Elles restent sur ce téléphone et seront synchronisées demain.</string>
+    <string name="snack_board_full">Cette liste contient déjà %1$d cartes, le maximum qu’une liste peut synchroniser. Retirez-en quelques-unes ou ajoutez celles-ci à une autre liste.</string>
+    <string name="snack_board_full_some">Elles n’ont pas toutes pu être ajoutées : une liste contient au plus %1$d cartes. Ajoutez le reste à une autre liste.</string>
     <string name="refusal_too_many_web_pictures">Une liste peut avoir jusqu’à 200 images d’autres sites. Retirez-en quelques-unes et réessayez.</string>
     <plurals name="snack_pictures_dropped">
         <item quantity="one">Publiée. %1$d image d’un autre site n’a pas pu être ajoutée.</item>

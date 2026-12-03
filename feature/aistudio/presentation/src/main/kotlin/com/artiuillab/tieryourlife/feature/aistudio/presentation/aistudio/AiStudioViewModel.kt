@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.aistudio.domain.credits.GenerationCre
 import com.artiuillab.tieryourlife.feature.aistudio.domain.generation.CardImageGenerator
 import com.artiuillab.tieryourlife.feature.aistudio.domain.generation.GenerationOutcome
 import com.artiuillab.tieryourlife.feature.aistudio.domain.library.GeneratedCardSaver
+import com.artiuillab.tieryourlife.feature.aistudio.domain.library.NoRoomForTheCard
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.aiStudioRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -93,8 +94,14 @@ class AiStudioViewModel @Inject constructor(
         viewModelScope.launch {
             var newItemId: Long? = null
             val saved = messages.guard("Adding a generated card") {
-                newItemId = saver.save(tierListId, title, image.imageUri)
-            }
+                newItemId = try {
+                    saver.save(tierListId, title, image.imageUri)
+                } catch (full: NoRoomForTheCard) {
+                    messages.send(UserMessage.BoardFull(full.most, someWentIn = false))
+                    null
+                }
+            } &&
+                newItemId != null
             if (!saved) return@launch
             _state.update { current ->
                 current.copy(
