@@ -77,4 +77,5 @@
     <string name="publication_limit_until">Kolejną nową listę możesz opublikować po %1$s. Nadal możesz zapisywać prywatne listy i publikować rankingi.</string>
     <string name="tip_got_it">Rozumiem</string>
     <string name="tip_no_more">Bez kolejnych wskazówek</string>
+    <string name="refusal_rules_not_accepted">Nie opublikowano: zasady treści publicznych nie zostały zaakceptowane. Jeśli się nie pokazały, zaktualizuj aplikację.</string>
 </resources>

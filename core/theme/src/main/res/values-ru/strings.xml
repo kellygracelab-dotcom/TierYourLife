@@ -77,4 +77,5 @@
     <string name="publication_limit_until">Новый список можно опубликовать после %1$s. Личные сохранения и публикация рейтингов по-прежнему доступны.</string>
     <string name="tip_got_it">Понятно</string>
     <string name="tip_no_more">Больше без подсказок</string>
+    <string name="refusal_rules_not_accepted">Не опубликовано: правила публичного контента не приняты. Если они не появились, обновите приложение.</string>
 </resources>

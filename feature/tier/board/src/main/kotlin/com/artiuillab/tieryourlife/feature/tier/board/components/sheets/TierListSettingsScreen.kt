@@ -1003,6 +1003,7 @@ private fun PublishError.messageRes(): Int = when (this) {
     is PublishError.Banned -> R.string.list_settings_public_banned_forever
     PublishError.Offline -> R.string.list_settings_public_offline
     PublishError.NotVerified -> R.string.list_settings_public_unverified
+    PublishError.RulesNotAccepted -> ThemeR.string.refusal_rules_not_accepted
     PublishError.Unknown -> R.string.list_settings_public_failed
 }
 

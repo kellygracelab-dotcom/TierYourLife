@@ -10,6 +10,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.Optional
+import javax.inject.Provider
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -43,8 +44,12 @@ object ProxyModule {
         idTokenInterceptor: IdTokenInterceptor,
         erasedAccounts: ErasedAccounts,
         headers: Optional<ProxyHeaders> = Optional.empty(),
+        rules: Optional<Provider<PublicRulesGate>> = Optional.empty(),
     ): OkHttpClient = OkHttpClient.Builder()
         .dispatcher(Dispatcher().apply { maxRequestsPerHost = PROXY_CALLS_AT_ONCE })
+        // Outermost: a request sent again after the rules were accepted goes through the tokens afresh.
+        // Through a Provider, as the rules are read over this same client.
+        .addInterceptor(PublicRulesInterceptor { rules.orElse(null)?.get() })
         .addInterceptor(ProxyHeadersInterceptor(headers.orElse(null)))
         .addInterceptor(appCheckInterceptor)
         .addInterceptor(idTokenInterceptor)

@@ -71,4 +71,5 @@
     <string name="publication_limit_until">Vous pourrez publier une nouvelle liste après le %1$s. Vous pouvez toujours garder des listes privées et publier des classements.</string>
     <string name="tip_got_it">Compris</string>
     <string name="tip_no_more">Plus de conseils</string>
+    <string name="refusal_rules_not_accepted">Non publié : les règles du contenu public n’ont pas été acceptées. Si elles ne se sont pas affichées, mettez l’application à jour.</string>
 </resources>
