@@ -27,19 +27,19 @@ class PublicationPicturesTest {
     }
 
     @Test fun anUploadedCardPhotoKeepsTheExactContentTheDerivativePreviewClassified() = runBlocking {
-        val request = board("file:///new-photo").uploadedPublicationRequest(pictures(setOf("new-photo")))
+        val request = board("file:///new-photo").uploadedPublicationRequest(pictures(setOf("new-photo"))).request
         assertEquals("new-photo", request.items.single().pictureId)
         assertEquals(123L, request.sourceVersion)
     }
 
     @Test fun anUnavailableCosmeticCoverDoesNotChangeTheCardContentOrBlockAnOrdinaryRanking() = runBlocking {
-        val request = board("https://example.test/public.jpg").copy(coverImageUrl = "file:///cover").uploadedPublicationRequest(pictures(emptySet()))
+        val request = board("https://example.test/public.jpg").copy(coverImageUrl = "file:///cover").uploadedPublicationRequest(pictures(emptySet())).request
         assertEquals("https://example.test/public.jpg", request.items.single().imageUrl)
         assertNull(request.coverPictureId)
     }
 
     @Test fun anIndependentNewListKeepsItsExistingPhotoFallbackBehavior() = runBlocking {
-        val request = board("file:///new-photo").copy(takenFrom = null, originVersion = null).uploadedPublicationRequest(pictures(emptySet()))
+        val request = board("file:///new-photo").copy(takenFrom = null, originVersion = null).uploadedPublicationRequest(pictures(emptySet())).request
         assertNull(request.items.single().pictureId)
     }
 }

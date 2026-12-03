@@ -87,7 +87,6 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.cardTitleAsRead
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
-import com.artiuillab.tieryourlife.feature.tier.domain.sync.PublishFingerprint
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
@@ -369,10 +368,11 @@ class RetrofitCommunityRepository @Inject constructor(
         // must be there first. Sent now rather than by the background trickle:
         // publishing is a button somebody pressed.
         if (expectedOwnerUid == null) throw ExpectedUserMismatch()
-        val answer = ownedPublication(list, expectedOwnerUid, { me }, pictures, api)
+        val owned = ownedPublication(list, expectedOwnerUid, { me }, pictures, api)
+        val answer = owned.answer
         val learned = list.topicToLearn(answer)?.let { id -> nameOfTopic(id) }
         val recorded = if (learned == null) list else list.copy(topicName = learned)
-        Result.success(answer.toPublished(PublishFingerprint.of(recorded, pictures::pictureIdOf)).copy(topicName = learned))
+        Result.success(answer.toPublished(owned.fingerprintOf(recorded, pictures::pictureIdOf)).copy(topicName = learned))
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

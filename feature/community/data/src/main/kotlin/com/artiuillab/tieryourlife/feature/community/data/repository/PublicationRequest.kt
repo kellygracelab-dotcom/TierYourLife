@@ -14,16 +14,20 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 private const val MAX_BOARD_UID = 100
 private const val MAX_SOURCE_CARDS = 2000
 
+/** What publishing sends, and whether every own picture in it went up first: one left out keeps the copy behind the board. */
+internal class UploadedPublication(val request: PublishListRequestDto, val everyPictureSent: Boolean)
+
 /** A failed card-photo upload must not turn the confirmed derivative into a Ranking. */
-internal suspend fun TierList.uploadedPublicationRequest(images: OwnPictures): PublishListRequestDto {
-    val uploaded = images.sendNow(ownPictureIds(images))
+internal suspend fun TierList.uploadedPublicationRequest(images: OwnPictures): UploadedPublication {
+    val own = ownPictureIds(images)
+    val uploaded = images.sendNow(own)
     val changingCopy = takenFrom != null && publishedId == null
     val missingCard = tiers.flatMap { it.items }.any { card ->
         val name = images.pictureIdOf(card.imageUrl) ?: privatePictureIdOf(card.imageUrl)
         webPictureOf(card.imageUrl) == null && name != null && name !in uploaded
     }
     if (changingCopy && missingCard) throw PublishRefused(PublishError.PictureRefused)
-    return toRequest(images, uploaded)
+    return UploadedPublication(toRequest(images, uploaded), everyPictureSent = uploaded.containsAll(own))
 }
 
 /**

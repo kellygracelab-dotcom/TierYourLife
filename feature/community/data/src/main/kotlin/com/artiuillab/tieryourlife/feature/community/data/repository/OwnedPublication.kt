@@ -8,6 +8,14 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShowRanking
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShownRankingDto
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.PublishFingerprint
+
+/** The server's answer, and whether the copy it kept holds every own picture of the board. */
+internal class OwnedAnswer(val answer: PublishedIdDto, val everyPictureSent: Boolean) {
+    /** What the board records as sent: a photo that did not go up is missing from the copy, so the board stays behind and Update sends it again. */
+    fun fingerprintOf(recorded: TierList, pictureIdOf: (String?) -> String?): String =
+        if (everyPictureSent) PublishFingerprint.of(recorded, pictureIdOf) else PublishFingerprint.UNKNOWN
+}
 
 /** Check before private uploads, then bind every public POST (including the existing-board retry) locally. */
 internal suspend fun ownedPublication(
@@ -16,12 +24,13 @@ internal suspend fun ownedPublication(
     currentOwner: () -> String?,
     pictures: OwnPictures,
     api: CommunityApi,
-): PublishedIdDto {
+): OwnedAnswer {
     requirePublicationOwner(expectedOwnerUid, currentOwner())
-    val request = list.uploadedPublicationRequest(pictures)
+    val uploaded = list.uploadedPublicationRequest(pictures)
     requirePublicationOwner(expectedOwnerUid, currentOwner())
     val actor = ExpectedUser(expectedOwnerUid)
-    return sendOut(list.publishedId, request, { api.publishOwned(it, actor) }, { id, body -> api.republishOwned(id, body, actor) })
+    val answer = sendOut(list.publishedId, uploaded.request, { api.publishOwned(it, actor) }, { id, body -> api.republishOwned(id, body, actor) })
+    return OwnedAnswer(answer, uploaded.everyPictureSent)
 }
 
 internal fun requirePublicationOwner(expectedOwnerUid: String, currentOwnerUid: String?) {
