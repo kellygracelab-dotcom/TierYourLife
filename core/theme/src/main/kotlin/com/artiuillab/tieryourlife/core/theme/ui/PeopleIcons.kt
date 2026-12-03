@@ -68,3 +68,17 @@ fun FlagIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize, autoMirror = tru
     }
     drawPath(pennant, color, style = stroke)
 }
+
+/** A circle struck through: not allowed. */
+@Composable
+fun BlockIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    val stroke = Stroke(STROKE * scale, cap = StrokeCap.Round)
+    drawCircle(color, radius = 9f * scale, center = Offset(12f * scale, 12f * scale), style = stroke)
+    drawLine(
+        color,
+        Offset(5.6f * scale, 5.6f * scale),
+        Offset(18.4f * scale, 18.4f * scale),
+        STROKE * scale,
+        StrokeCap.Round,
+    )
+}
