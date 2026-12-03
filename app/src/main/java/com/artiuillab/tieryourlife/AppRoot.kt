@@ -48,6 +48,8 @@ fun AppRoot(
     boardLayoutMemory: BoardLayoutMemory = remember { InMemoryBoardLayoutMemory() },
     tipMemory: TipMemory = remember { InMemoryTipMemory() },
     usage: Usage = Usage.None,
+    /** Over every screen, in the app's theme: the rules for public content when something waits for them. */
+    overlay: @Composable () -> Unit = {},
 ) {
     val darkTheme = when (state.themeChoice) {
         ThemeChoice.LIGHT -> false
@@ -92,6 +94,7 @@ fun AppRoot(
                     languageTag = state.languageTag,
                     onLanguageTagChange = onLanguageTagChange,
                 )
+                overlay()
             }
             ThreeButtonBand()
         }

@@ -597,6 +597,7 @@ private fun ListSnackbar(
                 RankingNotice.NotAccepted -> target.showSnackbar(resources.getString(R.string.community_ranking_not_accepted))
                 RankingNotice.TooManyWebPictures -> target.showSnackbar(resources.getString(ThemeR.string.refusal_too_many_web_pictures))
                 RankingNotice.WebPicturesToday -> target.showSnackbar(resources.getString(ThemeR.string.refusal_web_pictures_today))
+                RankingNotice.RulesNotAccepted -> target.showSnackbar(resources.getString(ThemeR.string.refusal_rules_not_accepted))
                 RankingNotice.SignInFirst -> {
                     val answer = target.showSnackbar(
                         message = resources.getString(R.string.community_sign_in_to_show_ranking),

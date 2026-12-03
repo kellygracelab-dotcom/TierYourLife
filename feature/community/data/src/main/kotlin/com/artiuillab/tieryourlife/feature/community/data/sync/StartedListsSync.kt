@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.sync
 
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.networkJson
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
@@ -97,8 +98,9 @@ class StartedListsSync internal constructor(
     }
 
     override suspend fun sync(): StartedSyncOutcome = mutex.withLock {
-        val owner = (accounts.current() as? Account.SignedIn)?.recordKey ?: return@withLock StartedSyncOutcome()
-        val round = Round()
+        val owner = (accounts.current() as? Account.SignedIn)?.uid ?: return@withLock StartedSyncOutcome()
+        // A request made after the account changed fails rather than going for the next one.
+        val round = Round(ExpectedUser(owner))
         try {
             adoptGuests(owner, round)
             for (record in drafts.records(owner)) push(owner, record, round)
@@ -143,7 +145,7 @@ class StartedListsSync internal constructor(
                 drafts.write(record.copy(dirty = false, removed = reason))
                 return
             }
-            val answer = api.remove(listId, reason, record.updatedAt, changedAt)
+            val answer = api.remove(listId, reason, record.updatedAt, changedAt, round.actor)
             settle(owner, record, answer, round) { kept -> record.copy(updatedAt = kept.updatedAt, dirty = false, removed = reason) }
             return
         }
@@ -162,18 +164,21 @@ class StartedListsSync internal constructor(
             play = game?.shared(itemUid = { it.toString() }, tierUid = ::tierUid, now = System.currentTimeMillis())
                 ?.let { networkJson.parseToJsonElement(SharedGameJson.encode(it)) },
         )
-        val answer = api.keep(listId, body)
+        val answer = api.keep(listId, body, round.actor)
         settle(owner, record, answer, round) { kept -> record.copy(updatedAt = kept.updatedAt, changedAt = changedAt, dirty = false, removed = null) }
     }
 
-    /** A write taken, or refused with what the account holds, which then takes this device's place. */
+    /**
+     * A write taken, or refused with what the account holds, which then takes this device's place.
+     * Changed again here while it went, the newer change stays to go next whatever the answer (Codex A04).
+     */
     private suspend fun settle(owner: String, record: DraftRecord, answer: Response<KeptStartedDto>, round: Round, taken: (KeptStartedDto) -> DraftRecord) {
         val kept = answer.body()
+        val now = drafts.record(owner, checkNotNull(record.listId))
+        val newer = now?.takeIf { it != record }
         when {
             answer.isSuccessful && kept != null -> {
-                val now = drafts.record(owner, checkNotNull(record.listId))
-                // Changed again while this went: the newer change stays to go next, from the version just made.
-                drafts.write(if (now == null || now == record) taken(kept) else now.copy(updatedAt = kept.updatedAt))
+                drafts.write(newer?.copy(updatedAt = kept.updatedAt) ?: taken(kept))
                 round.see(kept.updatedAt)
             }
             answer.code() == CONFLICT -> {
@@ -181,16 +186,20 @@ class StartedListsSync internal constructor(
                     ?.let { runCatching { networkJson.decodeFromString<StartedConflictDto>(it) }.getOrNull() }
                     ?.started
                 if (theirs != null) {
-                    take(owner, record, theirs)
-                    round.changed = true
-                    round.replaced++
                     round.see(theirs.updatedAt)
+                    if (newer != null && newer.lastChange > theirs.changedAt) {
+                        drafts.write(newer.copy(updatedAt = theirs.updatedAt, dirty = true))
+                    } else {
+                        take(owner, newer ?: record, theirs)
+                        round.changed = true
+                        round.replaced++
+                    }
                 }
             }
-            // Refused for its size or its fields: sending it again would be refused again.
+            // Refused for its size or its fields: sending it again would be refused again, a newer change may not be.
             answer.code() == TOO_LARGE || answer.code() == INVALID -> {
                 Timber.w("The account refused a list begun: %d", answer.code())
-                drafts.write(record.copy(dirty = false))
+                if (newer == null) drafts.write(record.copy(dirty = false))
             }
             else -> throw HttpException(answer)
         }
@@ -198,7 +207,7 @@ class StartedListsSync internal constructor(
 
     private suspend fun pull(owner: String, round: Round) {
         val since = drafts.cursor(owner)
-        val index = api.index(since)
+        val index = api.index(since, round.actor)
         for (theirs in index.started + index.removed) {
             round.see(theirs.updatedAt)
             val mine = drafts.record(owner, theirs.listId)
@@ -249,7 +258,7 @@ class StartedListsSync internal constructor(
         }
     }
 
-    private class Round {
+    private class Round(val actor: ExpectedUser) {
         var changed = false
         var replaced = 0
         var seen: Long? = null

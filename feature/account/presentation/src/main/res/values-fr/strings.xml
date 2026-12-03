@@ -90,4 +90,15 @@
     <string name="merge_action_move_in">Les déplacer dans le compte %1$s</string>
     <string name="merge_action_keep_here">Les garder seulement sur ce téléphone</string>
     <string name="merge_account_fallback">Google</string>
+    <string name="public_rules_title">Règles pour ce que vous publiez sur TierYourLife</string>
+    <string name="public_rules_intro">Avant que quoi que ce soit de vous devienne public, lisez et acceptez ces règles.</string>
+    <string name="public_rules_r1">Ce que vous publiez (listes, classements, les cartes et images qu’ils contiennent, noms de thèmes et de sections, votre nom et votre photo dessus) est public : tout le monde peut le voir, sous votre nom.</string>
+    <string name="public_rules_r2">Ne publiez que ce que vous avez le droit de partager : vos propres photos, ou des images dont le propriétaire ou la licence le permet. Jamais les informations privées de quelqu’un (une adresse, un numéro de téléphone, une photo privée).</string>
+    <string name="public_rules_r3">Pas de contenu sexuel ni de nudité.</string>
+    <string name="public_rules_r4">Pas de haine, de harcèlement ni d’intimidation : rien qui attaque ou rabaisse des personnes pour ce qu’elles sont, et aucune menace.</string>
+    <string name="public_rules_r5">Pas de violence explicite, et rien qui encourage l’automutilation, le terrorisme ou la criminalité.</string>
+    <string name="public_rules_r6">Pas de spam, d’arnaques ni d’usurpation d’identité.</string>
+    <string name="public_rules_r7">Signalez tout ce qui enfreint ces règles. L’équipe peut le masquer ou le supprimer et peut empêcher un compte de publier.</string>
+    <string name="public_rules_accept">J’accepte</string>
+    <string name="public_rules_decline">Pas maintenant</string>
 </resources>

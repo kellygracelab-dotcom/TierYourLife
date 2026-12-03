@@ -283,6 +283,7 @@ enum class RankingNotice {
     NotAccepted,
     TooManyWebPictures,
     WebPicturesToday,
+    RulesNotAccepted,
     SignInToLike,
     TooManyLikes,
 }

@@ -87,4 +87,15 @@
     <string name="merge_action_move_in">%1$s hesabına taşı</string>
     <string name="merge_action_keep_here">Yalnızca bu telefonda tut</string>
     <string name="merge_account_fallback">Google</string>
+    <string name="public_rules_title">TierYourLife’ta paylaştıkların için kurallar</string>
+    <string name="public_rules_intro">Senden bir şey herkese açık olmadan önce lütfen bu kuralları oku ve kabul et.</string>
+    <string name="public_rules_r1">Yayınladıkların (listeler, sıralamalar, içlerindeki kartlar ve resimler, konu ve bölüm adları, üzerlerindeki adın ve fotoğrafın) herkese açıktır: herkes onları senin adınla görebilir.</string>
+    <string name="public_rules_r2">Yalnızca paylaşma hakkın olanı paylaş: kendi fotoğraflarını ya da sahibinin veya lisansının izin verdiği resimleri. Asla kimsenin özel bilgilerini (adres, telefon numarası, özel fotoğraf) paylaşma.</string>
+    <string name="public_rules_r3">Cinsel içerik veya çıplaklık yok.</string>
+    <string name="public_rules_r4">Nefret, taciz veya zorbalık yok: insanlara kim oldukları için saldıran ya da onları aşağılayan hiçbir şey ve hiçbir tehdit yok.</string>
+    <string name="public_rules_r5">Açık şiddet yok; kendine zarar vermeyi, terörü veya suçu özendiren hiçbir şey yok.</string>
+    <string name="public_rules_r6">Spam, dolandırıcılık veya başkasının kimliğine bürünme yok.</string>
+    <string name="public_rules_r7">Bu kuralları çiğneyen her şeyi bildir. Ekip onu gizleyebilir veya kaldırabilir ve bir hesabın paylaşım yapmasını durdurabilir.</string>
+    <string name="public_rules_accept">Kabul ediyorum</string>
+    <string name="public_rules_decline">Şimdi değil</string>
 </resources>

@@ -155,6 +155,8 @@ class BackgroundUpdateTest {
         }
 
         suspend fun end(event: Carried) {
+            // Nothing replays: an end said before the board listens would be lost, as it never is in the app.
+            ended.subscriptionCount.firstWithin { it > 0 }
             ended.emit(event)
             going.update { it - event.boardId }
         }

@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.compose.AsyncImage
@@ -40,11 +41,13 @@ fun FocusedImage(
 ) {
     val zoom = focus?.zoom ?: CoverFocus.MIN_ZOOM
     val context = LocalContext.current
+    // A preview or a screenshot shows the picture as it ends up: Coil's fade runs on the wall clock, not the test's.
+    val fadeMillis = if (LocalInspectionMode.current) 0 else crossfadeMillis
     val error = onError?.let { { _: AsyncImagePainter.State.Error -> it() } }
     // A board draws hundreds of cards at their picture's own size: measuring each first is kept for a close crop.
     if (zoom <= CoverFocus.MIN_ZOOM) {
-        val request = remember(model, crossfadeMillis) {
-            ImageRequest.Builder(context).data(model).apply { if (crossfadeMillis > 0) crossfade(crossfadeMillis) }.build()
+        val request = remember(model, fadeMillis) {
+            ImageRequest.Builder(context).data(model).apply { if (fadeMillis > 0) crossfade(fadeMillis) }.build()
         }
         AsyncImage(
             model = request,
@@ -59,7 +62,7 @@ fun FocusedImage(
     BoxWithConstraints(modifier) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val request = remember(model, zoom, width, height, crossfadeMillis) {
+        val request = remember(model, zoom, width, height, fadeMillis) {
             ImageRequest.Builder(context)
                 .data(model)
                 .apply {
@@ -68,7 +71,7 @@ fun FocusedImage(
                         size(ceil(width * zoom).toInt(), ceil(height * zoom).toInt())
                         scale(Scale.FILL)
                     }
-                    if (crossfadeMillis > 0) crossfade(crossfadeMillis)
+                    if (fadeMillis > 0) crossfade(fadeMillis)
                 }
                 .build()
         }

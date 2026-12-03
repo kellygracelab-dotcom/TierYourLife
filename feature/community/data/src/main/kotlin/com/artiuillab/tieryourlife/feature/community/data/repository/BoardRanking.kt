@@ -123,6 +123,7 @@ internal fun Throwable.boardRankingError(): PublishError = when {
         RankingRefusal.ListChanged -> PublishError.SourceChanged
         RankingRefusal.TooManyWebPictures -> PublishError.TooManyWebPictures
         RankingRefusal.WebPicturesToday -> PublishError.WebPicturesToday
+        RankingRefusal.RulesNotAccepted -> PublishError.RulesNotAccepted
         RankingRefusal.OwnList, RankingRefusal.BadTierNames, RankingRefusal.CardsDontMatch, RankingRefusal.NotAccepted -> PublishError.RankInstead
         RankingRefusal.Failed -> PublishError.Unknown
     }

@@ -27,7 +27,7 @@ interface FacePhotoApi {
 }
 
 @Serializable
-data class SettingsDto(val colour: ColourDto? = null, val photo: PhotoSlotDto? = null)
+data class SettingsDto(val colour: ColourDto? = null, val photo: PhotoSlotDto? = null, val rules: RulesDto? = null)
 
 /** The account's photo: the upload's id, its copy's address, when it was put there. */
 @Serializable

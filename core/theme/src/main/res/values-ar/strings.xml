@@ -89,4 +89,5 @@
     <string name="publication_limit_until">يمكنك نشر قائمة جديدة بعد %1$s. يمكنك الاستمرار في حفظ القوائم الخاصة ونشر الترتيبات.</string>
     <string name="tip_got_it">فهمت</string>
     <string name="tip_no_more">لا مزيد من التلميحات</string>
+    <string name="refusal_rules_not_accepted">لم يُنشر: لم تتم الموافقة على قواعد المحتوى العام. إذا لم تظهر، فحدّث التطبيق.</string>
 </resources>

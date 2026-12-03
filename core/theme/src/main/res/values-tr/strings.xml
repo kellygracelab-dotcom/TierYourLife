@@ -65,4 +65,5 @@
     <string name="publication_limit_until">%1$s sonrasında yeni bir liste daha yayımlayabilirsin. Özel listelerini kaydetmeye ve sıralamalarını yayımlamaya devam edebilirsin.</string>
     <string name="tip_got_it">Anladım</string>
     <string name="tip_no_more">Başka ipucu yok</string>
+    <string name="refusal_rules_not_accepted">Yayınlanmadı: herkese açık içerik kuralları kabul edilmedi. Görünmedilerse uygulamayı güncelle.</string>
 </resources>

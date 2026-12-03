@@ -136,5 +136,6 @@ private fun noticeFor(refusal: RankingRefusal?): RankingNotice? = when (refusal)
     RankingRefusal.NotAccepted -> RankingNotice.NotAccepted
     RankingRefusal.TooManyWebPictures -> RankingNotice.TooManyWebPictures
     RankingRefusal.WebPicturesToday -> RankingNotice.WebPicturesToday
+    RankingRefusal.RulesNotAccepted -> RankingNotice.RulesNotAccepted
     else -> null
 }

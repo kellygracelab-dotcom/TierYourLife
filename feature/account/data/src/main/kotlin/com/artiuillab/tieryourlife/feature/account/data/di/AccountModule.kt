@@ -1,17 +1,21 @@
 package com.artiuillab.tieryourlife.feature.account.data.di
 
 import com.artiuillab.tieryourlife.core.network.ProxyRetrofit
+import com.artiuillab.tieryourlife.core.network.PublicRulesGate
 import com.artiuillab.tieryourlife.feature.account.data.remote.AccountApi
 import com.artiuillab.tieryourlife.feature.account.data.remote.FacePhotoApi
+import com.artiuillab.tieryourlife.feature.account.data.remote.RulesApi
 import com.artiuillab.tieryourlife.feature.account.data.remote.SettingsApi
 import com.artiuillab.tieryourlife.feature.account.data.repository.FirebaseAccountRepository
 import com.artiuillab.tieryourlife.feature.account.data.repository.RetrofitAccountErasure
 import com.artiuillab.tieryourlife.feature.account.data.repository.StorageFacePhotos
 import com.artiuillab.tieryourlife.feature.account.data.settings.ProxyFacePhotoSlot
+import com.artiuillab.tieryourlife.feature.account.data.settings.ProxyPublicRules
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountErasure
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.repository.FacePhotoSlot
 import com.artiuillab.tieryourlife.feature.account.domain.repository.FacePhotos
+import com.artiuillab.tieryourlife.feature.account.domain.repository.PublicRulesConsent
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Binds
 import dagger.Module
@@ -40,6 +44,12 @@ abstract class AccountModule {
     @Binds
     abstract fun bindFacePhotoSlot(implementation: ProxyFacePhotoSlot): FacePhotoSlot
 
+    @Binds
+    abstract fun bindPublicRulesGate(implementation: ProxyPublicRules): PublicRulesGate
+
+    @Binds
+    abstract fun bindPublicRulesConsent(implementation: ProxyPublicRules): PublicRulesConsent
+
     companion object {
         @Provides
         @Singleton
@@ -54,6 +64,10 @@ abstract class AccountModule {
         @Singleton
         fun provideSettingsApi(@ProxyRetrofit retrofit: Retrofit): SettingsApi =
             retrofit.create(SettingsApi::class.java)
+
+        @Provides
+        fun provideRulesApi(@ProxyRetrofit retrofit: Retrofit): RulesApi =
+            retrofit.create(RulesApi::class.java)
 
         @Provides
         fun provideFacePhotoApi(@ProxyRetrofit retrofit: Retrofit): FacePhotoApi =
