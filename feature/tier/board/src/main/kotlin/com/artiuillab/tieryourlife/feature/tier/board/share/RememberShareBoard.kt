@@ -47,6 +47,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.ui.PhotoLibraryIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
+import com.artiuillab.tieryourlife.core.theme.ui.wholeNumber
 import com.artiuillab.tieryourlife.core.usage.LocalUsage
 import com.artiuillab.tieryourlife.core.usage.UsageFeature
 import com.artiuillab.tieryourlife.core.usage.shared
@@ -241,6 +242,7 @@ internal fun pictureWords(resources: Resources, list: TierList, ownName: String?
         nothingYet = resources.getString(R.string.share_nothing_yet),
         cards = { resources.getQuantityString(R.plurals.board_cards_count, it, it) },
         seeAll = { resources.getQuantityString(R.plurals.share_see_all, it, it) },
+        more = { "+" + resources.wholeNumber(it) },
     )
 }
 

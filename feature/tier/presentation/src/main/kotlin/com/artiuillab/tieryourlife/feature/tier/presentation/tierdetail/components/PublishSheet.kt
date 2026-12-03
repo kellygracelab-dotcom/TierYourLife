@@ -48,6 +48,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PublishIcon
+import com.artiuillab.tieryourlife.core.theme.ui.lengthOf
 import com.artiuillab.tieryourlife.feature.community.domain.model.MAX_SECTION_NAME
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
@@ -312,7 +313,7 @@ private fun ProposeTopic(sectionName: String, enabled: Boolean, calls: PublishSh
                 enabled = enabled,
                 singleLine = true,
                 placeholder = { Text(stringResource(if (asSection) R.string.publish_sheet_new_section else R.string.publish_sheet_topic_name)) },
-                supportingText = { Text("${minOf(typed.length, limit)}/$limit") },
+                supportingText = { Text(lengthOf(minOf(typed.length, limit), limit)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { add() }),
             )

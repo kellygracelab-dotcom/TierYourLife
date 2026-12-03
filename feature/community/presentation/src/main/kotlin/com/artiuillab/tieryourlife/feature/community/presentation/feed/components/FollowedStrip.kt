@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.ui.wholeNumber
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowedAuthor
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -86,7 +87,7 @@ internal fun FollowedStrip(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "+${followed.size - FACES_SHOWN}",
+                        text = "+" + wholeNumber(followed.size - FACES_SHOWN),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

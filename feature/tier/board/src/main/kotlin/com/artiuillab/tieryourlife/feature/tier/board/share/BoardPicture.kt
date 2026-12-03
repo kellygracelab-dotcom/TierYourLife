@@ -38,6 +38,8 @@ class PictureWords(
     val nothingYet: String,
     val cards: (Int) -> String,
     val seeAll: (Int) -> String,
+    /** "+12" on the last tile of a row too long to show whole. */
+    val more: (Int) -> String = { "+$it" },
 )
 
 /**
@@ -296,11 +298,11 @@ object BoardPicture {
                 val line = if (count == 0) words.nothingYet else words.cards(count)
                 canvas.drawText(line, left + BAND + TEXT_INSET, top + height / 2 + paint.textSize * BASELINE_DROP, paint)
             }
-            is Row.Covers -> drawCovers(canvas, row, top, pictures, names)
+            is Row.Covers -> drawCovers(canvas, row, top, pictures, names, words.more)
         }
     }
 
-    private fun drawCovers(canvas: Canvas, row: Row.Covers, top: Float, pictures: Map<Long, Bitmap>, names: Boolean) {
+    private fun drawCovers(canvas: Canvas, row: Row.Covers, top: Float, pictures: Map<Long, Bitmap>, names: Boolean, more: (Int) -> String) {
         val (w, h, gap) = if (row.small) Triple(SMALL_W, SMALL_H, SMALL_GAP) else Triple(BIG_W, BIG_H, BIG_GAP)
         val perLine = cellsPerLine(w, gap)
         val startX = SIDE + BAND + CELLS_PADDING
@@ -330,7 +332,7 @@ object BoardPicture {
             val frame = frameAt(row.shown.size)
             canvas.drawRoundRect(frame, TILE_RADIUS, TILE_RADIUS, cell)
             val more = text(MORE_SIZE * (w / BIG_W), ON_CELL, bold = true).apply { textAlign = Paint.Align.CENTER }
-            canvas.drawText("+${row.more}", frame.centerX(), frame.centerY() + more.textSize * BASELINE_DROP, more)
+            canvas.drawText(more(row.more), frame.centerX(), frame.centerY() + more.textSize * BASELINE_DROP, more)
         }
     }
 
