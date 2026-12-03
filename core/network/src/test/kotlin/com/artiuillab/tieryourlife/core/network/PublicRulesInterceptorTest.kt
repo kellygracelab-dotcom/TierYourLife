@@ -110,9 +110,21 @@ class PublicRulesInterceptorTest {
         client.newCall(post("lists/classify")).execute()
         client.newCall(post("lists/l1/report")).execute()
         client.newCall(post("lists/report")).execute()
+        client.newCall(post("lists/stats")).execute()
+        client.newCall(post("lists/search-misses")).execute()
         client.newCall(post("lists/follow/u1")).execute()
         client.newCall(Request.Builder().url("${BASE}boards/started/l1").put("{}".toRequestBody(JSON)).build()).execute()
 
+        assertEquals(0, gate.asked)
+    }
+
+    /** 03.12, Play 678: the counts sent at every start asked a person who had done nothing for the rules. */
+    @Test
+    fun theUsageCountsAtTheStart_neverAsk() {
+        val gate = Gate(accepts = false)
+        val proxy = Proxy(200 to "{}")
+
+        assertEquals(200, client(gate, proxy).newCall(post("lists/stats")).execute().code)
         assertEquals(0, gate.asked)
     }
 
@@ -132,6 +144,7 @@ class PublicRulesInterceptorTest {
         assertTrue(public("POST", "lists/sections/proposals"))
         assertFalse(public("PUT", "lists/l1/rankings/u1/like"))
         assertFalse(public("POST", "lists/face/p1"))
+        assertFalse(public("POST", "lists/stats"))
         assertFalse(public("DELETE", "lists/l1"))
         assertFalse(public("GET", "lists/sections/proposals"))
     }
