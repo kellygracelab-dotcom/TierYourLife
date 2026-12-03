@@ -6,7 +6,9 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -40,8 +42,8 @@ class PublishFingerprintTest {
     fun aListThatIsNotAnonymous_keepsTheFingerprintItHadBeforeTheFlag() {
         val bare = TierList(id = 1, title = "T", tiers = emptyList())
 
-        assertEquals(sha256("1:T|~|~|"), print(bare))
-        assertEquals(sha256("1:T|~|~|9:anonymous|"), print(bare.copy(anonymous = true)))
+        assertEquals("v2:" + sha256("1:T|~|~|"), print(bare))
+        assertEquals("v2:" + sha256("1:T|~|~|9:anonymous|"), print(bare.copy(anonymous = true)))
     }
 
     // The topic travels with every publish: choosing another leaves the copy out there behind.
@@ -78,7 +80,37 @@ class PublishFingerprintTest {
     fun aListWithoutTopicOrCredits_keepsTheFingerprintItHadBefore() {
         val bare = TierList(id = 1, title = "T", tiers = emptyList())
 
-        assertEquals(sha256("1:T|~|~|"), print(bare.copy(topicTakenOff = true)))
+        assertEquals("v2:" + sha256("1:T|~|~|"), print(bare.copy(topicTakenOff = true)))
+    }
+
+    // Codex A06: the same cards in the same order, one moved across the boundary to the next tier.
+    @Test
+    fun movingBoundaryCardChangesPublishFingerprint() {
+        val before = rows(listOf("a", "b"), listOf("c"), pool = listOf("d"))
+        val after = rows(listOf("a"), listOf("b", "c"), pool = listOf("d"))
+        val intoThePool = rows(listOf("a", "b"), emptyList(), pool = listOf("c", "d"))
+
+        assertNotEquals(print(before), print(after))
+        assertNotEquals(print(before), print(intoThePool))
+        assertTrue(PublishFingerprint.holds(print(before), before, ::ownName))
+        assertFalse(PublishFingerprint.holds(print(before), after, ::ownName))
+    }
+
+    // One kept from before rows counted is read as it was made: not behind for that alone.
+    @Test
+    fun aFingerprintFromBeforeRowsCounted_stillHolds_andIsAskedAboutOnce() {
+        val board = rows(listOf("a", "b"), listOf("c"), pool = emptyList())
+        val legacy = sha256Of(board)
+
+        assertEquals(legacy, PublishFingerprint.legacyOf(board, ::ownName))
+        assertTrue(PublishFingerprint.isLegacy(legacy))
+        assertTrue(PublishFingerprint.holds(legacy, board, ::ownName))
+        // It cannot see the move: that is why the list is asked once.
+        assertTrue(PublishFingerprint.holds(legacy, rows(listOf("a"), listOf("b", "c"), pool = emptyList()), ::ownName))
+        assertFalse(PublishFingerprint.holds(legacy, rows(listOf("a", "b"), listOf("e"), pool = emptyList()), ::ownName))
+        assertFalse(PublishFingerprint.isLegacy(print(board)))
+        assertFalse(PublishFingerprint.isLegacy(PublishFingerprint.UNKNOWN))
+        assertFalse(PublishFingerprint.holds(PublishFingerprint.UNKNOWN, board, ::ownName))
     }
 
     @Test
@@ -145,6 +177,31 @@ class PublishFingerprintTest {
         val one = board(cardImage = "/data/user/0/app/files/tier_images/abc")
         val other = board(cardImage = "/data/user/0/app/files/tier_images/def")
         assertNotEquals(print(one), print(other))
+    }
+
+    /** The fingerprint as it was made before rows counted: title, category, cover, tiers, then the cards. */
+    private fun sha256Of(list: TierList): String {
+        fun eat(value: String?) = if (value == null) "~|" else "${value.length}:$value|"
+        val text = eat(list.title) + eat(list.category) + eat(list.coverImageUrl) +
+            list.tiers.filterNot { it.isPool }.joinToString("") { eat(it.label) + eat(it.caption) + eat(it.colorLight) + eat(it.colorDark) } +
+            list.tiers.flatMap { it.items }.joinToString("") { eat(it.title) + eat(it.imageUrl) }
+        return sha256(text)
+    }
+
+    private fun ownName(url: String?): String? = url?.takeIf { !it.startsWith("https://") }?.substringAfterLast('/')
+
+    private fun rows(s: List<String>, a: List<String>, pool: List<String>): TierList {
+        var id = 0L
+        fun cards(titles: List<String>) = titles.map { TierItem(id = ++id, title = it, imageUrl = null) }
+        return TierList(
+            id = 1,
+            title = "Letters",
+            tiers = listOf(
+                Tier(id = 1, label = "S", colorLight = "#B03A32", colorDark = "#F1948C", items = cards(s)),
+                Tier(id = 2, label = "A", colorLight = "#C06A25", colorDark = "#E9A867", items = cards(a)),
+                Tier(id = 3, label = "Unranked", colorLight = "#DAD7E0", colorDark = "#46464F", isPool = true, items = cards(pool)),
+            ),
+        )
     }
 
     private fun sha256(text: String): String =
