@@ -17,53 +17,128 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
+import java.util.Base64
 
 /**
- * Saved games in one small JSON file of their own: the board database does
- * not change for them, and a file that will not read loses a game, never a
- * board. The history is written as the shared spec writes it,
- * [first, second, winner or null], so the account can take it as it is.
+ * Saved games, one small JSON file each, in a folder beside [file]: the board database does not change for
+ * them, a file that will not read loses that one game, never a board or another game, and a move writes only
+ * its own game (Codex A14). The single [file] they were all kept in before is read once and moved in.
+ * The history is written as the shared spec writes it, [first, second, winner or null], so the account can
+ * take it as it is.
  */
 class FileSavedGames(
     private val file: File,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : SavedGames {
 
+    private val folder = File(file.parentFile, file.nameWithoutExtension + GAMES_FOLDER)
+    private val kindFile = File(folder, KIND_FILE)
+
     private val lock = Mutex()
-    private var shelf: Shelf? = null
+    private var shelf: MutableMap<String, GameRecord>? = null
 
-    override suspend fun load(key: String): SavedGame? = lock.withLock { current() }.games[key]?.toGame()
+    /** Games whose file is there but did not open: asked for again, and never written over by another's move. */
+    private val unread = mutableSetOf<String>()
+    private var kind: String? = null
 
-    override suspend fun save(key: String, game: SavedGame) = change { it.copy(games = it.games + (key to GameRecord.of(game))) }
+    override suspend fun load(key: String): SavedGame? = lock.withLock {
+        val games = games()
+        if (key in unread) {
+            when (val read = withContext(io) { readGame(fileOf(key)) }) {
+                is GameRead.Game -> games[key] = read.record
+                GameRead.NotAGame -> unread -= key
+                GameRead.DidNotOpen -> Unit
+            }
+            if (key in games) unread -= key
+        }
+        games[key]
+    }?.toGame()
 
-    override suspend fun discard(key: String) {
-        change { it.copy(games = it.games - key) }
+    override suspend fun save(key: String, game: SavedGame): Boolean = lock.withLock {
+        val record = GameRecord.of(game)
+        val games = games()
+        withContext(io) { writeText(fileOf(key), json.encodeToString(GameRecord.serializer(), record)) }.also { written ->
+            if (written) {
+                games[key] = record
+                unread -= key
+            }
+        }
     }
 
-    override suspend fun keys(): Set<String> = lock.withLock { current() }.games.keys
+    override suspend fun discard(key: String) {
+        lock.withLock {
+            val games = games()
+            val gone = withContext(io) { fileOf(key).let { !it.exists() || it.delete() } }
+            if (gone) {
+                games -= key
+                unread -= key
+            }
+        }
+    }
 
-    override suspend fun lastKind(): GameKind? = lock.withLock { current() }.lastKind?.let(::kindNamed)
+    override suspend fun keys(): Set<String> = lock.withLock { games().keys.toSet() }
+
+    override suspend fun lastKind(): GameKind? = lock.withLock {
+        games()
+        kind
+    }?.let(::kindNamed)
 
     override suspend fun rememberKind(kind: GameKind) {
-        change { it.copy(lastKind = kind.name) }
+        lock.withLock {
+            games()
+            if (withContext(io) { writeText(kindFile, kind.name) }) this.kind = kind.name
+        }
     }
 
     /** Every game and the last one chosen: they were played on somebody's boards. */
     suspend fun forgetAll() {
-        change { Shelf() }
+        lock.withLock {
+            withContext(io) {
+                folder.listFiles()?.forEach { it.delete() }
+                file.delete()
+            }
+            shelf = mutableMapOf()
+            unread.clear()
+            kind = null
+        }
     }
 
-    /** What did not reach the file is not taken as done here either. */
-    private suspend fun change(edit: (Shelf) -> Shelf): Boolean = lock.withLock {
-        val next = edit(current())
-        withContext(io) { write(next) }.also { written -> if (written) shelf = next }
+    private suspend fun games(): MutableMap<String, GameRecord> = shelf ?: withContext(io) { open() }.also { shelf = it }
+
+    private fun open(): MutableMap<String, GameRecord> {
+        moveInTheSingleFile()
+        kind = if (kindFile.exists()) runCatching { kindFile.readText() }.getOrNull() else null
+        val games = mutableMapOf<String, GameRecord>()
+        folder.listFiles { candidate: File -> candidate.name.endsWith(GAME_SUFFIX) }?.forEach { gameFile ->
+            val key = keyOf(gameFile) ?: return@forEach
+            when (val read = readGame(gameFile)) {
+                is GameRead.Game -> games[key] = read.record
+                GameRead.NotAGame -> Unit
+                GameRead.DidNotOpen -> unread += key
+            }
+        }
+        return games
     }
 
-    private suspend fun current(): Shelf = shelf ?: withContext(io) { read() }.also { shelf = it }
+    private fun readGame(gameFile: File): GameRead = try {
+        GameRead.Game(json.decodeFromString(GameRecord.serializer(), gameFile.readText()))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: SerializationException) {
+        Timber.w(e, "A saved game did not read; it is left out")
+        GameRead.NotAGame
+    } catch (e: IOException) {
+        Timber.w(e, "A saved game could not be opened")
+        GameRead.DidNotOpen
+    }
 
-    private fun read(): Shelf {
-        if (!file.exists()) return Shelf()
-        return try {
+    /**
+     * The games once kept in one file, each moved to a file of its own unless one is there already, which is
+     * newer. The single file goes once all of it is moved; one that did not open waits for the next start.
+     */
+    private fun moveInTheSingleFile() {
+        if (!file.exists()) return
+        val single = try {
             json.decodeFromString(Shelf.serializer(), file.readText())
         } catch (e: CancellationException) {
             throw e
@@ -72,17 +147,32 @@ class FileSavedGames(
             Shelf()
         } catch (e: IOException) {
             Timber.w(e, "Saved games could not be opened")
-            Shelf()
+            return
         }
+        var moved = true
+        for ((key, record) in single.games) {
+            val target = fileOf(key)
+            if (!target.exists()) moved = writeText(target, json.encodeToString(GameRecord.serializer(), record)) && moved
+        }
+        single.lastKind?.let { if (!kindFile.exists()) moved = writeText(kindFile, it) && moved }
+        if (moved) file.delete()
+    }
+
+    private fun fileOf(key: String) = File(folder, BASE64.encodeToString(key.toByteArray(Charsets.UTF_8)) + GAME_SUFFIX)
+
+    private fun keyOf(gameFile: File): String? = try {
+        String(BASE64_DECODER.decode(gameFile.name.removeSuffix(GAME_SUFFIX)), Charsets.UTF_8)
+    } catch (_: IllegalArgumentException) {
+        null
     }
 
     /** Written beside and moved over, so a phone switched off mid-write keeps the last whole file. */
-    private fun write(shelf: Shelf): Boolean = try {
-        file.parentFile?.mkdirs()
-        val next = File(file.path + ".new")
-        next.writeText(json.encodeToString(Shelf.serializer(), shelf))
-        if (!next.renameTo(file)) {
-            next.copyTo(file, overwrite = true)
+    private fun writeText(target: File, text: String): Boolean = try {
+        target.parentFile?.mkdirs()
+        val next = File(target.path + ".new")
+        next.writeText(text)
+        if (!next.renameTo(target)) {
+            next.copyTo(target, overwrite = true)
             next.delete()
         }
         true
@@ -93,7 +183,21 @@ class FileSavedGames(
 
     private companion object {
         val json = Json { ignoreUnknownKeys = true }
+        const val GAMES_FOLDER = ".games"
+        const val GAME_SUFFIX = ".json"
+        const val KIND_FILE = "kind.txt"
+        val BASE64: Base64.Encoder = Base64.getUrlEncoder().withoutPadding()
+        val BASE64_DECODER: Base64.Decoder = Base64.getUrlDecoder()
     }
+}
+
+/** A game's file read: its game, a whole file that is no game, or one that did not open and may next time. */
+private sealed interface GameRead {
+    data class Game(val record: GameRecord) : GameRead
+
+    data object NotAGame : GameRead
+
+    data object DidNotOpen : GameRead
 }
 
 /**
