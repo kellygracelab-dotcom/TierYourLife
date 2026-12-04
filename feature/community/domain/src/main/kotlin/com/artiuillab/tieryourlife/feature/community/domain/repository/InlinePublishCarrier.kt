@@ -26,6 +26,9 @@ class InlinePublishCarrier(
     override val ended: SharedFlow<Carried> = events.asSharedFlow()
     private val trips = mutableMapOf<Long, Job>()
 
+    /** Boards whose last request got no answer, until one does. */
+    private val unanswered = mutableSetOf<Long>()
+
     override fun send(request: CarryRequest) {
         val id = request.board.id
         if (id in mutable.value) return
@@ -43,12 +46,16 @@ class InlinePublishCarrier(
 
     private suspend fun carry(request: CarryRequest, update: Boolean): Carried {
         val id = request.board.id
+        unanswered += id
         val published = community.publishOwned(request.sending, request.owner).getOrElse { failure ->
+            val reason = (failure as? PublishRefused)?.error ?: PublishError.Unknown
+            if (reason != PublishError.Offline) unanswered -= id
             runCatching { record.refused(request.sending, failure) }
                 .exceptionOrNull()
                 ?.let { if (it is CancellationException) throw it }
-            return Carried.Refused(id, update, (failure as? PublishRefused)?.error ?: PublishError.Unknown)
+            return Carried.Refused(id, update, reason)
         }
+        unanswered -= id
         // Out all the same if the board could not take it down: the next check of what is published catches it up.
         runCatching { record(request.sending, published, request.originVersion) }
             .exceptionOrNull()
@@ -56,8 +63,9 @@ class InlinePublishCarrier(
         return Carried.Out(id, request.sending, published)
     }
 
-    override suspend fun stop(boardId: Long) {
+    override suspend fun stop(boardId: Long): Boolean {
         trips[boardId]?.join()
+        return boardId !in unanswered
     }
 
     private companion object {

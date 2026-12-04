@@ -30,6 +30,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.PictureRestore
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.publishedByAnotherAccount
+import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -476,10 +477,15 @@ class TierListsViewModel @Inject constructor(
     /** Answers with the ids that could not be taken out of the community. Another account's stay up, theirs to take down. */
     private suspend fun takeDownPublished(ids: List<Long>): Set<Long> {
         // A publish on its way is waited for, or never goes.
-        ids.forEach { carrier?.stop(it) }
-        val published = lastLoadedLists.filter { it.id in ids && it.isPublic }
+        val answered = ids.associateWith { carrier?.stop(it) ?: true }
         val somebodyElses = publishedByAnotherAccount(accounts, preferences)
-        return published.mapNotNull { list ->
+        return ids.mapNotNull { id ->
+            // Read after the stops: a first publish that ended meanwhile wrote its id onto the board.
+            val found = repository.getTierListById(id) ?: return@mapNotNull null
+            val list = community.withListSent(found, answered.getValue(id)).getOrElse { error ->
+                Timber.w(error, "Could not tell whether a deleted list went out")
+                return@mapNotNull id
+            }
             val rankingOf = list.rankingOf
             val publishedId = list.publishedId
             val takenDown = when {

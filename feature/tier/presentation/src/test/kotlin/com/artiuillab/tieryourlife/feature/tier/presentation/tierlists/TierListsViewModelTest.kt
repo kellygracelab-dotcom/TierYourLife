@@ -7,6 +7,11 @@ import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.community.domain.repository.Carried
+import com.artiuillab.tieryourlife.feature.community.domain.repository.CarryRequest
+import com.artiuillab.tieryourlife.feature.community.domain.repository.Carrying
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StartedRanking
@@ -464,6 +469,47 @@ class TierListsViewModelTest {
         assertEquals(listOf("published-1"), community.takenDown)
     }
 
+    // Codex AD04 (A03): a first publish landing while Delete waits for it is what comes down, not nothing.
+    @Test
+    fun deleteDuringFirstPublishWithdrawsNewId() = runBlocking {
+        val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Films"), fakeList(id = 2, title = "Games")))
+        val community = TestCommunity()
+        val carrier = StoppingCarrier { id ->
+            if (id == 1L) repository.setPublished(1L, "p-new", "sent")
+            true
+        }
+        val viewModel = TierListsViewModel(
+            repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange, carrier = carrier,
+        )
+        viewModel.loadTierLists()
+        viewModel.state.firstWithin { it is TierListsUiState.Success }
+
+        viewModel.deleteTierLists(listOf(1L, 2L))
+        viewModel.state.firstWithin { it is TierListsUiState.Success && it.lists.isEmpty() }
+
+        assertEquals(listOf(1L, 2L), carrier.stopped)
+        assertEquals(listOf("p-new"), community.takenDown)
+    }
+
+    @Test
+    fun aFirstPublishWithNoAnswer_thatCannotBeLookedFor_keepsTheList() = runBlocking {
+        val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Films").copy(uid = "board-1")))
+        val community = TestCommunity(myPublished = Result.failure(java.io.IOException("offline")))
+        val viewModel = TierListsViewModel(
+            repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange,
+            carrier = StoppingCarrier { false },
+        )
+        viewModel.loadTierLists()
+        viewModel.state.firstWithin { it is TierListsUiState.Success }
+
+        val said = async { viewModel.userMessages.first() }
+        viewModel.deleteTierLists(listOf(1L))
+
+        assertEquals(UserMessage.PublishedListStillPublic, withTimeout(5_000) { said.await() })
+        assertTrue(community.takenDown.isEmpty())
+        assertEquals(listOf(1L), (viewModel.state.value as TierListsUiState.Success).lists.map { it.id })
+    }
+
     // Deleting a list that stays visible to everyone is worse than a delete
     // that did not happen, so the list is kept and the reason is said out loud.
     @Test
@@ -643,7 +689,9 @@ internal class FakeTierRepository(initial: List<TierList>) : TierRepository {
 
     override suspend fun setRankingOf(id: Long, listId: String?) = Unit
 
-    override suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?) = Unit
+    override suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?) {
+        lists[id]?.let { lists[id] = it.copy(publishedId = publishedId) }
+    }
 
     override suspend fun publishedStanding(): PublishedStanding = PublishedStanding()
 
@@ -739,11 +787,25 @@ internal class FakeTierRepository(initial: List<TierList>) : TierRepository {
 
 private class TestCommunity(
     private val unpublishResult: Result<Unit> = Result.success(Unit),
+    private val myPublished: Result<List<PublishedListSummary>> = Result.success(emptyList()),
 ) : FakeCommunityRepository() {
     val takenDown = mutableListOf<String>()
+    override suspend fun myPublished(): Result<List<PublishedListSummary>> = myPublished
     override suspend fun unpublish(publishedId: String): Result<Unit> {
         takenDown += publishedId
         return unpublishResult
+    }
+}
+
+/** A publish on its way for each board Delete stops: [onStop] is how it ended, true when it was answered. */
+private class StoppingCarrier(private val onStop: suspend (Long) -> Boolean) : PublishCarrier {
+    val stopped = mutableListOf<Long>()
+    override val going = MutableStateFlow(emptyMap<Long, Carrying>())
+    override val ended = MutableSharedFlow<Carried>()
+    override fun send(request: CarryRequest) = Unit
+    override suspend fun stop(boardId: Long): Boolean {
+        stopped += boardId
+        return onStop(boardId)
     }
 }
 

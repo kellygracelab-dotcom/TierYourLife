@@ -35,15 +35,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Publish and Update, carried in the app's own scope rather than a screen's:
  * at once, while the board stays open and editable and after it is left. A
- * lost connection is tried again after 2, 5 and 10 seconds, then whenever one
- * comes back. [CarryBackup] holds each one until it ends, so a phone that
- * closes the app finishes it the next time the system runs us.
+ * lost connection is tried again after 2, 5 and 10 seconds, then when one
+ * comes back, three times; after that it ends as offline, and Publish is
+ * there to tap again. [CarryBackup] holds each one until it ends, so a phone
+ * that closes the app finishes it the next time the system runs us.
  */
 @Singleton
 class BackgroundPublishCarrier internal constructor(
@@ -73,6 +75,7 @@ class BackgroundPublishCarrier internal constructor(
         val retries: List<Long> = RETRIES_MS,
         val afterReconnect: Long = AFTER_RECONNECT_MS,
         val slow: Long = SLOW_MS,
+        val reconnects: Int = RECONNECTS,
     )
 
     private val mutable = MutableStateFlow(emptyMap<Long, Carrying>())
@@ -85,7 +88,16 @@ class BackgroundPublishCarrier internal constructor(
 
         /** The request has left: stopping now waits for its answer rather than cutting it off. */
         @Volatile var onTheWire = false
+
+        /** Stopped: what is on its way is waited for, and nothing more goes. */
+        @Volatile var stopping = false
+
+        /** A request went and no answer came: the community may hold what it sent. */
+        @Volatile var unanswered = false
     }
+
+    /** Boards whose last trip ended with a request unanswered, until a later one is answered. */
+    private val unanswered = ConcurrentHashMap.newKeySet<Long>()
 
     /** Guarded by itself: a Take it down a moment after the tap must find the trip already there. */
     private val trips = mutableMapOf<Long, Trip>()
@@ -144,6 +156,7 @@ class BackgroundPublishCarrier internal constructor(
             ending = attempts(trip)
         } finally {
             slow.cancel()
+            if (trip.unanswered) unanswered += id else unanswered -= id
             synchronized(trips) { trips.remove(id) }
             backup.drop(id)
             // Said before it leaves [going]: a screen sees one or the other, never neither.
@@ -156,12 +169,14 @@ class BackgroundPublishCarrier internal constructor(
         val request = trip.request
         var tried = 0
         var ending: Carried? = null
-        while (ending == null && signedInAs(request.owner)) {
+        while (ending == null && !trip.stopping && signedInAs(request.owner)) {
+            trip.unanswered = true
             trip.onTheWire = true
             val answer = community.publishOwned(request.sending, request.owner)
             trip.onTheWire = false
             ending = endingOf(request, answer)
-            if (ending == null) waitToTryAgain(request.board.id, tried++)
+            trip.unanswered = ending == null
+            if (ending == null && !trip.stopping) ending = waitToTryAgain(request, tried++)
         }
         return ending
     }
@@ -180,25 +195,29 @@ class BackgroundPublishCarrier internal constructor(
         return if (reason == PublishError.Offline) null else Carried.Refused(id, request.board.publishedId != null, reason)
     }
 
-    private suspend fun waitToTryAgain(id: Long, tried: Int) {
+    /** Null once it is time to try again; an offline ending when the tries are used up. */
+    private suspend fun waitToTryAgain(request: CarryRequest, tried: Int): Carried? {
+        val id = request.board.id
         val pause = pauses.retries.getOrNull(tried)
-        if (pause != null) {
-            delay(pause)
-        } else {
-            mutable.update { going -> going[id]?.let { going + (id to it.copy(offline = true)) } ?: going }
-            connection.available.first()
-            delay(pauses.afterReconnect)
+        when {
+            pause != null -> delay(pause)
+            tried >= pauses.retries.size + pauses.reconnects ->
+                return Carried.Refused(id, request.board.publishedId != null, PublishError.Offline)
+            else -> {
+                mutable.update { going -> going[id]?.let { going + (id to it.copy(offline = true)) } ?: going }
+                connection.available.first()
+                delay(pauses.afterReconnect)
+            }
         }
+        return null
     }
 
-    override suspend fun stop(boardId: Long) {
-        val trip = synchronized(trips) { trips[boardId] } ?: return
-        if (trip.onTheWire) {
-            trip.job.join()
-        } else {
-            trip.job.cancel()
-            trip.job.join()
-        }
+    override suspend fun stop(boardId: Long): Boolean {
+        val trip = synchronized(trips) { trips[boardId] } ?: return boardId !in unanswered
+        trip.stopping = true
+        if (!trip.onTheWire) trip.job.cancel()
+        trip.job.join()
+        return !trip.unanswered
     }
 
     private fun signedInAs(owner: String): Boolean = (accounts.current() as? Account.SignedIn)?.recordKey == owner
@@ -210,6 +229,7 @@ class BackgroundPublishCarrier internal constructor(
         val RETRIES_MS = listOf(2_000L, 5_000L, 10_000L)
         const val AFTER_RECONNECT_MS = 10_000L
         const val SLOW_MS = 60_000L
+        const val RECONNECTS = 3
     }
 }
 

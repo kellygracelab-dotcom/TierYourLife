@@ -48,6 +48,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.componen
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.CopiedPictures
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheetController
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.publishedByAnotherAccount
+import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
@@ -464,9 +465,15 @@ class TierDetailViewModel @Inject constructor(
      * another account is that account's to take down. [onGone] once it is in the trash.
      */
     fun deleteList(onGone: () -> Unit) {
-        val list = (board as? TierDetailUiState.Success)?.list ?: return
+        if (board !is TierDetailUiState.Success) return
         viewModelScope.launch {
-            carrier.stop(tierListId)
+            val answered = carrier.stop(tierListId)
+            // Read after the stop: a first publish that ended meanwhile wrote its id onto the board, not onto the screen's copy.
+            val found = repository.getTierListById(tierListId) ?: return@launch
+            val list = community.withListSent(found, answered).getOrElse {
+                messages.send(UserMessage.PublishedListStillPublic)
+                return@launch
+            }
             val somebodyElses = preferences?.let { publishedByAnotherAccount(accountRepository, it) }.orEmpty()
             val out = list.rankingOf != null || list.publishedId != null
             if (out && list.publishedId !in somebodyElses) {
