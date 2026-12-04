@@ -115,6 +115,8 @@ class Phone(requestedIdentity: Identity) : Closeable {
         val board = board(boardId)
         val published = community.publish(board).getOrThrow()
         boards.setPublished(boardId, published.id, published.fingerprint)
+        // As RecordPublished does: the next Update names the revision it replaces.
+        boards.setPublishedRevision(boardId, published.revision)
         return published
     }
 
