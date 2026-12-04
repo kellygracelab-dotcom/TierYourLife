@@ -693,12 +693,18 @@ private fun FoldingStorey(state: TopAppBarState, content: @Composable () -> Unit
     }
 }
 
-/** "12 cards" when every card is placed, "12 cards · 5 placed" when some are, "1 card · nothing placed yet" when none. */
+/**
+ * "12 cards" when every card is placed, "12 cards · 5 placed" when some are, "1 card · nothing placed yet" when none.
+ * With [play] still short of cards, "2 cards · Play from 3 cards": the minimum seen before Play is tapped (Codex AD23).
+ */
 @Composable
-fun boardCounts(list: TierList): String {
+fun boardCounts(list: TierList, play: PlayButton? = null): String {
     val cards = list.tiers.sumOf { it.items.size }
     val placed = list.tiers.filterNot { it.isPool }.sumOf { it.items.size }
     val all = pluralStringResource(R.plurals.board_cards_count, cards, cards)
+    if (play != null && !play.enabled) {
+        return stringResource(R.string.board_header_counts, all, pluralStringResource(R.plurals.tier_detail_play_from, PLAY_MIN_CARDS, PLAY_MIN_CARDS))
+    }
     if (cards > 0 && placed == cards) return all
     val done = if (placed == 0) stringResource(R.string.board_nothing_placed) else pluralStringResource(R.plurals.board_cards_placed, placed, placed)
     return stringResource(R.string.board_header_counts, all, done)

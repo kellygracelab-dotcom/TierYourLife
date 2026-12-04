@@ -240,4 +240,7 @@
     <string name="board_still_updating">まだ更新中です。このまま続けられます</string>
     <string name="board_could_not_update">更新できませんでした。変更はここに保存されています。</string>
     <string name="board_scroll_row">%1$s · %3$d 行中 %2$d 行目</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="other">%d枚からプレイ</item>
+    </plurals>
 </resources>

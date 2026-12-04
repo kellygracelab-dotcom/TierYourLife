@@ -676,7 +676,7 @@ private fun TierScreenBody(
                 val reader = onReaderMoreClick
                 OwnBoardTopBar(
                     title = list.title,
-                    counts = if (reader != null) subtitle.orEmpty() else boardCounts(list),
+                    counts = if (reader != null) subtitle.orEmpty() else boardCounts(list, playButton),
                     countsLink = subtitleLink.takeIf { reader != null },
                     state = ownBarScroll.state,
                     onBack = onBack,

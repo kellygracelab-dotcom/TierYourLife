@@ -85,7 +85,7 @@
         <item quantity="other">and %1$d more tiers</item>
     </plurals>
     <string name="play_game_smart_short">Best tiers, fewer duels</string>
-    <string name="play_game_swiss_short">Everyone plays every round</string>
+    <string name="play_game_swiss_short">Rounds in pairs; an odd one waits</string>
     <string name="play_game_hill_short">Winner stays · rough tiers</string>
     <string name="play_game_bracket_short">Knockout · rough tiers</string>
     <string name="play_or_new_game">Or a new game</string>

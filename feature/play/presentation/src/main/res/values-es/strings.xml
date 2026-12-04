@@ -94,7 +94,7 @@
         <item quantity="other">y %1$d niveles más</item>
     </plurals>
     <string name="play_game_smart_short">Mejores niveles, menos duelos</string>
-    <string name="play_game_swiss_short">Todos juegan cada ronda</string>
+    <string name="play_game_swiss_short">Rondas por parejas; la que sobra espera</string>
     <string name="play_game_hill_short">El ganador se queda · niveles aproximados</string>
     <string name="play_game_bracket_short">Eliminación · niveles aproximados</string>
     <string name="play_or_new_game">O una partida nueva</string>

@@ -285,4 +285,10 @@
     <string name="board_still_updating">Ещё обновляем — можно продолжать</string>
     <string name="board_could_not_update">Не удалось обновить. Ваши изменения сохранены здесь.</string>
     <string name="board_scroll_row">%1$s · %2$d из %3$d</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="one">Играть от %d карточки</item>
+        <item quantity="few">Играть от %d карточек</item>
+        <item quantity="many">Играть от %d карточек</item>
+        <item quantity="other">Играть от %d карточки</item>
+    </plurals>
 </resources>
