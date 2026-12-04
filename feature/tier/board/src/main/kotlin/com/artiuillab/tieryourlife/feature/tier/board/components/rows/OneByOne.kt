@@ -135,6 +135,7 @@ private data class Placement(val itemId: Long, val fromTierId: Long, val fromInd
 class OneByOne internal constructor(private val move: (itemId: Long, toTierId: Long, toPosition: Int) -> Unit) {
     var selectedId by mutableStateOf<Long?>(null)
         private set
+    private var addedPoolId by mutableStateOf<Long?>(null)
     private var skipped by mutableStateOf(emptySet<Long>())
     private val placements = mutableStateListOf<Placement>()
 
@@ -145,7 +146,13 @@ class OneByOne internal constructor(private val move: (itemId: Long, toTierId: L
         val picked = selectedId?.let { id -> list.ranked().flatMap { it.items }.firstOrNull { it.id == id } }
         if (picked != null) return picked
         val pool = list.pool()?.items.orEmpty()
+        addedPoolId?.let { id -> pool.firstOrNull { it.id == id }?.let { return it } }
         return pool.firstOrNull { it.id !in skipped } ?: pool.firstOrNull()
+    }
+
+    fun showAdded(id: Long) {
+        selectedId = null
+        addedPoolId = id
     }
 
     val isPicked: Boolean get() = selectedId != null
@@ -175,6 +182,7 @@ class OneByOne internal constructor(private val move: (itemId: Long, toTierId: L
     fun skip(list: TierList, item: TierItem) {
         if (selectedId != null) return done()
         val pool = list.pool()?.items.orEmpty()
+        addedPoolId = null
         val passed = skipped + item.id
         // Past the last card the pool starts again from the first it passed.
         skipped = if (pool.all { it.id in passed }) emptySet() else passed
@@ -188,6 +196,7 @@ class OneByOne internal constructor(private val move: (itemId: Long, toTierId: L
     }
 
     private fun done() {
+        addedPoolId = null
         selectedId = null
     }
 }
@@ -257,6 +266,13 @@ internal fun OneByOnePanel(
 ) {
     val ranked = list.ranked()
     val left = list.pool()?.items?.size ?: 0
+    val added = LocalAddedPoolCard.current
+    LaunchedEffect(added?.id) {
+        added?.let {
+            state.showAdded(it.id)
+            it.shown(it.id)
+        }
+    }
     val card = state.current(list)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

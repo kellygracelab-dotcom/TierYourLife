@@ -231,7 +231,7 @@ class RoomTierRepository internal constructor(
         return id
     }
 
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) {
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long> {
         // No picture fetched for a card that will not fit.
         val kept = items.take(dao.roomOn(tierListId).coerceAtLeast(0)).map { draft ->
             val url = draft.imageUrl
@@ -240,7 +240,8 @@ class RoomTierRepository internal constructor(
             NewPoolItem(title = draft.title, imageUrl = imageUrl, credit = draft.credit, attribution = draft.attribution)
         }
         val added = dao.addItemsToPool(tierListId, kept)
-        if (added < items.size) throw BoardFull(added)
+        if (added.size < items.size) throw BoardFull(added.size, added.firstOrNull())
+        return added
     }
 
     override suspend fun keepPicture(sourceUri: String): String = withContext(Dispatchers.IO) {

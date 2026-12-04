@@ -90,7 +90,9 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDr
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
@@ -473,6 +475,10 @@ private fun TierScreenBody(
 
     val rankedTiers = list.tiers.filterNot { it.isPool }
     val pool = list.tiers.firstOrNull { it.isPool }
+    val added = actions.addedPoolCard?.let { id ->
+        val index = pool?.items?.indexOfFirst { it.id == id } ?: -1
+        if (index >= 0) AddedPoolCard(id, index, actions.onPoolCardShown) else null
+    }
     val layoutDirection = LocalLayoutDirection.current
     val dragController = remember { TierDragController() }
     var chooserItemId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -699,6 +705,7 @@ private fun TierScreenBody(
 
                         RankedPoolSection(
                             pool = pool,
+                            openAtStart = actions.openPoolAtStart,
                             onAddClick = onAddClick,
                             onGenerateClick = onGenerateClick,
                             onSelect = { itemId -> chooserItemId = itemId },
@@ -804,6 +811,7 @@ private fun TierScreenBody(
 
                         PoolSheet(
                             pool = pool,
+                            openAtStart = actions.openPoolAtStart,
                             onAddClick = onAddClick,
                             onGenerateClick = onGenerateClick,
                             dragController = dragController,
@@ -827,6 +835,7 @@ private fun TierScreenBody(
                 if (pool != null && poolBeside && list.displayMode != TierListDisplayMode.FLAT_RANKED) {
                     PoolColumn(
                         pool = pool,
+                        openAtStart = actions.openPoolAtStart,
                         onAddClick = onAddClick,
                         onGenerateClick = onGenerateClick,
                         dragController = dragController,
@@ -849,6 +858,7 @@ private fun TierScreenBody(
 
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
+            LocalAddedPoolCard provides added,
             LocalCardPicking provides picking,
             LocalTierPlacing provides placing,
         ) {

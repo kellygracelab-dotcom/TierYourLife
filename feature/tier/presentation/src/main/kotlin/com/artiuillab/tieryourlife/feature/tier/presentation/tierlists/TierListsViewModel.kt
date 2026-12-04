@@ -512,6 +512,9 @@ class TierListsViewModel @Inject constructor(
         mutate("Restoring lists") { repository.restoreTierLists(ids) }
     }
 
+    /** Checked after creation and the shelf reload. A fresh draft is not listed until its first edit. */
+    fun isFirstBoard(id: Long): Boolean = loaded && lastLoadedLists.none { it.id != id }
+
     /** A [draft] stays out of every list and the account until something is done on it. */
     fun createTierList(title: String, captions: List<String>, onCreated: (Long) -> Unit, draft: Boolean = false) {
         viewModelScope.launch {

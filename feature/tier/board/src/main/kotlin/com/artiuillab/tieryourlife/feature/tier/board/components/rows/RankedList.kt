@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -179,8 +181,10 @@ fun RankedPoolSection(
     onSelect: (itemId: Long) -> Unit,
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
+    openAtStart: Boolean = false,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable(pool.id) { mutableStateOf(openAtStart) }
+    OpenPoolAfterAdd { expanded = true }
     val description = pluralStringResource(
         if (expanded) {
             R.plurals.tier_detail_ranked_pool_expanded_description
@@ -251,7 +255,10 @@ fun RankedPoolSection(
         }
 
         if (expanded) {
+            val state = rememberLazyListState()
+            ScrollToAddedPoolCard { state.scrollToItem(it) }
             LazyColumn(
+                state = state,
                 modifier = Modifier
                     .heightIn(max = 320.dp)
                     .testTag(TierDetailTestTags.RANKED_POOL_ITEMS),

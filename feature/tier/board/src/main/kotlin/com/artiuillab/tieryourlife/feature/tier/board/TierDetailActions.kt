@@ -65,6 +65,9 @@ data class TierDetailActions(
     val onSetDisplayMode: (displayMode: TierListDisplayMode) -> Unit = {},
     val onRenameList: (title: String) -> Unit = {},
     val onOpenAiStudio: (listTitle: String) -> Unit = {},
+    val openPoolAtStart: Boolean = false,
+    val addedPoolCard: Long? = null,
+    val onPoolCardShown: (Long) -> Unit = {},
     val onConsumeAddedItem: () -> Unit = {},
     val onUndoAddedItem: (itemIds: List<Long>) -> Unit = {},
     /** The tier the board opens on, once: the one the cover was showing when the phone was opened. */

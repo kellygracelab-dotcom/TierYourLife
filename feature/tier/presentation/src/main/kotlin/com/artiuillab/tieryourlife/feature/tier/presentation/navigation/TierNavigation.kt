@@ -55,6 +55,7 @@ fun NavGraphBuilder.tierDetailScreen(
             onAdjustCover = { onAdjustCover(route.tierListId) },
             onAdjustPicture = { itemId -> onAdjustPicture(route.tierListId, itemId) },
             addedItemIds = addedItemIds,
+            openPoolAtStart = route.firstBoard,
             onAddedItemConsumed = { backStackEntry.savedStateHandle[ADDED_ITEMS_RESULT_KEY] = ArrayList<Long>() },
             coverChanged = coverChanged,
             onCoverChangeConsumed = { backStackEntry.savedStateHandle[COVER_CHANGED_RESULT_KEY] = false },
@@ -97,8 +98,8 @@ fun NavGraphBuilder.trashScreen(onBack: () -> Unit) {
     }
 }
 
-fun NavController.navigateToTierDetail(id: Long, focusTierId: Long? = null, fresh: Boolean = false) {
-    navigate(Route.TierDetail(id, focusTierId, fresh))
+fun NavController.navigateToTierDetail(id: Long, focusTierId: Long? = null, fresh: Boolean = false, firstBoard: Boolean = false) {
+    navigate(Route.TierDetail(id, focusTierId, fresh, firstBoard))
 }
 
 fun NavController.navigateToCoverPicker(tierListId: Long) {

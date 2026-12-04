@@ -44,15 +44,15 @@ interface TierDao {
         )
     }
 
-    /** As many of [items] as the board has room for, from the first; how many went in. */
+    /** IDs of the cards actually inserted by this transaction, in display order. */
     @Transaction
-    suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>): Int {
-        if (getTierListById(tierListId) == null) return 0
+    suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>): List<Long> {
+        if (getTierListById(tierListId) == null) return emptyList()
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
         var nextPosition = (getAllTierItemsByTierId(poolTier.id).maxOfOrNull { it.position } ?: -1) + 1
         val fitting = items.take(roomOn(tierListId).coerceAtLeast(0))
 
-        fitting.forEach { item ->
+        return fitting.map { item ->
             insertTierItem(
                 TierItemEntity(
                     tierId = poolTier.id,
@@ -65,7 +65,6 @@ interface TierDao {
                 ),
             )
         }
-        return fitting.size
     }
 
     /** Cards the board can still take: a larger one from before keeps all of its own, and takes none. */
