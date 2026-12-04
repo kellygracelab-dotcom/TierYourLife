@@ -120,6 +120,8 @@ class BackgroundUpdateTest {
             viewModel.updatePublished()
             viewModel.screen.firstWithin { it.publish.publishing }
             carrier.going.firstWithin { BOARD in it }
+            // The hand-off ends on the main thread a moment after the carrier has it; a tap before then is ignored as a double tap.
+            viewModel.publicationState.firstWithin { !it.busy }
         }
     }
 
@@ -149,9 +151,10 @@ class BackgroundUpdateTest {
             going.update { it + (request.board.id to Carrying(update = request.board.publishedId != null)) }
         }
 
-        override suspend fun stop(boardId: Long) {
+        override suspend fun stop(boardId: Long): Boolean {
             stopped += boardId
             going.update { it - boardId }
+            return true
         }
 
         suspend fun end(event: Carried) {

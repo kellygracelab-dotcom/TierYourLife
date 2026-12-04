@@ -20,6 +20,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -124,13 +125,75 @@ class BackgroundPublishCarrierTest {
         h.carrier.send(CarryRequest(h.boards.board, OWNER))
         runCurrent()
 
-        h.carrier.stop(BOARD)
+        assertFalse(h.carrier.stop(BOARD))
         advanceUntilIdle()
 
         assertEquals(1, h.community.sent.size)
         assertTrue(h.ended.isEmpty())
         assertTrue(h.carrier.going.value.isEmpty())
         assertEquals(listOf(BOARD), h.backup.dropped.distinct())
+    }
+
+    // Codex AD04 (A12): Delete during a send that fails ends the tries at its answer, with no connection
+    // to wait for, and says that no answer came: the community may hold what went.
+    @Test
+    fun stopDuringFailedPublishEndsRetryLoop() = runTest {
+        val h = Harness(this)
+        val answer = CompletableDeferred<Result<Published>>()
+        h.community.waitFor = answer
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        runCurrent()
+
+        val stopped = async { h.carrier.stop(BOARD) }
+        runCurrent()
+        assertFalse(stopped.isCompleted)
+        answer.complete(Result.failure(PublishRefused(PublishError.Offline)))
+        runCurrent()
+
+        assertTrue(stopped.isCompleted)
+        assertFalse(stopped.await())
+        advanceTimeBy(600_000)
+        assertEquals(1, h.community.sent.size)
+        assertTrue(h.carrier.going.value.isEmpty())
+        assertFalse(h.carrier.stop(BOARD))
+    }
+
+    @Test
+    fun takeItDown_afterAnAnswer_saysItWasAnswered() = runTest {
+        val h = Harness(this)
+        val answer = CompletableDeferred<Result<Published>>()
+        h.community.waitFor = answer
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        runCurrent()
+
+        val stopped = async { h.carrier.stop(BOARD) }
+        runCurrent()
+        answer.complete(Result.success(Published("pub-1", "fp")))
+        advanceUntilIdle()
+
+        assertTrue(stopped.await())
+        assertTrue(h.carrier.stop(BOARD))
+    }
+
+    // Codex AD04: tries have a pause, an end and a way on: offline after three reconnects, and Publish again.
+    @Test
+    fun aConnectionThatKeepsFailing_endsOffline_afterThreeReconnects() = runTest {
+        val h = Harness(this)
+        repeat(7) { h.community.answers += Result.failure(PublishRefused(PublishError.Offline)) }
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceTimeBy(17_100)
+        assertEquals(4, h.community.sent.size)
+        repeat(3) {
+            h.connection.back.emit(Unit)
+            advanceTimeBy(10_001)
+        }
+        advanceUntilIdle()
+
+        assertEquals(7, h.community.sent.size)
+        assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.Offline), h.ended.single())
+        assertTrue(h.carrier.going.value.isEmpty())
+        assertFalse(h.carrier.stop(BOARD))
     }
 
     @Test

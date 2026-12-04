@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
@@ -16,6 +17,7 @@ internal class FakeCommunityRepositoryForDetail(
     private val topicStatus: TopicStatus = TopicStatus.Pending,
     private val publicationKind: PublicationKind? = null,
     private val unpublishResult: Result<Unit> = Result.success(Unit),
+    private val myPublished: Result<List<PublishedListSummary>> = Result.success(emptyList()),
 ) : FakeCommunityRepository() {
     val published = mutableListOf<TierList>()
 
@@ -42,6 +44,8 @@ internal class FakeCommunityRepositoryForDetail(
         sent.update { it + list }
         return publishResult
     }
+
+    override suspend fun myPublished(): Result<List<PublishedListSummary>> = myPublished
 
     override suspend fun unpublish(publishedId: String): Result<Unit> {
         unpublished += publishedId

@@ -18,6 +18,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.BoardPub
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.PublicationPreview
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.RankingOffer
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.publishErrorOf
+import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -275,9 +276,11 @@ internal class BoardPublicationController(
     }
 
     /** Take it down: an Update on its way is waited for, one not yet gone never goes. */
-    private suspend fun bringDown(list: TierList, who: String?, ticket: Int) {
-        carrier.stop(list.id)
+    private suspend fun bringDown(shown: TierList, who: String?, ticket: Int) {
+        val answered = carrier.stop(shown.id)
         if (!active(ticket, who)) return
+        // Read after the stop: a first publish that ended meanwhile wrote its id onto the board.
+        val list = community.withListSent(repository.getTierListById(shown.id) ?: shown, answered).getOrThrow()
         takeDown(list).getOrThrow()
         if (active(ticket, who)) {
             recorded(list, null)

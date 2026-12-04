@@ -20,8 +20,11 @@ interface PublishCarrier {
     /** [CarryRequest.board] goes out as it is now; returns at once. One at a time per board. */
     fun send(request: CarryRequest)
 
-    /** Nothing more goes out for [boardId]; a request already on its way is waited for, as Take it down must. */
-    suspend fun stop(boardId: Long)
+    /**
+     * Nothing more goes out for [boardId]; a request already on its way is waited for, as Take it down must.
+     * False when a request went out and no answer came: the community may hold a list the board never heard of.
+     */
+    suspend fun stop(boardId: Long): Boolean
 }
 
 /**
