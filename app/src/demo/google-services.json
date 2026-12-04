@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1",
+    "project_id": "demo-tieryourlife",
+    "storage_bucket": "demo-tieryourlife.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1:android:0000000000000000",
+        "android_client_info": {
+          "package_name": "com.artiuillab.tieryourlife.demo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1-demo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "A-demo-key-for-the-firebase-emulators-x"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1-demo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

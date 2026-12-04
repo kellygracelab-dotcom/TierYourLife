@@ -77,6 +77,17 @@ android {
             matchingFallbacks += "release"
             manifestPlaceholders["crashlyticsCollection"] = "false"
         }
+        // For QA against the proxy in the Firebase emulators, project demo-tieryourlife
+        // (docs/qa-demo-build.md). Its own application id, which Play and every real
+        // Firebase project have never heard of, and its own google-services.json.
+        create("demo") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "debug"
+            manifestPlaceholders["crashlyticsCollection"] = "false"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -169,6 +180,7 @@ dependencies {
     implementation(libs.firebase.appcheck.playintegrity)
     debugImplementation(libs.firebase.appcheck.debug)
     "fastImplementation"(libs.firebase.appcheck.debug)
+    "demoImplementation"(libs.firebase.storage)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
@@ -181,5 +193,13 @@ val fastBundleTasks = setOf("bundleFast", "packageFastBundle", "signFastBundle")
 gradle.taskGraph.whenReady {
     if (allTasks.any { it.project == project && it.name in fastBundleTasks }) {
         throw GradleException("The fast build is for sideloading; Play gets bundleRelease.")
+    }
+}
+
+// The demo build talks only to emulators on the computer it was built for.
+val demoBundleTasks = setOf("bundleDemo", "packageDemoBundle", "signDemoBundle")
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project == project && it.name in demoBundleTasks }) {
+        throw GradleException("The demo build is for the Firebase emulators; Play gets bundleRelease.")
     }
 }
