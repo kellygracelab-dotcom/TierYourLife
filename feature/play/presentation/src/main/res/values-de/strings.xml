@@ -6,7 +6,7 @@
         <item quantity="other">%1$d Karten aus %2$s</item>
     </plurals>
     <string name="play_how_it_works">Wähle die bessere von zwei Karten. Die Stufen füllen sich von selbst.</string>
-    <string name="play_game_kept">Jederzeit aufhören — das Spiel bleibt erhalten.</string>
+    <string name="play_game_kept">Nach deiner ersten Wahl kannst du jederzeit aufhören – das Spiel bleibt gespeichert.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d Min.</item>
         <item quantity="other">%1$d Min.</item>

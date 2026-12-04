@@ -8,7 +8,7 @@
         <item quantity="other">%1$d карточки из списка «%2$s»</item>
     </plurals>
     <string name="play_how_it_works">Выбирайте лучшую из двух карточек. Уровни заполнятся сами.</string>
-    <string name="play_game_kept">Можно выйти в любой момент — игра сохранится.</string>
+    <string name="play_game_kept">После первого выбора можно уйти в любой момент — игра сохранится.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d мин</item>
         <item quantity="few">%1$d мин</item>

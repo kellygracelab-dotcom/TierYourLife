@@ -6,7 +6,7 @@
         <item quantity="other">%2$s listesinden %1$d kart</item>
     </plurals>
     <string name="play_how_it_works">İki karttan daha iyisini seçin. Seviyeler kendiliğinden dolar.</string>
-    <string name="play_game_kept">İstediğiniz zaman çıkın — oyun saklanır.</string>
+    <string name="play_game_kept">İlk seçiminizden sonra istediğiniz zaman çıkın, oyun kaydedilir.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d dk</item>
         <item quantity="other">%1$d dk</item>

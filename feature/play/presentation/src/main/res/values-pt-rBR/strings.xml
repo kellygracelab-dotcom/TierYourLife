@@ -7,7 +7,7 @@
         <item quantity="other">%1$d cartões de %2$s</item>
     </plurals>
     <string name="play_how_it_works">Escolha o melhor de dois cartões. Os níveis se preenchem sozinhos.</string>
-    <string name="play_game_kept">Saia quando quiser: o jogo fica guardado.</string>
+    <string name="play_game_kept">Depois da primeira escolha, saia quando quiser: o jogo fica salvo.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="many">%1$d min</item>

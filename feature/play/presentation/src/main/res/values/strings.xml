@@ -6,7 +6,7 @@
         <item quantity="other">%1$d cards from %2$s</item>
     </plurals>
     <string name="play_how_it_works">Pick the better of two cards. The tiers fill in by themselves.</string>
-    <string name="play_game_kept">Leave any time — the game is kept.</string>
+    <string name="play_game_kept">After your first pick, leave any time — the game is kept.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="other">%1$d min</item>

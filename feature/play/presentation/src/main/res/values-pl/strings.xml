@@ -8,7 +8,7 @@
         <item quantity="other">%1$d karty z listy %2$s</item>
     </plurals>
     <string name="play_how_it_works">Wybierz lepszą z dwóch kart. Poziomy wypełnią się same.</string>
-    <string name="play_game_kept">Możesz przerwać w każdej chwili — gra zostanie zachowana.</string>
+    <string name="play_game_kept">Po pierwszym wyborze możesz wyjść w każdej chwili — gra zostanie zapisana.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="few">%1$d min</item>

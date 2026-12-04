@@ -10,7 +10,7 @@
         <item quantity="other">%1$d بطاقة من %2$s</item>
     </plurals>
     <string name="play_how_it_works">اختر الأفضل من بطاقتين. تمتلئ المستويات من تلقاء نفسها.</string>
-    <string name="play_game_kept">يمكنك المغادرة في أي وقت — تُحفظ اللعبة.</string>
+    <string name="play_game_kept">بعد اختيارك الأول، غادر متى شئت، فاللعبة تبقى محفوظة.</string>
     <plurals name="play_minutes">
         <item quantity="zero">أقل من دقيقة</item>
         <item quantity="one">دقيقة واحدة</item>
