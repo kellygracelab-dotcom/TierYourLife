@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -514,12 +515,12 @@ private fun TierScreenBody(
     }
     var editingTierId by rememberSaveable { mutableStateOf<Long?>(null) }
 
+    // Built when the board changes, not as the finger moves (Codex AD29).
+    val validTierIds = remember(list.tiers) { list.tiers.map { it.id } }
+    val validItemIds = remember(list.tiers) { list.tiers.flatMap { it.items }.map { it.id } }
+    val rightToLeft = layoutDirection == LayoutDirection.Rtl
     SideEffect {
-        dragController.setValidTargets(
-            tierIds = list.tiers.map { it.id },
-            itemIds = list.tiers.flatMap { it.items }.map { it.id },
-            rightToLeft = layoutDirection == LayoutDirection.Rtl,
-        )
+        dragController.setValidTargets(tierIds = validTierIds, itemIds = validItemIds, rightToLeft = rightToLeft)
     }
 
     val onConsumeAddedItem = actions.onConsumeAddedItem
@@ -596,7 +597,10 @@ private fun TierScreenBody(
         }
     }
 
-    val isNearAutoscrollEdge = dragController.isDragging && !dragController.isDraggingTier && autoscrollSpeedNow() != 0f
+    // Only crossing into or out of an edge recomposes the board; the finger's exact place is read frame by frame below.
+    val isNearAutoscrollEdge by remember(tierListState, autoscrollEdgePx, autoscrollMaxSpeedPx) {
+        derivedStateOf { dragController.isDragging && !dragController.isDraggingTier && autoscrollSpeedNow() != 0f }
+    }
 
     LaunchedEffect(isNearAutoscrollEdge) {
         if (!isNearAutoscrollEdge) return@LaunchedEffect

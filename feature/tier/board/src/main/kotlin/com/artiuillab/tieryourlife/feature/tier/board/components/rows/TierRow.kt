@@ -116,8 +116,9 @@ fun TierRow(
     val stripState = rememberLazyListState()
 
     if (strip) {
+        val itemIds = remember(tier.items) { tier.items.map { it.id } }
         SideEffect {
-            dragController.registerItemsRowMeta(tier.id, stripState, tier.items.map { it.id })
+            dragController.registerItemsRowMeta(tier.id, stripState, itemIds)
         }
     }
 

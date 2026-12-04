@@ -50,6 +50,8 @@ private data class ItemsRowInfo(
     val bounds: Rect? = null,
     val state: LazyListState? = null,
     val itemIds: List<Long> = emptyList(),
+    /** Each card's place in [itemIds], kept until the row's cards change. */
+    val positions: Map<Long, Int> = emptyMap(),
 )
 
 private data class TileRecord(val tierId: Long, val index: Int, val bounds: Rect)
@@ -129,6 +131,8 @@ class TierDragController {
     private var rightToLeft: Boolean = false
     private var validTierIds: Set<Long> = emptySet()
     private var validItemIds: Set<Long> = emptySet()
+    private var givenTierIds: Collection<Long>? = null
+    private var givenItemIds: Collection<Long>? = null
 
     fun registerRowBounds(tierId: Long, bounds: Rect) {
         rowBounds[DragTarget.Tier(tierId)] = bounds
@@ -155,7 +159,10 @@ class TierDragController {
     }
 
     fun registerItemsRowMeta(tierId: Long, state: LazyListState, itemIds: List<Long>) {
-        itemsRowInfo[tierId] = (itemsRowInfo[tierId] ?: ItemsRowInfo()).copy(state = state, itemIds = itemIds)
+        val row = itemsRowInfo[tierId] ?: ItemsRowInfo()
+        if (row.state === state && row.itemIds == itemIds) return
+        val positions = if (row.itemIds == itemIds) row.positions else itemIds.withIndex().associate { (at, id) -> id to at }
+        itemsRowInfo[tierId] = row.copy(state = state, itemIds = itemIds, positions = positions)
     }
 
     fun unregisterItemsRow(tierId: Long) {
@@ -175,8 +182,15 @@ class TierDragController {
         itemIds: Collection<Long>,
         rightToLeft: Boolean = false,
     ) {
-        validTierIds = tierIds.toSet()
-        validItemIds = itemIds.toSet()
+        // The same collections again are the same board: their sets stand.
+        if (tierIds !== givenTierIds) {
+            validTierIds = tierIds.toSet()
+            givenTierIds = tierIds
+        }
+        if (itemIds !== givenItemIds) {
+            validItemIds = itemIds.toSet()
+            givenItemIds = itemIds
+        }
         this.rightToLeft = rightToLeft
     }
 
@@ -390,7 +404,7 @@ class TierDragController {
             } else {
                 pointerPositionInRoot.x - bounds.left
             }
-            insertionIndexInRow(state, fromStart, pool.itemIds.filter { it != payload.itemId })
+            insertionIndexInRow(state, fromStart, pool.positions, lifted = pool.positions[payload.itemId])
         } else {
             val tiles = tileBounds.entries
                 .filter { (itemId, record) -> record.tierId == tierId && itemId in validItemIds }
@@ -404,16 +418,18 @@ class TierDragController {
 
 /**
  * Goes by the cards' keys, so the row may draw a slot and the lifted card where
- * it likes; [others] are the row's cards without the lifted one, in order. The
+ * it likes; [positions] are the row's cards' places, [lifted] the carried card's
+ * if it is from this row, and the answer counts the row without it. The
  * carried card's centre passes a card before the drawn slot at its far edge and
  * one after it at its near edge, so the slot moves as soon as a card's room is
  * reached and stays; with no slot drawn, by the cards' middles. The same as the web.
  */
-private fun insertionIndexInRow(state: LazyListState, fromStart: Float, others: List<Long>): Int {
+private fun insertionIndexInRow(state: LazyListState, fromStart: Float, positions: Map<Long, Int>, lifted: Int?): Int {
     val info = state.layoutInfo
+    // Only the cards in sight are looked up, by key, however long the row.
     val visible = info.visibleItemsInfo.mapNotNull { item ->
-        val at = (item.key as? Long)?.let(others::indexOf) ?: -1
-        if (at < 0) null else at to item
+        val at = (item.key as? Long)?.let(positions::get)?.takeIf { it != lifted } ?: return@mapNotNull null
+        (if (lifted != null && at > lifted) at - 1 else at) to item
     }
     if (visible.isEmpty()) return 0
     // Offsets start after the padding before the first card; the finger is measured from the row's edge.

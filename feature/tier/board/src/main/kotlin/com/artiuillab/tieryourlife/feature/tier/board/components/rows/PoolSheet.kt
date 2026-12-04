@@ -415,8 +415,9 @@ private fun PoolCards(
     val entries = poolEntries(pool.items, slot, liftedId, last = false)
     var rowBounds by remember { mutableStateOf(Rect.Zero) }
 
+    val itemIds = remember(pool.items) { pool.items.map { it.id } }
     SideEffect {
-        dragController.registerItemsRowMeta(pool.id, listState, pool.items.map { it.id })
+        dragController.registerItemsRowMeta(pool.id, listState, itemIds)
     }
     HoldPlaceWhileReordering(entries) {
         listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
