@@ -179,12 +179,8 @@ private fun Heading(list: TierList, untitled: Boolean) {
     }
 }
 
-/** Blank, or the name a new list is given until somebody names it, in this language or the app's first. */
-@Composable
-private fun isUntitled(title: String): Boolean =
-    title.isBlank() || title.trim() == stringResource(R.string.default_tier_list_title) || title.trim() == UNTITLED_LIST
-
-private const val UNTITLED_LIST = "Untitled list"
+/** Blank, or the name a new list is given until somebody names it, in any language the app is written in (Codex AD37). */
+private fun isUntitled(title: String): Boolean = UntitledNames.isUntitled(title)
 private const val MAX_NAME = 120
 
 @Composable
