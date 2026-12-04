@@ -11,6 +11,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.PublishFingerprint
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -82,7 +83,7 @@ class OwnedPublicationTest {
     }
 
     @Test fun matchingActorPublishesWithLocalTagAndUnchangedPhotoVersionWire() = runBlocking {
-        assertEquals("public", ownedPublication(board, "A", { owner }, pictures, api()).id)
+        assertEquals("public", ownedPublication(board, "A", { owner }, pictures, api()).answer.id)
         assertEquals(1, networkCalls)
         assertEquals("/lists", path)
         assertEquals(ExpectedUser("A"), tag)
@@ -114,6 +115,25 @@ class OwnedPublicationTest {
         val failure = runCatching { ownedPublication(board, "A", { owner }, pictures, api()) }.exceptionOrNull()
         assertEquals(PublishError.PictureRefused, (failure as PublishRefused).error)
         assertEquals(0, networkCalls)
+    }
+
+    // Codex A08: a photo that did not go up must not leave the board reading as fully published.
+    @Test fun partialPhotoPublishRemainsBehind() = runBlocking {
+        val own = board.copy(takenFrom = null, originVersion = null)
+        uploaded = emptySet()
+
+        val sent = ownedPublication(own, "A", { owner }, pictures, api())
+
+        assertFalse(body.contains("\"pictureId\":\"photo\""))
+        assertFalse(sent.everyPictureSent)
+        assertFalse(PublishFingerprint.holds(sent.fingerprintOf(own, pictures::pictureIdOf), own, pictures::pictureIdOf))
+
+        uploaded = setOf("photo")
+        val again = ownedPublication(own.copy(publishedId = "public"), "A", { owner }, pictures, api())
+
+        assertTrue(body.contains("\"pictureId\":\"photo\""))
+        assertTrue(again.everyPictureSent)
+        assertTrue(PublishFingerprint.holds(again.fingerprintOf(own, pictures::pictureIdOf), own, pictures::pictureIdOf))
     }
 
     private fun jwt(uid: String): String {
