@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.networkJson
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
@@ -170,7 +171,11 @@ abstract class SyncEngineBench {
         var onIndex: suspend () -> Unit = {}
         var onBoard: suspend (String) -> Unit = {}
 
-        override suspend fun index(after: String?): KeptBoardIndexDto {
+        /** Whose each index read and removal was asked as. */
+        val askedAs = mutableListOf<String>()
+
+        override suspend fun index(expectedUser: ExpectedUser, after: String?): KeptBoardIndexDto {
+            askedAs += expectedUser.uid
             onIndex()
             val all = server.values.map {
                 KeptBoardSummaryDto(
@@ -233,7 +238,8 @@ abstract class SyncEngineBench {
             server[uid]?.let { stored -> server[uid] = stored.copy(revision = stored.revision + 1, deleted = true, removal = BoardRemoval.FOREVER) }
         }
 
-        override suspend fun forget(uid: String, removal: String) {
+        override suspend fun forget(uid: String, removal: String, expectedUser: ExpectedUser) {
+            askedAs += expectedUser.uid
             removals += uid to removal
             server[uid]?.let { stored -> server[uid] = stored.copy(revision = stored.revision + 1, deleted = true, removal = removal) }
         }
