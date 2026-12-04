@@ -30,6 +30,12 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             buildFeatures {
                 compose = true
             }
+            // One host declaration for every module's compose tests; a module's own file would win.
+            if (!file("src/androidTest/AndroidManifest.xml").exists()) {
+                sourceSets.getByName("androidTest").manifest.srcFile(
+                    rootProject.layout.projectDirectory.file("config/compose/androidTest/AndroidManifest.xml"),
+                )
+            }
         }
 
         val bom = libs.findLibrary("androidx-compose-bom").get()
