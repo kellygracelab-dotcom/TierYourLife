@@ -181,6 +181,10 @@
     <string name="explore_refresh_failed">Не удалось обновить. Показаны списки от %1$s.</string>
     <string name="explore_failed_title">Не удалось загрузить списки сообщества</string>
     <string name="explore_failed_body">Проверьте подключение. Ваши списки хранятся на этом устройстве.</string>
+    <string name="explore_unavailable_title">Списки сообщества не отвечают</string>
+    <string name="explore_unavailable_body">Сбой на нашей стороне, а не в вашем подключении. Попробуйте через минуту.</string>
+    <string name="explore_refresh_failed_strip">Не удалось обновить · списки от %1$s</string>
+    <string name="search_part_failed">Часть результатов не загрузилась.</string>
     <string name="explore_try_again">Попробовать снова</string>
     <string name="explore_follow">Подписаться</string>
     <string name="explore_following">Вы подписаны</string>

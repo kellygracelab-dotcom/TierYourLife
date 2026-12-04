@@ -177,6 +177,10 @@
     <string name="explore_refresh_failed">Couldn’t refresh. Showing lists from %1$s.</string>
     <string name="explore_failed_title">Couldn’t load community lists</string>
     <string name="explore_failed_body">Check your connection. Your own lists are on this device.</string>
+    <string name="explore_unavailable_title">Community lists aren’t answering</string>
+    <string name="explore_unavailable_body">The fault is on our side, not your connection. Try again in a minute.</string>
+    <string name="explore_refresh_failed_strip">Couldn’t refresh · showing lists from %1$s</string>
+    <string name="search_part_failed">Some results couldn’t load.</string>
     <string name="explore_try_again">Try again</string>
     <string name="explore_follow">Follow</string>
     <string name="explore_following">Following</string>

@@ -179,6 +179,10 @@
     <string name="explore_refresh_failed">Impossible d’actualiser. Listes de %1$s.</string>
     <string name="explore_failed_title">Impossible de charger les listes de la communauté</string>
     <string name="explore_failed_body">Vérifiez votre connexion. Vos propres listes sont sur cet appareil.</string>
+    <string name="explore_unavailable_title">Les listes de la communauté ne répondent pas</string>
+    <string name="explore_unavailable_body">Le problème vient de chez nous, pas de votre connexion. Réessayez dans une minute.</string>
+    <string name="explore_refresh_failed_strip">Impossible d’actualiser · listes de %1$s</string>
+    <string name="search_part_failed">Certains résultats n’ont pas pu être chargés.</string>
     <string name="explore_try_again">Réessayer</string>
     <string name="explore_follow">Suivre</string>
     <string name="explore_following">Abonné</string>

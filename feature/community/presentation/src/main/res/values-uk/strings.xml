@@ -181,6 +181,10 @@
     <string name="explore_refresh_failed">Не вдалося оновити. Показано списки від %1$s.</string>
     <string name="explore_failed_title">Не вдалося завантажити списки спільноти</string>
     <string name="explore_failed_body">Перевірте зʼєднання. Ваші списки зберігаються на цьому пристрої.</string>
+    <string name="explore_unavailable_title">Списки спільноти не відповідають</string>
+    <string name="explore_unavailable_body">Збій на нашому боці, а не у вашому зʼєднанні. Спробуйте за хвилину.</string>
+    <string name="explore_refresh_failed_strip">Не вдалося оновити · списки від %1$s</string>
+    <string name="search_part_failed">Частина результатів не завантажилася.</string>
     <string name="explore_try_again">Спробувати знову</string>
     <string name="explore_follow">Підписатися</string>
     <string name="explore_following">Ви підписані</string>

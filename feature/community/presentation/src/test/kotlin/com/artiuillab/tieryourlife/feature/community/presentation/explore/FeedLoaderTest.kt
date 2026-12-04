@@ -222,6 +222,45 @@ class FeedLoaderTest {
         assertFalse(loader.pane.value.unverified)
     }
 
+    // Codex BU07: a server that answered with a failure was told as a lost connection.
+    @Test
+    fun feedFailureMessageMatchesCauseAndCache() = runTest {
+        answers += Result.failure(IOException("offline"))
+        val offline = loader()
+        offline.open()
+        advanceUntilIdle()
+        assertFalse(offline.pane.value.serverDown)
+
+        answers += Result.failure(IllegalStateException("HTTP 503"))
+        val down = loader()
+        down.open()
+        advanceUntilIdle()
+        assertEquals(FeedPhase.Failed, down.pane.value.phase)
+        assertTrue(down.pane.value.serverDown)
+        assertFalse(down.pane.value.unverified)
+
+        answers += Result.failure(AppUnverified())
+        val unverified = loader()
+        unverified.open()
+        advanceUntilIdle()
+        assertTrue(unverified.pane.value.unverified)
+        assertFalse(unverified.pane.value.serverDown)
+
+        val oldAt = clock.now - 2 * 60 * minute
+        answers += Result.failure(IllegalStateException("HTTP 503"))
+        val kept = loader(FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a"), fetchedAtMillis = oldAt))))
+        kept.open()
+        advanceUntilIdle()
+        assertEquals(listOf("a"), kept.pane.value.lists.map { it.id })
+        assertEquals(oldAt, kept.pane.value.offlineSinceMillis)
+        assertTrue(kept.pane.value.serverDown)
+
+        answers += Result.success(page("b"))
+        kept.retry()
+        advanceUntilIdle()
+        assertFalse(kept.pane.value.serverDown)
+    }
+
     @Test
     fun aFailureKeepsTheKeptFeed_andTheStripOnlyWhenItIsOverAnHourOld() = runTest {
         val recent = FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a"), fetchedAtMillis = clock.now - 30 * minute)))

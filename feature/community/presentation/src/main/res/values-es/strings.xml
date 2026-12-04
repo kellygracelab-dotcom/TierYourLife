@@ -179,6 +179,10 @@
     <string name="explore_refresh_failed">No se pudo actualizar. Listas de %1$s.</string>
     <string name="explore_failed_title">No se pudieron cargar las listas de la comunidad</string>
     <string name="explore_failed_body">Revisa tu conexión. Tus propias listas están en este dispositivo.</string>
+    <string name="explore_unavailable_title">Las listas de la comunidad no responden</string>
+    <string name="explore_unavailable_body">El fallo es nuestro, no de tu conexión. Inténtalo de nuevo en un minuto.</string>
+    <string name="explore_refresh_failed_strip">No se pudo actualizar · listas de %1$s</string>
+    <string name="search_part_failed">No se pudieron cargar algunos resultados.</string>
     <string name="explore_try_again">Intentar de nuevo</string>
     <string name="explore_follow">Seguir</string>
     <string name="explore_following">Siguiendo</string>
