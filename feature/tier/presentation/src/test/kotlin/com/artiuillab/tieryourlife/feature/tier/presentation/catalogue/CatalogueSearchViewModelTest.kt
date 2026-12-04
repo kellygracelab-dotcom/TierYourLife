@@ -548,6 +548,32 @@ class CatalogueSearchViewModelTest {
         assertEquals(listOf("tmdb:7"), shown.items.map { it.id })
     }
 
+    // Codex BU13: the address stays, and Try again asks the busy site only once its time has come.
+    @Test
+    fun busyPictureLinkRespectsRetryTime() = runBlocking {
+        var clock = 1_000L
+        val url = "https://i.example.net/p/8812.jpg"
+        val links = FakePictureLinks(LinkPicture.Busy(until = 5_000))
+        val viewModel = CatalogueSearchViewModel(FakeCatalogueSearchRepository(), FakeAppPreferences(), links) { clock }
+
+        withContext(Dispatchers.Main) { viewModel.search(url) }
+        assertEquals(LinkUiState(url, LinkPicture.Busy(5_000)), viewModel.link.firstWithin { it?.answer != null })
+
+        withContext(Dispatchers.Main) {
+            clock = 4_999
+            viewModel.retryLink()
+        }
+        delay(100)
+        assertEquals(listOf(url), links.asked)
+        assertEquals(url, viewModel.link.value?.url)
+
+        links.answer = LinkPicture.Found("/files/p_1", null, null)
+        clock = 5_000
+        withContext(Dispatchers.Main) { viewModel.retryLink() }
+        viewModel.link.firstWithin { it?.answer is LinkPicture.Found }
+        assertEquals(listOf(url, url), links.asked)
+    }
+
     private fun failure(): Result<CatalogueSearchPage> = Result.failure(IOException("timed out"))
 
     private fun viewModelWith(repository: CatalogueSearchRepository, links: PictureLinks = FakePictureLinks(LinkPicture.SignInNeeded)) =

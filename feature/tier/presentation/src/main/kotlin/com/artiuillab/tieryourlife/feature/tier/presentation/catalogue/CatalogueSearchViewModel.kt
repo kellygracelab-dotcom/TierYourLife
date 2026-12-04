@@ -194,7 +194,10 @@ class CatalogueSearchViewModel internal constructor(
     /** Asks again for an address that did not come, or that needed an account somebody has now signed in to. */
     fun retryLink() {
         val shown = _link.value ?: return
-        if (shown.answer is LinkPicture.Found || shown.answer == null) return
+        val answer = shown.answer
+        if (answer is LinkPicture.Found || answer == null) return
+        // A busy site said when: asking before then only asks it again to be told the same.
+        if (answer is LinkPicture.Busy && now() < answer.until) return
         fetchLink(shown.url, waitMillis = 0)
     }
 

@@ -291,6 +291,12 @@ class PictureSearchScreenshotTest {
         LinkCard(LinkPicture.Limited(threeAtNight.timeInMillis))
     }
 
+    // Codex BU13: the picture's site is busy; Try again waits for its time, the card can go without the picture.
+    @Test
+    fun thePicturesSiteIsBusy_saysUntilWhen() = capture("picture_link_busy") {
+        LinkCard(LinkPicture.Busy(tomorrowAt(3)))
+    }
+
     @Test
     fun eachResult_saysWhatItIs_andTheResultsSayWhoseTheyAre() = capture("picture_search_kinds") {
         CatalogueSearchScreenContent(

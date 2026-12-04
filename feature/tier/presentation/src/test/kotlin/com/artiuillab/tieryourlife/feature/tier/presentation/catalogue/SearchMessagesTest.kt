@@ -19,8 +19,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.LinkPicture
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.LimitDay
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.LinkChoice
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.limitDay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -121,6 +123,33 @@ class SearchMessagesTest {
         val said = text(R.string.item_search_limit_tomorrow, timeOf(until))
         assertTrue(said, word in said)
         composeRule.onNode(hasText(said) and live).assertExists()
+    }
+
+    // Codex BU13: a busy site says until when, Try again waits for it, and the card can go without its picture meanwhile.
+    @Test
+    fun busyPictureLinkWaitsForItsTime_andTheCardCanGoWithoutIt() {
+        val url = "https://i.example.net/p/8812.jpg"
+        var answer: LinkPicture by mutableStateOf(LinkPicture.Busy(tomorrowAt(3)))
+        var retries = 0
+        composeRule.setContent {
+            TierYourLifeTheme {
+                CatalogueSearchScreenContent(
+                    state = CatalogueSearchUiState.Initial,
+                    query = url,
+                    onQueryChange = {},
+                    onSearchClick = {},
+                    links = LinkChoice(state = LinkUiState(url, answer), onRetry = { retries++ }),
+                )
+            }
+        }
+
+        composeRule.onNode(hasText(text(R.string.item_search_busy, timeOf(tomorrowAt(3)))) and live).assertExists()
+        composeRule.onNodeWithTag(CatalogueSearchTestTags.ITEM_SEARCH_LINK_RETRY).assertIsNotEnabled()
+        composeRule.onNodeWithTag(CatalogueSearchTestTags.ITEM_SEARCH_LINK_WITHOUT_PICTURE).assertExists()
+
+        answer = LinkPicture.Busy(System.currentTimeMillis() - 1)
+        composeRule.onNodeWithTag(CatalogueSearchTestTags.ITEM_SEARCH_LINK_RETRY).assertIsEnabled().performClick()
+        assertEquals(1, retries)
     }
 
     private fun show(

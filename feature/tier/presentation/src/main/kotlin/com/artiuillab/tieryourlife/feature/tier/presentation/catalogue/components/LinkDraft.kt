@@ -24,8 +24,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +49,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.isPageAddress
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.LinkUiState
+import kotlinx.coroutines.delay
 import java.util.Date
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
@@ -189,6 +192,10 @@ internal fun LinkStatus(answer: LinkPicture?) {
             R.string.item_search_link_limit,
             DateFormat.getTimeFormat(LocalContext.current).format(Date(answer.until)),
         )
+        is LinkPicture.Busy -> stringResource(
+            R.string.item_search_busy,
+            DateFormat.getTimeFormat(LocalContext.current).format(Date(answer.until)),
+        )
         LinkPicture.SignInNeeded -> stringResource(R.string.item_search_link_sign_in_text)
     }
     Text(
@@ -227,6 +234,10 @@ private fun LinkActions(
                 }
                 WithoutPicture(hasTitle, onAddWithoutPicture)
             }
+            is LinkPicture.Busy -> {
+                RetryWhenDue(answer.until, choice.onRetry)
+                WithoutPicture(hasTitle, onAddWithoutPicture)
+            }
             is LinkPicture.Limited -> {
                 OutlinedButton(
                     onClick = choice.onUpload,
@@ -240,6 +251,23 @@ private fun LinkActions(
             ) { Text(stringResource(R.string.item_search_link_sign_in)) }
         }
     }
+}
+
+/** Try again, which a busy site's time keeps disabled until it comes. */
+@Composable
+private fun RetryWhenDue(until: Long, onRetry: () -> Unit) {
+    var due by remember(until) { mutableStateOf(System.currentTimeMillis() >= until) }
+    if (!due) {
+        LaunchedEffect(until) {
+            delay((until - System.currentTimeMillis()).coerceAtLeast(0))
+            due = true
+        }
+    }
+    OutlinedButton(
+        onClick = onRetry,
+        enabled = due,
+        modifier = Modifier.testTag(CatalogueSearchTestTags.ITEM_SEARCH_LINK_RETRY),
+    ) { Text(stringResource(R.string.item_search_try_again)) }
 }
 
 @Composable

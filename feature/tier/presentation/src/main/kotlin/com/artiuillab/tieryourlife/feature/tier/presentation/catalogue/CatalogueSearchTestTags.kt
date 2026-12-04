@@ -31,6 +31,7 @@ internal object CatalogueSearchTestTags {
     const val ITEM_SEARCH_LINK_ADD = "tier_detail_item_search_link_add"
     const val ITEM_SEARCH_LINK_WITHOUT_PICTURE = "tier_detail_item_search_link_without_picture"
     const val ITEM_SEARCH_LINK_UPLOAD = "tier_detail_item_search_link_upload"
+    const val ITEM_SEARCH_LINK_RETRY = "tier_detail_item_search_link_retry"
     const val ITEM_SEARCH_LINK_SIGN_IN = "tier_detail_item_search_link_sign_in"
     fun itemSearchResult(id: String): String = "tier_detail_item_search_result_$id"
     fun itemSearchScope(id: String): String = "tier_detail_item_search_scope_$id"
