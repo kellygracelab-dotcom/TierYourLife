@@ -9,6 +9,7 @@
     <string name="tier_lists_content_description_settings">Ajustes</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_try_again">Intentar de nuevo</string>
+    <string name="list_read_failed">No se pudo abrir esta lista ahora.</string>
     <plurals name="list_items_count">
         <item quantity="one">%1$d tarjeta</item>
         <item quantity="many">%1$d tarjetas</item>

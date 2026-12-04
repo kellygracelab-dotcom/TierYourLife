@@ -41,7 +41,8 @@ fun CoverListsPane(
 
 /**
  * One list open on the cover (§5). A list that is gone, deleted on the phone
- * while the cover was off, sends the cover back to the lists.
+ * while the cover was off, sends the cover back to the lists; one that could
+ * not be read says so, with a way back and a way to read it again.
  */
 @Composable
 fun CoverListPane(
@@ -61,7 +62,18 @@ fun CoverListPane(
     // Read again whenever its summary changes: the phone may have edited it.
     LaunchedEffect(summary) { boardModel.load(listId) }
     val read by boardModel.board.collectAsStateWithLifecycle()
-    val list = read?.takeIf { it.id == listId } ?: return
+    val list = when (val now = read) {
+        is CoverBoardRead.Ready -> now.list.takeIf { it.id == listId }
+        is CoverBoardRead.Gone -> {
+            if (now.id == listId) LaunchedEffect(listId) { onBack() }
+            null
+        }
+        is CoverBoardRead.Failed -> {
+            if (now.id == listId) CoverReadFailed(title = summary.title, onBack = onBack, onRetry = { boardModel.load(listId) })
+            null
+        }
+        CoverBoardRead.Reading -> null
+    } ?: return
     CoverListScreen(
         list = list,
         next = nextListAfter(order, listId),

@@ -365,6 +365,13 @@ class TierDetailViewModel @Inject constructor(
         if (boardsBesideWanted) loadBoardsBeside()
     }
 
+    /** After a read that failed: the spinner, then the board or what stopped it. */
+    fun retryRead() {
+        if (board != TierDetailUiState.ReadFailed) return
+        board = TierDetailUiState.Loading
+        viewModelScope.launch { reloadTierList() }
+    }
+
     /** A game's result, or its undo, went through the repository: the board reads itself again, and a result may be shown to others. */
     fun arrangedByGame(undone: Boolean) {
         viewModelScope.launch { reloadTierList(afterGame = !undone) }
@@ -711,7 +718,7 @@ class TierDetailViewModel @Inject constructor(
                 readAwaitingApproval(list)
                 TierDetailUiState.Success(list)
             } else {
-                TierDetailUiState.Error
+                TierDetailUiState.NotFound
             }
             if (list != null) publication.loaded(list, afterGame)
         } catch (e: CancellationException) {
@@ -722,7 +729,7 @@ class TierDetailViewModel @Inject constructor(
             if (hasVisibleList) {
                 messages.send(UserMessage.ActionFailed)
             } else {
-                board = TierDetailUiState.Error
+                board = TierDetailUiState.ReadFailed
             }
         }
     }

@@ -9,6 +9,7 @@
     <string name="tier_lists_content_description_settings">Ayarlar</string>
     <string name="action_cancel">İptal</string>
     <string name="action_try_again">Tekrar dene</string>
+    <string name="list_read_failed">Bu liste şu an açılamadı.</string>
     <plurals name="list_items_count">
         <item quantity="one">%1$d kart</item>
         <item quantity="other">%1$d kart</item>

@@ -12,6 +12,8 @@ object CoverTestTags {
     const val PEEK_OPEN_MAIN = "cover_peek_open_main"
     const val HAND_OFF = "cover_hand_off"
     const val HAND_OFF_CANCEL = "cover_hand_off_cancel"
+    const val READ_FAILED = "cover_read_failed"
+    const val RETRY_READ = "cover_retry_read"
 
     fun listRow(id: Long): String = "cover_list_row_$id"
 

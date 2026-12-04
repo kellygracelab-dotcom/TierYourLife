@@ -9,6 +9,7 @@
     <string name="tier_lists_content_description_settings">Налаштування</string>
     <string name="action_cancel">Скасувати</string>
     <string name="action_try_again">Спробувати ще раз</string>
+    <string name="list_read_failed">Зараз не вдалося відкрити цей список.</string>
     <plurals name="list_items_count">
         <item quantity="one">%1$d картка</item>
         <item quantity="few">%1$d картки</item>
