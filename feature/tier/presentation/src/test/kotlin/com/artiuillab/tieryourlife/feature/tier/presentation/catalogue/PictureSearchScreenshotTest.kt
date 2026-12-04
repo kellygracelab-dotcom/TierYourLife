@@ -19,6 +19,7 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ErrorResult
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.testing.TestPictures
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureScope
@@ -85,6 +86,41 @@ class PictureSearchScreenshotTest {
         composeRule.onNodeWithTag(CatalogueSearchTestTags.itemSearchResult("anilist:c17")).assertDoesNotExist()
         composeRule.onNodeWithTag(CatalogueSearchTestTags.itemSearchResult("anilist:20")).assertExists()
     }
+
+    // Codex D13: the same poster and edge face as on the board and in the duel, as the results crop them.
+    private fun photographs(dark: Boolean) {
+        composeRule.setContent {
+            TestPictures.Provide {
+                TierYourLifeTheme(darkTheme = dark) {
+                    Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                        CatalogueSearchScreenContent(
+                            state = CatalogueSearchUiState.Success(
+                                items = listOf(
+                                    CatalogueItem("test:poster", "Poster", "2026", TestPictures.POSTER),
+                                    CatalogueItem("test:face", "Face at the edge", "Photo", TestPictures.FACE_AT_EDGE),
+                                ),
+                            ),
+                            query = "test",
+                            onQueryChange = {},
+                            onSearchClick = {},
+                            selectedIds = setOf("test:face"),
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage(
+            "src/test/screenshots/picture_search_photos${if (dark) "_dark" else ""}.png",
+            roborazziOptions = OPTIONS,
+        )
+    }
+
+    @Test
+    fun photos_light() = photographs(dark = false)
+
+    @Test
+    fun photos_dark() = photographs(dark = true)
 
     private fun naruto() = listOf(
         CatalogueItem("anilist:20", "Naruto", "2002", "https://a/20.jpg"),
