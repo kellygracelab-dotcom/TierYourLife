@@ -95,7 +95,7 @@ class TierDetailTierEditorTest : TierDetailScreenTestBase() {
 
         openTierEditor()
         composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_LABEL_FIELD).performTextInput("Z")
-        composeRule.onNodeWithTag(TierDetailTestTags.tierEditorPresetSwatch(3)).performClick()
+        choose(composeRule.onNodeWithTag(TierDetailTestTags.tierEditorPresetSwatch(3)))
 
         composeRule.onNodeWithTag(TierDetailTestTags.tierEditorPresetSwatch(3)).assertIsSelected()
         composeRule.onNodeWithTag(TierDetailTestTags.tierEditorPresetSwatch(0)).assertIsNotSelected()
@@ -363,19 +363,23 @@ class TierDetailTierEditorTest : TierDetailScreenTestBase() {
 
     // The swatch sits low in the sheet on the 320×640 emulator: scrolled to first, and the
     // panel waited for, the slider's own checks never start on a sheet that is still settling.
-    // A tap while the sheet still slides up lands beside the swatch, so it is tapped until it
-    // reads as chosen; tapping a chosen swatch again would change nothing, but is not done.
     private fun chooseCustomColour() {
-        val swatch = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_CUSTOM_SWATCH)
+        choose(composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_CUSTOM_SWATCH))
+        composeRule.waitUntil(PANEL_WAIT_MILLIS) {
+            composeRule.onAllNodesWithTag(TierDetailTestTags.TIER_EDITOR_HUE_SLIDER).fetchSemanticsNodes().size == 1
+        }
+    }
+
+    // A tap while the sheet still slides up, or the keyboard that the label brought up
+    // still rises, lands beside the swatch (API 34, 04.12), so it is tapped until it reads
+    // as chosen; tapping a chosen swatch again would change nothing, but is not done.
+    private fun choose(swatch: SemanticsNodeInteraction) {
         repeat(SWATCH_TAPS) {
             if (swatch.isChosen()) return@repeat
             swatch.performScrollTo().performClick()
             composeRule.waitForIdle()
         }
         swatch.assertIsSelected()
-        composeRule.waitUntil(PANEL_WAIT_MILLIS) {
-            composeRule.onAllNodesWithTag(TierDetailTestTags.TIER_EDITOR_HUE_SLIDER).fetchSemanticsNodes().size == 1
-        }
     }
 
     private fun SemanticsNodeInteraction.isChosen(): Boolean =

@@ -39,12 +39,20 @@ adb logcat -c
 adb logcat -s TestRunner:I &
 logcat_pid=$!
 
+# The whole log too, kept beside the reports: three different API 34 flakes in a
+# row left nothing but the runner's lines to say what the system was doing.
+reports=build/reports/androidTests
+mkdir -p "$reports"
+system_log="$reports/emulator-logcat-${1:-}.txt"
+adb logcat -v threadtime "*:I" > "$system_log" &
+system_logcat_pid=$!
+
 # The runner kills the emulator after this script and waits for it to go;
 # on API 26 it printed "removeAll" and never went, twenty-two silent minutes
 # after a green run until the job's timeout. So it is put down here, hard,
 # and the runner's own kill finds nothing left to wait for.
 stop_everything() {
-  kill "$logcat_pid" 2>/dev/null
+  kill "$logcat_pid" "$system_logcat_pid" 2>/dev/null
   adb emu kill >/dev/null 2>&1
   sleep 5
   pkill -9 -f "avd test" >/dev/null 2>&1
@@ -59,8 +67,16 @@ log=instrumentation.log
 status=${PIPESTATUS[0]}
 
 if [ "$status" -eq 0 ]; then
+  # A green run's log is nobody's evidence, and the reports are uploaded either way.
+  rm -f "$system_log"
   exit 0
 fi
+
+# What the system did around a failure, in the job log of this very attempt: a
+# rerun's upload replaces the reports of the one before.
+echo "::group::System events (ANRs, crashes, activity and configuration changes)"
+grep -E "ANR in|not responding|FATAL EXCEPTION|Input dispatching timed out|Config changes|onConfigurationChanged|Relaunching|Destroying|START u0|Displayed|WindowManager: Changing focus|lowmemorykiller|Force stopping|Keyguard|TestRunner: (started|failed)" "$system_log" | tail -n 400
+echo "::endgroup::"
 
 if grep -q "Could not load test results" "$log"; then
   echo "Retrying: a results file went missing, which is the emulator losing a report rather than a test failing."
