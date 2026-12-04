@@ -56,6 +56,8 @@
     <string name="settings_backup_refused_too_large">„%1$s“ wird nicht gesichert: Die Liste ist größer, als das Konto speichert. Nimm ein paar Karten herunter.</string>
     <string name="settings_backup_refused_too_many">„%1$s“ wird nicht gesichert: Das Konto speichert höchstens 200 Listen. Lösche die, die du nicht mehr brauchst.</string>
     <string name="settings_backup_refused_too_many_tiers">„%1$s“ wird nicht gesichert: Die Liste hat mehr Stufen, als das Konto speichert, 19 plus Stapel. Entferne eine Stufe.</string>
+    <string name="settings_backup_refused_too_many_cards">„%1$s“ wird nicht gesichert: Die Liste hat mehr als 2000 Karten, mehr als das Konto pro Liste speichert. Nimm ein paar Karten herunter.</string>
+    <string name="settings_backup_refused_too_many_trashed">„%1$s“ wird nicht gesichert: Die Liste bewahrt mehr als 2000 entfernte Karten auf, mehr als das Konto speichert. Sie bleibt auf diesem Telefon; leg für neue Karten eine neue Liste an.</string>
     <string name="settings_backup_stuck">Seit %1$s nicht gesichert. Prüfe deine Verbindung.</string>
     <string name="settings_backup_sub">Stufen, Karten und Beschriftungen</string>
     <string name="settings_export">Daten exportieren</string>

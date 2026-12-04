@@ -79,7 +79,25 @@ class SyncSecondPassTest : SyncEngineBench() {
 
         engine(preferences = preferences).sync()
 
-        assertEquals(BackupRefusal.Reason.TooLarge, backupRefusalOf(preferences.boardRefusal(someone))?.reason)
+        assertEquals(BackupRefusal.Reason.TooManyCards, backupRefusalOf(preferences.boardRefusal(someone))?.reason)
+    }
+
+    // Codex AD19: a 413 names which limit, so the words name the way out.
+    @Test
+    fun aBoardOverTheTrash_orTheBytes_isToldWhich() = runBlocking {
+        givenLocalBoard("Films")
+        boards.refuseWithCode = 413
+        for ((said, reason) in listOf(
+            "Too many items in the trash" to BackupRefusal.Reason.TooManyTrashed,
+            "The board is too heavy to keep" to BackupRefusal.Reason.TooLarge,
+        )) {
+            val preferences = FakeAppPreferences()
+            boards.refusalBody = """{"error":"$said","code":"TOO_LARGE"}"""
+
+            engine(preferences = preferences).sync()
+
+            assertEquals(said, reason, backupRefusalOf(preferences.boardRefusal(someone))?.reason)
+        }
     }
 
     // QA 484 N2: an edit waits for the next run only as long as the phone can tell it is one.

@@ -13,11 +13,16 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
+/** What [TierDao.addItemToPool] answers for a board with no room left; no row id is ever this. */
+internal const val NO_ROOM = -1L
+
 @Dao
 interface TierDao {
 
+    /** [NO_ROOM] when the board already holds [TierList.MAX_CARDS] cards. */
     @Transaction
     suspend fun addItemToPool(tierListId: Long, title: String, imageUrl: String?, source: String = "MANUAL"): Long {
+        if (roomOn(tierListId) <= 0) return NO_ROOM
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
 
         val position = if (source == "GENERATED") {
@@ -39,13 +44,15 @@ interface TierDao {
         )
     }
 
+    /** As many of [items] as the board has room for, from the first; how many went in. */
     @Transaction
-    suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>) {
-        if (getTierListById(tierListId) == null) return
+    suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>): Int {
+        if (getTierListById(tierListId) == null) return 0
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
         var nextPosition = (getAllTierItemsByTierId(poolTier.id).maxOfOrNull { it.position } ?: -1) + 1
+        val fitting = items.take(roomOn(tierListId).coerceAtLeast(0))
 
-        items.forEach { item ->
+        fitting.forEach { item ->
             insertTierItem(
                 TierItemEntity(
                     tierId = poolTier.id,
@@ -58,7 +65,14 @@ interface TierDao {
                 ),
             )
         }
+        return fitting.size
     }
+
+    /** Cards the board can still take: a larger one from before keeps all of its own, and takes none. */
+    suspend fun roomOn(tierListId: Long): Int = TierList.MAX_CARDS - countLiveCards(tierListId)
+
+    @Query("SELECT COUNT(*) FROM tier_items WHERE deletedAt IS NULL AND tierId IN (SELECT id FROM tiers WHERE tierListId = :tierListId)")
+    suspend fun countLiveCards(tierListId: Long): Int
 
     @Transaction
     suspend fun createTierListFromTemplate(

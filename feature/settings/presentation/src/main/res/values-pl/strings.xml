@@ -60,6 +60,8 @@
     <string name="settings_backup_refused_too_large">„%1$s” nie ma kopii: lista jest większa, niż konto przechowuje. Zdejmij z niej kilka kart.</string>
     <string name="settings_backup_refused_too_many">„%1$s” nie ma kopii: konto przechowuje najwyżej 200 list. Usuń te, których już nie potrzebujesz.</string>
     <string name="settings_backup_refused_too_many_tiers">„%1$s” nie ma kopii: ma więcej poziomów, niż konto przechowuje, 19 i talia. Usuń z niej jeden poziom.</string>
+    <string name="settings_backup_refused_too_many_cards">„%1$s” nie ma kopii: ma ponad 2000 kart, więcej, niż konto przechowuje na liście. Zdejmij z niej kilka kart.</string>
+    <string name="settings_backup_refused_too_many_trashed">„%1$s” nie ma kopii: trzyma ponad 2000 zdjętych kart, więcej, niż konto przechowuje. Zostaje na tym telefonie; nowe karty dodawaj do nowej listy.</string>
     <string name="settings_backup_stuck">Brak kopii od %1$s. Sprawdź połączenie.</string>
     <string name="settings_backup_sub">Poziomy, karty i podpisy</string>
     <string name="settings_export">Eksportuj dane</string>

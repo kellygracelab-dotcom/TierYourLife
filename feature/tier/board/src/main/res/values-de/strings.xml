@@ -31,7 +31,11 @@
     <string name="list_settings_public_offline">Keine Verbindung. Versuche es erneut, sobald du wieder online bist.</string>
     <string name="list_settings_public_picture_refused">Eines deiner Fotos darf nicht in den öffentlichen Feed. Entferne es oder behalte die Liste privat.</string>
     <string name="list_settings_public_picture_unchecked">Eines deiner Fotos kann nicht geprüft werden. Nimm ein normales Foto oder lass diese Liste privat.</string>
-    <string name="list_settings_public_too_large">Diese Liste ist zu groß zum Veröffentlichen: höchstens 2000 Karten und 20 Stufen.</string>
+    <string name="list_settings_public_too_large">Diese Liste ist zu umfangreich zum Veröffentlichen. Kürze lange Kartennamen und Stufenbeschriftungen oder nimm ein paar Karten herunter.</string>
+    <string name="list_settings_public_too_many_tiers">Diese Liste hat mehr Stufen, als die Community annimmt: 19 plus Stapel. Entferne eine Stufe, um sie zu veröffentlichen.</string>
+    <string name="list_settings_public_too_many_cards">Diese Liste hat mehr Karten, als die Community annimmt: höchstens 2000. Nimm ein paar Karten herunter, um sie zu veröffentlichen.</string>
+    <string name="list_settings_public_too_many_photos">Diese Liste hat mehr eigene Fotos, als eine Liste veröffentlicht: höchstens 200. Nimm ein paar herunter, um sie zu veröffentlichen.</string>
+    <string name="list_settings_public_not_yours">Diese Liste wurde von einem anderen Konto veröffentlicht, und nur ihr Autor kann sie ändern. Schalte Öffentlich ein, um deine als eigene Liste zu veröffentlichen.</string>
     <string name="list_settings_public_too_many">Du hast bereits so viele Listen veröffentlicht, wie erlaubt sind. Nimm eine zurück, um Platz zu schaffen.</string>
     <string name="list_settings_public_unverified">Google Play konnte diese Installation nicht bestätigen, daher lässt sich von hier nichts veröffentlichen.</string>
     <string name="list_settings_share">Als Bild teilen</string>

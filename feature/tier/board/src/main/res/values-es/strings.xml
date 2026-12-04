@@ -31,7 +31,11 @@
     <string name="list_settings_public_offline">Sin conexión. Inténtalo de nuevo cuando vuelvas a estar en línea.</string>
     <string name="list_settings_public_picture_refused">Una de tus fotos no puede aparecer en el feed público. Quítala o mantén la lista privada.</string>
     <string name="list_settings_public_picture_unchecked">Una de tus fotos no se puede comprobar. Usa una foto fija o deja esta lista privada.</string>
-    <string name="list_settings_public_too_large">Esta lista es demasiado grande para publicarse: como máximo 2000 tarjetas y 20 niveles.</string>
+    <string name="list_settings_public_too_large">Esta lista pesa demasiado para publicarse. Acorta los nombres largos de las tarjetas y los textos de los niveles, o quítale algunas tarjetas.</string>
+    <string name="list_settings_public_too_many_tiers">Esta lista tiene más niveles de los que acepta la comunidad: 19 más el mazo. Quítale un nivel para publicarla.</string>
+    <string name="list_settings_public_too_many_cards">Esta lista tiene más tarjetas de las que acepta la comunidad: 2000 como máximo. Quítale algunas tarjetas para publicarla.</string>
+    <string name="list_settings_public_too_many_photos">Esta lista tiene más fotos tuyas de las que publica una lista: 200 como máximo. Quita algunas para publicarla.</string>
+    <string name="list_settings_public_not_yours">Esta lista se publicó desde otra cuenta y solo su autor puede cambiarla. Activa Pública para publicar la tuya como una lista propia.</string>
     <string name="list_settings_public_too_many">Has publicado el máximo de listas permitido. Retira una para hacer sitio.</string>
     <string name="list_settings_public_unverified">Google Play no pudo confirmar esta instalación, así que no se puede publicar nada desde ella.</string>
     <string name="list_settings_share">Compartir como imagen</string>

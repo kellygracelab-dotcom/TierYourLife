@@ -77,6 +77,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchOffIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchTopBar
 import com.artiuillab.tieryourlife.core.theme.ui.rememberArrival
+import com.artiuillab.tieryourlife.core.theme.ui.text
 import com.artiuillab.tieryourlife.feature.tier.board.common.labelRes
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.BoardFilters
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.BoardSort
@@ -262,6 +263,7 @@ fun TierListsScreenContent(
                     -> actionFailedMessage
                     UserMessage.PublishedListStillPublic -> stillPublicMessage
                     UserMessage.PublishedUnderReview -> underReviewMessage
+                    is UserMessage.BoardFull -> message.text(resources)
                 },
             )
         }

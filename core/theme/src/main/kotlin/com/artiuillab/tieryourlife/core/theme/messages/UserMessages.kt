@@ -41,6 +41,9 @@ sealed interface UserMessage {
     /** More own pictures today than the account may send up; they wait on this phone for the next day. */
     data object UploadsToday : UserMessage
 
+    /** The board holds [most] cards, as many as it backs up: none of the new ones went in, or only [someWentIn]. */
+    data class BoardFull(val most: Int, val someWentIn: Boolean) : UserMessage
+
     /** Published, but [count] pictures from other sites could not be added. */
     data class PicturesDropped(val count: Int) : UserMessage
 

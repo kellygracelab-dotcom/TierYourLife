@@ -29,8 +29,14 @@ data class BackupSettings(
 data class BackupRefusal(val boardTitle: String, val reason: Reason) {
 
     enum class Reason {
-        /** Over the account's size for one board: too many cards or bytes. */
+        /** Over the account's size for one board in bytes. */
         TooLarge,
+
+        /** More live cards than the account keeps on a board. */
+        TooManyCards,
+
+        /** More removed cards kept with it than the account holds. */
+        TooManyTrashed,
 
         /** More tiers than the account keeps on a board, which only taking a tier off mends. */
         TooManyTiers,

@@ -31,7 +31,11 @@
     <string name="list_settings_public_offline">Немає зʼєднання. Спробуйте ще раз, коли мережа повернеться.</string>
     <string name="list_settings_public_picture_refused">Одне з ваших фото не може бути в загальній стрічці. Приберіть його або залиште список особистим.</string>
     <string name="list_settings_public_picture_unchecked">Одне з ваших фото не вдається перевірити. Замініть його звичайним фото або залиште список особистим.</string>
-    <string name="list_settings_public_too_large">Список завеликий для публікації: не більше 2000 карток і 20 рівнів.</string>
+    <string name="list_settings_public_too_large">Список завеликий для публікації. Скоротіть довгі назви карток і підписи рівнів або приберіть кілька карток.</string>
+    <string name="list_settings_public_too_many_tiers">У списку більше рівнів, ніж приймає спільнота: 19 і колода. Приберіть один рівень, щоб опублікувати його.</string>
+    <string name="list_settings_public_too_many_cards">У списку більше карток, ніж приймає спільнота: не більше 2000. Приберіть із нього кілька карток, щоб опублікувати.</string>
+    <string name="list_settings_public_too_many_photos">У списку більше ваших фотографій, ніж публікує один список: не більше 200. Приберіть частину, щоб опублікувати його.</string>
+    <string name="list_settings_public_not_yours">Цей список опубліковано з іншого облікового запису, і змінювати його може лише автор. Увімкніть «Публічний», щоб опублікувати свій як окремий список.</string>
     <string name="list_settings_public_too_many">Опубліковано максимальну кількість списків. Зніміть один з публікації, щоб звільнити місце.</string>
     <string name="list_settings_public_unverified">Google Play не підтвердив це встановлення, тому публікувати з нього не можна.</string>
     <string name="list_settings_share">Поділитися картинкою</string>

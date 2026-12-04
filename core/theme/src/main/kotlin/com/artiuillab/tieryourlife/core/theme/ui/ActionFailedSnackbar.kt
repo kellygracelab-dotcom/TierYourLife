@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.Flow
 fun UserMessage.PicturesDropped.text(resources: Resources): String =
     resources.getQuantityString(R.plurals.snack_pictures_dropped, count, count)
 
+fun UserMessage.BoardFull.text(resources: Resources): String =
+    resources.getString(if (someWentIn) R.string.snack_board_full_some else R.string.snack_board_full, most)
+
 /** "That did not work" at the bottom, or that a list waits for a moderator, for a screen whose view model says no more. Last child of a Box. */
 @Composable
 fun ActionFailedSnackbar(messages: Flow<UserMessage>, modifier: Modifier = Modifier) {
@@ -39,6 +42,7 @@ fun ActionFailedSnackbar(messages: Flow<UserMessage>, modifier: Modifier = Modif
                     UserMessage.ReportsToday -> reportsToday
                     UserMessage.UploadsToday -> uploadsToday
                     is UserMessage.PicturesDropped -> it.text(resources)
+                    is UserMessage.BoardFull -> it.text(resources)
                     else -> failed
                 },
             )

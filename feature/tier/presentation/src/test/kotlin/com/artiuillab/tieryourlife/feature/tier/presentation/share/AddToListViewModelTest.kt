@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.share
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
@@ -85,6 +86,30 @@ class AddToListViewModelTest {
         assertEquals(emptyList<String>(), links.asked)
     }
 
+    // Codex AD19: the full list says why, and another one still takes the card.
+    @Test
+    fun aFullList_saysSo_andAnotherTakesTheCard() = runBlocking {
+        val repository = ShareRepository().apply { full += 1L }
+        val viewModel = AddToListViewModel(repository, FakeLinks(totoro))
+        withContext(Dispatchers.Main) { viewModel.start(Shared(text = "Totoro https://i.example.net/a.jpg")) }
+        viewModel.state.firstWithin { it.picture != null && it.lists.isNotEmpty() }
+        withContext(Dispatchers.Main) {
+            viewModel.choose(1L)
+            viewModel.add("Totoro", "Untitled list") { error("A full list took the card") }
+        }
+
+        assertEquals(1L, viewModel.state.firstWithin { !it.saving && it.full != null }.full)
+        assertEquals(emptyList<Pair<Long, PoolItemDraft>>(), repository.added)
+
+        val added = CompletableDeferred<String>()
+        withContext(Dispatchers.Main) {
+            viewModel.choose(2L)
+            viewModel.add("Totoro", "Untitled list", added::complete)
+        }
+        assertEquals("Мультфильмы детства", withTimeout(5_000) { added.await() })
+        assertEquals(listOf(2L), repository.added.map { it.first })
+    }
+
     @Test
     fun whatABrowserShares_isReadForItsAddressAndHost() {
         assertEquals("https://www.ghibli.jp/works/totoro/", Shared(text = "Totoro https://www.ghibli.jp/works/totoro/").link)
@@ -95,6 +120,7 @@ class AddToListViewModelTest {
 
 private class ShareRepository(private val base: RecordingTierRepository = RecordingTierRepository()) : TierRepository by base {
     val added = mutableListOf<Pair<Long, PoolItemDraft>>()
+    val full = mutableSetOf<Long>()
     val created = mutableListOf<String>()
 
     override suspend fun getTierListSummaries(): List<TierListSummary> = listOf(
@@ -108,6 +134,7 @@ private class ShareRepository(private val base: RecordingTierRepository = Record
     }
 
     override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) {
+        if (tierListId in full) throw BoardFull(added = 0)
         items.forEach { added += tierListId to it }
     }
 

@@ -75,10 +75,23 @@ class PublishAnswersTest {
 
     // A signed-in person was told to sign in with Google.
     @Test
-    fun `replacing another account's list is a list gone, not a sign-in`() {
-        assertEquals(PublishError.ListGone, refusal(403, """{"error":"Not yours","code":"NOT_YOURS"}""").asPublishError())
+    fun `replacing another account's list is said as theirs, not a sign-in`() {
+        assertEquals(PublishError.NotYours, refusal(403, """{"error":"Not yours","code":"NOT_YOURS"}""").asPublishError())
         assertEquals(PublishError.NotSignedIn, refusal(403, """{"error":"Sign in","code":"NOT_SIGNED_IN"}""").asPublishError())
         assertEquals(PublishError.Banned(untilMillis = 5L), refusal(403, """{"code":"BANNED","until":5}""").asPublishError())
+    }
+
+    // Codex AD19: each limit is named, so the words say what to change.
+    @Test
+    fun `a refusal for size names its limit`() {
+        assertEquals(PublishError.TooManyTiers, refusal(400, """{"error":"At most 19 ranked tiers","code":"TOO_MANY_TIERS"}""").asPublishError())
+        assertEquals(PublishError.TooManyCards, refusal(413, """{"error":"Too many items","code":"TOO_LARGE"}""").asPublishError())
+        assertEquals(
+            PublishError.TooManyPhotos,
+            refusal(413, """{"error":"Too many of your own photographs","code":"TOO_LARGE"}""").asPublishError(),
+        )
+        assertEquals(PublishError.TooLarge, refusal(413, """{"error":"The list is too heavy to store","code":"TOO_LARGE"}""").asPublishError())
+        assertEquals(PublishError.Unknown, refusal(400, """{"error":"A list needs a title","code":"INVALID"}""").asPublishError())
     }
 
     @Test

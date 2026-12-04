@@ -333,6 +333,8 @@ private class RecordingTierDao : TierDao {
 
     override suspend fun countBoards(owner: String?): Int = 0
 
+    override suspend fun countLiveCards(tierListId: Long): Int = items.count { item -> item.deletedAt == null && tiers.any { it.id == item.tierId && it.tierListId == tierListId } }
+
     override suspend fun cardImageUrls(owner: String?, limit: Int): List<String> = emptyList()
 
     override suspend fun getTierCounts(owner: String?): List<TierCountRow> = emptyList()

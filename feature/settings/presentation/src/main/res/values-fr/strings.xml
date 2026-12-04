@@ -58,6 +58,8 @@
     <string name="settings_backup_refused_too_large">« %1$s » n’est pas sauvegardée : elle dépasse ce que le compte conserve. Retirez-en quelques cartes.</string>
     <string name="settings_backup_refused_too_many">« %1$s » n’est pas sauvegardée : le compte conserve 200 listes au plus. Supprimez celles dont vous n’avez plus besoin.</string>
     <string name="settings_backup_refused_too_many_tiers">« %1$s » n’est pas sauvegardée : elle a plus de rangs que le compte n’en conserve, 19 plus la pioche. Retirez-en un rang.</string>
+    <string name="settings_backup_refused_too_many_cards">« %1$s » n’est pas sauvegardée : elle a plus de 2000 cartes, plus que le compte n’en conserve par liste. Retirez-en quelques cartes.</string>
+    <string name="settings_backup_refused_too_many_trashed">« %1$s » n’est pas sauvegardée : elle garde plus de 2000 cartes retirées, plus que le compte n’en conserve. Elle reste sur ce téléphone ; commencez une nouvelle liste pour de nouvelles cartes.</string>
     <string name="settings_backup_stuck">Pas de sauvegarde depuis %1$s. Vérifiez votre connexion.</string>
     <string name="settings_backup_sub">Niveaux, cartes et légendes</string>
     <string name="settings_export">Exporter les données</string>

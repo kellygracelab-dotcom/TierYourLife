@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.domain.repository
 
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
@@ -123,6 +124,7 @@ interface TierRepository {
 
     suspend fun renameTierList(id: Long, title: String)
 
+    /** Throws [BoardFull] when the board already holds [TierList.MAX_CARDS] cards. */
     suspend fun addItemToPool(
         tierListId: Long,
         title: String,
@@ -130,6 +132,7 @@ interface TierRepository {
         source: TierItemSource = TierItemSource.MANUAL,
     ): Long
 
+    /** As many as fit; [BoardFull] after them, naming how many went in, when not all did. */
     suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>)
 
     suspend fun attachImageToItem(itemId: Long, sourceUri: String)

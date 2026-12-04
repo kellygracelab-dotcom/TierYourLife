@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTierItem
@@ -74,6 +75,19 @@ class TierDetailViewModelErrorsTest {
         assertTrue(state is TierDetailUiState.Error)
     }
 
+    @Test
+    fun aFullBoard_saysSo_andWhatToDo_ratherThanThatItFailed() = runBlocking {
+        val some = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 1)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        awaitSuccess(some)
+        some.addItemsToPool(listOf(PoolItemDraft("Alien", null), PoolItemDraft("Arrival", null)))
+        assertEquals(UserMessage.BoardFull(TierList.MAX_CARDS, someWentIn = true), withTimeout(AWAIT_TIMEOUT_MILLIS) { some.userMessages.first() })
+
+        val none = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 0)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        awaitSuccess(none)
+        none.addItemToPool("Alien", imageUrl = null)
+        assertEquals(UserMessage.BoardFull(TierList.MAX_CARDS, someWentIn = false), withTimeout(AWAIT_TIMEOUT_MILLIS) { none.userMessages.first() })
+    }
+
     private suspend fun awaitSuccess(viewModel: TierDetailViewModel) {
         withTimeout(AWAIT_TIMEOUT_MILLIS) { viewModel.board.firstWithin { it is TierDetailUiState.Success } }
     }
@@ -112,6 +126,7 @@ class TierDetailViewModelErrorsTest {
 private class FailingTierRepository(
     val stored: TierList,
     private val failReads: Boolean = false,
+    private val full: BoardFull? = null,
 ) : TierRepository {
 
     override suspend fun createFromTemplate(
@@ -163,9 +178,9 @@ private class FailingTierRepository(
         title: String,
         imageUrl: String?,
         source: TierItemSource,
-    ): Long = fail()
+    ): Long = throw full ?: fail()
 
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) = fail()
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) = throw full ?: fail()
 
     override suspend fun attachImageToItem(itemId: Long, sourceUri: String) = fail()
 

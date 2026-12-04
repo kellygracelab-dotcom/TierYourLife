@@ -58,6 +58,8 @@
     <string name="settings_backup_refused_too_large">«%1$s» no tiene copia: es más grande de lo que guarda la cuenta. Quítale algunas tarjetas.</string>
     <string name="settings_backup_refused_too_many">«%1$s» no tiene copia: la cuenta guarda 200 listas como máximo. Elimina las que ya no necesites.</string>
     <string name="settings_backup_refused_too_many_tiers">«%1$s» no tiene copia: tiene más niveles de los que guarda la cuenta, 19 más el mazo. Quítale un nivel.</string>
+    <string name="settings_backup_refused_too_many_cards">«%1$s» no tiene copia: tiene más de 2000 tarjetas, más de las que guarda la cuenta en una lista. Quítale algunas tarjetas.</string>
+    <string name="settings_backup_refused_too_many_trashed">«%1$s» no tiene copia: guarda más de 2000 tarjetas quitadas, más de las que guarda la cuenta. Se queda en este teléfono; empieza una lista nueva para tarjetas nuevas.</string>
     <string name="settings_backup_stuck">Sin copia desde %1$s. Revisa tu conexión.</string>
     <string name="settings_backup_sub">Niveles, tarjetas y notas</string>
     <string name="settings_export">Exportar datos</string>
