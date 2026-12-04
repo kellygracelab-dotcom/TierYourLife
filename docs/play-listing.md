@@ -14,7 +14,7 @@ Counts are Unicode code points (Python `len`), as Play counts them, with spaces 
 
 | Locale | Title | Short | Full | Four game names = app | Claims | Text from |
 |---|---:|---:|---:|---|---|---|
-| en-US | 29/30 | 74/80 | 2653/4000 | yes | pass | 28.11, 3 fixes |
+| en-US | 29/30 | 74/80 | 2657/4000 | yes | pass | 28.11, 3 fixes |
 | uk | 29/30 | 68/80 | 2734/4000 | yes | pass | 28.11, 3 fixes |
 | ru | 29/30 | 64/80 | 2753/4000 | yes | pass | 28.11, 3 fixes |
 | ar | 22/30 | 79/80 | 1366/4000 | yes | pass | ASO 01.12 |
@@ -64,7 +64,7 @@ Short description (74/80)
 Rank anime, games, movies and more from S to D. Can't decide? Duel it out.
 ```
 
-Full description (2653/4000)
+Full description (2657/4000)
 
 ```
 TierYourLife is a tier list maker for anime, games, movies, music and food, with no ads. Rank anything: drag cards into tiers from S to D, settle hard calls with quick duels, and see how other people rank the same list.
@@ -88,7 +88,7 @@ SEE HOW OTHERS RANK IT
 Open someone's tier list and rank the same cards your way. Rankings holds the versions people have shared: switch between the author's rows, yours and other people's, and like the ones you agree with.
 
 FIND TIER LISTS BY TOPIC
-Browse the community by section: Anime, Film & TV, Games, Music, Books, Food, Sport, People and more. Each section has topics, so food lists sit under Fruit, Soup or Picnic and you find the argument you came for. Follow a section, a topic or a person, and their new lists come to you first. Anything you'd rather not see, you can hide or report.
+Browse the community by section: Anime, Film & TV, Games, Music, Books, Food, Sport, People and more. Each section has topics, so food lists sit under Fruit, Desserts or Cheese and you find the argument you came for. Follow a section, a topic or a person, and their new lists come to you first. Anything you'd rather not see, you can hide or report.
 
 SHARE YOUR RANKING
 • Publish a list with a cover: your own photo, one card's picture, or a collage.
@@ -520,7 +520,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 - *11 languages:* `app/src/main/res/xml/locales_config.xml`. *Themes:* `feature/settings`: `theme_light`, `theme_dark`, `theme_system`.
 - *No ads:* no advertising library in `gradle/libs.versions.toml`. *TMDB line:* `tmdb_attribution` in `core/theme`.
 
-Not checkable from the code: the en-US example topics «Fruit, Soup or Picnic» are server data. Before the upload, check that the live Food section has them, or cut the clause «so food lists sit under Fruit, Soup or Picnic and».
+The en-US example topics are server data: «Fruit», «Desserts» and «Cheese» were read from the live Food section (production proxy, 04.12.2026); «Soup» and «Picnic» were not among its first topics and were replaced.
 
 Outside this listing: the app's own `play_game_swiss_short` («Everyone plays every round», and its translations) makes the claim fixed above.
 
