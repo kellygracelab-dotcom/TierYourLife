@@ -320,7 +320,7 @@
     <string name="item_search_own_link">Bir görsel bağlantısı yapıştırın</string>
     <string name="item_search_own_link_sub">Herhangi bir siteden — kart o görseli alır</string>
     <string name="item_search_own_photo">Kendi fotoğrafınız</string>
-    <string name="item_search_own_photo_sub">Galeriden ya da kameradan</string>
+    <string name="item_search_own_photo_sub">Galeriden</string>
     <string name="item_search_own_name">Yalnızca bir ad</string>
     <string name="item_search_own_name_sub">Yukarıdaki alana yazın, sonra Ekle’ye dokunun</string>
     <string name="started_count">Devam et · %1$d</string>

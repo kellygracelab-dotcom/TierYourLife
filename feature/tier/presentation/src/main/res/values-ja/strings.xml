@@ -302,7 +302,7 @@
     <string name="item_search_own_link">画像のリンクを貼り付け</string>
     <string name="item_search_own_link_sub">どのサイトからでも — カードにその画像が付きます</string>
     <string name="item_search_own_photo">自分の写真</string>
-    <string name="item_search_own_photo_sub">ギャラリーまたはカメラから</string>
+    <string name="item_search_own_photo_sub">ギャラリーから</string>
     <string name="item_search_own_name">名前だけ</string>
     <string name="item_search_own_name_sub">上の欄に入力して「追加」</string>
     <string name="started_count">続きから · %1$d</string>

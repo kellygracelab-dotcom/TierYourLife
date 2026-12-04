@@ -320,7 +320,7 @@
     <string name="item_search_own_link">Bildlink einfügen</string>
     <string name="item_search_own_link_sub">Von jeder Seite – die Karte übernimmt das Bild</string>
     <string name="item_search_own_photo">Eigenes Foto</string>
-    <string name="item_search_own_photo_sub">Aus der Galerie oder mit der Kamera</string>
+    <string name="item_search_own_photo_sub">Aus der Galerie</string>
     <string name="item_search_own_name">Nur ein Name</string>
     <string name="item_search_own_name_sub">Oben ins Feld tippen, dann Hinzufügen</string>
     <string name="started_count">Weitermachen · %1$d</string>

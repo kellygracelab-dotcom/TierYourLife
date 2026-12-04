@@ -338,7 +338,7 @@
     <string name="item_search_own_link">Cole o link de uma imagem</string>
     <string name="item_search_own_link_sub">De qualquer site — o cartão usa essa imagem</string>
     <string name="item_search_own_photo">Sua foto</string>
-    <string name="item_search_own_photo_sub">Da galeria ou da câmera</string>
+    <string name="item_search_own_photo_sub">Da galeria</string>
     <string name="item_search_own_name">Só um nome</string>
     <string name="item_search_own_name_sub">Digite no campo acima e toque em Adicionar</string>
     <string name="started_count">Continuar · %1$d</string>

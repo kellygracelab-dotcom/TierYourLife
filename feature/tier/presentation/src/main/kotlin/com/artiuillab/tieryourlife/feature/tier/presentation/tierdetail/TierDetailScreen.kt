@@ -201,6 +201,7 @@ fun TierDetailScreen(
 
     if (manualEntryVisible) {
         ManualEntryDialog(
+            pickFirst = true,
             onDismiss = { manualEntryVisible = false },
             onSave = { title, photoUris ->
                 viewModel.addManualItem(title, photoUris)

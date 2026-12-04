@@ -392,7 +392,7 @@
     <string name="item_search_own_link">الصق رابط صورة</string>
     <string name="item_search_own_link_sub">من أي موقع — تأخذ البطاقة تلك الصورة</string>
     <string name="item_search_own_photo">صورتك</string>
-    <string name="item_search_own_photo_sub">من المعرض أو الكاميرا</string>
+    <string name="item_search_own_photo_sub">من المعرض</string>
     <string name="item_search_own_name">اسم فقط</string>
     <string name="item_search_own_name_sub">اكتبه في الحقل أعلاه، ثم اضغط إضافة</string>
     <string name="started_count">متابعة · %1$d</string>
