@@ -401,6 +401,35 @@ class BoardPublicationControllerTest {
         assertTrue(h.community.published.isEmpty())
     }
 
+    // QA A-Z2: refused because another device updated the list since, a second Update went over that version
+    // unseen. Now each Update asks first, and only the dialog's Update goes over it.
+    @Test
+    fun anUpdateRefusedAsChangedElsewhere_asksAgain_andOnlyTheDialogGoesOver() = runTest {
+        val h = Harness(this, copy().copy(uid = "board-uid", publishedId = "existing", takenFrom = null, originVersion = null))
+        h.community.publishResult = Result.failure(PublishRefused(PublishError.ChangedElsewhere, revision = 8))
+        h.controller.setPublic(true)
+        advanceUntilIdle()
+        assertEquals(PublishError.ChangedElsewhere, h.controller.state.value.error)
+        assertEquals(1, h.community.published.size)
+
+        h.controller.dismissError()
+        h.community.publishResult = Result.success(Published("existing", "fp"))
+        h.controller.setPublic(true)
+        advanceUntilIdle()
+        assertEquals(PublishError.ChangedElsewhere, h.controller.state.value.error)
+        assertEquals(1, h.community.published.size)
+
+        h.controller.updateOverElsewhere()
+        advanceUntilIdle()
+        assertNull(h.controller.state.value.error)
+        assertEquals(2, h.community.published.size)
+        assertTrue(h.goingOver.isEmpty())
+
+        h.controller.setPublic(true)
+        advanceUntilIdle()
+        assertEquals(3, h.community.published.size)
+    }
+
     @Test
     fun sourceCanChangeAgainAfterPreview_andServerRefusalStaysVisible() = runTest {
         val h = Harness(this)
@@ -446,7 +475,12 @@ class BoardPublicationControllerTest {
     private class Harness(scope: TestScope, board: TierList = copy(), account: Account = FakeAccountRepository.signedIn) {
         val repository = Boards(board)
         val community = Community()
-        val carrier = InlinePublishCarrier(scope, community, RecordPublished(repository, community))
+        val goingOver = mutableSetOf<String>()
+        val carrier = InlinePublishCarrier(
+            scope,
+            community,
+            RecordPublished(repository, community, goesOver = { uid, over -> if (over) goingOver += uid else goingOver -= uid }),
+        )
         val accounts = FakeAccountRepository(account)
         var visible = board
         var categoryRequests = 0
@@ -472,6 +506,7 @@ class BoardPublicationControllerTest {
             },
             reload = { visible = repository.board },
             carrier = carrier,
+            goesOver = { it.uid in goingOver },
         )
 
         init {

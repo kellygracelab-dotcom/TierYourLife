@@ -139,7 +139,11 @@ class TierDetailViewModel @Inject constructor(
 
     /** With none given, a publish lives as long as this screen does. */
     private val carrier = publishCarrier
-        ?: InlinePublishCarrier(viewModelScope, community, RecordPublished(repository, community, ::storeStanding))
+        ?: InlinePublishCarrier(
+            viewModelScope,
+            community,
+            RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding),
+        )
 
     private fun storeStanding(published: Published) {
         preferences?.notePublished(published.id, published.awaitingApproval, published.updateUnderReview)
@@ -190,12 +194,14 @@ class TierDetailViewModel @Inject constructor(
         reload = ::reloadTierList,
         carrier = carrier,
         couldNotUpdate = { messages.send(UserMessage.CouldNotUpdate) },
+        goesOver = { list -> preferences?.updateGoesOver(list.uid) == true },
     )
     internal val publicationState = publication.state
 
     fun confirmPublication() = publication.confirmPreview()
     fun dismissPublication() = publication.dismissPreview()
     fun dismissPublicationError() = publication.dismissError()
+    fun updateOverElsewhere() = publication.updateOverElsewhere()
     fun dismissRankingOffer() = publication.dismissOffer()
     fun shareRankingOffer(onSignIn: () -> Unit) = publication.shareOffer(onSignIn)
     fun recheckOriginal() = publication.recheckOriginal()

@@ -15,6 +15,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 class RecordPublished(
     private val boards: TierRepository,
     private val community: CommunityRepository,
+    /** Whether the board's next Update would go over a version from another device, by the board's uid. */
+    private val goesOver: (String, Boolean) -> Unit = { _, _ -> },
     /** What the answer said of a list's standing: approval before the feed, an Update waiting for staff. */
     private val standing: (Published) -> Unit = {},
 ) {
@@ -35,18 +37,25 @@ class RecordPublished(
             // Said once and done: from now on no topic here leaves the list's as it is.
             boards.setTopic(sent.id, null, null, null)
         }
-        if (!published.ranking) standing(published)
+        if (!published.ranking) {
+            if (sent.uid.isNotBlank()) goesOver(sent.uid, false)
+            standing(published)
+        }
     }
 
     /**
      * An Update refused because the list moved on since this board last heard
      * of it (Codex AD07): the board keeps all it has, and learns the revision,
-     * so the author's next Update, after being told, replaces it on purpose.
+     * so the author's next Update replaces it on purpose. Until then each
+     * Update asks first (QA A-Z2), rather than going over it unseen.
      */
     suspend fun refused(sent: TierList, failure: Throwable?) {
         val refusal = failure as? PublishRefused ?: return
         val revision = refusal.revision ?: return
-        if (refusal.error == PublishError.ChangedElsewhere && sent.publishedId != null) boards.setPublishedRevision(sent.id, revision)
+        if (refusal.error == PublishError.ChangedElsewhere && sent.publishedId != null) {
+            boards.setPublishedRevision(sent.id, revision)
+            if (sent.uid.isNotBlank()) goesOver(sent.uid, true)
+        }
     }
 
     private suspend fun waitingName(list: TierList, topicId: String): String? {

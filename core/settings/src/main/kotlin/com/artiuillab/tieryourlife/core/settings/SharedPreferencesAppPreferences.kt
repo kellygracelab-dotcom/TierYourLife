@@ -25,6 +25,7 @@ private const val KEY_COVER_IDS_LEARNED = "cover_ids_learned"
 private const val KEY_LAST_SYNCED_AT = "last_synced_at"
 private const val KEY_CONFLICTS_SEEN = "conflicts_seen"
 private const val KEY_ORIGINAL_LINKS_HIDDEN = "original_links_hidden"
+private const val KEY_UPDATES_GOING_OVER = "updates_going_over"
 private const val KEY_BOARD_REFUSAL = "board_refusal"
 private const val KEY_ERASURE_UNDER_WAY = "erasure_under_way"
 private const val KEY_LAST_SIGNED_IN = "last_signed_in"
@@ -359,6 +360,13 @@ class SharedPreferencesAppPreferences @Inject constructor(
 
     override fun hideOriginalLink(boardUid: String) {
         prefs.edit { putStringSet(KEY_ORIGINAL_LINKS_HIDDEN, stored(KEY_ORIGINAL_LINKS_HIDDEN) + boardUid) }
+    }
+
+    override fun updateGoesOver(boardUid: String): Boolean = boardUid in stored(KEY_UPDATES_GOING_OVER)
+
+    override fun setUpdateGoesOver(boardUid: String, goesOver: Boolean) {
+        val now = stored(KEY_UPDATES_GOING_OVER)
+        if ((boardUid in now) != goesOver) prefs.edit { putStringSet(KEY_UPDATES_GOING_OVER, if (goesOver) now + boardUid else now - boardUid) }
     }
 
     override fun markConflictSeen(listUid: String) {
