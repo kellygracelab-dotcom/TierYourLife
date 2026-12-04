@@ -93,11 +93,15 @@ private fun ShareImageSheet(list: TierList, ownName: String?, onDone: () -> Unit
     val state = remember(list) { SheetState() }
 
     LaunchedEffect(list, names, words) {
-        val key = PictureKey(list, names, words.byLine, words.footer)
+        val key = withContext(Dispatchers.Default) { PictureKey(list, names, words.byLine, words.footer).digest() }
         SharedPictures.get(key)?.let { kept ->
-            state.preview = kept.picture
-            state.ready = kept.uri
-            return@LaunchedEffect
+            val shown = kept.read()
+            if (shown != null) {
+                state.preview = shown
+                state.ready = kept.uri
+                return@LaunchedEffect
+            }
+            SharedPictures.forget()
         }
         val covers = BoardPicture.drawnItems(list).filter { it.imageUrl != null }
         state.total = covers.size
@@ -120,12 +124,12 @@ private fun ShareImageSheet(list: TierList, ownName: String?, onDone: () -> Unit
         redraw.cancel()
         val finished = draw()
         state.preview = finished
-        val uri = writePicture(context, finished)
-        if (uri == null) {
+        val written = writePicture(context, finished)
+        if (written == null) {
             state.failed = true
         } else {
-            SharedPictures.keep(key, KeptPicture(uri, finished))
-            state.ready = uri
+            SharedPictures.keep(key, written)
+            state.ready = written.uri
         }
     }
 
