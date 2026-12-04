@@ -41,6 +41,7 @@
     <string name="refusal_pictures_checked_today">That’s as many photos as can be checked today. Try again later.</string>
     <string name="snack_reports_today">That’s as many reports as can be sent today. Try again later.</string>
     <string name="snack_uploads_today">You’ve added a lot of pictures today. They’re on this phone and will sync tomorrow.</string>
+    <string name="snack_published_list_still_public">Kept, not deleted: its public copy could not be taken down. Try again when you are online.</string>
     <string name="snack_board_full">This list is full: one list syncs no more cards than %1$d. Remove some, or add these to another list.</string>
     <string name="snack_board_full_some">Not all of them fit: one list holds no more cards than %1$d. Add the rest to another list.</string>
     <string name="refusal_too_many_web_pictures">A list can have up to 200 pictures from other sites. Remove some and try again.</string>

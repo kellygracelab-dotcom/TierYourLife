@@ -161,7 +161,6 @@
     <string name="lists_group_others">Todas as listas</string>
     <string name="lists_favourite_add">Adicionar aos favoritos</string>
     <string name="lists_favourite_remove">Remover dos favoritos</string>
-    <string name="snack_published_list_still_public">Mantida, não excluída: não foi possível retirar a cópia pública. Tente de novo quando estiver online.</string>
     <plurals name="board_count">
         <item quantity="one">%1$d lista</item>
         <item quantity="many">%1$d listas</item>

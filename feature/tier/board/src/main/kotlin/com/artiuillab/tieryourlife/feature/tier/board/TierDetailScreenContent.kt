@@ -371,62 +371,8 @@ private fun TierScreenBody(
     var liveSheet by rememberSaveable { mutableStateOf(false) }
     var liveAwaitingApproval by rememberSaveable { mutableStateOf(false) }
 
-    if (listSettingsVisible) {
-        TierListSettingsScreenContent(
-            list = list,
-            onBack = { listSettingsVisible = false },
-            onAddTier = onAddTier,
-            onSetDisplayMode = onSetDisplayMode,
-            signedIn = actions.signedIn,
-            publishing = actions.publishing,
-            publishError = actions.publishError,
-            publicPending = actions.publicPending,
-            categoryWanted = actions.categoryWanted,
-            onSetPublic = actions.onSetPublic,
-            publishedIsBehind = actions.publishedIsBehind,
-            awaitingApproval = actions.awaitingApproval,
-            updateReview = actions.updateReview,
-            onUpdatePublished = actions.onUpdatePublished,
-            onPublish = actions.onPublish,
-            onSetCategory = actions.onSetCategory,
-            onCategoryNotChosen = actions.onCategoryNotChosen,
-            onProposeSection = actions.onProposeSection,
-            onChooseCover = actions.onChooseCover,
-            onAdjustCover = actions.onAdjustCover,
-            onChooseTopic = actions.onChooseTopic,
-            onAddCards = {
-                listSettingsVisible = false
-                actions.onAddClick?.invoke()
-            },
-            onShare = { share(list) },
-            onShareLink = list.publishedId?.takeIf { actions.onPublish != null }?.let { { shareLink(list) } },
-            onReturnAllToPool = actions.onReturnAllToPool,
-            onDeleteList = actions.onDeleteList,
-            onSeeInCommunity = actions.onSeeInCommunity?.let { open -> list.publishedId?.let { id -> { open(id) } } },
-            onOpenOriginal = actions.onOpenOriginal,
-        )
-        return
-    }
-
-    val rankedTiers = list.tiers.filterNot { it.isPool }
-    val pool = list.tiers.firstOrNull { it.isPool }
-    val layoutDirection = LocalLayoutDirection.current
-    val dragController = remember { TierDragController() }
-    var chooserItemId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val onCardLifted by rememberUpdatedState(actions.onCardLifted)
-    LaunchedEffect(dragController) {
-        snapshotFlow { dragController.draggedPayload != null }.collect { lifted -> onCardLifted(lifted) }
-    }
-    var editingTierId by rememberSaveable { mutableStateOf<Long?>(null) }
-
-    SideEffect {
-        dragController.setValidTargets(
-            tierIds = list.tiers.map { it.id },
-            itemIds = list.tiers.flatMap { it.items }.map { it.id },
-            rightToLeft = layoutDirection == LayoutDirection.Rtl,
-        )
-    }
-
+    // Heard on List settings too: Delete list, Update and Take down are tapped there, and their outcome
+    // waited unseen until the board came back (QA A-Z3).
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val snackbar = remember(snackbarHostState, coroutineScope) { ReplacingSnackbar(snackbarHostState, coroutineScope) }
@@ -471,6 +417,7 @@ private fun TierScreenBody(
                     UserMessage.PublishedUnderReview -> underReviewMessage
                     UserMessage.StillUpdating -> resources.getString(R.string.board_still_updating)
                     UserMessage.UploadsToday -> resources.getString(ThemeR.string.snack_uploads_today)
+                    UserMessage.PublishedListStillPublic -> resources.getString(ThemeR.string.snack_published_list_still_public)
                     is UserMessage.PicturesDropped -> message.text(resources)
                     is UserMessage.BoardFull -> message.text(resources)
                     else -> actionFailedMessage
@@ -478,6 +425,71 @@ private fun TierScreenBody(
             )
         }
     }
+    if (listSettingsVisible) {
+        Box(Modifier.fillMaxSize()) {
+        TierListSettingsScreenContent(
+            list = list,
+            onBack = { listSettingsVisible = false },
+            onAddTier = onAddTier,
+            onSetDisplayMode = onSetDisplayMode,
+            signedIn = actions.signedIn,
+            publishing = actions.publishing,
+            publishError = actions.publishError,
+            publicPending = actions.publicPending,
+            categoryWanted = actions.categoryWanted,
+            onSetPublic = actions.onSetPublic,
+            publishedIsBehind = actions.publishedIsBehind,
+            awaitingApproval = actions.awaitingApproval,
+            updateReview = actions.updateReview,
+            onUpdatePublished = actions.onUpdatePublished,
+            onPublish = actions.onPublish,
+            onSetCategory = actions.onSetCategory,
+            onCategoryNotChosen = actions.onCategoryNotChosen,
+            onProposeSection = actions.onProposeSection,
+            onChooseCover = actions.onChooseCover,
+            onAdjustCover = actions.onAdjustCover,
+            onChooseTopic = actions.onChooseTopic,
+            onAddCards = {
+                listSettingsVisible = false
+                actions.onAddClick?.invoke()
+            },
+            onShare = { share(list) },
+            onShareLink = list.publishedId?.takeIf { actions.onPublish != null }?.let { { shareLink(list) } },
+            onReturnAllToPool = actions.onReturnAllToPool,
+            onDeleteList = actions.onDeleteList,
+            onSeeInCommunity = actions.onSeeInCommunity?.let { open -> list.publishedId?.let { id -> { open(id) } } },
+            onOpenOriginal = actions.onOpenOriginal,
+        )
+        DeletedItemSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        )
+        }
+        return
+    }
+
+    val rankedTiers = list.tiers.filterNot { it.isPool }
+    val pool = list.tiers.firstOrNull { it.isPool }
+    val layoutDirection = LocalLayoutDirection.current
+    val dragController = remember { TierDragController() }
+    var chooserItemId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val onCardLifted by rememberUpdatedState(actions.onCardLifted)
+    LaunchedEffect(dragController) {
+        snapshotFlow { dragController.draggedPayload != null }.collect { lifted -> onCardLifted(lifted) }
+    }
+    var editingTierId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    SideEffect {
+        dragController.setValidTargets(
+            tierIds = list.tiers.map { it.id },
+            itemIds = list.tiers.flatMap { it.items }.map { it.id },
+            rightToLeft = layoutDirection == LayoutDirection.Rtl,
+        )
+    }
+
     val onConsumeAddedItem = actions.onConsumeAddedItem
     val onUndoAddedItem = actions.onUndoAddedItem
 

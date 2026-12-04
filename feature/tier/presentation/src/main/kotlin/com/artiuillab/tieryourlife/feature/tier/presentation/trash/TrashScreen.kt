@@ -74,7 +74,7 @@ internal fun TrashScreenContent(
     var removeTarget by remember { mutableStateOf<TrashEntry.DeletedList?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val actionFailedMessage = stringResource(ThemeR.string.snack_action_failed)
-    val stillPublicMessage = stringResource(R.string.snack_published_list_still_public)
+    val stillPublicMessage = stringResource(ThemeR.string.snack_published_list_still_public)
     val underReviewMessage = stringResource(ThemeR.string.snack_published_under_review)
 
     LaunchedEffect(Unit) {

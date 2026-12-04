@@ -171,7 +171,6 @@
     <string name="lists_group_others">Все списки</string>
     <string name="lists_favourite_add">В избранное</string>
     <string name="lists_favourite_remove">Убрать из избранного</string>
-    <string name="snack_published_list_still_public">Список оставлен, а не удалён: публичную копию не удалось снять. Попробуйте снова, когда будет сеть.</string>
     <plurals name="board_count">
         <item quantity="one">%1$d список</item>
         <item quantity="few">%1$d списка</item>

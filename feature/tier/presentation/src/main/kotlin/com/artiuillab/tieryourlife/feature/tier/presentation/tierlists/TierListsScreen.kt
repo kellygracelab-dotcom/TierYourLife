@@ -250,7 +250,7 @@ fun TierListsScreenContent(
     val coroutineScope = rememberCoroutineScope()
     val undoLabel = stringResource(R.string.action_undo)
     val actionFailedMessage = stringResource(ThemeR.string.snack_action_failed)
-    val stillPublicMessage = stringResource(R.string.snack_published_list_still_public)
+    val stillPublicMessage = stringResource(ThemeR.string.snack_published_list_still_public)
     val underReviewMessage = stringResource(ThemeR.string.snack_published_under_review)
 
     LaunchedEffect(Unit) {
