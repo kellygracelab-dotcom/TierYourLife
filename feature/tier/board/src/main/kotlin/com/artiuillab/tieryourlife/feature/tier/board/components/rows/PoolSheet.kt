@@ -140,10 +140,9 @@ fun PoolSheet(
     anyPlaced: Boolean = true,
     openAtStart: Boolean = false,
 ) {
-    var expanded by rememberSaveable(pool.id, side) { mutableStateOf(openAtStart || poolOpensOnItsOwn(side, readOnly, pool.items.size)) }
+    var expanded by rememberSaveable(pool.id, side) { mutableStateOf(poolOpensOnItsOwn(side, readOnly, pool.items.size, openAtStart)) }
     val memory = LocalBoardLayoutMemory.current
-    val added = LocalAddedPoolCard.current
-    LaunchedEffect(added?.id) { if (added != null) expanded = true }
+    OpenPoolAfterAdd { expanded = true }
     val dockRows = memory.poolDockRows.takeIf { it in BoardLayoutMemory.DockRowChoices } ?: BoardLayoutMemory.DEFAULT_DOCK_ROWS
     val lifting = docked && dragController.draggedPayload != null && !readOnly
     val toggle = oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)
@@ -333,7 +332,10 @@ private fun SheetCards(
 }
 
 /** Open where there are cards to rank: on someone's own board, or on whichever side of a screen with sides is shown. */
-internal fun poolOpensOnItsOwn(side: Any?, readOnly: Boolean, cards: Int): Boolean = (side != null || !readOnly) && cards > 0
+internal fun poolOpensOnItsOwn(side: Any?, readOnly: Boolean, cards: Int, firstBoard: Boolean = false): Boolean =
+    (side != null || !readOnly) && poolInitiallyExpanded(cards, firstBoard)
+
+internal fun poolInitiallyExpanded(cards: Int, firstBoard: Boolean): Boolean = cards > 0 || firstBoard
 
 /** A count of none with nothing to add beside it says nothing the accessories cannot say better. */
 private fun stripCounts(countWhenEmpty: Boolean, cards: Int, readOnly: Boolean): Boolean = countWhenEmpty || cards > 0 || !readOnly

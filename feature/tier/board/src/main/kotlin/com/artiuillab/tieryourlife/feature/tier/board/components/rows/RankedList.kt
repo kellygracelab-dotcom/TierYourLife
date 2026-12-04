@@ -22,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -185,8 +184,7 @@ fun RankedPoolSection(
     openAtStart: Boolean = false,
 ) {
     var expanded by rememberSaveable(pool.id) { mutableStateOf(openAtStart) }
-    val added = LocalAddedPoolCard.current
-    LaunchedEffect(added?.id) { if (added != null) expanded = true }
+    OpenPoolAfterAdd { expanded = true }
     val description = pluralStringResource(
         if (expanded) {
             R.plurals.tier_detail_ranked_pool_expanded_description

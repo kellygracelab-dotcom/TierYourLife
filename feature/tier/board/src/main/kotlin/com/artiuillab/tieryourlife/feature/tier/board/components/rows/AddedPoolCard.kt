@@ -10,6 +10,12 @@ internal class AddedPoolCard(val id: Long, val index: Int, val shown: (Long) -> 
 internal val LocalAddedPoolCard = compositionLocalOf<AddedPoolCard?> { null }
 
 @Composable
+internal fun OpenPoolAfterAdd(open: () -> Unit) {
+    val card = LocalAddedPoolCard.current ?: return
+    LaunchedEffect(card.id) { open() }
+}
+
+@Composable
 internal fun ScrollToAddedPoolCard(scroll: suspend (Int) -> Unit) {
     val card = LocalAddedPoolCard.current ?: return
     LaunchedEffect(card.id, card.index) {

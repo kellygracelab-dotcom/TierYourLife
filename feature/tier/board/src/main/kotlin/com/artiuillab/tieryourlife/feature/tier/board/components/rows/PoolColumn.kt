@@ -147,10 +147,9 @@ fun PoolColumn(
         }
     }
     val choice = if (side != null) sideChoice else memory.poolColumnCollapsed
-    val collapsed = choice ?: (count == 0 && !openAtStart)
+    val collapsed = choice ?: !poolInitiallyExpanded(count, openAtStart)
     val choose: (Boolean) -> Unit = { fold -> if (side != null) sideChoice = fold else memory.poolColumnCollapsed = fold }
-    val added = LocalAddedPoolCard.current
-    LaunchedEffect(added?.id) { if (added != null) choose(false) }
+    OpenPoolAfterAdd { choose(false) }
     val panel = oneByOnePanel.takeIf { memory.oneCardAtATime }
     // In a short window the panel brings its own count and switch; the head keeps only the way to fold.
     val panelOwnsHead = panelOwnsHead(panel != null, roomy)
