@@ -269,4 +269,5 @@
     <string name="board_waiting_for_connection">En attente de connexion</string>
     <string name="board_still_updating">Mise à jour en cours — vous pouvez continuer</string>
     <string name="board_could_not_update">Mise à jour impossible. Vos modifications sont en sécurité ici.</string>
+    <string name="board_scroll_row">%1$s · Rangée %2$d sur %3$d</string>
 </resources>

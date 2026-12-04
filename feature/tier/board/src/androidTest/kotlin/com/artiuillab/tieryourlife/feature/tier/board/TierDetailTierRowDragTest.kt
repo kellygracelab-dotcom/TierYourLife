@@ -37,21 +37,12 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
 
         beginDrag(TierDetailTestTags.tierBand(1))
 
-        val liftedHeight = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(1)).fetchSemanticsNode().boundsInRoot.height
-        val otherHeight1 = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(2)).fetchSemanticsNode().boundsInRoot.height
-        val otherHeight2 = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(3)).fetchSemanticsNode().boundsInRoot.height
-        assertEquals(
-            "every ranked row not being lifted collapses to the same height",
-            otherHeight1,
-            otherHeight2,
-            0.5f,
-        )
-        assertEquals(
-            "the lifted row keeps its pickup scale on top of the shared collapsed height",
-            otherHeight1 * 1.02f,
-            liftedHeight,
-            0.5f,
-        )
+        val overlayHeights = (1L..3L).map {
+            composeRule.onNodeWithTag("compact_tier_$it").fetchSemanticsNode().boundsInRoot.height
+        }
+        assertEquals(overlayHeights[0], overlayHeights[1], 0.5f)
+        assertEquals(overlayHeights[1], overlayHeights[2], 0.5f)
+        assertEquals(before1, composeRule.onNodeWithTag(TierDetailTestTags.tierRow(1)).fetchSemanticsNode().boundsInRoot.height, 0.5f)
 
         cancelDrag(TierDetailTestTags.tierBand(1))
     }
