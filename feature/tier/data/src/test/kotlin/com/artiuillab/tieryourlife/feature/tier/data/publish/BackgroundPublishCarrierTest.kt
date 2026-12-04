@@ -158,6 +158,31 @@ class BackgroundPublishCarrierTest {
         assertFalse(h.carrier.stop(BOARD))
     }
 
+    // QA A-D2: the answer to a first publish can come after Delete gave up on it. The board is watched for what lands.
+    @Test
+    fun stoppedWithNoAnswer_theBoardIsWatchedForWhatLands() = runTest {
+        val h = Harness(this)
+        h.community.answers += Result.failure(PublishRefused(PublishError.Offline))
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        runCurrent()
+
+        assertFalse(h.carrier.stop(BOARD))
+        assertEquals(listOf(OWNER to h.boards.board.uid), h.lookout.watched)
+        advanceUntilIdle()
+        assertFalse(h.carrier.stop(BOARD))
+        assertEquals(2, h.lookout.watched.size)
+    }
+
+    @Test
+    fun stoppedAfterAnAnswer_nothingIsWatched() = runTest {
+        val h = Harness(this)
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+
+        assertTrue(h.carrier.stop(BOARD))
+        assertTrue(h.lookout.watched.isEmpty())
+    }
+
     @Test
     fun takeItDown_afterAnAnswer_saysItWasAnswered() = runTest {
         val h = Harness(this)
@@ -311,8 +336,9 @@ class BackgroundPublishCarrierTest {
         val connection = Reconnecting()
         val backup = Backup()
         val ended = mutableListOf<Carried>()
+        val lookout = Lookout()
         val carrier = BackgroundPublishCarrier(
-            boards, community, accounts, FakeAppPreferences(), NoPictures, connection, backup, CoroutineScope(scope.coroutineContext + life),
+            boards, community, accounts, FakeAppPreferences(), NoPictures, connection, backup, lookout, CoroutineScope(scope.coroutineContext + life),
             BackgroundPublishCarrier.Pauses(),
         )
 
@@ -345,6 +371,13 @@ class BackgroundPublishCarrierTest {
         }
     }
 
+    private class Lookout : StrayLookout {
+        val watched = mutableListOf<Pair<String, String>>()
+        override fun watch(owner: String, boardUid: String) {
+            watched += owner to boardUid
+        }
+    }
+
     private class Reconnecting : Connection {
         val back = MutableSharedFlow<Unit>()
         override val available: Flow<Unit> = back
@@ -373,6 +406,7 @@ class BackgroundPublishCarrierTest {
 
         fun films() = TierList(
             id = BOARD,
+            uid = "board-uid",
             title = "Films",
             publishedId = "pub-1",
             tiers = listOf(Tier(1, "S", "#111111", "#EEEEEE", listOf(TierItem(id = 1, title = "Alien", imageUrl = null)))),
