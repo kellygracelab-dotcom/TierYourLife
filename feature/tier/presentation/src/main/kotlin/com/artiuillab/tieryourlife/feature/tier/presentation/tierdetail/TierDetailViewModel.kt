@@ -456,7 +456,7 @@ class TierDetailViewModel @Inject constructor(
         val current = board
         if (current is TierDetailUiState.Success) {
             val moved = current.list.withItemMoved(itemId, toTierId, toPosition)
-            board = TierDetailUiState.Success(moved)
+            board = current.copy(list = moved)
             if (moved.finishedFrom(current.list)) {
                 viewModelScope.launch {
                     delay(ReviewMoments.FINISHED_PAUSE_MS)
@@ -516,7 +516,7 @@ class TierDetailViewModel @Inject constructor(
             val reorderedTiers = current.list.tiers.map { tier ->
                 if (tier.id in orderedSet) queue.removeFirst() else tier
             }
-            board = TierDetailUiState.Success(current.list.copy(tiers = reorderedTiers))
+            board = current.copy(list = current.list.copy(tiers = reorderedTiers))
         }
         mutate("Reordering tiers") {
             repository.reorderTiers(orderedTierIds)
@@ -643,8 +643,8 @@ class TierDetailViewModel @Inject constructor(
                 rankingOf = published?.takeIf { it.ranking }?.id,
             )
             val topicId = published?.topicId
-            board = TierDetailUiState.Success(
-                when {
+            board = current.copy(
+                list = when {
                     topicId != null -> out.copy(
                         topicId = topicId,
                         topicName = list.topicName ?: list.newTopicName ?: published.topicName,
@@ -664,7 +664,7 @@ class TierDetailViewModel @Inject constructor(
             val recorded = messages.guard("Forgetting a list that is gone") { repository.setPublished(tierListId, null, null) }
             val current = board
             if (recorded && current is TierDetailUiState.Success) {
-                board = TierDetailUiState.Success(current.list.copy(publishedId = null, publishedFingerprint = null))
+                board = current.copy(list = current.list.copy(publishedId = null, publishedFingerprint = null))
             }
         }
     }
@@ -675,7 +675,7 @@ class TierDetailViewModel @Inject constructor(
             val recorded = messages.guard("Forgetting a refused topic") { repository.setTopic(tierListId, null, null, null) }
             val current = board
             if (recorded && current is TierDetailUiState.Success) {
-                board = TierDetailUiState.Success(current.list.copy(topicId = null, topicName = null, newTopicName = null))
+                board = current.copy(list = current.list.copy(topicId = null, topicName = null, newTopicName = null))
             }
         }
     }

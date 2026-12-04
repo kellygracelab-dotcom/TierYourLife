@@ -4,6 +4,10 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 sealed interface TierDetailUiState {
     data object Loading : TierDetailUiState
-    data class Success(val list: TierList) : TierDetailUiState
+    data class Success(
+        val list: TierList,
+        /** The last saved pool. Moving a tile updates the board before the repository finishes. */
+        val savedPoolEmpty: Boolean = list.tiers.firstOrNull { it.isPool }?.items?.isEmpty() == true,
+    ) : TierDetailUiState
     data object Error : TierDetailUiState
 }

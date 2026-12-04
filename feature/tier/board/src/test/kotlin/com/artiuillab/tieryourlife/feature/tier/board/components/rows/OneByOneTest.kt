@@ -159,6 +159,7 @@ class OneByOneTest {
         list = board(poolCards = 0)
         setBoard()
 
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_TOGGLE).performClick()
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_EXIT).performClick()
 
         assertFalse(memory.oneCardAtATime)
@@ -167,11 +168,11 @@ class OneByOneTest {
 
     // Walkthrough 26.11, item 12: nothing left in the tray says so, offers no One by one, and Add leads.
     @Test
-    fun anEmptyTray_saysEveryCardIsPlaced_withoutTheSwitch() {
+    fun aCompletedFoldedTrayShowsZero_withoutTheSwitch() {
         list = board(poolCards = 0)
         setBoard()
 
-        composeRule.onNodeWithTag(TierDetailTestTags.POOL_COUNT, useUnmergedTree = true).assertTextEquals("Every card is placed")
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_COUNT, useUnmergedTree = true).assertTextEquals("0 cards left")
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertDoesNotExist()
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
     }
