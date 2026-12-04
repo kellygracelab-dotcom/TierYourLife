@@ -16,7 +16,6 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import java.net.URL
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,7 +39,8 @@ class StorageFacePhotos @Inject constructor(
             val folder = File(context.cacheDir, FACES_FOLDER).apply { mkdirs() }
             // Only the face about to be shown is worth keeping; earlier ones were shown and are done with.
             folder.listFiles()?.forEach { it.delete() }
-            val download = if (sourceUri.startsWith("https://")) downloaded(sourceUri, folder) else null
+            // A poster lives on the web; cutting it needs the bytes here first.
+            val download = if (sourceUri.startsWith("https://")) fetchPoster(sourceUri, folder) else null
             val readable = download?.let(Uri::fromFile) ?: sourceUri.toUri()
             val bytes = try {
                 squareFaceJpeg(context.contentResolver, readable, crop)
@@ -61,12 +61,5 @@ class StorageFacePhotos @Inject constructor(
         val metadata = StorageMetadata.Builder().setContentType("image/jpeg").build()
         storage.reference.child("users/${user.uid}/pictures/$pictureId").putBytes(bytes, metadata).await()
         pictureId
-    }
-
-    /** A poster lives on the web; cutting it needs the bytes here first. */
-    private fun downloaded(address: String, folder: File): File {
-        val file = File(folder, "source-${UUID.randomUUID()}")
-        URL(address).openStream().use { input -> file.outputStream().use { input.copyTo(it) } }
-        return file
     }
 }
