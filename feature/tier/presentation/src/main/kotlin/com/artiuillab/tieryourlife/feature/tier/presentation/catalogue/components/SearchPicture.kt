@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
+import com.artiuillab.tieryourlife.feature.tier.board.components.recordCardPreview
 
 private val TMDB = Regex("""^(https://image\.tmdb\.org/t/p/)w(\d+)(/.+)$""")
 private val COMMONS = Regex("""^(https://commons\.wikimedia\.org/wiki/Special:FilePath/[^?]+)\?width=(\d+)$""")
@@ -63,6 +64,7 @@ internal fun SearchPicture(
     model: String,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    original: String = model,
     onBroken: () -> Unit = {},
 ) {
     var loaded by remember(model) { mutableStateOf(false) }
@@ -73,7 +75,10 @@ internal fun SearchPicture(
             model = model,
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
-            onSuccess = { loaded = true },
+            onSuccess = {
+                recordCardPreview(original, it.result)
+                loaded = true
+            },
             onError = { onBroken() },
             modifier = Modifier.matchParentSize(),
         )

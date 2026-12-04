@@ -15,9 +15,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import coil3.request.crossfade
 import coil3.size.Scale
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.orDefaultFor
 import kotlin.math.ceil
@@ -38,16 +41,23 @@ fun FocusedImage(
     contentDescription: String? = null,
     crossfadeMillis: Int = 0,
     onError: (() -> Unit)? = null,
+    cardPicture: String? = null,
 ) {
     val zoom = focus?.zoom ?: CoverFocus.MIN_ZOOM
     val context = LocalContext.current
     // A preview or a screenshot shows the picture as it ends up: Coil's fade runs on the wall clock, not the test's.
     val fadeMillis = if (LocalInspectionMode.current) 0 else crossfadeMillis
+    val preview = remember(cardPicture) {
+        cardPicture?.let(CardPicturePreviews::get)?.let { MemoryCache.Key(it.key, it.extras) }
+    }
+    val success = cardPicture?.let { address ->
+        { state: AsyncImagePainter.State.Success -> recordCardPreview(address, state.result) }
+    }
     val error = onError?.let { { _: AsyncImagePainter.State.Error -> it() } }
     // A board draws hundreds of cards at their picture's own size: measuring each first is kept for a close crop.
     if (zoom <= CoverFocus.MIN_ZOOM) {
-        val request = remember(model, fadeMillis) {
-            ImageRequest.Builder(context).data(model).apply { if (fadeMillis > 0) crossfade(fadeMillis) }.build()
+        val request = remember(model, fadeMillis, preview) {
+            ImageRequest.Builder(context).data(model).placeholderMemoryCacheKey(preview).apply { if (fadeMillis > 0) crossfade(fadeMillis) }.build()
         }
         AsyncImage(
             model = request,
@@ -55,6 +65,7 @@ fun FocusedImage(
             contentScale = focusScale(focus),
             alignment = focusAlignment(focus),
             modifier = modifier,
+            onSuccess = success,
             onError = error,
         )
         return
@@ -62,9 +73,10 @@ fun FocusedImage(
     BoxWithConstraints(modifier) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val request = remember(model, zoom, width, height, fadeMillis) {
+        val request = remember(model, zoom, width, height, fadeMillis, preview) {
             ImageRequest.Builder(context)
                 .data(model)
+                .placeholderMemoryCacheKey(preview)
                 .apply {
                     // Decoded as large as the zoom shows it, or a close crop would be a blur.
                     if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
@@ -81,9 +93,16 @@ fun FocusedImage(
             contentScale = focusScale(focus),
             alignment = focusAlignment(focus),
             modifier = Modifier.fillMaxSize(),
+            onSuccess = success,
             onError = error,
         )
     }
+}
+
+/** Remember only Coil’s cache key. Eviction still releases the pixels, and the final request always uses the board URL. */
+fun recordCardPreview(address: String, result: SuccessResult) {
+    val key = result.memoryCacheKey ?: return
+    CardPicturePreviews.put(address, key.key, key.extras)
 }
 
 /** The largest crop for the frame, [CoverFocus.zoom] times closer. */

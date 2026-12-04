@@ -163,6 +163,7 @@ fun DraggableTile(
                                     width = width,
                                     height = height,
                                     textRoom = textRoom,
+                                    focus = item.focus,
                                 ),
                                 rootPosition = rootPosition + offsetInTile,
                                 homeCentre = rootPosition + sizePx / 2f,
@@ -254,7 +255,7 @@ fun FloatingDragTile(dragController: TierDragController) {
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides readingDirection, LocalTextCardRoom provides payload.textRoom) {
                 ItemTile(
-                    item = TierItem(id = payload.itemId, title = payload.title, imageUrl = payload.imageUrl),
+                    item = TierItem(id = payload.itemId, title = payload.title, imageUrl = payload.imageUrl, focus = payload.focus),
                     width = payload.width,
                     height = payload.height,
                 )
