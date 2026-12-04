@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.ui.lengthOf
 import com.artiuillab.tieryourlife.feature.community.domain.model.MAX_SECTION_NAME
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionSymbols
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -70,7 +71,7 @@ internal fun ProposalNameField(
             isError = refused,
             supportingText = {
                 Text(
-                    "${name.length}/$MAX_SECTION_NAME",
+                    lengthOf(name.length, MAX_SECTION_NAME),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.End,
                     color = if (full) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,

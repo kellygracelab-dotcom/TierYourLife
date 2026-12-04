@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.artiuillab.tieryourlife.core.theme.ui.wholeNumber
 
 /** Sampling changes the explicit cohort, leaving the tier/pool filter intact. */
 @Composable
@@ -44,7 +45,7 @@ internal fun CardSelectionOptions(picker: Picker, actions: PickerActions) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sizes.forEach { count ->
                     OutlinedButton(onClick = { actions.onSample(count) }, modifier = Modifier.testTag("play_sample_$count")) {
-                        Text(count.toString())
+                        Text(wholeNumber(count))
                     }
                 }
             }

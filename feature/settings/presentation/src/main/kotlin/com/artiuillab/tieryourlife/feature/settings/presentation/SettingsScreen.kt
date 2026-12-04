@@ -261,7 +261,8 @@ private fun defaultExportFileName(context: Context): String {
 
 private fun buildExportStrings(context: Context): TierListsExportStrings {
     val exportedOnFormat = context.getString(R.string.export_file_date)
-    val localizedDate = DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(Date())
+    // The app's language, which may not be the device's: the file is written in its words.
+    val localizedDate = DateFormat.getDateInstance(DateFormat.LONG, context.resources.configuration.locales[0]).format(Date())
     return TierListsExportStrings(
         header = context.getString(R.string.export_file_header),
         exportedOn = String.format(exportedOnFormat, localizedDate),
