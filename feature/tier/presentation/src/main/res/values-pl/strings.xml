@@ -171,7 +171,6 @@
     <string name="lists_group_others">Wszystkie listy</string>
     <string name="lists_favourite_add">Dodaj do ulubionych</string>
     <string name="lists_favourite_remove">Usuń z ulubionych</string>
-    <string name="snack_published_list_still_public">Zachowana, nie usunięta: nie udało się wycofać jej publicznej kopii. Spróbuj ponownie, gdy będziesz online.</string>
     <plurals name="board_count">
         <item quantity="one">%1$d lista</item>
         <item quantity="few">%1$d listy</item>

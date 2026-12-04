@@ -191,7 +191,6 @@
     <string name="lists_group_others">كل القوائم</string>
     <string name="lists_favourite_add">أضف إلى المفضلة</string>
     <string name="lists_favourite_remove">أزل من المفضلة</string>
-    <string name="snack_published_list_still_public">أُبقيت ولم تُحذف: تعذّر سحب نسختها العامة. أعد المحاولة عند الاتصال بالإنترنت.</string>
     <plurals name="board_count">
         <item quantity="zero">لا قوائم</item>
         <item quantity="one">قائمة واحدة</item>

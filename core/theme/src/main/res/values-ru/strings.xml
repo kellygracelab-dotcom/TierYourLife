@@ -50,6 +50,7 @@
     <string name="refusal_pictures_checked_today">На сегодня проверено максимум фото. Попробуйте позже.</string>
     <string name="snack_reports_today">На сегодня отправлено максимум жалоб. Попробуйте позже.</string>
     <string name="snack_uploads_today">Сегодня вы добавили много картинок. Они сохранены на телефоне и синхронизируются завтра.</string>
+    <string name="snack_published_list_still_public">Список оставлен, а не удалён: публичную копию не удалось снять. Попробуйте снова, когда будет сеть.</string>
     <string name="snack_board_full">В списке уже %1$d карточек — больше один список не синхронизирует. Удалите лишние или добавьте эти в другой список.</string>
     <string name="snack_board_full_some">Поместились не все: в списке может быть до %1$d карточек. Остальные добавьте в другой список.</string>
     <string name="refusal_too_many_web_pictures">В списке может быть до 200 картинок с других сайтов. Уберите часть и попробуйте ещё раз.</string>

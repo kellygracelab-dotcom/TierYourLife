@@ -151,7 +151,6 @@
     <string name="lists_group_others">Alle Listen</string>
     <string name="lists_favourite_add">Zu Favoriten hinzufügen</string>
     <string name="lists_favourite_remove">Aus Favoriten entfernen</string>
-    <string name="snack_published_list_still_public">Behalten statt gelöscht: Die öffentliche Kopie ließ sich nicht entfernen. Versuche es erneut, sobald du online bist.</string>
     <plurals name="board_count">
         <item quantity="one">1 Liste</item>
         <item quantity="other">%1$d Listen</item>

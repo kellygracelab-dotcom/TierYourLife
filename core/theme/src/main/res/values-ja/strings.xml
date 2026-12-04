@@ -35,6 +35,7 @@
     <string name="refusal_pictures_checked_today">本日確認できる写真の上限に達しました。しばらくしてからもう一度お試しください。</string>
     <string name="snack_reports_today">本日送信できる報告の上限に達しました。しばらくしてからもう一度お試しください。</string>
     <string name="snack_uploads_today">今日はたくさんの画像を追加しました。画像はこの端末に保存され、明日同期されます。</string>
+    <string name="snack_published_list_still_public">削除せず残しました。公開コピーを取り下げられませんでした。オンラインのときにもう一度お試しください。</string>
     <string name="snack_board_full">このリストにはすでに%1$d枚のカードがあり、1つのリストで同期できる上限です。いくつか削除するか、別のリストに追加してください。</string>
     <string name="snack_board_full_some">すべては追加できませんでした。1つのリストに入るカードは%1$d枚までです。残りは別のリストに追加してください。</string>
     <string name="refusal_too_many_web_pictures">1つのリストに使える他のサイトの画像は200枚までです。いくつか外してからもう一度お試しください。</string>

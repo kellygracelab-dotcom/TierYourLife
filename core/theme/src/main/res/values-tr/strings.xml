@@ -40,6 +40,7 @@
     <string name="refusal_pictures_checked_today">Bugün daha fazla fotoğraf kontrol edilemiyor. Daha sonra tekrar deneyin.</string>
     <string name="snack_reports_today">Bugün daha fazla şikâyet gönderilemiyor. Daha sonra tekrar deneyin.</string>
     <string name="snack_uploads_today">Bugün çok fazla görsel eklediniz. Bu telefonda kalıyorlar ve yarın eşitlenecekler.</string>
+    <string name="snack_published_list_still_public">Silinmedi, korundu: herkese açık kopyası kaldırılamadı. Çevrimiçi olduğunuzda yeniden deneyin.</string>
     <string name="snack_board_full">Bu listede zaten %1$d kart var; bir liste en fazla bu kadarını eşitleyebilir. Bazılarını kaldırın ya da bunları başka bir listeye ekleyin.</string>
     <string name="snack_board_full_some">Hepsi sığmadı: bir liste en fazla %1$d kart alır. Kalanları başka bir listeye ekleyin.</string>
     <string name="refusal_too_many_web_pictures">Bir listede başka sitelerden en fazla 200 resim olabilir. Birkaçını kaldırıp yeniden deneyin.</string>

@@ -151,7 +151,6 @@
     <string name="lists_group_others">Tüm listeler</string>
     <string name="lists_favourite_add">Favorilere ekle</string>
     <string name="lists_favourite_remove">Favorilerden çıkar</string>
-    <string name="snack_published_list_still_public">Silinmedi, korundu: herkese açık kopyası kaldırılamadı. Çevrimiçi olduğunuzda yeniden deneyin.</string>
     <plurals name="board_count">
         <item quantity="one">1 liste</item>
         <item quantity="other">%1$d liste</item>

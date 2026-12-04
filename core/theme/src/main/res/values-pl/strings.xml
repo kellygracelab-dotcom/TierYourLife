@@ -50,6 +50,7 @@
     <string name="refusal_pictures_checked_today">Dziś nie można już sprawdzić więcej zdjęć. Spróbuj później.</string>
     <string name="snack_reports_today">Dziś nie można już wysłać więcej zgłoszeń. Spróbuj później.</string>
     <string name="snack_uploads_today">Dodano dziś dużo obrazów. Zostają na tym telefonie i zsynchronizują się jutro.</string>
+    <string name="snack_published_list_still_public">Zachowana, nie usunięta: nie udało się wycofać jej publicznej kopii. Spróbuj ponownie, gdy będziesz online.</string>
     <string name="snack_board_full">Ta lista ma już %1$d kart – więcej jedna lista nie zsynchronizuje. Usuń część albo dodaj te do innej listy.</string>
     <string name="snack_board_full_some">Nie wszystkie się zmieściły: lista mieści do %1$d kart. Resztę dodaj do innej listy.</string>
     <string name="refusal_too_many_web_pictures">Lista może mieć do 200 obrazów z innych stron. Usuń kilka i spróbuj ponownie.</string>
