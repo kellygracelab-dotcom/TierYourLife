@@ -6,7 +6,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +21,7 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -54,11 +57,12 @@ class ListArtBoardCollageTest {
         if (picturesCome) Bitmap.createBitmap(collage.width, collage.height, Bitmap.Config.ARGB_8888) else null
     }
 
-    private fun show(collages: BoardCollages) {
+    private fun show(collages: BoardCollages, color: suspend (Any) -> Color = { Color.Gray }) {
         val pictures = object : AsyncImagePreviewHandler {
             override suspend fun handle(imageLoader: ImageLoader, request: ImageRequest): AsyncImagePainter.State {
                 asked += request.data
-                return AsyncImagePreviewHandler { ColorImage(Color.Gray.toArgb()) }.handle(imageLoader, request)
+                val pixel = color(request.data)
+                return AsyncImagePreviewHandler { ColorImage(pixel.toArgb()) }.handle(imageLoader, request)
             }
         }
         composeRule.setContent {
@@ -73,6 +77,7 @@ class ListArtBoardCollageTest {
                         previewImages = PICTURES,
                         tierColors = emptyList(),
                         boardId = "7",
+                        testTag = "tile",
                         modifier = Modifier.size(WIDTH.dp, HEIGHT.dp),
                     )
                 }
@@ -110,6 +115,37 @@ class ListArtBoardCollageTest {
         composeRule.onNodeWithTag(ListArtTestTags.BOARD_COLLAGE).assertDoesNotExist()
         composeRule.waitUntil { PICTURES.all { it in asked } }
         assertEquals(1, drawings)
+    }
+
+    @Test
+    fun aVisibleMosaicStaysPaintedUntilItsReplacementFileDecodes() {
+        val glue = CompletableDeferred<Unit>()
+        val decode = CompletableDeferred<Unit>()
+        val collages = BoardCollages(folder.root, io = Dispatchers.Unconfined) { collage ->
+            glue.await()
+            Bitmap.createBitmap(collage.width, collage.height, Bitmap.Config.ARGB_8888)
+        }
+        show(collages) { model ->
+            if (model is File) {
+                decode.await()
+                Color.Blue
+            } else {
+                Color.Red
+            }
+        }
+        val tile = composeRule.onNodeWithTag("tile")
+        fun center(): Int = tile.captureToImage().toPixelMap().let { it[it.width / 2, it.height / 2].toArgb() }
+
+        composeRule.waitUntil { PICTURES.all { it in asked } }
+        composeRule.waitForIdle()
+        assertEquals(Color.Red.toArgb(), center())
+        glue.complete(Unit)
+        composeRule.waitUntil { asked.any { it is File } }
+        assertEquals(Color.Red.toArgb(), center())
+        decode.complete(Unit)
+        composeRule.waitUntil { composeRule.onAllNodes(hasTestTag(ListArtTestTags.MOSAIC)).fetchSemanticsNodes().isEmpty() }
+        composeRule.waitForIdle()
+        assertEquals(Color.Blue.toArgb(), center())
     }
 
     /** What the first open left on the phone, for a tile this size, as the app opened again finds it. */

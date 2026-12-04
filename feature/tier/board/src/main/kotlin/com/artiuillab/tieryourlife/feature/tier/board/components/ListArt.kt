@@ -10,23 +10,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierColorOrNull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import kotlinx.coroutines.launch
-import java.io.File
 
 private const val MOSAIC_COLUMNS = 3
 
@@ -123,13 +124,6 @@ private fun Mosaic(images: List<String>, pictureFocus: Map<String, CoverFocus>) 
     }
 }
 
-private sealed interface Glued {
-    /** Not yet looked for on the phone: the plain surface, for the moment it takes, so six pictures are not asked for in vain. */
-    data object Looking : Glued
-    data object Mosaic : Glued
-    data class Ready(val file: File) : Glued
-}
-
 /** The board's collage from the phone, drawn first when there is none; the mosaic meanwhile, and whenever it cannot be. */
 @Composable
 private fun BoardPictures(boardId: String, previewImages: List<String>, pictureFocus: Map<String, CoverFocus>) {
@@ -152,29 +146,31 @@ private fun BoardPictures(boardId: String, previewImages: List<String>, pictureF
 @Composable
 private fun Glued(collages: BoardCollages, collage: BoardCollage, mosaic: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
-    val glued by produceState<Glued>(collages.known(collage)?.let(Glued::Ready) ?: Glued.Looking, collages, collage) {
-        val kept = collages.known(collage) ?: collages.find(collage)
-        if (kept != null) {
-            value = Glued.Ready(kept)
-            return@produceState
+    var file by remember(collages, collage) { mutableStateOf(collages.known(collage)) }
+    var showMosaic by remember(collages, collage) { mutableStateOf(false) }
+    LaunchedEffect(collages, collage) {
+        if (file == null) {
+            file = collages.find(collage) ?: run {
+                showMosaic = true
+                collages.make(collage)
+            }
         }
-        value = Glued.Mosaic
-        collages.make(collage)?.let { value = Glued.Ready(it) }
     }
-    var unreadable by remember(collage) { mutableStateOf(false) }
-    val shown = glued
-    when {
-        shown is Glued.Ready && !unreadable -> FocusedImage(
-            model = shown.file,
-            focus = null,
+    // The file can exist before Coil has decoded it. Keep the painted cards underneath until then.
+    if (showMosaic) mosaic()
+    file?.let { ready ->
+        AsyncImage(
+            model = ready,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().testTag(ListArtTestTags.BOARD_COLLAGE),
+            onSuccess = { showMosaic = false },
             onError = {
-                unreadable = true
+                showMosaic = true
+                file = null
                 scope.launch { collages.forget(collage) }
             },
         )
-        shown is Glued.Looking -> Unit
-        else -> mosaic()
     }
 }
 
