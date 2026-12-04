@@ -94,7 +94,7 @@
         <item quantity="other">et %1$d autres rangs</item>
     </plurals>
     <string name="play_game_smart_short">Meilleurs rangs, moins de duels</string>
-    <string name="play_game_swiss_short">Manches par paires ; celle en trop attend</string>
+    <string name="play_game_swiss_short">Manche après manche · rangs précis</string>
     <string name="play_game_hill_short">Le gagnant reste · rangs approximatifs</string>
     <string name="play_game_bracket_short">Élimination · rangs approximatifs</string>
     <string name="play_or_new_game">Ou une nouvelle partie</string>

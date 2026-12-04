@@ -85,7 +85,7 @@
         <item quantity="other">ve %1$d seviye daha</item>
     </plurals>
     <string name="play_game_smart_short">En iyi seviyeler, daha az düello</string>
-    <string name="play_game_swiss_short">Turlar ikili; artan bekler</string>
+    <string name="play_game_swiss_short">Tur tur · ince seviyeler</string>
     <string name="play_game_hill_short">Kazanan kalır · kaba seviyeler</string>
     <string name="play_game_bracket_short">Eleme usulü · kaba seviyeler</string>
     <string name="play_or_new_game">Ya da yeni bir oyun</string>

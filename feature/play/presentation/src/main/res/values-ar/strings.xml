@@ -121,7 +121,7 @@
         <item quantity="other">و%1$d مستوى آخر</item>
     </plurals>
     <string name="play_game_smart_short">أفضل المستويات بمواجهات أقل</string>
-    <string name="play_game_swiss_short">جولات بأزواج؛ الزائدة تنتظر</string>
+    <string name="play_game_swiss_short">جولة بعد جولة · مستويات دقيقة</string>
     <string name="play_game_hill_short">يبقى الفائز · مستويات تقريبية</string>
     <string name="play_game_bracket_short">إقصاء · مستويات تقريبية</string>
     <string name="play_or_new_game">أو لعبة جديدة</string>

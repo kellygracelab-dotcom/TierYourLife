@@ -85,7 +85,7 @@
         <item quantity="other">und %1$d weitere Stufen</item>
     </plurals>
     <string name="play_game_smart_short">Beste Stufen, weniger Duelle</string>
-    <string name="play_game_swiss_short">Runden in Paaren; eine übrige wartet</string>
+    <string name="play_game_swiss_short">Runde um Runde · genaue Stufen</string>
     <string name="play_game_hill_short">Sieger bleibt · grobe Stufen</string>
     <string name="play_game_bracket_short">K.-o.-System · grobe Stufen</string>
     <string name="play_or_new_game">Oder ein neues Spiel</string>

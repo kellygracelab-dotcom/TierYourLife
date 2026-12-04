@@ -94,7 +94,7 @@
         <item quantity="other">e mais %1$d níveis</item>
     </plurals>
     <string name="play_game_smart_short">Melhores níveis, menos duelos</string>
-    <string name="play_game_swiss_short">Rodadas em pares; a que sobra espera</string>
+    <string name="play_game_swiss_short">Rodada após rodada · níveis precisos</string>
     <string name="play_game_hill_short">O vencedor fica · níveis aproximados</string>
     <string name="play_game_bracket_short">Eliminatório · níveis aproximados</string>
     <string name="play_or_new_game">Ou um jogo novo</string>

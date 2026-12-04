@@ -103,7 +103,7 @@
         <item quantity="other">i jeszcze %1$d poziomu</item>
     </plurals>
     <string name="play_game_smart_short">Najlepsze poziomy, mniej pojedynków</string>
-    <string name="play_game_swiss_short">Rundy w parach; nadmiarowa czeka</string>
+    <string name="play_game_swiss_short">Runda za rundą · poziomy dokładne</string>
     <string name="play_game_hill_short">Zwycięzca zostaje · poziomy przybliżone</string>
     <string name="play_game_bracket_short">Pucharowo · poziomy przybliżone</string>
     <string name="play_or_new_game">Albo nowa gra</string>

@@ -76,7 +76,7 @@
         <item quantity="other">ほか%1$d個のティア</item>
     </plurals>
     <string name="play_game_smart_short">最良のティア、少ない対戦</string>
-    <string name="play_game_swiss_short">毎ラウンド2枚ずつ・余りは待機</string>
+    <string name="play_game_swiss_short">ラウンドを重ねる · ティアは精密</string>
     <string name="play_game_hill_short">勝者が残る · ティアはおおまか</string>
     <string name="play_game_bracket_short">勝ち上がり · ティアはおおまか</string>
     <string name="play_or_new_game">または新しいゲーム</string>

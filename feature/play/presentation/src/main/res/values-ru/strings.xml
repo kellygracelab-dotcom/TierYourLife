@@ -103,7 +103,7 @@
         <item quantity="other">и ещё %1$d уровня</item>
     </plurals>
     <string name="play_game_smart_short">Лучшие уровни, меньше дуэлей</string>
-    <string name="play_game_swiss_short">Раунды парами; лишняя карточка ждёт</string>
+    <string name="play_game_swiss_short">Раунд за раундом · точные уровни</string>
     <string name="play_game_hill_short">Победитель остаётся · уровни примерные</string>
     <string name="play_game_bracket_short">На выбывание · уровни примерные</string>
     <string name="play_or_new_game">Или новая игра</string>
