@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.componen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,10 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -38,8 +40,11 @@ import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.TierListsTestTags
+import kotlin.math.max
+import kotlin.math.min
 
 private val BOARD_WIDTH = 232.dp
 private val ROW_HEIGHT = 26.dp
@@ -63,97 +68,152 @@ private val TIER_DARK = listOf(
 
 private val TIER_LABELS = listOf("S", "A", "B", "C", "D")
 
+/** Each starter names its section too, so the new board's catalogue searches the right place (Codex AD22). */
 private val SUGGESTIONS = listOf(
-    R.string.home_suggestion_films,
-    R.string.home_suggestion_games,
-    R.string.home_suggestion_restaurants,
-    R.string.home_suggestion_albums,
-    R.string.home_suggestion_books,
+    R.string.home_suggestion_films to ListCategory.FilmTv,
+    R.string.home_suggestion_games to ListCategory.Games,
+    R.string.home_suggestion_restaurants to ListCategory.Food,
+    R.string.home_suggestion_albums to ListCategory.Music,
+    R.string.home_suggestion_books to ListCategory.Books,
 )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HomeEmptyState(
-    onCreateNamedList: (String) -> Unit,
+    onCreateNamedList: (title: String, category: String) -> Unit,
     modifier: Modifier = Modifier,
     readyList: PublishedListSummary? = null,
     onTryReadyList: (listId: String) -> Unit = {},
+    /** False where no ready list is ever shown (under Continue): the starters centre as they always did. */
+    readyListMayCome: Boolean = true,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         // Centred while it fits, scrollable once a large font or a short screen
         // makes it taller than the window.
         val windowHeight = maxHeight
-        Column(
+        CentredThenBelow(
+            minHeight = windowHeight - FAB_ROOM,
+            gap = 28.dp,
+            keep = if (readyListMayCome) READY_LIST_ROOM else 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .heightIn(min = windowHeight)
                 .padding(horizontal = 32.dp)
-                .padding(bottom = 96.dp)
+                .padding(bottom = FAB_ROOM)
                 .testTag(TierListsTestTags.EMPTY_STATE),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // Board, copy and chips are one block. Given the window they stop
-            // being one: the chips spread into a line across it and the two
-            // sentences turn into two long ones.
-            Column(
-                modifier = Modifier.atMost(ContentWidth.Message),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (readyList != null) {
-                    ReadyListCard(readyList, onTry = { onTryReadyList(readyList.id) })
-                    Spacer(Modifier.height(28.dp))
-                }
-                MiniBoard()
-                Spacer(Modifier.height(28.dp))
-                Text(
-                    text = stringResource(R.string.home_empty_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.home_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(Modifier.height(28.dp))
-                Text(
-                    text = stringResource(R.string.home_start_with),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    letterSpacing = 0.8.sp,
-                )
-                Spacer(Modifier.height(12.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SUGGESTIONS.forEachIndexed { index, suggestion ->
-                        val label = stringResource(suggestion)
-                        AssistChip(
-                            onClick = { onCreateNamedList(label) },
-                            label = { Text(label) },
-                            leadingIcon = { PlusIcon(18.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
-                            modifier = Modifier.testTag(TierListsTestTags.suggestion(index)),
-                            border = AssistChipDefaults.assistChipBorder(enabled = true),
-                        )
+            main = { Starters(onCreateNamedList) },
+            // Under the starters and outside their centring: it arrives after they are on
+            // screen, and must neither move them nor push them under New list (Codex AD22).
+            below = readyList?.let { ready ->
+                {
+                    Column(Modifier.atMost(ContentWidth.Message)) {
+                        ReadyListCard(ready, onTry = { onTryReadyList(ready.id) })
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = stringResource(R.string.home_start_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    textAlign = TextAlign.Center,
+            },
+        )
+    }
+}
+
+/** Room left under the content for the New list button. */
+private val FAB_ROOM = 96.dp
+
+/** What a ready list takes under the starters, its label and card: kept free whether it comes or not. */
+private val READY_LIST_ROOM = 172.dp
+
+/**
+ * [main] centred in [minHeight], raised as far as it takes to keep [keep] for
+ * [below] under it whether that has come yet or not: what arrives late adds
+ * height under the starters and never shifts them. Where even [main] alone
+ * does not fit, it starts at the top and the rest scrolls.
+ */
+@Composable
+private fun CentredThenBelow(
+    minHeight: Dp,
+    gap: Dp,
+    keep: Dp,
+    modifier: Modifier,
+    main: @Composable () -> Unit,
+    below: (@Composable () -> Unit)?,
+) {
+    Layout(
+        content = {
+            Box { main() }
+            if (below != null) Box { below() }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val top = measurables[0].measure(loose)
+        val under = measurables.getOrNull(1)?.measure(loose)
+        val room = minHeight.roundToPx()
+        val gapPx = gap.roundToPx()
+        val kept = if (under == null && keep == 0.dp) 0 else gapPx + max(keep.roundToPx(), under?.height ?: 0)
+        val topY = max(0, min((room - top.height) / 2, room - top.height - kept))
+        val underY = topY + top.height + gapPx
+        val width = constraints.maxWidth
+        val height = max(room, if (under != null) underY + under.height else topY + top.height)
+        layout(width, height) {
+            top.place((width - top.width) / 2, topY)
+            under?.place((width - under.width) / 2, underY)
+        }
+    }
+}
+
+/** Board, copy and chips: one block. Given the window they stop being one: the chips spread into a line across it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Starters(onCreateNamedList: (title: String, category: String) -> Unit) {
+    Column(
+        modifier = Modifier.atMost(ContentWidth.Message),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        MiniBoard()
+        Spacer(Modifier.height(28.dp))
+        Text(
+            text = stringResource(R.string.home_empty_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.home_empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(28.dp))
+        Text(
+            text = stringResource(R.string.home_start_with),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            letterSpacing = 0.8.sp,
+        )
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SUGGESTIONS.forEachIndexed { index, (suggestion, section) ->
+                val label = stringResource(suggestion)
+                AssistChip(
+                    onClick = { onCreateNamedList(label, section.id) },
+                    label = { Text(label) },
+                    leadingIcon = { PlusIcon(18.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+                    modifier = Modifier.testTag(TierListsTestTags.suggestion(index)),
+                    border = AssistChipDefaults.assistChipBorder(enabled = true),
                 )
             }
         }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = stringResource(R.string.home_start_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -208,11 +268,11 @@ private fun Color.isDark(): Boolean = (red * 0.299f + green * 0.587f + blue * 0.
 @Preview(showBackground = true, heightDp = 700)
 @Composable
 private fun HomeEmptyStateLightPreview() = TierYourLifeTheme(false) {
-    HomeEmptyState(onCreateNamedList = {})
+    HomeEmptyState(onCreateNamedList = { _, _ -> })
 }
 
 @Preview(showBackground = true, heightDp = 700)
 @Composable
 private fun HomeEmptyStateDarkPreview() = TierYourLifeTheme(true) {
-    HomeEmptyState(onCreateNamedList = {})
+    HomeEmptyState(onCreateNamedList = { _, _ -> })
 }
