@@ -39,6 +39,9 @@ internal class Agreements(
 
     fun keepOnly(account: String, uids: Collection<String>) = store.keepOnly(account, uids)
 
+    /** Kept, and nothing sent since that may not have been answered. */
+    fun standsFor(account: String, uid: String): Boolean = store.holds(account, uid) && store.sentSinceAgreed(account, uid).isEmpty()
+
     fun sending(account: String, uid: String, fingerprint: String) = store.sending(account, uid, fingerprint)
 
     /**
