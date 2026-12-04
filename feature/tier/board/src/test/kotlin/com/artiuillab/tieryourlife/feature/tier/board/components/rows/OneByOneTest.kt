@@ -204,6 +204,16 @@ class OneByOneTest {
         composeRule.onAllNodesWithText("Every card is placed", useUnmergedTree = true).assertCountEquals(0)
     }
 
+    @Test
+    fun newlyAddedCardIsShownFirst_andSkipReturnsToPoolOrder() {
+        val state = OneByOne { _, _, _ -> }
+        val cards = list.tiers.first { it.isPool }.items
+        state.showAdded(cards.last().id)
+        assertEquals(cards.last(), state.current(list))
+        state.skip(list, cards.last())
+        assertEquals(cards.first(), state.current(list))
+    }
+
     private fun current(title: String) {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_CARD).assertContentDescriptionEquals(title)

@@ -133,7 +133,7 @@ interface TierRepository {
     ): Long
 
     /** As many as fit; [BoardFull] after them, naming how many went in, when not all did. */
-    suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>)
+    suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long>
 
     suspend fun attachImageToItem(itemId: Long, sourceUri: String)
 

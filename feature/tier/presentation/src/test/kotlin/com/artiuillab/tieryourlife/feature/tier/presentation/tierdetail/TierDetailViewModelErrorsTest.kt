@@ -77,15 +77,20 @@ class TierDetailViewModelErrorsTest {
 
     @Test
     fun aFullBoard_saysSo_andWhatToDo_ratherThanThatItFailed() = runBlocking {
-        val some = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 1)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val some = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 1, firstAddedId = 33L)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         awaitSuccess(some)
         some.addItemsToPool(listOf(PoolItemDraft("Alien", null), PoolItemDraft("Arrival", null)))
         assertEquals(UserMessage.BoardFull(TierList.MAX_CARDS, someWentIn = true), withTimeout(AWAIT_TIMEOUT_MILLIS) { some.userMessages.first() })
+
+        assertEquals(33L, some.screen.value.addedPoolCard)
+        some.poolCardShown(33L)
+        assertEquals(null, some.screen.value.addedPoolCard)
 
         val none = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 0)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         awaitSuccess(none)
         none.addItemToPool("Alien", imageUrl = null)
         assertEquals(UserMessage.BoardFull(TierList.MAX_CARDS, someWentIn = false), withTimeout(AWAIT_TIMEOUT_MILLIS) { none.userMessages.first() })
+        assertEquals(null, none.screen.value.addedPoolCard)
     }
 
     private suspend fun awaitSuccess(viewModel: TierDetailViewModel) {

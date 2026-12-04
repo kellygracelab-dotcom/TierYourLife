@@ -20,6 +20,7 @@ data class TierDetailScreenState(
     val publish: PublishState = PublishState(),
     /** Made by New list with nothing done on it yet: Back leaves nothing behind. */
     val untouchedDraft: Boolean = false,
+    val addedPoolCard: Long? = null,
 )
 
 data class PublishState(

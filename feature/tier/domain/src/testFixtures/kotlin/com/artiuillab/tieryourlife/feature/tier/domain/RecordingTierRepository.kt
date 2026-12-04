@@ -138,7 +138,7 @@ class RecordingTierRepository(
         imageUrl: String?,
         source: TierItemSource,
     ): Long = 0
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) = Unit
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long> = emptyList()
     override suspend fun attachImageToItem(itemId: Long, sourceUri: String) = Unit
     override suspend fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) = Unit
     override suspend fun addTier(

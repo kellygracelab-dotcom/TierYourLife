@@ -263,6 +263,7 @@ class TierDetailViewModel @Inject constructor(
                 observed = account
                 _screen.update { it.copy(signedIn = account is Account.SignedIn, ownName = (account as? Account.SignedIn)?.authorName) }
                 if (changedOwner) {
+                    _screen.update { it.copy(addedPoolCard = null) }
                     publication.accountChanged()
                     board = TierDetailUiState.Loading
                     reloadTierList()
@@ -386,7 +387,7 @@ class TierDetailViewModel @Inject constructor(
     fun addItemToPool(title: String, imageUrl: String?) {
         mutate("Adding item to pool") {
             withinTheBoard {
-                repository.addItemToPool(tierListId, title, imageUrl)
+                revealAdded(repository.addItemToPool(tierListId, title, imageUrl))
                 usage.step(UsageStep.FirstCard)
             }
         }
@@ -395,8 +396,10 @@ class TierDetailViewModel @Inject constructor(
     fun addItemsToPool(items: List<PoolItemDraft>) {
         mutate("Adding items to pool") {
             withinTheBoard {
-                repository.addItemsToPool(tierListId, items)
-                if (items.isNotEmpty()) usage.step(UsageStep.FirstCard)
+                repository.addItemsToPool(tierListId, items).firstOrNull()?.let {
+                    revealAdded(it)
+                    usage.step(UsageStep.FirstCard)
+                }
             }
         }
     }
@@ -405,7 +408,7 @@ class TierDetailViewModel @Inject constructor(
         mutate("Adding a manual item") {
             withinTheBoard {
                 if (photoUris.isEmpty()) {
-                    repository.addItemToPool(tierListId, title, imageUrl = null)
+                    revealAdded(repository.addItemToPool(tierListId, title, imageUrl = null))
                 } else {
                     val itemTitle = if (photoUris.size == 1) title else ""
                     photoUris.forEachIndexed { index, photoUri ->
@@ -414,6 +417,7 @@ class TierDetailViewModel @Inject constructor(
                         } catch (full: BoardFull) {
                             throw BoardFull(added = index).initCause(full)
                         }
+                        if (index == 0) revealAdded(newItemId)
                         repository.attachImageToItem(newItemId, photoUri)
                         usage.count(UsageFeature.PictureOwn)
                     }
@@ -429,6 +433,7 @@ class TierDetailViewModel @Inject constructor(
         try {
             add()
         } catch (full: BoardFull) {
+            full.firstAddedId?.let(::revealAdded)
             messages.send(UserMessage.BoardFull(most = TierList.MAX_CARDS, someWentIn = full.added > 0))
         }
     }
@@ -439,6 +444,12 @@ class TierDetailViewModel @Inject constructor(
         viewModelScope.launch {
             if (!uploads.ask(count).fits(count)) messages.send(UserMessage.UploadsToday)
         }
+    }
+
+    private fun revealAdded(id: Long) = _screen.update { it.copy(addedPoolCard = id) }
+
+    fun poolCardShown(id: Long) = _screen.update {
+        if (it.addedPoolCard == id) it.copy(addedPoolCard = null) else it
     }
 
     fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) {
