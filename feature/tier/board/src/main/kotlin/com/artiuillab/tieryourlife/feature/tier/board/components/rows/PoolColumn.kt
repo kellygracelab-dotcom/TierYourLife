@@ -131,6 +131,7 @@ fun PoolColumn(
     side: Any? = null,
     /** The pool ranked one card at a time, offered by a switch in the head; null where the board is not one's own. */
     oneByOnePanel: (@Composable (beside: Boolean) -> Unit)? = null,
+    openAtStart: Boolean = false,
 ) {
     val memory = LocalBoardLayoutMemory.current
     val count = pool.items.size
@@ -146,8 +147,9 @@ fun PoolColumn(
         }
     }
     val choice = if (side != null) sideChoice else memory.poolColumnCollapsed
-    val collapsed = choice ?: (count == 0)
+    val collapsed = choice ?: !poolInitiallyExpanded(count, openAtStart)
     val choose: (Boolean) -> Unit = { fold -> if (side != null) sideChoice = fold else memory.poolColumnCollapsed = fold }
+    OpenPoolAfterAdd { choose(false) }
     val panel = oneByOnePanel.takeIf { memory.oneCardAtATime }
     // In a short window the panel brings its own count and switch; the head keeps only the way to fold.
     val panelOwnsHead = panelOwnsHead(panel != null, roomy)
@@ -231,6 +233,7 @@ private fun PoolColumnCards(
 ) {
     val gap = if (roomy) 10.dp else 8.dp
     val gridState = rememberLazyGridState()
+    ScrollToAddedPoolCard { gridState.scrollToItem(it) }
     val entries = poolEntries(pool.items, slot, dragController.draggedPayload?.itemId)
     HoldPlaceWhileReordering(entries) {
         gridState.requestScrollToItem(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset)

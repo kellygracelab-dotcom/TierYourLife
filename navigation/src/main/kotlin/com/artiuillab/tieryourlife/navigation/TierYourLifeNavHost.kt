@@ -201,7 +201,7 @@ private fun NavGraphBuilder.homeScreen(navController: NavHostController, openLis
                     onTierListClick = { id -> navController.navigateToTierDetail(id) },
                     onSettingsClick = { navController.navigateToSettings() },
                     onSignInClick = { navController.navigateToAccount() },
-                    onNewListCreated = { id -> navController.navigateToTierDetail(id, fresh = true) },
+                    onNewListCreated = { id, first -> navController.navigateToTierDetail(id, fresh = true, firstBoard = first) },
                     tabs = tabs,
                     onContinueStarted = { id, resume -> openList(CommunityRoute.CommunityList(publishedId = id, resumeGame = resume)) },
                     onTryReadyList = { id -> openList(CommunityRoute.CommunityList(publishedId = id, rankFirst = true)) },

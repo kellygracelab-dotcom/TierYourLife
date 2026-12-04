@@ -1,10 +1,12 @@
 package com.artiuillab.tieryourlife.feature.tier.board
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -12,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,12 +59,67 @@ class TierDetailPoolSheetTest {
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
     }
 
-    private fun setScreen(list: TierList, readOnly: Boolean) {
+    @Test
+    fun firstEmptyBoardStartsOpen_andTheUserCanFoldIt() {
+        setScreen(board(unranked = 0), readOnly = false, firstBoard = true)
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertIsDisplayed()
+        tapHandle()
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()
+    }
+
+    @Test
+    fun foldedPoolShowsTheInsertedBatch_andTheFirstNewCardCanBeDragged() {
+        val list = mutableStateOf(board(unranked = 18))
+        val added = mutableStateOf<Long?>(null)
+        var taps = 0
+        var moved: Pair<Long, Long>? = null
+        composeRule.setContent {
+            BoardTestTheme {
+                TierDetailScreenContent(
+                    state = TierDetailUiState.Success(list.value),
+                    actions = TierDetailActions(
+                        onAddClick = { taps++ },
+                        onMoveItem = { id, to, _ -> moved = id to to },
+                        addedPoolCard = added.value,
+                        onPoolCardShown = { added.value = null },
+                    ),
+                )
+            }
+        }
+        tapHandle()
+        composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).performClick()
+        composeRule.runOnIdle { assertEquals(1, taps) }
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()
+        // The insertion response can precede the Room reload. Until the IDs arrive, the pool is untouched.
+        composeRule.runOnIdle { added.value = 118L }
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()
+        composeRule.runOnIdle { list.value = board(unranked = 20) }
+        val card = composeRule.onNodeWithTag(TierDetailTestTags.tile(118))
+        card.assertIsDisplayed()
+        val from = card.fetchSemanticsNode().boundsInRoot.center
+        val to = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(1)).fetchSemanticsNode().boundsInRoot.center
+        composeRule.onRoot().performTouchInput {
+            down(from)
+            advanceEventTime(250)
+            moveTo(from + Offset(2f, 0f))
+            moveTo(to, delayMillis = 40)
+            up()
+        }
+        composeRule.runOnIdle { assertEquals(118L to 1L, moved) }
+        tapHandle()
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()
+    }
+
+    private fun tapHandle() {
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_TOGGLE).performTouchInput { click(Offset(centerX, 8.dp.toPx())) }
+    }
+
+    private fun setScreen(list: TierList, readOnly: Boolean, firstBoard: Boolean = false) {
         composeRule.setContent {
             BoardTestTheme {
                 TierDetailScreenContent(
                     state = TierDetailUiState.Success(list),
-                    actions = TierDetailActions(),
+                    actions = TierDetailActions(openPoolAtStart = firstBoard),
                     readOnly = readOnly,
                 )
             }

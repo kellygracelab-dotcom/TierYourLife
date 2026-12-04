@@ -138,9 +138,11 @@ fun PoolSheet(
     countsCardsLeft: Boolean = false,
     /** Whether any card sits in a tier: a board with none has nothing placed, however empty its pool. */
     anyPlaced: Boolean = true,
+    openAtStart: Boolean = false,
 ) {
-    var expanded by rememberSaveable(pool.id, side) { mutableStateOf(poolOpensOnItsOwn(side, readOnly, pool.items.size)) }
+    var expanded by rememberSaveable(pool.id, side) { mutableStateOf(poolOpensOnItsOwn(side, readOnly, pool.items.size, openAtStart)) }
     val memory = LocalBoardLayoutMemory.current
+    OpenPoolAfterAdd { expanded = true }
     val dockRows = memory.poolDockRows.takeIf { it in BoardLayoutMemory.DockRowChoices } ?: BoardLayoutMemory.DEFAULT_DOCK_ROWS
     val lifting = docked && dragController.draggedPayload != null && !readOnly
     val toggle = oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)
@@ -330,7 +332,10 @@ private fun SheetCards(
 }
 
 /** Open where there are cards to rank: on someone's own board, or on whichever side of a screen with sides is shown. */
-internal fun poolOpensOnItsOwn(side: Any?, readOnly: Boolean, cards: Int): Boolean = (side != null || !readOnly) && cards > 0
+internal fun poolOpensOnItsOwn(side: Any?, readOnly: Boolean, cards: Int, firstBoard: Boolean = false): Boolean =
+    (side != null || !readOnly) && poolInitiallyExpanded(cards, firstBoard)
+
+internal fun poolInitiallyExpanded(cards: Int, firstBoard: Boolean): Boolean = cards > 0 || firstBoard
 
 /** A count of none with nothing to add beside it says nothing the accessories cannot say better. */
 private fun stripCounts(countWhenEmpty: Boolean, cards: Int, readOnly: Boolean): Boolean = countWhenEmpty || cards > 0 || !readOnly
@@ -368,6 +373,7 @@ private fun PoolCards(
     onDoubleTap: (itemId: Long) -> Unit,
 ) {
     val listState = rememberLazyListState()
+    ScrollToAddedPoolCard { listState.scrollToItem(it) }
     val slot = if (dragController.isDragging && dragController.hoveredTierId == pool.id) dragController.hoverIndex else null
     val liftedId = dragController.draggedPayload?.itemId
     val entries = poolEntries(pool.items, slot, liftedId, last = false)
@@ -658,6 +664,7 @@ private fun PoolCardsWrapped(
     onDoubleTap: (itemId: Long) -> Unit,
 ) {
     val gridState = rememberLazyGridState()
+    ScrollToAddedPoolCard { gridState.scrollToItem(it) }
     val slot = if (dragController.isDragging && dragController.hoveredTierId == pool.id) dragController.hoverIndex else null
     val entries = poolEntries(pool.items, slot, dragController.draggedPayload?.itemId)
     SideEffect { dragController.unregisterItemsRow(pool.id) }

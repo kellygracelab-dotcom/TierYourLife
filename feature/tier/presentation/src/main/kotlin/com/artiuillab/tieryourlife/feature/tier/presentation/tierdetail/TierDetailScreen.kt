@@ -50,6 +50,7 @@ fun TierDetailScreen(
     /** This board's own published list, as others see it. */
     onSeeInCommunity: ((String) -> Unit)? = null,
     addedItemIds: List<Long> = emptyList(),
+    openPoolAtStart: Boolean = false,
     onAddedItemConsumed: () -> Unit = {},
     focusTierId: Long? = null,
     /** Play over this board; navigation hands in the real one. */
@@ -121,6 +122,9 @@ fun TierDetailScreen(
                 onAdjustPicture = onAdjustPicture,
                 onChooseTopic = onChooseTopic,
                 onAddClick = { addSheetVisible = true },
+                openPoolAtStart = openPoolAtStart,
+                addedPoolCard = screen.addedPoolCard,
+                onPoolCardShown = viewModel::poolCardShown,
                 onMoveItem = viewModel::moveItem,
                 onReturnAllToPool = viewModel::returnAllToPool,
                 onDeleteList = { viewModel.deleteList(onGone = back) },

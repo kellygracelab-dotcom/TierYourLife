@@ -133,9 +133,12 @@ private class ShareRepository(private val base: RecordingTierRepository = Record
         return 99L
     }
 
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) {
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long> {
         if (tierListId in full) throw BoardFull(added = 0)
-        items.forEach { added += tierListId to it }
+        return items.map { item ->
+            added += tierListId to item
+            added.size.toLong()
+        }
     }
 
     override suspend fun keepPicture(sourceUri: String): String = "/files/kept-$sourceUri"
