@@ -42,6 +42,7 @@ fun FocusedImage(
     crossfadeMillis: Int = 0,
     onError: (() -> Unit)? = null,
     cardPicture: String? = null,
+    onFailure: ((Throwable) -> Unit)? = null,
 ) {
     val zoom = focus?.zoom ?: CoverFocus.MIN_ZOOM
     val context = LocalContext.current
@@ -53,7 +54,14 @@ fun FocusedImage(
     val success = cardPicture?.let { address ->
         { state: AsyncImagePainter.State.Success -> recordCardPreview(address, state.result) }
     }
-    val error = onError?.let { { _: AsyncImagePainter.State.Error -> it() } }
+    val error: ((AsyncImagePainter.State.Error) -> Unit)? = if (onError == null && onFailure == null) {
+        null
+    } else {
+        { failed ->
+            onError?.invoke()
+            onFailure?.invoke(failed.result.throwable)
+        }
+    }
     // A board draws hundreds of cards at their picture's own size: measuring each first is kept for a close crop.
     if (zoom <= CoverFocus.MIN_ZOOM) {
         val request = remember(model, fadeMillis, preview) {

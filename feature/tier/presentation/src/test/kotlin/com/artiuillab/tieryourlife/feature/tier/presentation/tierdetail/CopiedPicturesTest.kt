@@ -98,6 +98,21 @@ class CopiedPicturesTest {
         assertEquals(listOf(wii.id), h.boards.replaced.map { it.card })
     }
 
+    /** Codex AD34: a card marked as asked before the answer came was never mended once the network was back. */
+    @Test
+    fun offline_theSameCardFailingAgainOnline_isMended() = runTest {
+        val h = Harness(this, reachable = false)
+        h.pictures.lost(nes)
+        advanceUntilIdle()
+
+        h.community.reachable = true
+        h.pictures.lost(nes)
+        advanceUntilIdle()
+
+        assertEquals(2, h.community.opened)
+        assertEquals(listOf(nes.id), h.boards.replaced.map { it.card })
+    }
+
     @Test
     fun anOriginalThatStillShowsTheSamePicture_leavesTheCard() = runTest {
         val h = Harness(this, original = original(nesPicture = OLD_NES))
