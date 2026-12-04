@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -48,7 +47,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -111,7 +109,6 @@ fun TierRow(
         onDispose { dragController.unregisterRowBounds(tier.id) }
     }
 
-    val collapsed = dragController.isDraggingTier || dragController.isSettlingTier
     val strip = displayMode == TierListDisplayMode.HORIZONTAL_SCROLL
     val stripState = rememberLazyListState()
 
@@ -125,7 +122,7 @@ fun TierRow(
         onDispose { if (strip) dragController.unregisterItemsRow(tier.id) }
     }
 
-    val fixedHeight = collapsed || displayMode == TierListDisplayMode.HORIZONTAL_SCROLL
+    val fixedHeight = strip
     val rowHeightModifier = if (fixedHeight) {
         Modifier.height(rowDensity.occupiedHeight)
     } else {
@@ -139,7 +136,7 @@ fun TierRow(
         ShortLongPressViewConfiguration(baseViewConfiguration, DRAG_LONG_PRESS_TIMEOUT_MILLIS)
     }
     val density = LocalDensity.current
-    val slotHeightPx = with(density) { (rowDensity.occupiedHeight + rowDensity.rowGap).toPx() }
+    val slotHeightPx = with(density) { CompactTierHeight.roundToPx().toFloat() }
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val rowWidthPx = constraints.maxWidth
@@ -244,15 +241,7 @@ fun TierRow(
         }
 
         ProvideTextCardRoom(tier.items, rowDensity.tileWidth, rowDensity.tileHeight, rowDensity.gap) {
-            if (collapsed) {
-                CollapsedItemCount(
-                    count = tier.items.size,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .testTag(TierDetailTestTags.tierItems(tier.id)),
-                )
-            } else if (displayMode == TierListDisplayMode.HORIZONTAL_SCROLL) {
+            if (strip) {
                 // Lazy, like the pool: the drag controller works out the drop from
                 // the list's own layout.
                 LazyRow(
@@ -322,17 +311,6 @@ fun TierRow(
             }
         }
         }
-    }
-}
-
-@Composable
-private fun CollapsedItemCount(count: Int, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
-        Text(
-            text = pluralStringResource(R.plurals.tier_detail_collapsed_item_count, count, count),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

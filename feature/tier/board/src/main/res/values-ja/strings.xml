@@ -239,4 +239,5 @@
     <string name="board_waiting_for_connection">接続を待っています</string>
     <string name="board_still_updating">まだ更新中です。このまま続けられます</string>
     <string name="board_could_not_update">更新できませんでした。変更はここに保存されています。</string>
+    <string name="board_scroll_row">%1$s · %3$d 行中 %2$d 行目</string>
 </resources>

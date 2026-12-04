@@ -4,8 +4,6 @@ package com.artiuillab.tieryourlife.feature.tier.board
 
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +46,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.boundsInRoot
@@ -67,7 +62,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.CenteredContent
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
@@ -91,6 +85,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragCo
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.BoardFastScroll
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
@@ -108,6 +103,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishBut
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedPoolSection
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierReorderOverlay
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
@@ -540,6 +536,7 @@ private fun TierScreenBody(
 
     val tierListState = rememberLazyListState()
     ScrollToTierOnce(tierListState, rankedTiers, actions.focusTierId)
+    LaunchedEffect(dragController.settlingTierId) { if (dragController.isSettlingTier) dragController.finishSettling() }
     var tierListBounds by remember { mutableStateOf(Rect.Zero) }
 
     val autoscrollEdgePx = with(density) { TIER_LIST_AUTOSCROLL_EDGE.toPx() }
@@ -720,96 +717,54 @@ private fun TierScreenBody(
                     }
                 } else {
 
-                    val visualTierOrder = dragController.visualTierOrder
-
-                    val displayedTiers = if ((dragController.isDraggingTier || dragController.isSettlingTier) && visualTierOrder.isNotEmpty()) {
-
-                        val indexById = visualTierOrder.withIndex().associate { (index, id) -> id to index }
-
-                        rankedTiers.sortedBy { indexById[it.id] ?: Int.MAX_VALUE }
+                    val padding = if (pool != null && !poolBeside && !glanceable) {
+                        PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                     } else {
-
-                        rankedTiers
+                        systemBarsContentPadding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)
                     }
-
-                    LazyColumn(
-                        state = tierListState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .testTag(TierDetailTestTags.TIER_LIST)
-                            .onGloballyPositioned { coordinates -> tierListBounds = coordinates.boundsInRoot() },
-                        // The last tier clears the navigation bar unless the pool lies under the rows and does.
-                        contentPadding = if (pool != null && !poolBeside && !glanceable) {
-                            PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                        } else {
-                            systemBarsContentPadding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)
-                        },
-                        verticalArrangement = Arrangement.spacedBy(LocalTierRowDensity.current.rowGap),
-                    ) {
-
-                        itemsIndexed(displayedTiers, key = { _, tier -> tier.id }) { index, tier ->
-
-                            val itemModifier = when (tier.id) {
-
-                                dragController.draggedTierId -> {
-
-                                    Modifier
-                                        .zIndex(1f)
-                                        .graphicsLayer {
-
-                                            translationY = dragController.draggedTierOffsetYPx
-
-                                            scaleX = 1.02f
-
-                                            scaleY = 1.02f
-                                        }
-                                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
-                                }
-
-                                dragController.settlingTierId -> {
-
-                                    val settleOffset = remember(dragController.settlingTierId) {
-
-                                        Animatable(dragController.draggedTierOffsetYPx)
-                                    }
-
-                                    LaunchedEffect(dragController.settlingTierId) {
-
-                                        settleOffset.animateTo(0f, tween(durationMillis = 150))
-
-                                        dragController.finishSettling()
-                                    }
-
-                                    Modifier
-                                        .zIndex(1f)
-                                        .graphicsLayer { translationY = settleOffset.value }
-                                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
-                                }
-
-                                else -> Modifier.animateItem()
-                            }
-
-                            TierRow(
-                                tier = tier,
-                                modifier = itemModifier,
-                                displayMode = list.displayMode,
-                                dragController = dragController,
-                                rankedTierIds = rankedTiers.map { it.id },
-                                onMoveItem = moveOnBoard,
-                                onDeleteItem = deleteAndAnnounce,
-                                onReorderTiers = onReorderTiers,
-                                onDeleteTier = deleteTierAndAnnounce,
-                                onDoubleTap = { itemId -> chooserItemId = itemId },
-                                onEditTier = { tierId -> editingTierId = tierId },
-                                poolHasCards = pool?.items?.isNotEmpty() == true,
-                                listState = tierListState,
-                                itemIndex = index,
-                            )
+                    val tierIds = remember(rankedTiers) { rankedTiers.map { it.id } }
+                    var movedTier by remember(list.id) { mutableStateOf<Pair<Long, Int>?>(null) }
+                    LaunchedEffect(tierIds) {
+                        movedTier?.let { (id, index) ->
+                            if (tierIds.getOrNull(index) == id) tierListState.scrollToItem(index)
+                            movedTier = null
                         }
-
-                        if (footer != null) {
-                            item { footer() }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        LazyColumn(
+                            state = tierListState,
+                            modifier = Modifier.fillMaxSize().testTag(TierDetailTestTags.TIER_LIST)
+                                .onGloballyPositioned { coordinates -> tierListBounds = coordinates.boundsInRoot() },
+                            contentPadding = padding,
+                            verticalArrangement = Arrangement.spacedBy(LocalTierRowDensity.current.rowGap),
+                        ) {
+                            itemsIndexed(rankedTiers, key = { _, tier -> tier.id }) { index, tier ->
+                                TierRow(
+                                    tier = tier,
+                                    modifier = Modifier.animateItem(),
+                                    displayMode = list.displayMode,
+                                    dragController = dragController,
+                                    rankedTierIds = tierIds,
+                                    onMoveItem = moveOnBoard,
+                                    onDeleteItem = deleteAndAnnounce,
+                                    onReorderTiers = { order ->
+                                        movedTier = tier.id to order.indexOf(tier.id)
+                                        onReorderTiers(order)
+                                    },
+                                    onDeleteTier = deleteTierAndAnnounce,
+                                    onDoubleTap = { itemId -> chooserItemId = itemId },
+                                    onEditTier = { tierId -> editingTierId = tierId },
+                                    poolHasCards = pool?.items?.isNotEmpty() == true,
+                                    listState = tierListState,
+                                    itemIndex = index,
+                                )
+                            }
+                            if (footer != null) item { footer() }
+                        }
+                        if (dragController.isDraggingTier) {
+                            TierReorderOverlay(rankedTiers, dragController, tierListBounds.top)
+                        } else if (!dragController.isDragging && !glanceable) {
+                            BoardFastScroll(tierListState, rankedTiers, list.displayMode, padding)
                         }
                     }
 

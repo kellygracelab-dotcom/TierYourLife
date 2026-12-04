@@ -77,6 +77,8 @@ class TierDragController {
         private set
     var draggedTierOffsetYPx by mutableFloatStateOf(0f)
         private set
+    internal var tierPickupY: Float = 0f
+        private set
     private var tierSlotHeightPx: Float = 0f
     private var rankedTierIdsAtDragStart: List<Long> = emptyList()
 
@@ -234,6 +236,7 @@ class TierDragController {
         draggedTierId = tierId
         rankedTierIdsAtDragStart = rankedTierIds
         tierPointerPositionInRoot = rootPosition
+        tierPickupY = rootPosition.y
         draggedTierBandWidthPx = bandWidthPx
         tierSlotHeightPx = slotHeightPx
         visualTierOrder = rankedTierIds
@@ -242,9 +245,15 @@ class TierDragController {
     }
 
     fun updateTierDrag(delta: Offset) {
-        val tierId = draggedTierId ?: return
+        if (!isDraggingTier) return
         tierPointerPositionInRoot += delta
-        draggedTierOffsetYPx += delta.y
+        shiftTierOrder(delta.y)
+        recomputeTierHover()
+    }
+
+    internal fun shiftTierOrder(distance: Float) {
+        val tierId = draggedTierId ?: return
+        draggedTierOffsetYPx += distance
         val halfSlot = tierSlotHeightPx / 2f
         var order = visualTierOrder
         var index = order.indexOf(tierId)
@@ -259,7 +268,6 @@ class TierDragController {
             index -= 1
         }
         visualTierOrder = order
-        recomputeTierHover()
     }
 
     fun endTierDrag(): TierDropOutcome? {

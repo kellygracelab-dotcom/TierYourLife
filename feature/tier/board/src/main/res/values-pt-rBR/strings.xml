@@ -269,4 +269,5 @@
     <string name="board_waiting_for_connection">Aguardando conexão</string>
     <string name="board_still_updating">Ainda atualizando — pode continuar</string>
     <string name="board_could_not_update">Não foi possível atualizar. Suas alterações estão seguras aqui.</string>
+    <string name="board_scroll_row">%1$s · Linha %2$d de %3$d</string>
 </resources>

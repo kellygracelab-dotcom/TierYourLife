@@ -255,4 +255,5 @@
     <string name="board_waiting_for_connection">Waiting for connection</string>
     <string name="board_still_updating">Still updating — you can keep going</string>
     <string name="board_could_not_update">Couldn’t update. Your changes are safe here.</string>
+    <string name="board_scroll_row">%1$s · Row %2$d of %3$d</string>
 </resources>
