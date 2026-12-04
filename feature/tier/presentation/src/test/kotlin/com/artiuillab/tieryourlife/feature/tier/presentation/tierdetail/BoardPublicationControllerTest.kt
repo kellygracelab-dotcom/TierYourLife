@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
+import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
@@ -34,6 +35,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BoardPublicationControllerTest {
@@ -366,6 +368,22 @@ class BoardPublicationControllerTest {
         h.controller.confirmPreview()
         advanceUntilIdle()
         assertEquals(10L, h.community.published.single().originVersion)
+    }
+
+    // QA A-D1: an original taken down answered every recheck as changed, and the same question came back for ever.
+    @Test
+    fun recheckingAnOriginalThatIsGone_saysSo_once() = runTest {
+        for ((failure, said) in listOf(ListGone() to PublishError.OriginalGone, IOException("offline") to PublishError.Offline)) {
+            val h = Harness(this, copy().copy(originVersion = 9))
+            h.community.opening = { Result.failure(failure) }
+
+            h.controller.recheckOriginal()
+            advanceUntilIdle()
+
+            assertEquals(said, h.controller.state.value.error)
+            assertEquals(9L, h.repository.board.originVersion)
+            assertTrue(h.community.published.isEmpty())
+        }
     }
 
     @Test

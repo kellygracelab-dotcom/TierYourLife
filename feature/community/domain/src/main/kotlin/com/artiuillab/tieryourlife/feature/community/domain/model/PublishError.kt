@@ -46,6 +46,9 @@ sealed interface PublishError {
     /** The list this board was out as is not there any more: taken down, or deleted. */
     data object ListGone : PublishError
 
+    /** The list a ranking would go beside is not there any more, so the ranking cannot be shown. */
+    data object OriginalGone : PublishError
+
     /** The board's section takes no lists now: hidden, or gone. Choosing another is the way on. */
     data object SectionUnavailable : PublishError
 

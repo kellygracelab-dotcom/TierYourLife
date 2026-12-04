@@ -70,6 +70,7 @@
     <string name="ranking_choice_storage_guest">Tu copia privada se guarda en la biblioteca de este dispositivo. Inicia sesión para sincronizarla.</string>
     <string name="publication_preview_independent">Será una lista pública independiente. Tu copia privada seguirá siendo editable.</string>
     <string name="source_changed_recheck">Comprobar con el original actual</string>
+    <string name="ranking_original_gone">La lista original ya no está disponible, así que tu clasificación no se puede mostrar.</string>
     <string name="publication_limit_until">Podrás publicar otra lista nueva después de %1$s. Puedes seguir guardando listas privadas y publicando clasificaciones.</string>
     <string name="tip_got_it">Entendido</string>
     <string name="tip_no_more">No más consejos</string>

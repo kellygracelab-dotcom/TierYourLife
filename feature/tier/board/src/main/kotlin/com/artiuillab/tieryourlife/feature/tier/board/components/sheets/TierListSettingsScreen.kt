@@ -998,6 +998,7 @@ private fun PublishError.messageRes(): Int = when (this) {
     PublishError.TooManyWebPictures -> ThemeR.string.refusal_too_many_web_pictures
     PublishError.WebPicturesToday -> ThemeR.string.refusal_web_pictures_today
     PublishError.ListGone -> R.string.list_settings_public_gone
+    PublishError.OriginalGone -> ThemeR.string.ranking_original_gone
     PublishError.SectionUnavailable -> R.string.list_settings_public_section_unavailable
     PublishError.RankInstead -> R.string.list_settings_public_rank_instead
     PublishError.NotTakenDown -> R.string.list_settings_unpublish_failed

@@ -103,6 +103,6 @@ class BoardRankingTest {
         fun refused(code: Int, body: String) = HttpException(Response.error<Any>(code, body.toResponseBody("application/json".toMediaType())))
         assertEquals(PublishError.SourceChanged, refused(409, """{"code":"LIST_CHANGED"}""").boardRankingError())
         assertEquals(PublishError.PictureRefused, refused(422, """{"code":"PICTURE_REFUSED","because":"x","addedIndex":0}""").boardRankingError())
-        assertEquals(PublishError.ListGone, refused(404, """{"code":"NOT_FOUND"}""").boardRankingError())
+        assertEquals(PublishError.OriginalGone, refused(404, """{"code":"NOT_FOUND"}""").boardRankingError())
     }
 }

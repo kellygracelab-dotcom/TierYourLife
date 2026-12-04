@@ -119,7 +119,7 @@ internal fun Throwable.boardRankingError(): PublishError = when {
     else -> when (rankingRefusal()) {
         RankingRefusal.NotSignedIn -> PublishError.NotSignedIn
         RankingRefusal.Banned -> PublishError.Banned(null)
-        RankingRefusal.ListGone -> PublishError.ListGone
+        RankingRefusal.ListGone -> PublishError.OriginalGone
         RankingRefusal.ListChanged -> PublishError.SourceChanged
         RankingRefusal.TooManyWebPictures -> PublishError.TooManyWebPictures
         RankingRefusal.WebPicturesToday -> PublishError.WebPicturesToday
