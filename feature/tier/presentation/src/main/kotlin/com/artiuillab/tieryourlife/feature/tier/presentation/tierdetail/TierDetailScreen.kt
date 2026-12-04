@@ -157,6 +157,7 @@ fun TierDetailScreen(
         onDismissOffer = viewModel::dismissRankingOffer,
         onDismissError = viewModel::dismissPublicationError,
         onRecheckOriginal = viewModel::recheckOriginal,
+        onUpdateOverElsewhere = viewModel::updateOverElsewhere,
         onSignIn = onSignIn,
     )
 

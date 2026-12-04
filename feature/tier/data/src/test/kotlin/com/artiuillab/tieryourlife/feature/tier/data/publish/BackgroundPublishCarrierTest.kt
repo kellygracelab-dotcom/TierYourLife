@@ -259,6 +259,11 @@ class BackgroundPublishCarrierTest {
         assertTrue(h.boards.published.isEmpty())
         assertEquals(listOf(BOARD to 8L), h.boards.revisions)
         assertEquals(1, h.community.sent.size)
+        assertEquals(setOf("board-uid"), h.preferences.updatesGoingOver)
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+        assertTrue(h.preferences.updatesGoingOver.isEmpty())
     }
 
     // A copied list that changed says nothing about our own list's revision.
@@ -337,8 +342,9 @@ class BackgroundPublishCarrierTest {
         val backup = Backup()
         val ended = mutableListOf<Carried>()
         val lookout = Lookout()
+        val preferences = FakeAppPreferences()
         val carrier = BackgroundPublishCarrier(
-            boards, community, accounts, FakeAppPreferences(), NoPictures, connection, backup, lookout, CoroutineScope(scope.coroutineContext + life),
+            boards, community, accounts, preferences, NoPictures, connection, backup, lookout, CoroutineScope(scope.coroutineContext + life),
             BackgroundPublishCarrier.Pauses(),
         )
 

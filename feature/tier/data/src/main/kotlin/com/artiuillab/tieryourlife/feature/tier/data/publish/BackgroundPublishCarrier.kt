@@ -106,7 +106,7 @@ class BackgroundPublishCarrier internal constructor(
     /** Guarded by itself: a Take it down a moment after the tap must find the trip already there. */
     private val trips = mutableMapOf<Long, Trip>()
 
-    private val record = RecordPublished(boards, community) {
+    private val record = RecordPublished(boards, community, goesOver = preferences::setUpdateGoesOver) {
         preferences.notePublished(it.id, it.awaitingApproval, it.updateUnderReview)
     }
 

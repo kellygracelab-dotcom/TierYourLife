@@ -44,6 +44,8 @@ internal class BoardPublicationController(
     private val carrier: PublishCarrier,
     /** An Update the server turned down for no reason a screen can name: said in one line, with Try again. */
     private val couldNotUpdate: suspend () -> Unit = {},
+    /** The board's next Update would go over a version sent from another device since: it asks first (QA A-Z2). */
+    private val goesOver: (TierList) -> Boolean = { false },
 ) {
     private val mutable = MutableStateFlow(BoardPublicationState())
     val state = mutable.asStateFlow()
@@ -134,19 +136,19 @@ internal class BoardPublicationController(
         error(null)
         offerJob?.cancel()
         mutable.value = BoardPublicationState()
-        if (public && list.tiers.none { it.items.isNotEmpty() }) {
-            fail(PublishError.NothingToPublish)
-            return
+        val refusal = when {
+            public && list.tiers.none { it.items.isNotEmpty() } -> PublishError.NothingToPublish
+            accounts.current() !is Account.SignedIn -> PublishError.NotSignedIn
+            public && list.publishedId != null && goesOver(list) -> PublishError.ChangedElsewhere
+            else -> null
         }
-        if (accounts.current() !is Account.SignedIn) {
-            fail(PublishError.NotSignedIn)
-            return
-        }
-        if (!public || list.publishedId != null) {
-            val who = owner()
-            action(pending = public) { perform(list, public, null, who, it) }
-        } else {
-            review(list, refuse = !asRanking, direct = direct)
+        when {
+            refusal != null -> fail(refusal)
+            !public || list.publishedId != null -> {
+                val who = owner()
+                action(pending = public) { perform(list, public, null, who, it) }
+            }
+            else -> review(list, refuse = !asRanking, direct = direct)
         }
     }
 
@@ -183,6 +185,16 @@ internal class BoardPublicationController(
         error(null)
         mutable.value = mutable.value.copy(error = null)
     }
+
+    /** The dialog's Update: the one way an Update goes over the version another device sent. */
+    fun updateOverElsewhere() {
+        val list = current() ?: return
+        if (mutable.value.busy || list.publishedId == null || list.id in carrier.going.value) return
+        dismissError()
+        val who = owner()
+        action(pending = true) { perform(list, true, null, who, it) }
+    }
+
     fun dismissOffer() {
         mutable.value = mutable.value.copy(offer = null)
     }

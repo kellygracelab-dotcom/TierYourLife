@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.publishErrorText
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.BoardPublicationState
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
+import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 @Composable
 internal fun BoardPublicationDialogs(
@@ -26,6 +27,7 @@ internal fun BoardPublicationDialogs(
     onDismissOffer: () -> Unit,
     onDismissError: () -> Unit,
     onRecheckOriginal: () -> Unit,
+    onUpdateOverElsewhere: () -> Unit,
     onSignIn: () -> Unit,
 ) {
     val refusal = state.error
@@ -42,6 +44,7 @@ internal fun BoardPublicationDialogs(
                     onClick = {
                         when (refusal) {
                             PublishError.SourceChanged -> onRecheckOriginal()
+                            PublishError.ChangedElsewhere -> onUpdateOverElsewhere()
                             PublishError.NotSignedIn -> {
                                 onDismissError()
                                 onSignIn()
@@ -54,6 +57,7 @@ internal fun BoardPublicationDialogs(
                         stringResource(
                             when (refusal) {
                         PublishError.SourceChanged -> ThemeR.string.source_changed_recheck
+                        PublishError.ChangedElsewhere -> BoardR.string.board_publish_update
                         PublishError.NotSignedIn -> ThemeR.string.ranking_choice_sign_in
                         else -> android.R.string.ok
                     },

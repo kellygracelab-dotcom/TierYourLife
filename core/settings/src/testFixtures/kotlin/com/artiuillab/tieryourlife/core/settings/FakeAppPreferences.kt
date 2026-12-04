@@ -172,6 +172,14 @@ class FakeAppPreferences(
 
     private val linksHidden = mutableSetOf<String>()
 
+    val updatesGoingOver = mutableSetOf<String>()
+
+    override fun updateGoesOver(boardUid: String): Boolean = boardUid in updatesGoingOver
+
+    override fun setUpdateGoesOver(boardUid: String, goesOver: Boolean) {
+        if (goesOver) updatesGoingOver += boardUid else updatesGoingOver -= boardUid
+    }
+
     override fun originalLinksHidden(): Set<String> = linksHidden.toSet()
 
     override fun hideOriginalLink(boardUid: String) {

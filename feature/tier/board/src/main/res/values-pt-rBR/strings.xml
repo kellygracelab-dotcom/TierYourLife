@@ -200,7 +200,7 @@
     <string name="tier_detail_card_let_go">Soltar</string>
     <string name="tier_detail_place_here">Colocar aqui</string>
     <string name="tier_detail_credits_close">Fechar</string>
-    <string name="list_settings_public_changed_elsewhere">A lista mudou em outro dispositivo. Tente publicá-la novamente.</string>
+    <string name="list_settings_public_changed_elsewhere">Esta lista pode ter sido atualizada em outro dispositivo desde a última vez que este celular a enviou. Suas alterações foram mantidas aqui: “Atualizar” as coloca no lugar da lista.</string>
     <string name="list_settings_cover_adjust">Ajustar posição</string>
     <string name="list_settings_cover_adjust_sub">Qual parte da imagem aparece</string>
     <string name="one_by_one_toggle">Um por um</string>
