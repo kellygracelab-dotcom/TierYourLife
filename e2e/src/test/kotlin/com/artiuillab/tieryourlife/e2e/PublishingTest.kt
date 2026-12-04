@@ -69,6 +69,37 @@ class PublishingTest {
         assertEquals(phone.board(id).uid, mine.single().boardUid)
     }
 
+    /** Web 04.12.2026: pictures of new films are copied minutes after a publish, and the author's next Update stays theirs. */
+    @Test
+    fun anUpdate_afterALateCopyOfTheListsPictures_goesThrough() = runBlocking<Unit> {
+        val phone = phone()
+        val id = phone.newBoard("New films, copied late")
+        val published = phone.publish(id)
+        Emulators.copyPicturesLate(published.id)
+        phone.boards.renameTierList(id, "New films, updated")
+
+        val updated = phone.publish(id)
+
+        assertEquals(listOf(200), phone.answersTo("POST", "/lists/${published.id}").map { it.status })
+        assertEquals(published.id, updated.id)
+        assertEquals("New films, updated", phone.community.open(published.id).getOrThrow().summary.title)
+    }
+
+    /** What AD07 is for: a copy older than its author's own later Update is still refused. */
+    @Test
+    fun anUpdate_fromACopyOlderThanAnotherUpdate_isRefused() = runBlocking<Unit> {
+        val phone = phone()
+        val id = phone.newBoard("Two copies")
+        phone.publish(id)
+        val older = phone.board(id)
+        phone.boards.renameTierList(id, "Updated first")
+        phone.publish(id)
+
+        val refused = phone.community.publish(older).exceptionOrNull() as? PublishRefused
+
+        assertEquals(PublishError.ChangedElsewhere, refused?.error)
+    }
+
     @Test
     fun aBoardThatLostItsPublishAnswer_findsItsListOnTheNextSync() = runBlocking<Unit> {
         val phone = phone()

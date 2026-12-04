@@ -68,6 +68,40 @@ object Emulators {
         return identity("signInWithPassword", credentials(OWNER_EMAIL, OWNER_PASSWORD), OWNER_EMAIL, OWNER_PASSWORD)
     }
 
+    private val firestoreHost: String = System.getenv("FIRESTORE_EMULATOR_HOST") ?: "127.0.0.1:8080"
+
+    /**
+     * What a late copy of a list's catalogue pictures does to its revisions (Proxy `rewritePictures`):
+     * the revision moves on, and the one its content was written at stays.
+     */
+    fun copyPicturesLate(listId: String) {
+        val document = "http://$firestoreHost/v1/projects/$PROJECT/databases/(default)/documents/publishedLists/$listId"
+        val read = Request.Builder().url(document).header("Authorization", "Bearer owner").build()
+        val fields = http.newCall(read).execute().use { response ->
+            check(response.code == HTTP_OK) { "Firestore would not read $listId (${response.code})" }
+            networkJson.parseToJsonElement(response.body?.string().orEmpty()).jsonObject.getValue("fields").jsonObject
+        }
+        fun whole(name: String) = fields[name]?.jsonObject?.get("integerValue")?.jsonPrimitive?.content?.toLong()
+        val revision = whole("revision") ?: 0
+        val content = whole("contentRevision") ?: revision
+        val body = buildJsonObject {
+            put(
+                "fields",
+                buildJsonObject {
+                    put("revision", buildJsonObject { put("integerValue", (revision + 1).toString()) })
+                    put("contentRevision", buildJsonObject { put("integerValue", content.toString()) })
+                },
+            )
+        }
+        val write = Request.Builder()
+            .url("$document?updateMask.fieldPaths=revision&updateMask.fieldPaths=contentRevision")
+            .header("Authorization", "Bearer owner")
+            .patch(body.toString().toRequestBody(jsonType))
+            .build()
+        val status = http.newCall(write).execute().use { it.code }
+        check(status == HTTP_OK) { "Firestore would not move $listId on ($status)" }
+    }
+
     /** A call the app never makes, for setting the stage: answers the status and the body. */
     fun call(identity: Identity, method: String, path: String, body: JsonObject? = null): Pair<Int, String> {
         val request = Request.Builder()
