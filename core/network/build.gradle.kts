@@ -7,6 +7,8 @@ val localProperties = Properties().apply {
     }
 }
 
+val demoProxyBaseUrl = "http://10.0.2.2:5001/demo-tieryourlife/europe-west1/"
+
 plugins {
     alias(libs.plugins.tieryourlife.android.library)
     alias(libs.plugins.tieryourlife.hilt)
@@ -25,7 +27,11 @@ android {
         // registered: against production every call it made was a refusal in the
         // proxy's logs. It gets the placeholder address here, as it does on CI.
         val onDevice = gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("connected", ignoreCase = true) }
-        val proxyBaseUrl = providers.gradleProperty("PROXY_BASE_URL").orNull
+        // The demo build (docs/qa-demo-build.md) talks to the proxy in the Firebase
+        // emulators on the computer, and to nothing else.
+        val forDemo = gradle.startParameter.taskNames.any { it.substringAfterLast(':').contains("Demo") }
+        val proxyBaseUrl = demoProxyBaseUrl.takeIf { forDemo }
+            ?: providers.gradleProperty("PROXY_BASE_URL").orNull
             ?: localProperties.getProperty("PROXY_BASE_URL", "").takeUnless { onDevice }
             ?: ""
         buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Plain HTTP to the Firebase emulators on the computer, and nowhere else. -->
+    <application android:networkSecurityConfig="@xml/demo_network_security" />
+</manifest>
