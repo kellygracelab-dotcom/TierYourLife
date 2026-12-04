@@ -6,8 +6,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Build
+import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
@@ -45,6 +47,17 @@ class BoardCollages(
 ) {
     private val ready = ConcurrentHashMap<String, File>()
     private val drawing = Semaphore(DRAWN_AT_ONCE)
+    private val painted = LruCache<String, Painted>(maxFiles.coerceAtLeast(1))
+
+    private class Painted(val pictures: List<String>, val key: MemoryCache.Key)
+
+    /** The last decoded frame of these same pictures and dimensions; Coil owns the pixels. */
+    internal fun lastFrame(collage: BoardCollage): MemoryCache.Key? =
+        painted.get(collage.slot)?.takeIf { it.pictures == collage.pictures }?.key
+
+    internal fun frameDecoded(collage: BoardCollage, key: MemoryCache.Key) {
+        painted.put(collage.slot, Painted(collage.pictures, key))
+    }
 
     /** A collage already found or drawn while the app is open: shown in the tile's first frame. */
     fun known(collage: BoardCollage): File? = ready[collage.fileName]

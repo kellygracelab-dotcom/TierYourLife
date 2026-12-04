@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,11 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import coil3.BitmapImage
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierColorOrNull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
@@ -148,15 +152,21 @@ private fun Glued(collages: BoardCollages, collage: BoardCollage, mosaic: @Compo
     val scope = rememberCoroutineScope()
     var file by remember(collages, collage) { mutableStateOf(collages.known(collage)) }
     var showMosaic by remember(collages, collage) { mutableStateOf(false) }
+    val loader = SingletonImageLoader.get(LocalContext.current)
+    var previous by remember(collages, collage, loader) {
+        val image = collages.lastFrame(collage)?.let { loader.memoryCache?.get(it)?.image as? BitmapImage }
+        mutableStateOf(image?.bitmap?.asImageBitmap())
+    }
     LaunchedEffect(collages, collage) {
         if (file == null) {
             file = collages.find(collage) ?: run {
                 showMosaic = true
-                collages.make(collage)
+                collages.make(collage).also { if (it == null) previous = null }
             }
         }
     }
     // The file can exist before Coil has decoded it. Keep the painted cards underneath until then.
+    previous?.let { Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     if (showMosaic) mosaic()
     file?.let { ready ->
         AsyncImage(
@@ -164,10 +174,15 @@ private fun Glued(collages: BoardCollages, collage: BoardCollage, mosaic: @Compo
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().testTag(ListArtTestTags.BOARD_COLLAGE),
-            onSuccess = { showMosaic = false },
+            onSuccess = { state ->
+                state.result.memoryCacheKey?.let { collages.frameDecoded(collage, it) }
+                previous = null
+                showMosaic = false
+            },
             onError = {
                 showMosaic = true
                 file = null
+                previous = null
                 scope.launch { collages.forget(collage) }
             },
         )

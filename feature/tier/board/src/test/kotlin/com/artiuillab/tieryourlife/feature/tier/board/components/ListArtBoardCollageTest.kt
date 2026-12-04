@@ -15,12 +15,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import coil3.ColorImage
 import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.annotation.ExperimentalCoilApi
+import coil3.asImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -57,7 +61,7 @@ class ListArtBoardCollageTest {
         if (picturesCome) Bitmap.createBitmap(collage.width, collage.height, Bitmap.Config.ARGB_8888) else null
     }
 
-    private fun show(collages: BoardCollages, color: suspend (Any) -> Color = { Color.Gray }) {
+    private fun show(collages: BoardCollages, focus: Map<String, CoverFocus> = emptyMap(), color: suspend (Any) -> Color = { Color.Gray }) {
         val pictures = object : AsyncImagePreviewHandler {
             override suspend fun handle(imageLoader: ImageLoader, request: ImageRequest): AsyncImagePainter.State {
                 asked += request.data
@@ -78,6 +82,7 @@ class ListArtBoardCollageTest {
                         tierColors = emptyList(),
                         boardId = "7",
                         testTag = "tile",
+                        pictureFocus = focus,
                         modifier = Modifier.size(WIDTH.dp, HEIGHT.dp),
                     )
                 }
@@ -146,6 +151,43 @@ class ListArtBoardCollageTest {
         composeRule.waitUntil { composeRule.onAllNodes(hasTestTag(ListArtTestTags.MOSAIC)).fetchSemanticsNodes().isEmpty() }
         composeRule.waitForIdle()
         assertEquals(Color.Blue.toArgb(), center())
+    }
+
+    @Test
+    fun returningWithANewCropShowsThePreviousFrameWhileTheNewPicturesLoad() {
+        val allowPictures = CompletableDeferred<Unit>()
+        val allowGlue = CompletableDeferred<Unit>()
+        val collages = BoardCollages(folder.root, io = Dispatchers.Unconfined) { collage ->
+            allowGlue.await()
+            Bitmap.createBitmap(collage.width, collage.height, Bitmap.Config.ARGB_8888)
+        }
+        val context = RuntimeEnvironment.getApplication()
+        val density = context.resources.displayMetrics.density
+        val prior = requireNotNull(boardCollageOf("7", PICTURES, emptyMap(), (WIDTH * density).roundToInt(), (HEIGHT * density).roundToInt()))
+        val key = MemoryCache.Key("prior-crop")
+        val cache = requireNotNull(SingletonImageLoader.get(context).memoryCache)
+        val bitmap = Bitmap.createBitmap(prior.width, prior.height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.Green.toArgb()) }
+        cache[key] = MemoryCache.Value(bitmap.asImage())
+        collages.frameDecoded(prior, key)
+        try {
+            show(collages, mapOf(PICTURES.first() to CoverFocus(0.1f, 0.2f, 2f))) { model ->
+                allowPictures.await()
+                if (model is File) Color.Blue else Color.Red
+            }
+            composeRule.waitUntil { PICTURES.all { it in asked } }
+            val tile = composeRule.onNodeWithTag("tile")
+            fun center() = tile.captureToImage().toPixelMap().let { it[it.width / 2, it.height / 2].toArgb() }
+            assertEquals(Color.Green.toArgb(), center())
+            allowPictures.complete(Unit)
+            allowGlue.complete(Unit)
+            composeRule.waitUntil { asked.any { it is File } }
+            composeRule.waitForIdle()
+            assertEquals(Color.Blue.toArgb(), center())
+        } finally {
+            allowPictures.complete(Unit)
+            allowGlue.complete(Unit)
+            cache.remove(key)
+        }
     }
 
     /** What the first open left on the phone, for a tile this size, as the app opened again finds it. */

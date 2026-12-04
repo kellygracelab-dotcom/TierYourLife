@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.board.components
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import coil3.memory.MemoryCache
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -131,6 +132,18 @@ class BoardCollagesTest {
         assertEquals(Color.RED, glued.getPixel(cells[0].left + 5, 50))
         assertEquals(Color.BLUE, glued.getPixel(cells[1].right - 5, 50))
         assertEquals(0, Color.alpha(glued.getPixel(cells[0].right, 50)))
+    }
+
+    @Test
+    fun thePreviousFrameCanOnlyFillACropOfTheSameBoardAndPicturesAtTheSameSize() {
+        val collages = store()
+        val before = collage()
+        val key = MemoryCache.Key("rendered")
+        collages.frameDecoded(before, key)
+        assertEquals(key, collages.lastFrame(before.copy(focus = before.focus.map { CoverFocus(0.1f, 0.2f, 2f) })))
+        assertNull(collages.lastFrame(before.copy(boardId = "another")))
+        assertNull(collages.lastFrame(before.copy(pictures = before.pictures.reversed())))
+        assertNull(collages.lastFrame(before.copy(width = before.width + 1)))
     }
 
     private fun solid(color: Int, width: Int, height: Int) =
