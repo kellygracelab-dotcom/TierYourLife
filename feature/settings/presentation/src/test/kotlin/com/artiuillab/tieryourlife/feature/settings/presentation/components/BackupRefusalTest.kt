@@ -51,6 +51,23 @@ class BackupRefusalTest {
     }
 
     @Test
+    fun aBoardOverTheCards_isToldSo() {
+        show(settings(BackupRefusal("Films", BackupRefusal.Reason.TooManyCards)))
+        composeRule.onNodeWithTag(SettingsTestTags.BACKUP_STUCK).assertTextEquals(
+            "“Films” isn’t backed up: it has more than 2000 cards, more than the account keeps on a list. Take some cards off it.",
+        )
+    }
+
+    @Test
+    fun aBoardOverTheTrash_isToldItStaysHere() {
+        show(settings(BackupRefusal("Films", BackupRefusal.Reason.TooManyTrashed)))
+        composeRule.onNodeWithTag(SettingsTestTags.BACKUP_STUCK).assertTextEquals(
+            "“Films” isn’t backed up: it keeps more than 2000 removed cards, more than the account holds. " +
+                "It stays on this phone; start a new list for new cards.",
+        )
+    }
+
+    @Test
     fun aRefusal_isSaidInsteadOfBlamingTheConnection() {
         show(settings(BackupRefusal("Games", BackupRefusal.Reason.TooManyBoards)), stuckSince = "2 days ago")
 

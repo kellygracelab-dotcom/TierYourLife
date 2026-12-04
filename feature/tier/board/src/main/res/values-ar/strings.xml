@@ -31,7 +31,11 @@
     <string name="list_settings_public_offline">لا يوجد اتصال. أعد المحاولة عند عودتك إلى الإنترنت.</string>
     <string name="list_settings_public_picture_refused">إحدى صورك لا يمكن عرضها في المجتمع. احذفها أو اترك القائمة خاصة.</string>
     <string name="list_settings_public_picture_unchecked">تعذّر فحص إحدى صورك. استخدم صورة ثابتة أو أبقِ هذه القائمة خاصة.</string>
-    <string name="list_settings_public_too_large">هذه القائمة أكبر من أن تُنشر: 2000 بطاقة و20 مستوى كحد أقصى.</string>
+    <string name="list_settings_public_too_large">هذه القائمة أثقل من أن تُنشر. اختصر أسماء البطاقات الطويلة وتعليقات المستويات، أو أزل بعض البطاقات.</string>
+    <string name="list_settings_public_too_many_tiers">في هذه القائمة مستويات أكثر مما يقبله المجتمع: 19 إلى جانب الرزمة. احذف مستوى لتنشرها.</string>
+    <string name="list_settings_public_too_many_cards">في هذه القائمة بطاقات أكثر مما يقبله المجتمع: 2000 كحد أقصى. أزل بعض البطاقات لتنشرها.</string>
+    <string name="list_settings_public_too_many_photos">في هذه القائمة من صورك الخاصة أكثر مما تنشره قائمة واحدة: 200 كحد أقصى. أزل بعضها لتنشرها.</string>
+    <string name="list_settings_public_not_yours">نُشرت هذه القائمة من حساب آخر، ولا يغيّرها إلا صاحبها. فعّل «عامة» لتنشر قائمتك باسمك.</string>
     <string name="list_settings_public_too_many">لقد نشرت العدد الأقصى المسموح به من القوائم. ألغِ نشر إحداها لإفساح المجال.</string>
     <string name="list_settings_public_unverified">لم يتمكن Google Play من تأكيد هذا التثبيت، لذا لا يمكن النشر منه.</string>
     <string name="list_settings_share">مشاركة كصورة</string>

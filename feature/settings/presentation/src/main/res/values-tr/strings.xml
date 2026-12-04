@@ -56,6 +56,8 @@
     <string name="settings_backup_refused_too_large">“%1$s” yedeklenmiyor: hesabınızın sakladığından büyük. Üzerinden birkaç kart kaldırın.</string>
     <string name="settings_backup_refused_too_many">“%1$s” yedeklenmiyor: hesap en fazla 200 liste saklar. Artık gerekmeyenleri silin.</string>
     <string name="settings_backup_refused_too_many_tiers">“%1$s” yedeklenmiyor: hesabınızın sakladığından fazla seviyesi var, destenin yanında 19. Bir seviyesini kaldırın.</string>
+    <string name="settings_backup_refused_too_many_cards">“%1$s” yedeklenmiyor: 2000’den fazla kartı var, hesabınızın bir listede sakladığından fazla. Üzerinden birkaç kart kaldırın.</string>
+    <string name="settings_backup_refused_too_many_trashed">“%1$s” yedeklenmiyor: 2000’den fazla kaldırılmış kart tutuyor, hesabınızın sakladığından fazla. Bu telefonda kalır; yeni kartlar için yeni bir liste başlatın.</string>
     <string name="settings_backup_stuck">%1$s tarihinden beri yedeklenmedi. Bağlantınızı kontrol edin.</string>
     <string name="settings_backup_sub">Seviyeler, kartlar ve notlar</string>
     <string name="settings_export">Verileri dışa aktar</string>

@@ -991,6 +991,10 @@ private fun PublishError.messageRes(): Int = when (this) {
     PublishError.TooManyPendingTopics -> R.string.list_settings_public_too_many_topics
     PublishError.TopicUnavailable -> R.string.list_settings_public_topic_unavailable
     PublishError.TooLarge -> R.string.list_settings_public_too_large
+    PublishError.TooManyTiers -> R.string.list_settings_public_too_many_tiers
+    PublishError.TooManyCards -> R.string.list_settings_public_too_many_cards
+    PublishError.TooManyPhotos -> R.string.list_settings_public_too_many_photos
+    PublishError.NotYours -> R.string.list_settings_public_not_yours
     PublishError.TooManyWebPictures -> ThemeR.string.refusal_too_many_web_pictures
     PublishError.WebPicturesToday -> ThemeR.string.refusal_web_pictures_today
     PublishError.ListGone -> R.string.list_settings_public_gone

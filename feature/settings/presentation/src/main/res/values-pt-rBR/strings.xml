@@ -58,6 +58,8 @@
     <string name="settings_backup_refused_too_large">“%1$s” está sem cópia: é maior do que a conta guarda. Tire alguns cartões dela.</string>
     <string name="settings_backup_refused_too_many">“%1$s” está sem cópia: a conta guarda no máximo 200 listas. Apague as que você não usa mais.</string>
     <string name="settings_backup_refused_too_many_tiers">“%1$s” está sem cópia: tem mais níveis do que a conta guarda, 19 mais o monte. Tire um nível dela.</string>
+    <string name="settings_backup_refused_too_many_cards">“%1$s” está sem cópia: tem mais de 2000 cartões, mais do que a conta guarda numa lista. Tire alguns cartões dela.</string>
+    <string name="settings_backup_refused_too_many_trashed">“%1$s” está sem cópia: guarda mais de 2000 cartões removidos, mais do que a conta guarda. Ela fica neste celular; comece uma lista nova para cartões novos.</string>
     <string name="settings_backup_stuck">Sem cópia desde %1$s. Verifique sua conexão.</string>
     <string name="settings_backup_sub">Níveis, cartões e legendas</string>
     <string name="settings_export">Exportar dados</string>

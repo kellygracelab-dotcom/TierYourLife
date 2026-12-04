@@ -181,7 +181,7 @@ class TierDetailViewModel @Inject constructor(
         error = { reason ->
             publishError = reason
             if (reason == PublishError.TopicUnavailable) forgetTopic()
-            if (reason == PublishError.ListGone) forgetPublished()
+            if (reason == PublishError.ListGone || reason == PublishError.NotYours) forgetPublished()
         },
         wantsCategory = { categoryWanted = true },
         takeDown = ::takeDown,

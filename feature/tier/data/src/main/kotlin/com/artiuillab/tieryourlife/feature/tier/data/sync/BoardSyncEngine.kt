@@ -786,6 +786,8 @@ private fun refused(answer: Response<*>, refusal: BoardConflictDto?, title: Stri
         // Told by the board as well as by the words: an undo can take a board past the cap.
         answer.code() == HTTP_TOO_LARGE && (refusal?.error == TOO_MANY_TIERS || tierCount > TierList.MAX_RANKED_TIERS + 1) ->
             BackupRefusal.Reason.TooManyTiers
+        answer.code() == HTTP_TOO_LARGE && refusal?.error == TOO_MANY_TRASHED -> BackupRefusal.Reason.TooManyTrashed
+        answer.code() == HTTP_TOO_LARGE && refusal?.error == TOO_MANY_ITEMS -> BackupRefusal.Reason.TooManyCards
         answer.code() == HTTP_TOO_LARGE -> BackupRefusal.Reason.TooLarge
         answer.code() == HTTP_CONFLICT && refusal?.code == TOO_MANY_BOARDS -> BackupRefusal.Reason.TooManyBoards
         answer.code() == HTTP_BAD_REQUEST -> BackupRefusal.Reason.NotAccepted
@@ -801,6 +803,8 @@ private const val TOO_MANY_BOARDS = "TOO_MANY_BOARDS"
 
 /** What `/boards` names as the limit in a 413 for a board over its tiers. */
 private const val TOO_MANY_TIERS = "Too many tiers"
+private const val TOO_MANY_ITEMS = "Too many items"
+private const val TOO_MANY_TRASHED = "Too many items in the trash"
 
 /** A write the account turns away for what the board is; trying again changes nothing until the board does. */
 internal class RefusedByAccount(val refusal: BackupRefusal, cause: HttpException) : Exception(cause.message, cause)

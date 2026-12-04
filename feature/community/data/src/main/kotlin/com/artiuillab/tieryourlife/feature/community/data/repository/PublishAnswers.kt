@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.isTooManyWebPic
 import com.artiuillab.tieryourlife.feature.community.data.remote.isWebPicturesToday
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyDetail
+import com.artiuillab.tieryourlife.feature.community.data.remote.proxyError
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyRevision
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -25,7 +26,7 @@ internal fun Throwable.asPublishError(): PublishError = when {
     this is HttpException -> when (code()) {
         HTTP_FORBIDDEN -> if (proxyCode() == RULES_NOT_ACCEPTED) PublishError.RulesNotAccepted else banNotice()?.let { PublishError.Banned(it.untilMillis) }
             // Replacing a list another account published: this board's link is not this person's.
-            ?: if (proxyCode() == NOT_YOURS) PublishError.ListGone else PublishError.NotSignedIn
+            ?: if (proxyCode() == NOT_YOURS) PublishError.NotYours else PublishError.NotSignedIn
         HTTP_NOT_FOUND -> PublishError.ListGone
         HTTP_CONFLICT -> when (proxyCode()) {
             PUBLICATION_CHANGED -> PublishError.ChangedElsewhere
@@ -38,10 +39,11 @@ internal fun Throwable.asPublishError(): PublishError = when {
         }
         HTTP_BAD_REQUEST -> when {
             proxyCode() == TOPIC_UNAVAILABLE -> PublishError.TopicUnavailable
+            proxyCode() == TOO_MANY_TIERS -> PublishError.TooManyTiers
             proxyDetail() == CATEGORY -> PublishError.SectionUnavailable
             else -> PublishError.Unknown
         }
-        HTTP_TOO_LARGE -> if (isTooManyWebPictures()) PublishError.TooManyWebPictures else PublishError.TooLarge
+        HTTP_TOO_LARGE -> tooLarge()
         HTTP_TOO_MANY_REQUESTS -> when {
             isWebPicturesToday() -> PublishError.WebPicturesToday
             isPicturesCheckedToday() -> PublishError.PicturesCheckedToday
@@ -70,6 +72,17 @@ internal suspend fun sendOut(
     return if (first.existing) republish(first.id, request) else first
 }
 
+/** A 413 names its limit in words: the cards, the person's photographs, pictures from other sites, or the weight. */
+private fun Throwable.tooLarge(): PublishError {
+    val said = proxyError().orEmpty()
+    return when {
+        isTooManyWebPictures() -> PublishError.TooManyWebPictures
+        said.contains(OWN_PHOTOGRAPHS, ignoreCase = true) -> PublishError.TooManyPhotos
+        said.equals(TOO_MANY_ITEMS, ignoreCase = true) -> PublishError.TooManyCards
+        else -> PublishError.TooLarge
+    }
+}
+
 internal fun Throwable.isCursorGone(): Boolean =
     this is HttpException && code() == HTTP_CONFLICT && proxyCode() == CURSOR_GONE
 
@@ -90,6 +103,9 @@ private const val NOT_YOURS = "NOT_YOURS"
 private const val RULES_NOT_ACCEPTED = "RULES_NOT_ACCEPTED"
 private const val CATEGORY = "category"
 private const val TOPIC_UNAVAILABLE = "TOPIC_UNAVAILABLE"
+private const val TOO_MANY_TIERS = "TOO_MANY_TIERS"
+private const val TOO_MANY_ITEMS = "Too many items"
+private const val OWN_PHOTOGRAPHS = "own photographs"
 private const val HTTP_BAD_REQUEST = 400
 private const val HTTP_FORBIDDEN = 403
 private const val HTTP_NOT_FOUND = 404

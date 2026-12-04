@@ -31,7 +31,11 @@
     <string name="list_settings_public_offline">No connection. Try again once you are back online.</string>
     <string name="list_settings_public_picture_refused">One of your photos cannot go in the public feed. Remove it, or keep this list private.</string>
     <string name="list_settings_public_picture_unchecked">One of your photos can’t be checked. Use a still photo, or keep this list private.</string>
-    <string name="list_settings_public_too_large">This list is too big to publish: at most 2000 cards and 20 tiers.</string>
+    <string name="list_settings_public_too_large">This list is too heavy to publish. Shorten long card names and tier captions, or take some cards off.</string>
+    <string name="list_settings_public_too_many_tiers">This list has more tiers than the community takes: 19 plus Cards left. Take a tier off to publish it.</string>
+    <string name="list_settings_public_too_many_cards">This list has more cards than the community takes: 2000 at most. Take some cards off to publish it.</string>
+    <string name="list_settings_public_too_many_photos">This list has more of your own photos than one list publishes: 200 at most. Take some off to publish it.</string>
+    <string name="list_settings_public_not_yours">This list was published from another account, and only its author can change it. Turn Public on to publish yours as a list of your own.</string>
     <string name="list_settings_public_too_many">You have published as many lists as we allow. Unpublish one to make room.</string>
     <string name="list_settings_public_unverified">Google Play could not confirm this installation, so nothing can be published from it.</string>
     <string name="list_settings_share">Share as image</string>

@@ -22,7 +22,20 @@ sealed interface PublishError {
     /** The topic the board remembers is not open any more: merged, turned down, or somebody else's waiting word. */
     data object TopicUnavailable : PublishError
 
+    /** Heavier than the server stores for one list, though within its counts: long words, mostly. */
     data object TooLarge : PublishError
+
+    /** More ranked tiers than a new publication may bring: nineteen, beside the pool. */
+    data object TooManyTiers : PublishError
+
+    /** More cards than one list publishes. */
+    data object TooManyCards : PublishError
+
+    /** More of the person's own photographs than one list publishes. */
+    data object TooManyPhotos : PublishError
+
+    /** The list this board was out as is another account's: only its author changes it. */
+    data object NotYours : PublishError
 
     /** More pictures from other sites than one list may have. */
     data object TooManyWebPictures : PublishError
@@ -30,7 +43,7 @@ sealed interface PublishError {
     /** More pictures from other sites than the server fetches for one account in a day; tomorrow it can. */
     data object WebPicturesToday : PublishError
 
-    /** The list this board was out as is not there for this person any more: taken down, deleted, or another account's. */
+    /** The list this board was out as is not there any more: taken down, or deleted. */
     data object ListGone : PublishError
 
     /** The board's section takes no lists now: hidden, or gone. Choosing another is the way on. */
