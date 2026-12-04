@@ -32,10 +32,11 @@ internal fun BoardPublicationDialogs(
 ) {
     val refusal = state.error
     if (refusal != null) {
+        // QA A-Z1: the sentence says what happened; the preview's title above it said something else.
+        val actionable = refusal == PublishError.SourceChanged || refusal == PublishError.ChangedElsewhere || refusal == PublishError.NotSignedIn
         AlertDialog(
             modifier = Modifier.testTag("publication_error"),
             onDismissRequest = { if (!state.busy) onDismissError() },
-            title = { Text(stringResource(ThemeR.string.publication_preview_title)) },
             text = { Text(publishErrorText(refusal, LocalResources.current, LocalConfiguration.current.locales[0])) },
             confirmButton = {
                 TextButton(
@@ -65,8 +66,10 @@ internal fun BoardPublicationDialogs(
                     )
                 }
             },
-            dismissButton = {
-                TextButton(onClick = onDismissError, enabled = !state.busy) { Text(stringResource(ThemeR.string.action_cancel)) }
+            dismissButton = if (actionable) {
+                { TextButton(onClick = onDismissError, enabled = !state.busy) { Text(stringResource(ThemeR.string.action_cancel)) } }
+            } else {
+                null
             },
         )
         return
