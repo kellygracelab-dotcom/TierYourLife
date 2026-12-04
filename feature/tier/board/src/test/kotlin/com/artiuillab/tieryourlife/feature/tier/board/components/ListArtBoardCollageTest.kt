@@ -28,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -187,6 +188,22 @@ class ListArtBoardCollageTest {
             allowPictures.complete(Unit)
             allowGlue.complete(Unit)
             cache.remove(key)
+        }
+    }
+
+    @Test
+    fun editingAWarmBoardShowsItsNewMosaicBeforeTheDiskLookupFinishes() {
+        val disk = StandardTestDispatcher()
+        val collages = BoardCollages(folder.root, io = disk) { null }
+        val density = RuntimeEnvironment.getApplication().resources.displayMetrics.density
+        val previous = requireNotNull(boardCollageOf("7", PICTURES.reversed(), emptyMap(), (WIDTH * density).roundToInt(), (HEIGHT * density).roundToInt()))
+        collages.frameDecoded(previous, MemoryCache.Key("previous-order"))
+        show(collages)
+        try {
+            composeRule.waitUntil { PICTURES.all { it in asked } }
+            composeRule.onNodeWithTag(ListArtTestTags.MOSAIC).assertExists()
+        } finally {
+            disk.scheduler.advanceUntilIdle()
         }
     }
 

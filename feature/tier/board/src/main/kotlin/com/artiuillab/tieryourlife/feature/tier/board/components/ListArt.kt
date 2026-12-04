@@ -151,7 +151,7 @@ private fun BoardPictures(boardId: String, previewImages: List<String>, pictureF
 private fun Glued(collages: BoardCollages, collage: BoardCollage, mosaic: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     var file by remember(collages, collage) { mutableStateOf(collages.known(collage)) }
-    var showMosaic by remember(collages, collage) { mutableStateOf(false) }
+    var showMosaic by remember(collages, collage) { mutableStateOf(file == null && collages.hasPaintedSlot(collage)) }
     val loader = SingletonImageLoader.get(LocalContext.current)
     var previous by remember(collages, collage, loader) {
         val image = collages.lastFrame(collage)?.let { loader.memoryCache?.get(it)?.image as? BitmapImage }

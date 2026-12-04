@@ -51,7 +51,9 @@ class BoardCollages(
 
     private class Painted(val pictures: List<String>, val key: MemoryCache.Key)
 
-    /** The last decoded frame of these same pictures and dimensions; Coil owns the pixels. */
+    internal fun hasPaintedSlot(collage: BoardCollage): Boolean = painted.get(collage.slot) != null
+
+    /** The last decoded frame of these same pictures and dimensions. Coil owns the pixels. */
     internal fun lastFrame(collage: BoardCollage): MemoryCache.Key? =
         painted.get(collage.slot)?.takeIf { it.pictures == collage.pictures }?.key
 
