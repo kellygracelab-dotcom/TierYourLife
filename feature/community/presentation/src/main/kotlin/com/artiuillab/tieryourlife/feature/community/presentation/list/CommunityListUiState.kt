@@ -57,6 +57,8 @@ sealed interface CommunityListUiState {
         /** Readers' placings, once asked for; this reader's own first. */
         val rankings: List<Ranking> = emptyList(),
         val rankingsLoading: Boolean = false,
+        /** The last read of the rankings failed (Codex BU05): the sheet says so and offers to read again. */
+        val rankingsReadFailed: Boolean = false,
         val moreRankings: Boolean = false,
         /** Whose placing the left half of the switch shows; null for the author's own. */
         val chosenRanking: Ranking? = null,

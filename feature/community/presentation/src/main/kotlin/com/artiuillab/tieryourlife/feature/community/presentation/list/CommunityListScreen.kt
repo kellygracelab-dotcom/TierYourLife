@@ -144,6 +144,7 @@ fun CommunityListScreen(
         onOpenRankings = viewModel.rankings::load,
         onChooseRanking = viewModel.rankings::choose,
         onLoadMoreRankings = viewModel.rankings::loadMore,
+        onRetryRankings = viewModel.rankings::retry,
         onWithdrawRanking = viewModel.rankings::withdrawMine,
         onLikeRanking = viewModel.rankings::like,
         onStartFromScratch = viewModel.theirsStart::startFromScratch,
@@ -202,6 +203,7 @@ fun CommunityListScreenContent(
     onOpenRankings: () -> Unit = {},
     onChooseRanking: (Ranking?) -> Unit = {},
     onLoadMoreRankings: () -> Unit = {},
+    onRetryRankings: () -> Unit = {},
     onWithdrawRanking: () -> Unit = {},
     onLikeRanking: (Ranking) -> Unit = {},
     /** Every card of Mine back in the pool, with Undo. */
@@ -418,6 +420,7 @@ fun CommunityListScreenContent(
                         onChooseRanking(ranking)
                     },
                     onLoadMore = onLoadMoreRankings,
+                    onRetry = onRetryRankings,
                     onWithdraw = { removeRankingVisible = true },
                     onShowMine = { if (loaded.signedIn) onShowMyRanking() else onRankingSignIn() },
                     onLike = onLikeRanking,

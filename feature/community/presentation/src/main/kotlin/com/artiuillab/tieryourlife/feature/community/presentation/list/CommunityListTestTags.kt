@@ -33,6 +33,8 @@ internal object CommunityListTestTags {
     const val RANKINGS_SHEET = "community_list_rankings_sheet"
     const val RANKING_AUTHOR = "community_list_ranking_author"
     const val RANKINGS_EMPTY = "community_list_rankings_empty"
+    const val RANKINGS_READ_FAILED = "community_list_rankings_read_failed"
+    const val RANKINGS_RETRY = "community_list_rankings_retry"
     const val WITHDRAW_RANKING = "community_list_withdraw_ranking"
     const val PICTURE_CREDITS = "community_list_picture_credits"
     fun ranking(uid: String): String = "community_list_ranking_$uid"

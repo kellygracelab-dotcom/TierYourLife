@@ -14,13 +14,11 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedIt
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListSummaryDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedTierDto
-import com.artiuillab.tieryourlife.feature.community.data.remote.dto.RankingDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ReportRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ReportTargetDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SearchMissDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SectionProposalDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShowRankingRequestDto
-import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShownRankingDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SubjectReportRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TakeDownRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicDto
@@ -63,7 +61,6 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKin
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
-import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.RankingsPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
@@ -552,7 +549,7 @@ internal fun PublishedListSummaryDto.toSummary(me: String? = null) = PublishedLi
     id = id,
     title = title,
     authorUid = authorUid,
-    authorName = authorName,
+    authorName = shownAuthorName(authorName, authorNameMissing),
     authorPhotoUrl = authorPhotoUrl,
     category = category.sectionOrOther(),
     itemCount = itemCount,
@@ -587,7 +584,7 @@ internal fun PublishedListDto.toDomain(me: String? = null) = PublishedList(
         id = id,
         title = title,
         authorUid = authorUid,
-        authorName = authorName,
+        authorName = shownAuthorName(authorName, authorNameMissing),
         authorPhotoUrl = authorPhotoUrl,
         category = category.sectionOrOther(),
         itemCount = itemCount,
@@ -632,41 +629,6 @@ internal fun PublishedListDto.toDomain(me: String? = null) = PublishedList(
 )
 
 internal fun BasedOnDto.toDomain() = BasedOn(id = id, title = title, authorName = authorName.orEmpty(), authorUid = authorUid)
-
-internal fun ShownRankingDto.toShown() = ShownRanking(
-    ranking = Ranking(
-        uid = uid,
-        authorName = authorName,
-        authorPhotoUrl = authorPhotoUrl,
-        arrangement = arrangement,
-        tierLabels = tierLabels,
-        updatedAtMillis = updatedAtMs,
-        mine = true,
-        rows = rows,
-        addedCards = addedCards.toAddedCards(),
-        allRows = allRows,
-    ),
-    created = created,
-)
-
-private fun RankingDto.toDomain() = Ranking(
-    uid = uid,
-    authorName = authorName,
-    authorPhotoUrl = authorPhotoUrl,
-    arrangement = arrangement,
-    tierLabels = tierLabels,
-    updatedAtMillis = updatedAtMs,
-    mine = mine,
-    rows = rows,
-    likedByMe = likedByMe,
-    addedCards = addedCards.toAddedCards(),
-    allRows = allRows,
-)
-
-/** A reader's own cards as the board draws them; the ids are placeholders the arrangement replaces. */
-private fun List<PublishedItemDto>.toAddedCards(): List<TierItem> = mapIndexed { index, item ->
-    TierItem(id = index.toLong(), title = cardTitleAsRead(item.title, item.imageUrl != null), imageUrl = item.imageUrl, credit = item.credit, attribution = item.attribution?.toDomain())
-}
 
 /** Any id the server sends is a section now; a list it filed nowhere is Other's. */
 private fun String?.sectionOrOther(): String = this?.takeIf { it.isNotBlank() } ?: ListCategory.Other.id

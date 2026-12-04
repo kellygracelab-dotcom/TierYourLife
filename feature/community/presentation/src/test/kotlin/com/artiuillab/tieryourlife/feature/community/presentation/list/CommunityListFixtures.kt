@@ -134,7 +134,12 @@ internal class TestCommunity(
         )
     }
 
-    override suspend fun rankings(listId: String, after: String?): Result<RankingsPage> = Result.success(RankingsPage(rankings, null))
+    /** While true, the rankings cannot be read. */
+    @Volatile
+    var rankingsFail = false
+
+    override suspend fun rankings(listId: String, after: String?): Result<RankingsPage> =
+        if (rankingsFail) Result.failure(java.io.IOException("offline")) else Result.success(RankingsPage(rankings, null))
 
     override suspend fun withdrawRanking(listId: String): Result<Unit> {
         withdrawn += listId
