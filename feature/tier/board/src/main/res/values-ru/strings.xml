@@ -113,7 +113,7 @@
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Сейчас здесь</string>
     <string name="tier_detail_move_sheet_pool_subtitle">Не разложена, остаётся в списке</string>
-    <string name="tier_detail_move_sheet_pool_title">Вернуть в колоду</string>
+    <string name="tier_detail_move_sheet_pool_title">Вернуть в пул</string>
     <string name="tier_detail_move_sheet_remove_subtitle">Сразу после можно отменить</string>
     <string name="tier_detail_move_sheet_adjust_title">Настроить картинку</string>
     <string name="tier_detail_move_sheet_adjust_subtitle">Выбрать, какая часть видна</string>

@@ -61,7 +61,8 @@ class TierDetailPoolSheetTest {
 
     @Test
     fun firstEmptyBoardStartsOpen_andTheUserCanFoldIt() {
-        setScreen(board(unranked = 0), readOnly = false, firstBoard = true)
+        val blank = board(unranked = 0).let { list -> list.copy(tiers = list.tiers.map { it.copy(items = emptyList()) }) }
+        setScreen(blank, readOnly = false, firstBoard = true)
         composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertIsDisplayed()
         tapHandle()
         composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()

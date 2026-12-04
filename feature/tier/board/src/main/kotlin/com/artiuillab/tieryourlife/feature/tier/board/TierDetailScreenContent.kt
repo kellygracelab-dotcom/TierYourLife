@@ -94,6 +94,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolC
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalReturnToPool
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.OWN_BAR_BESIDE_PUBLISH
@@ -112,6 +113,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDen
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.boardCounts
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.poolMoves
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.publishingOf
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberOneByOne
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberTapPlacing
@@ -277,6 +279,7 @@ private fun TierDetailPane(
             is TierDetailUiState.Success -> BoardTips(state.list, actions, readOnly) { heard ->
                 TierScreenBody(
                     list = state.list,
+                    savedPoolEmpty = state.savedPoolEmpty,
                     actions = heard,
                     addedItemIds = addedItemIds,
                     userMessages = userMessages,
@@ -327,6 +330,7 @@ private fun UserMessage.Published.text(resources: Resources): String = when {
 @Composable
 private fun TierScreenBody(
     list: TierList,
+    savedPoolEmpty: Boolean,
     actions: TierDetailActions,
     addedItemIds: List<Long> = emptyList(),
     userMessages: Flow<UserMessage> = emptyFlow(),
@@ -542,9 +546,10 @@ private fun TierScreenBody(
     val autoscrollMaxSpeedPx = with(density) { TIER_LIST_AUTOSCROLL_MAX_SPEED_DP_PER_SEC.dp.toPx() }
 
     fun autoscrollSpeedNow(): Float {
-        if (tierListBounds == Rect.Zero) return 0f
+        val pointer = dragController.pointerPositionInRoot
+        if (!tierListBounds.contains(pointer)) return 0f
         val raw = autoScrollSpeedPx(
-            pointerY = dragController.pointerPositionInRoot.y,
+            pointerY = pointer.y,
             top = tierListBounds.top,
             bottom = tierListBounds.bottom,
             edgePx = autoscrollEdgePx,
@@ -600,7 +605,8 @@ private fun TierScreenBody(
         val oneByOneOffered = pool != null && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
         val oneByOneOn = oneByOneOffered && layoutMemory.oneCardAtATime
         // Off one at a time, a card is still picked by a tap and placed by a tap on a tier ("Start here").
-        val tapPlacing = rememberTapPlacing(onMoveItem)
+        val moveOnBoard = poolMoves(list, pool?.id, snackbar, onMoveItem)
+        val tapPlacing = rememberTapPlacing(moveOnBoard)
         val tapOffered = !oneByOneOn && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
         val tapPicked = if (tapOffered) tapPlacing.picked(list) else null
         val picking = remember(oneByOneOn, oneByOne.selectedId, tapOffered, tapPicked) {
@@ -790,7 +796,7 @@ private fun TierScreenBody(
                                 displayMode = list.displayMode,
                                 dragController = dragController,
                                 rankedTierIds = rankedTiers.map { it.id },
-                                onMoveItem = onMoveItem,
+                                onMoveItem = moveOnBoard,
                                 onDeleteItem = deleteAndAnnounce,
                                 onReorderTiers = onReorderTiers,
                                 onDeleteTier = deleteTierAndAnnounce,
@@ -815,7 +821,7 @@ private fun TierScreenBody(
                             onAddClick = onAddClick,
                             onGenerateClick = onGenerateClick,
                             dragController = dragController,
-                            onMoveItem = onMoveItem,
+                            onMoveItem = moveOnBoard,
                             onDeleteItem = deleteAndAnnounce,
                             onDoubleTap = { itemId -> chooserItemId = itemId },
                             readOnly = readOnly,
@@ -824,6 +830,7 @@ private fun TierScreenBody(
                             note = poolNote.takeIf { docked },
                             side = actions.poolSide,
                             countWhenEmpty = actions.emptyPoolCounted,
+                            savedPoolEmpty = savedPoolEmpty,
                             oneByOnePanel = oneByOnePanel,
                             countsCardsLeft = actions.poolCountsCardsLeft,
                             anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
@@ -839,7 +846,7 @@ private fun TierScreenBody(
                         onAddClick = onAddClick,
                         onGenerateClick = onGenerateClick,
                         dragController = dragController,
-                        onMoveItem = onMoveItem,
+                        onMoveItem = moveOnBoard,
                         onDeleteItem = deleteAndAnnounce,
                         onDoubleTap = { itemId -> chooserItemId = itemId },
                         readOnly = readOnly,
@@ -861,6 +868,11 @@ private fun TierScreenBody(
             LocalAddedPoolCard provides added,
             LocalCardPicking provides picking,
             LocalTierPlacing provides placing,
+            LocalReturnToPool provides if (tapPicked != null && pool != null && pool.items.none { it.id == tapPicked }) {
+                { tapPlacing.place(list, pool.id) }
+            } else {
+                null
+            },
         ) {
             if (short) {
                 // The inset stays with the screen; the bar slides under it and back.

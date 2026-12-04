@@ -11,6 +11,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -632,6 +633,22 @@ class TierDetailViewModelTest {
 
         assertEquals(101L, forgotten.id)
         assertTrue(repository.restoredItems.isEmpty())
+    }
+
+    @Test
+    fun movingTheLastPoolCardWaitsForItsSavedBoardBeforeFolding() = runBlocking {
+        val repository = FakeTierRepository(rankedListWithCards().withItemMoved(102, 30, 0))
+        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        viewModel.board.firstWithin { it is TierDetailUiState.Success }
+
+        withContext(Dispatchers.Main) { viewModel.moveItem(102, 10, 2) }
+        val pending = viewModel.screen.value.board as TierDetailUiState.Success
+        assertEquals(emptyList<Long>(), pending.itemIds(30))
+        assertFalse(pending.savedPoolEmpty)
+
+        repository.releaseMoves()
+        viewModel.board.firstWithin { it is TierDetailUiState.Success && it.savedPoolEmpty }
+        assertEquals(listOf(100L, 101L, 102L), viewModel.screen.value.board.itemIds(10))
     }
 
     @Test

@@ -171,6 +171,7 @@ fun PoolColumn(
             .clip(RoundedCornerShape(POOL_CORNER))
             .onGloballyPositioned { coordinates -> dragController.registerRowBounds(pool.id, coordinates.boundsInRoot()) }
             .testTag(TierDetailTestTags.POOL_COLUMN)
+            .poolReturnTarget(LocalReturnToPool.current)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .hoverOutline(isHovered),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -395,7 +396,12 @@ private fun FoldedStrip(
     onOpen: () -> Unit,
     onAddClick: (() -> Unit)?,
 ) {
-    val openDescription = pluralStringResource(R.plurals.tier_detail_ranked_pool_collapsed_description, count, count)
+    val returnCard = LocalReturnToPool.current
+    val openDescription = if (returnCard == null) {
+        pluralStringResource(R.plurals.tier_detail_ranked_pool_collapsed_description, count, count)
+    } else {
+        stringResource(R.string.tier_detail_move_sheet_pool_title)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -407,7 +413,7 @@ private fun FoldedStrip(
             PoolStripTrash(dragController = dragController)
         }
         IconButton(
-            onClick = onOpen,
+            onClick = returnCard ?: onOpen,
             modifier = Modifier
                 .semantics { contentDescription = openDescription }
                 .testTag(TierDetailTestTags.POOL_TOGGLE),

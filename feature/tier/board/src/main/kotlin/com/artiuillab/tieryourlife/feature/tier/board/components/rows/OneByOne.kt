@@ -123,7 +123,7 @@ internal fun rememberTapPlacing(move: (itemId: Long, toTierId: Long, toPosition:
 }
 
 /** Where a placed card came from, to put it back. */
-private data class Placement(val itemId: Long, val fromTierId: Long, val fromIndex: Int)
+internal data class Placement(val itemId: Long, val fromTierId: Long, val fromIndex: Int)
 
 /**
  * Ranking one card at a time: the pool's cards come up in the pool's order,
@@ -205,7 +205,7 @@ private fun TierList.ranked() = tiers.filterNot { it.isPool }
 
 private fun TierList.pool() = tiers.firstOrNull { it.isPool }
 
-private fun TierList.where(itemId: Long): Placement? = tiers.firstNotNullOfOrNull { tier ->
+internal fun TierList.where(itemId: Long): Placement? = tiers.firstNotNullOfOrNull { tier ->
     tier.items.indexOfFirst { it.id == itemId }.takeIf { it >= 0 }?.let { Placement(itemId, tier.id, it) }
 }
 

@@ -19,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,8 +29,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Danylo 25.11: "the bottom panel keeps jumping". A phone's pool is one line of
- * cards or folded, and stays the same height whatever the number of cards in it,
- * down to none, and whatever its count says.
+ * cards or folded. Counts and labels keep it steady until the last placement
+ * is saved, when the empty tray folds to its header.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -43,19 +44,23 @@ class PoolHeightTest {
     private lateinit var density: Density
 
     @Test
-    fun openPool_keepsItsHeight_asCardsLeaveIt_downToNone() {
+    fun openPool_keepsItsHeight_untilTheLastCardIsPlaced() {
         setBoard(pictures = false)
-        val heights = listOf(40, 12, 10, 9, 2, 1, 0).map { heightWith(it) }
+        val heights = listOf(40, 12, 10, 9, 2, 1).map { heightWith(it) }
 
         assertEquals(heights.map { heights.first() }, heights)
+        assertTrue(heightWith(0) < heights.last())
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()
     }
 
     @Test
     fun openPool_withPictures_keepsItsHeight_too() {
         setBoard(pictures = true)
-        val heights = listOf(40, 9, 1, 0).map { heightWith(it) }
+        val heights = listOf(40, 9, 1).map { heightWith(it) }
 
         assertEquals(heights.map { heights.first() }, heights)
+        assertTrue(heightWith(0) < heights.last())
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertDoesNotExist()
     }
 
     @Test
