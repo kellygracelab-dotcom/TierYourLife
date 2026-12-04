@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,10 +110,43 @@ private fun Modifier.exactly(widthPx: Int, heightPx: Int): Modifier = layout { m
 
 @Composable
 private fun rememberTextCardFitter(width: Dp, height: Dp, gap: Dp): TextCardFitter {
-    val measurer = rememberTextMeasurer()
     val base = LocalTextStyle.current
     val density = LocalDensity.current
+    val shared = LocalTextCardFitters.current
+    if (shared != null) return remember(shared, base, density, width, height, gap) { shared.fitter(base, density, width, height, gap) }
+    val measurer = rememberTextMeasurer()
     return remember(measurer, base, density, width, height, gap) { TextCardFitter(measurer, base, density, width, height, gap) }
+}
+
+/**
+ * One [TextCardFitter] per card size and text size for a whole board, so a
+ * name measured once is not measured again when its row leaves the screen and
+ * comes back, or when another card on the row changes (Codex AD30).
+ */
+internal class TextCardFitters(private val measurer: TextMeasurer) {
+    private data class Key(val base: TextStyle, val density: Density, val width: Dp, val height: Dp, val gap: Dp)
+
+    private val fitters = HashMap<Key, TextCardFitter>()
+
+    fun fitter(base: TextStyle, density: Density, width: Dp, height: Dp, gap: Dp): TextCardFitter =
+        fitters.getOrPut(Key(base, density, width, height, gap)) { TextCardFitter(measurer, base, density, width, height, gap) }
+
+    /** Widths measured by all of them. */
+    internal val measurements: Int get() = fitters.values.sumOf { it.measurements }
+}
+
+internal val LocalTextCardFitters = staticCompositionLocalOf<TextCardFitters?> { null }
+
+/** Gives [content] a board's [TextCardFitters], unless it already has one. */
+@Composable
+internal fun ProvideTextCardFitters(content: @Composable () -> Unit) {
+    if (LocalTextCardFitters.current != null) {
+        content()
+        return
+    }
+    val measurer = rememberTextMeasurer()
+    val fitters = remember(measurer) { TextCardFitters(measurer) }
+    CompositionLocalProvider(LocalTextCardFitters provides fitters, content = content)
 }
 
 /**
@@ -138,6 +172,12 @@ internal class TextCardFitter(
         else -> ROOMY_LARGEST_SP
     }
     private val widths = HashMap<Pair<String, Float>, Int>()
+    private val fits = HashMap<Pair<String, Float?>, CardTitle>()
+    private val layouts = LinkedHashMap<CardTitle, List<TextLayoutResult>>(LAYOUTS_KEPT, LOAD_FACTOR, true)
+
+    /** How many widths were measured rather than found: what a name not seen before costs. */
+    internal var measurements: Int = 0
+        private set
 
     init {
         with(density) {
@@ -166,7 +206,7 @@ internal class TextCardFitter(
     )
 
     /** Each line at its width, a word that still does not fit ending in an ellipsis. */
-    fun layOut(fitted: CardTitle): List<TextLayoutResult> = fitted.lines.map { line ->
+    fun layOut(fitted: CardTitle): List<TextLayoutResult> = layouts[fitted] ?: fitted.lines.map { line ->
         measurer.measure(
             text = line,
             style = style(fitted.size),
@@ -175,18 +215,26 @@ internal class TextCardFitter(
             maxLines = 1,
             constraints = Constraints(maxWidth = room.width + fitted.extra),
         )
+    }.also { laid ->
+        layouts[fitted] = laid
+        if (layouts.size > LAYOUTS_KEPT) layouts.remove(layouts.keys.first())
     }
 
-    fun fit(title: String, cap: Float? = null): CardTitle = fitCardTitle(
-        title = title,
-        room = room,
-        largest = cap?.coerceIn(CARD_TITLE_SMALLEST_SP, largest) ?: largest,
-        smallest = CARD_TITLE_SMALLEST_SP,
-        lineHeight = { size -> with(density) { (size * LINE_HEIGHT).sp.roundToPx() } },
-        measure = { text, size ->
-            widths.getOrPut(text to size) { measurer.measure(text, style(size), softWrap = false, maxLines = 1).size.width }
-        },
-    )
+    fun fit(title: String, cap: Float? = null): CardTitle = fits.getOrPut(title to cap) {
+        fitCardTitle(
+            title = title,
+            room = room,
+            largest = cap?.coerceIn(CARD_TITLE_SMALLEST_SP, largest) ?: largest,
+            smallest = CARD_TITLE_SMALLEST_SP,
+            lineHeight = { size -> with(density) { (size * LINE_HEIGHT).sp.roundToPx() } },
+            measure = { text, size ->
+                widths.getOrPut(text to size) {
+                    measurements++
+                    measurer.measure(text, style(size), softWrap = false, maxLines = 1).size.width
+                }
+            },
+        )
+    }
 }
 
 private val TEXT_CARD_SHAPE = RoundedCornerShape(6.dp)
@@ -200,3 +248,7 @@ private const val SMALL_LARGEST_SP = 10f
 private const val REGULAR_LARGEST_SP = 11f
 private const val ROOMY_LARGEST_SP = 12f
 private const val LINE_HEIGHT = 1.25f
+
+/** Laid-out names kept for the cards most recently drawn; the rest are laid out again from their kept fit. */
+private const val LAYOUTS_KEPT = 512
+private const val LOAD_FACTOR = 0.75f

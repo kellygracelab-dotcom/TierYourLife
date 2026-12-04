@@ -104,6 +104,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.POOL_COLUM
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlayButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PoolColumn
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PoolSheet
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ProvideTextCardFitters
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedPoolSection
@@ -210,26 +211,29 @@ fun TierDetailScreenContent(
                     onSelect = onOpenList,
                 )
             }
-            TierDetailPane(
-                state = state,
-                actions = actions,
-                addedItemIds = addedItemIds,
-                userMessages = userMessages,
-                readOnly = readOnly,
-                subtitle = subtitle,
-                subtitleLink = subtitleLink,
-                onReaderMoreClick = onReaderMoreClick,
-                readerAuthor = readerAuthor,
-                belowTopBar = belowTopBar,
-                poolAccessories = poolAccessories,
-                barExtras = barExtras,
-                poolNote = poolNote,
-                titleSubline = titleSubline,
-                readerActions = readerActions,
-                footer = footer,
-                indexBeside = showsIndex,
-                picturesAhead = picturesAhead,
-            )
+            // One set of measured names for the whole board, kept as rows leave and come back (Codex AD30).
+            ProvideTextCardFitters {
+                TierDetailPane(
+                    state = state,
+                    actions = actions,
+                    addedItemIds = addedItemIds,
+                    userMessages = userMessages,
+                    readOnly = readOnly,
+                    subtitle = subtitle,
+                    subtitleLink = subtitleLink,
+                    onReaderMoreClick = onReaderMoreClick,
+                    readerAuthor = readerAuthor,
+                    belowTopBar = belowTopBar,
+                    poolAccessories = poolAccessories,
+                    barExtras = barExtras,
+                    poolNote = poolNote,
+                    titleSubline = titleSubline,
+                    readerActions = readerActions,
+                    footer = footer,
+                    indexBeside = showsIndex,
+                    picturesAhead = picturesAhead,
+                )
+            }
         }
     }
 }
