@@ -24,6 +24,8 @@ sealed interface CatalogueSearchUiState {
         val notice: SearchNotice? = null,
         /** What the server searched instead of the words as typed, which found nothing. */
         val searchedAs: String? = null,
+        /** More was asked for and did not come: said under the results, which stay. */
+        val moreHeld: MoreHeld? = null,
     ) : CatalogueSearchUiState
 
     data object Error : CatalogueSearchUiState
@@ -39,6 +41,18 @@ sealed interface CatalogueSearchUiState {
 
     /** A busy catalogue was waited for as long as is worth it and is busy still: until when, if the server said. */
     data class Busy(val untilMillis: Long?) : Held
+
+    /** The catalogues failed on their side, not the connection: worth a retry, and a card by its name still goes in. */
+    data object CataloguesDown : Held
+}
+
+/** Why the results stop where they do though more was asked for (Codex BU06, BU11). */
+sealed interface MoreHeld {
+    /** It did not come: asking again may bring it. */
+    data object Failed : MoreHeld
+
+    /** Too many searches: the same page may be asked for at [untilMillis], not before. */
+    data class Limited(val untilMillis: Long) : MoreHeld
 }
 
 /** The field holds an address: no search, the picture behind it instead. [answer] is null while the server looks. */

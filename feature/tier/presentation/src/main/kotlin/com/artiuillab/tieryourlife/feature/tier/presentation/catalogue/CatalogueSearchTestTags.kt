@@ -14,6 +14,8 @@ internal object CatalogueSearchTestTags {
     const val ITEM_SEARCH_TRY_AGAIN = "tier_detail_item_search_try_again"
     const val ITEM_SEARCH_RESULTS_LIST = "tier_detail_item_search_results_list"
     const val ITEM_SEARCH_LOADING_MORE = "tier_detail_item_search_loading_more"
+    const val ITEM_SEARCH_MORE_HELD = "tier_detail_item_search_more_held"
+    const val ITEM_SEARCH_RETRY_MORE = "tier_detail_item_search_retry_more"
     const val ITEM_SEARCH_BOTTOM_BAR = "tier_detail_item_search_bottom_bar"
     const val ITEM_SEARCH_EVERYWHERE = "tier_detail_item_search_everywhere"
     const val ITEM_SEARCH_NOTICE = "tier_detail_item_search_notice"

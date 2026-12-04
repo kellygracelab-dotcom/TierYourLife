@@ -73,6 +73,11 @@
     <string name="item_search_notice_web_daily">Wyszukiwanie w internecie na dziś się skończyło. Szukamy w katalogach — jutro znów wszędzie.</string>
     <string name="item_search_notice_web_off">Wyszukiwanie w internecie chwilowo odpoczywa. Szukamy w katalogach.</string>
     <string name="item_search_limit">Za dużo wyszukiwań obrazów. Spróbuj ponownie o %1$s.</string>
+    <string name="item_search_limit_tomorrow">Za dużo wyszukiwań obrazów. Spróbuj ponownie jutro o %1$s.</string>
+    <string name="item_search_limit_on">Za dużo wyszukiwań obrazów. Spróbuj ponownie %1$s o %2$s.</string>
+    <string name="item_search_more_failed">Nie udało się wczytać kolejnych obrazów.</string>
+    <string name="item_search_down_title">Katalogi obrazów nie odpowiadają</string>
+    <string name="item_search_down_body">Błąd leży po ich stronie, nie w Twoim połączeniu. Spróbuj ponownie za minutę albo dodaj kartę po nazwie.</string>
     <string name="item_search_busy">Strona obrazu jest zajęta. Spróbuj ponownie o %1$s.</string>
     <string name="item_search_busy_soon">Strona obrazu jest zajęta. Spróbuj za chwilę.</string>
     <string name="item_search_waiting">Czekam na źródło do %1$s…</string>

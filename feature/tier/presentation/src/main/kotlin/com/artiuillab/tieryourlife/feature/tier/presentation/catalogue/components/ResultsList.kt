@@ -30,6 +30,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.MoreHeld
 
 private const val LOAD_MORE_ROWS_AHEAD = 5
 
@@ -41,6 +42,8 @@ internal fun ResultsList(
     onToggle: (CatalogueItem) -> Unit,
     loadingMore: Boolean = false,
     onNearEnd: () -> Unit = {},
+    moreHeld: MoreHeld? = null,
+    onRetryMore: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
 
@@ -113,6 +116,7 @@ internal fun ResultsList(
                 }
             }
         }
+        moreHeld?.let { held -> item(key = CatalogueSearchTestTags.ITEM_SEARCH_MORE_HELD) { MoreHeldLine(held, onRetryMore) } }
     }
 }
 

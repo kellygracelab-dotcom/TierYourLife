@@ -8,17 +8,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.feature.tier.domain.model.SearchNotice
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.MoreHeld
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun CaptionLine(listTitle: String) {
@@ -72,7 +85,9 @@ internal fun CenteredMessage(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 40.dp),
+            .padding(horizontal = 40.dp)
+            // Codex BU15: what replaces the results is read out when it comes, as one message.
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -95,10 +110,41 @@ internal fun CenteredMessage(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .padding(top = 12.dp)
-                    .clickable(onClick = onAction)
+                    .clickable(role = Role.Button, onClick = onAction)
                     .testTag(actionTag)
                     .padding(8.dp),
             )
+        }
+    }
+}
+
+/** Under the results: why more did not come, and Try again once it may be asked (Codex BU06, BU11). */
+@Composable
+internal fun MoreHeldLine(held: MoreHeld, onRetry: () -> Unit) {
+    val until = (held as? MoreHeld.Limited)?.untilMillis
+    var ready by remember(until) { mutableStateOf(until == null || System.currentTimeMillis() >= until) }
+    if (until != null && !ready) {
+        LaunchedEffect(until) {
+            delay((until - System.currentTimeMillis()).coerceAtLeast(0))
+            ready = true
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 8.dp)
+            .testTag(CatalogueSearchTestTags.ITEM_SEARCH_MORE_HELD)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = if (until == null) stringResource(R.string.item_search_more_failed) else limitText(until),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+        TextButton(onClick = onRetry, enabled = ready, modifier = Modifier.testTag(CatalogueSearchTestTags.ITEM_SEARCH_RETRY_MORE)) {
+            Text(stringResource(R.string.item_search_try_again))
         }
     }
 }

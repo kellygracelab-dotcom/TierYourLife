@@ -73,6 +73,11 @@
     <string name="item_search_notice_web_daily">Поиск в интернете на сегодня закончился. Ищем в каталогах — завтра снова везде.</string>
     <string name="item_search_notice_web_off">Поиск в интернете пока отдыхает. Ищем в каталогах.</string>
     <string name="item_search_limit">Слишком много поисков картинок. Снова можно в %1$s.</string>
+    <string name="item_search_limit_tomorrow">Слишком много поисков картинок. Снова можно завтра в %1$s.</string>
+    <string name="item_search_limit_on">Слишком много поисков картинок. Снова можно %1$s в %2$s.</string>
+    <string name="item_search_more_failed">Больше картинок загрузить не удалось.</string>
+    <string name="item_search_down_title">Каталоги картинок не отвечают</string>
+    <string name="item_search_down_body">Сбой на их стороне, а не в вашем подключении. Попробуйте через минуту или добавьте карточку по названию.</string>
     <string name="item_search_busy">Сайт картинки занят. Попробуйте снова в %1$s.</string>
     <string name="item_search_busy_soon">Сайт картинки занят. Попробуйте чуть позже.</string>
     <string name="item_search_waiting">Ждём источник до %1$s…</string>

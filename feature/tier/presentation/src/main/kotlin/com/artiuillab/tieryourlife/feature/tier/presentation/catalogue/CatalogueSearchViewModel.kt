@@ -47,11 +47,19 @@ internal fun busyWaitUntil(retryAt: Long?, tries: Int, now: Long): Long? {
 }
 
 @HiltViewModel
-class CatalogueSearchViewModel @Inject constructor(
+class CatalogueSearchViewModel internal constructor(
     private val repository: CatalogueSearchRepository,
     private val appPreferences: AppPreferences,
     private val links: PictureLinks,
+    private val now: () -> Long,
 ) : ViewModel() {
+
+    @Inject
+    constructor(
+        repository: CatalogueSearchRepository,
+        appPreferences: AppPreferences,
+        links: PictureLinks,
+    ) : this(repository, appPreferences, links, System::currentTimeMillis)
 
     private val _state =
         MutableStateFlow<CatalogueSearchUiState>(CatalogueSearchUiState.Initial)
@@ -85,6 +93,9 @@ class CatalogueSearchViewModel @Inject constructor(
     private var everywhere = false
     private var loadedPage = FIRST_PAGE
     private var kind = ListKind()
+
+    /** The whole search's answer never came under the quick one's: what Try again under the results asks for first. */
+    private var restMissing = false
 
     /** Once per sheet: a rotation keeps whatever scope the person chose since. */
     fun start(category: String?, topic: String? = null) {
@@ -210,19 +221,32 @@ class CatalogueSearchViewModel @Inject constructor(
         }
     }
 
+    /** Scrolling near the end; a page that failed or was refused waits for Try again instead of being asked on every scroll. */
     fun loadMore() {
         val shown = _state.value as? CatalogueSearchUiState.Success ?: return
-        if (!shown.canLoadMore || shown.loadingMore) return
+        if (!shown.canLoadMore || shown.loadingMore || shown.moreHeld != null) return
+        askForMore(shown, page = loadedPage + 1)
+    }
 
-        val nextPage = loadedPage + 1
-        _state.value = shown.copy(loadingMore = true)
+    /** Try again under the results: the same page, and over the limit not before its time. */
+    fun retryMore() {
+        val shown = _state.value as? CatalogueSearchUiState.Success ?: return
+        val held = shown.moreHeld ?: return
+        if (held is MoreHeld.Limited && now() < held.untilMillis) return
+        askForMore(shown, page = if (restMissing) FIRST_PAGE else loadedPage + 1)
+    }
+
+    private fun askForMore(shown: CatalogueSearchUiState.Success, page: Int) {
+        _state.value = shown.copy(loadingMore = true, moreHeld = null)
         moreJob = viewModelScope.launch {
-            repository.search(searchedQuery, appPreferences.languageTag(), nextPage, requestScope, everywhere, kind = kind)
+            repository.search(searchedQuery, appPreferences.languageTag(), page, requestScope, everywhere, kind = kind)
                 .fold(
-                    onSuccess = { page -> append(nextPage, page) },
-                    // A page that never arrived is no reason to take away the
-                    // ones that did. The next scroll asks again.
-                    onFailure = { stopWaiting() },
+                    onSuccess = { answer ->
+                        if (page == FIRST_PAGE) restMissing = false
+                        append(page, answer)
+                    },
+                    // A page that never arrived is no reason to take away the ones that did.
+                    onFailure = { moreFailed(it) },
                 )
         }
     }
@@ -235,17 +259,18 @@ class CatalogueSearchViewModel @Inject constructor(
         _state.value = CatalogueSearchUiState.Loading
         searchedQuery = trimmedQuery
         loadedPage = FIRST_PAGE
+        restMissing = false
         var tries = 0
         while (true) {
             tries++
             val busy = searchOnce(trimmedQuery, tries) ?: return
-            val until = busyWaitUntil(busy.retryAt, tries, System.currentTimeMillis())
+            val until = busyWaitUntil(busy.retryAt, tries, now())
             if (until == null) {
                 _state.value = CatalogueSearchUiState.Busy(busy.retryAt)
                 return
             }
             _state.value = CatalogueSearchUiState.Waiting(until)
-            delay((until - System.currentTimeMillis()).coerceAtLeast(0))
+            delay((until - now()).coerceAtLeast(0))
         }
     }
 
@@ -259,7 +284,8 @@ class CatalogueSearchViewModel @Inject constructor(
         val language = appPreferences.languageTag()
         val quick = repository.search(query, language, FIRST_PAGE, requestScope, everywhere, quick = true, kind = kind)
         val first = quick.getOrElse { failure ->
-            if (failure is SearchRefusal) return held(failure)
+            // The quick catalogues being down says nothing of the slow ones: they are still asked.
+            if (failure is SearchRefusal && failure !is SearchRefusal.SourcesDown) return held(failure)
             // A quick answer that would not come: the whole search, as before it was split.
             return whole(query, language, tries, quick)
         }
@@ -272,14 +298,21 @@ class CatalogueSearchViewModel @Inject constructor(
         return whole(query, language, tries, quick)
     }
 
-    /** The whole search, below what the quick one showed; [quick]'s answer stands when it fails with nothing shown. */
+    /**
+     * The whole search, below what the quick one showed. When it fails, what the quick one showed stays with a
+     * Try again under it; with nothing shown, an empty quick answer is not "nothing found" (Codex BU06).
+     */
     private suspend fun whole(query: String, language: String?, tries: Int, quick: Result<CatalogueSearchPage>): SearchRefusal.Busy? {
         val whole = repository.search(query, language, FIRST_PAGE, requestScope, everywhere, kind = kind)
         val page = whole.getOrElse { failure ->
             when {
-                _state.value is CatalogueSearchUiState.Success -> stopWaiting()
+                _state.value is CatalogueSearchUiState.Success -> {
+                    restMissing = true
+                    moreFailed(failure)
+                }
                 failure is SearchRefusal -> return held(failure)
-                else -> show(query, if (quick.isSuccess) quick else whole)
+                quick.exceptionOrNull() is SearchRefusal.SourcesDown -> held(SearchRefusal.SourcesDown())
+                else -> _state.value = CatalogueSearchUiState.Error
             }
             return null
         }
@@ -295,6 +328,10 @@ class CatalogueSearchViewModel @Inject constructor(
             null
         }
         is SearchRefusal.Busy -> refusal
+        is SearchRefusal.SourcesDown -> {
+            _state.value = CatalogueSearchUiState.CataloguesDown
+            null
+        }
     }
 
     /**
@@ -303,8 +340,8 @@ class CatalogueSearchViewModel @Inject constructor(
      */
     private suspend fun refill(query: String, language: String?, page: CatalogueSearchPage, tries: Int) {
         if (!page.busy) return
-        val until = busyWaitUntil(page.retryAt, tries, System.currentTimeMillis()) ?: return
-        delay((until - System.currentTimeMillis()).coerceAtLeast(0))
+        val until = busyWaitUntil(page.retryAt, tries, now()) ?: return
+        delay((until - now()).coerceAtLeast(0))
         val again = repository.search(query, language, FIRST_PAGE, requestScope, everywhere, kind = kind).getOrNull() ?: return
         when {
             _state.value is CatalogueSearchUiState.Success -> append(FIRST_PAGE, again)
@@ -345,9 +382,10 @@ class CatalogueSearchViewModel @Inject constructor(
         )
     }
 
-    private fun stopWaiting() {
+    private fun moreFailed(failure: Throwable) {
         val shown = _state.value as? CatalogueSearchUiState.Success ?: return
-        _state.value = shown.copy(loadingMore = false)
+        val held = if (failure is SearchRefusal.Limit) MoreHeld.Limited(failure.retryAt) else MoreHeld.Failed
+        _state.value = shown.copy(loadingMore = false, moreHeld = held)
     }
 
     private fun cancelInFlight() {

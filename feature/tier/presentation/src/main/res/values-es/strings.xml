@@ -68,6 +68,11 @@
     <string name="item_search_notice_web_daily">La búsqueda web se agotó por hoy. Buscamos en los catálogos; mañana, de nuevo en todas partes.</string>
     <string name="item_search_notice_web_off">La búsqueda web está en pausa. Buscamos en los catálogos.</string>
     <string name="item_search_limit">Demasiadas búsquedas de imágenes. Vuelve a buscar a las %1$s.</string>
+    <string name="item_search_limit_tomorrow">Demasiadas búsquedas de imágenes. Vuelve a buscar mañana a las %1$s.</string>
+    <string name="item_search_limit_on">Demasiadas búsquedas de imágenes. Vuelve a buscar el %1$s a las %2$s.</string>
+    <string name="item_search_more_failed">No se pudieron cargar más imágenes.</string>
+    <string name="item_search_down_title">Los catálogos de imágenes no responden</string>
+    <string name="item_search_down_body">El fallo es suyo, no de tu conexión. Inténtalo de nuevo en un minuto o añade la tarjeta por su nombre.</string>
     <string name="item_search_busy">El sitio de la imagen está ocupado. Vuelve a intentarlo a las %1$s.</string>
     <string name="item_search_busy_soon">El sitio de la imagen está ocupado. Vuelve a intentarlo en un momento.</string>
     <string name="item_search_waiting">Esperando a la fuente hasta las %1$s…</string>

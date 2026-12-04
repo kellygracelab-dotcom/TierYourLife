@@ -98,6 +98,7 @@ internal fun AddItemsSheet(
                 confirm(selectedItems.values.map { it.draft() })
             },
             onLoadMore = searchViewModel::loadMore,
+            onRetryMore = searchViewModel::retryMore,
             scopes = ScopeChoice(first = firstScope, selected = scope ?: firstScope, onSelect = searchViewModel::setScope),
             onSearchEverywhere = searchViewModel::searchEverywhere,
             links = LinkChoice(
