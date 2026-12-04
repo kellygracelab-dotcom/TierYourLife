@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,6 +55,20 @@ class TierImageStoreTest {
         val storedPath = store.copyToInternalStorage("content://gallery/small")
 
         assertTrue(File(storedPath).length() <= original.size.toLong())
+    }
+
+    @Test
+    fun galleryPreviewFollowsItsStoredFileAndKeepsTheDecodeExtras() {
+        val source = "content://gallery/photo-with-preview"
+        val original = jpegBytes(48, 64)
+        val store = TierImageStore(directory, openSource = { ByteArrayInputStream(original) })
+        val preview = CardPicturePreviews.Key("picker-request", mapOf("size" to "48x64"))
+        CardPicturePreviews.put(source, preview.key, preview.extras)
+
+        val stored = store.copyToInternalStorage(source)
+
+        assertTrue(File(stored).isFile)
+        assertEquals(preview, CardPicturePreviews.get(stored))
     }
 
     @Test

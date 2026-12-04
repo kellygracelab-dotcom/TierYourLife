@@ -143,6 +143,7 @@ private fun ResultCell(item: CatalogueItem, picture: String?, selected: Boolean,
             } else {
                 SearchPicture(
                     model = picture,
+                    original = item.imageUrl ?: picture,
                     contentDescription = item.title,
                     onBroken = onBroken,
                     modifier = Modifier.matchParentSize(),

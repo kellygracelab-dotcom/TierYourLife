@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote.api
 
 import com.artiuillab.tieryourlife.core.network.ExpectedUser
+import com.artiuillab.tieryourlife.core.network.PublicationResponse
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AppointModeratorRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FaceDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FollowStateDto
@@ -191,16 +192,16 @@ interface CommunityApi {
     suspend fun open(@Path("id") id: String): PublishedListDto
 
     @POST("lists")
-    suspend fun publish(@Body request: PublishListRequestDto): PublishedIdDto
+    suspend fun publish(@Body request: PublishListRequestDto, @Tag wait: PublicationResponse = PublicationResponse): PublishedIdDto
 
     @POST("lists")
-    suspend fun publishOwned(@Body request: PublishListRequestDto, @Tag expectedUser: ExpectedUser): PublishedIdDto
+    suspend fun publishOwned(@Body request: PublishListRequestDto, @Tag expectedUser: ExpectedUser, @Tag wait: PublicationResponse = PublicationResponse): PublishedIdDto
 
     @POST("lists/{id}")
-    suspend fun republish(@Path("id") id: String, @Body request: PublishListRequestDto): PublishedIdDto
+    suspend fun republish(@Path("id") id: String, @Body request: PublishListRequestDto, @Tag wait: PublicationResponse = PublicationResponse): PublishedIdDto
 
     @POST("lists/{id}")
-    suspend fun republishOwned(@Path("id") id: String, @Body request: PublishListRequestDto, @Tag expectedUser: ExpectedUser): PublishedIdDto
+    suspend fun republishOwned(@Path("id") id: String, @Body request: PublishListRequestDto, @Tag expectedUser: ExpectedUser, @Tag wait: PublicationResponse = PublicationResponse): PublishedIdDto
 
     @DELETE("lists/{id}")
     suspend fun unpublish(@Path("id") id: String)

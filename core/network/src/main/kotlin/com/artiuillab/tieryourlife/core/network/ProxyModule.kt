@@ -66,7 +66,7 @@ object ProxyModule {
     fun proxyRetrofit(baseUrl: String, client: OkHttpClient): Retrofit =
         Retrofit.Builder()
             .baseUrl(baseUrl)
-            .client(client)
+            .client(client.newBuilder().addInterceptor(PublicationResponse).build())
             .addConverterFactory(networkJson.asConverterFactory(JSON_MEDIA_TYPE.toMediaType()))
             .build()
 }
