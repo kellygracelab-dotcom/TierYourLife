@@ -121,10 +121,12 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
             onReorderTiers = { ids -> reorderedIds = ids },
         )
 
+        val originalPool = composeRule.onNodeWithTag(TierDetailTestTags.POOL_PANEL).fetchSemanticsNode().boundsInRoot
         beginDrag(TierDetailTestTags.tierBand(1))
 
         composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertIsDisplayed()
-        val rankedBottom = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(2)).fetchSemanticsNode().boundsInRoot.bottom
+        assertEquals(originalPool, composeRule.onNodeWithTag(TierDetailTestTags.POOL_PANEL).fetchSemanticsNode().boundsInRoot)
+        val rankedBottom = composeRule.onNodeWithTag("compact_tier_2").fetchSemanticsNode().boundsInRoot.bottom
         val poolTop = composeRule.onNodeWithTag(TierDetailTestTags.POOL_PANEL).fetchSemanticsNode().boundsInRoot.top
         assertTrue("pool must stay below every ranked row", poolTop >= rankedBottom)
 

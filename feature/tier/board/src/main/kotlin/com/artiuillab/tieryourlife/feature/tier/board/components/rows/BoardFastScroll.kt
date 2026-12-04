@@ -112,12 +112,26 @@ private fun FastScrollTrack(state: LazyListState, tiers: List<Tier>, map: TierSc
         }
     }
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        val current = map.offset(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
-        val fraction = if (held) gripPosition else (current.toFloat() / distance).coerceIn(0f, 1f)
-        val gripCenter = fraction * travel + (viewport - travel) / 2f
-        val pixel = (fraction * distance + gripCenter - state.layoutInfo.beforeContentPadding).roundToInt().coerceIn(0, map.height - 1)
-        val tier = map.tierAt(pixel)
-        val caption = stringResource(R.string.board_scroll_row, tiers[tier].label, map.lineAt(tier, pixel), map.linesIn(tier))
+        val fraction by remember(state, map, distance) {
+            derivedStateOf {
+                if (held) {
+                    gripPosition
+                } else {
+                    val offset = map.offset(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+                    (offset.toFloat() / distance).coerceIn(0f, 1f)
+                }
+            }
+        }
+        val location by remember(state, map, distance, viewport, travel) {
+            derivedStateOf {
+                val gripCenter = fraction * travel + (viewport - travel) / 2f
+                val pixel = (fraction * distance + gripCenter - state.layoutInfo.beforeContentPadding).roundToInt().coerceIn(0, map.height - 1)
+                val tier = map.tierAt(pixel)
+                tier to map.lineAt(tier, pixel)
+            }
+        }
+        val (tier, line) = location
+        val caption = stringResource(R.string.board_scroll_row, tiers[tier].label, line, map.linesIn(tier))
         fun seek(value: Float) {
             gripPosition = value.coerceIn(0f, 1f)
             val target = (gripPosition * distance).roundToInt()
