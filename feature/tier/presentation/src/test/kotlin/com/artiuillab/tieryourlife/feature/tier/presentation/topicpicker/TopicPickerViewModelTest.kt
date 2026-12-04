@@ -136,6 +136,17 @@ class TopicPickerViewModelTest {
         assertEquals("Oscar snubs", state.suggestion?.name)
     }
 
+    // Codex AD10: what a private board's title gives away is the one word looked up, never the title (docs/data-safety.md).
+    @Test
+    fun theTitle_sendsOnlyTheWordItLooksUp() = runBlocking {
+        val community = TopicsFake(found = listOf(oscars, snubs))
+        val viewModel = pickerFor(board(title = "Oscar snubs of the decade"), community)
+
+        viewModel.state.firstWithin { it.suggestion != null }
+
+        assertEquals(listOf("Oscar"), community.queries.filterNotNull())
+    }
+
     @Test
     fun done_storesTheChoice_andLeaves() = runBlocking {
         val repository = RecordingTierRepository(boards = listOf(board()))
