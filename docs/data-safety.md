@@ -102,7 +102,7 @@ The topic picker sends one word of the board's title when it opens, the
 first word of three letters or more (`TopicPickerViewModel.kt:109`,
 `topicLookupWord`). It goes to `GET /lists/topics?query=` to suggest a topic
 the title names. The server does not count or keep it, apart from the
-platform's request log. The privacy page should say this (see "Texts" below).
+platform's request log. The privacy page says so (see "Texts" below).
 
 ### Crash logs, Diagnostics, Device or other IDs: Required
 
@@ -150,10 +150,11 @@ Firestore backups and point-in-time recovery, and the Storage soft delete
 - Settings → Send usage statistics: "Anonymous counts of what is used,
   without your account". This agrees with the privacy page's Usage
   statistics: the requests carry the sign-in, but the totals keep nobody.
-- For the website's privacy page (Web owns it), so it matches the app:
-  1. **Crash reports and diagnostics** says "If the app crashes". The app also
-     sends some errors it recovers from, with recent log lines and the account's
-     or guest's id.
-  2. **The boards stay on your phone** needs one exception. Opening Topic on a
-     board sends one word of its title to look up a topic the title names, and
-     the server does not keep it.
+- The website's privacy page (Web owns it) matches the app since Web #340
+  (main `e1351ef`, dated 4 December 2026):
+  1. **Crash reports and diagnostics** covers errors the app recovers from as
+     well as crashes, with recent log lines and the account's or guest's id,
+     and says the usage statistics switch does not stop them.
+  2. **The boards stay on your phone** names the one exception: Topic sends
+     one word of the board's title, the first of three letters or more, to
+     suggest a topic. It is not counted or kept, apart from the request log.
