@@ -18,7 +18,8 @@
     <string name="hidden_title">Oculto</string>
     <string name="hidden_unnamed_list">Una lista que ocultaste</string>
     <string name="hidden_unnamed_person">Alguien que ocultaste</string>
-    <string name="language_default">Predeterminado</string>
+    <string name="language_device">Idioma del dispositivo</string>
+    <string name="language_name_en">Inglés</string>
     <string name="language_name_ar">Árabe · de derecha a izquierda</string>
     <string name="language_name_de">Alemán</string>
     <string name="language_name_es">Español</string>

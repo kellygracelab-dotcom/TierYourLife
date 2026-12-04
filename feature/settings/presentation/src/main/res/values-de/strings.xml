@@ -18,7 +18,8 @@
     <string name="hidden_title">Ausgeblendet</string>
     <string name="hidden_unnamed_list">Eine Liste, die du ausgeblendet hast</string>
     <string name="hidden_unnamed_person">Jemand, den du ausgeblendet hast</string>
-    <string name="language_default">Standard</string>
+    <string name="language_device">Gerätesprache</string>
+    <string name="language_name_en">Englisch</string>
     <string name="language_name_ar">Arabisch · von rechts nach links</string>
     <string name="language_name_de">Deutsch</string>
     <string name="language_name_es">Spanisch</string>

@@ -5,7 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
@@ -14,6 +16,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,6 +74,16 @@ class SettingsScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun settings_phonePortrait() = capture("settings_phone_portrait") { Settings() }
+
+    // The device's language first, then each one the app is written in; English is chosen as itself.
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    fun languageSheet_phonePortrait() {
+        composeRule.setContent { TierYourLifeTheme { Settings() } }
+        composeRule.onNodeWithTag(SettingsTestTags.LANGUAGE_ROW).performClick()
+        composeRule.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/settings_language_sheet.png", roborazziOptions = OPTIONS)
+    }
 
     private companion object {
         val OPTIONS = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01F))

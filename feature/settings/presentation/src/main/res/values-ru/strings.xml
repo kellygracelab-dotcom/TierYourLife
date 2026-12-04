@@ -18,7 +18,8 @@
     <string name="hidden_title">Скрытое</string>
     <string name="hidden_unnamed_list">Список, который вы скрыли</string>
     <string name="hidden_unnamed_person">Кто-то, кого вы скрыли</string>
-    <string name="language_default">По умолчанию</string>
+    <string name="language_device">Язык устройства</string>
+    <string name="language_name_en">Английский</string>
     <string name="language_name_ar">Арабский · справа налево</string>
     <string name="language_name_de">Немецкий</string>
     <string name="language_name_es">Испанский</string>

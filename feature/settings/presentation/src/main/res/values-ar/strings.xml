@@ -18,7 +18,8 @@
     <string name="hidden_title">المخفي</string>
     <string name="hidden_unnamed_list">قائمة أخفيتها</string>
     <string name="hidden_unnamed_person">شخص أخفيته</string>
-    <string name="language_default">افتراضي</string>
+    <string name="language_device">لغة الجهاز</string>
+    <string name="language_name_en">الإنجليزية</string>
     <string name="language_name_ar">العربية · من اليمين إلى اليسار</string>
     <string name="language_name_de">الألمانية</string>
     <string name="language_name_es">الإسبانية</string>

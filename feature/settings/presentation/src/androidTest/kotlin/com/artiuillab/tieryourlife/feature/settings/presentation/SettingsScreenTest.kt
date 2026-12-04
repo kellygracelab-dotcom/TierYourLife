@@ -66,6 +66,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithTag(SettingsTestTags.LANGUAGE_ROW).performClick()
 
         assertEquals(11, LanguageOptions.size)
+        composeRule.onNodeWithTag(SettingsTestTags.languageOption(null)).assertIsDisplayed()
         LanguageOptions.forEach { option ->
             composeRule.onNodeWithTag(SettingsTestTags.languageOption(option.persistTag)).performScrollTo().assertIsDisplayed()
         }
@@ -104,6 +105,27 @@ class SettingsScreenTest {
 
         composeRule.runOnIdle { assertEquals("ru", reportedTag) }
         composeRule.onNodeWithTag(SettingsTestTags.LANGUAGE_SHEET).assertDoesNotExist()
+    }
+
+    // Codex AD20: English is a choice of its own, kept over a German phone, not the device's language again.
+    @Test
+    fun languageSheet_selectingEnglish_reportsEn_andTheDeviceRowStaysUnchosen() {
+        var reportedTag: String? = "unset"
+        setScreen(languageTag = "uk", onLanguageTagChange = { reportedTag = it })
+
+        composeRule.onNodeWithTag(SettingsTestTags.LANGUAGE_ROW).performClick()
+        composeRule.onNodeWithTag(SettingsTestTags.languageOption("en")).performClick()
+
+        composeRule.runOnIdle { assertEquals("en", reportedTag) }
+    }
+
+    @Test
+    fun languageSheet_storedEnglish_marksEnglish_notTheDevice() {
+        setScreen(languageTag = "en")
+        composeRule.onNodeWithTag(SettingsTestTags.LANGUAGE_ROW).performClick()
+
+        composeRule.onNodeWithTag(SettingsTestTags.languageOption("en")).assertIsSelected()
+        composeRule.onNodeWithTag(SettingsTestTags.languageOption(null)).assertIsNotSelected()
     }
 
     @Test

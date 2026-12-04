@@ -104,10 +104,21 @@ private fun LanguageBottomSheet(selectedTag: String?, onSelect: (String?) -> Uni
                     .verticalScroll(rememberScrollState())
                     .selectableGroup(),
             ) {
+                val context = LocalContext.current
+                val device = remember(context) { deviceLanguageOption(context) }
+                LanguageOptionRow(
+                    title = stringResource(R.string.language_device),
+                    detail = device.nativeName,
+                    tag = null,
+                    selected = selectedTag == null,
+                    onClick = { onSelect(null) },
+                )
                 LanguageOptions.forEach { option ->
                     LanguageOptionRow(
-                        option = option,
-                        selected = option.persistTag == selectedTag,
+                        title = option.nativeName,
+                        detail = stringResource(option.englishNameRes),
+                        tag = option.persistTag,
+                        selected = selectedTag != null && option == chosenOption(selectedTag),
                         onClick = { onSelect(option.persistTag) },
                     )
                 }
@@ -117,7 +128,7 @@ private fun LanguageBottomSheet(selectedTag: String?, onSelect: (String?) -> Uni
 }
 
 @Composable
-private fun LanguageOptionRow(option: LanguageOption, selected: Boolean, onClick: () -> Unit) {
+private fun LanguageOptionRow(title: String, detail: String, tag: String?, selected: Boolean, onClick: () -> Unit) {
     val isDark = TierYourLifeMedia.current.isDark
     val background = if (selected) {
         if (isDark) LanguageOptionSelectedTintDark else LanguageOptionSelectedTintLight
@@ -132,20 +143,20 @@ private fun LanguageOptionRow(option: LanguageOption, selected: Boolean, onClick
             .heightIn(min = 48.dp)
             .background(background)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .testTag(SettingsTestTags.languageOption(option.persistTag))
+            .testTag(SettingsTestTags.languageOption(tag))
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LanguageRadioDot(selected = selected, color = if (selected) accent else MaterialTheme.colorScheme.outline)
         Text(
-            text = option.nativeName,
+            text = title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = stringResource(option.englishNameRes),
+            text = detail,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

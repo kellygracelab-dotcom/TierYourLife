@@ -18,7 +18,8 @@
     <string name="hidden_title">Masqué</string>
     <string name="hidden_unnamed_list">Une liste que vous avez masquée</string>
     <string name="hidden_unnamed_person">Quelqu’un que vous avez masqué</string>
-    <string name="language_default">Par défaut</string>
+    <string name="language_device">Langue de l’appareil</string>
+    <string name="language_name_en">Anglais</string>
     <string name="language_name_ar">Arabe · de droite à gauche</string>
     <string name="language_name_de">Allemand</string>
     <string name="language_name_es">Espagnol</string>
