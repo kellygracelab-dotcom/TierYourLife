@@ -45,7 +45,9 @@ import javax.inject.Singleton
  * lost connection is tried again after 2, 5 and 10 seconds, then when one
  * comes back, three times; after that it ends as offline, and Publish is
  * there to tap again. [CarryBackup] holds each one until it ends, so a phone
- * that closes the app finishes it the next time the system runs us.
+ * that closes the app finishes it the next time the system runs us. A stop
+ * that leaves a request unanswered hands its board to [StrayLookout]: what
+ * that request put out may land after Delete or Take it down, and must not stay.
  */
 @Singleton
 class BackgroundPublishCarrier internal constructor(
@@ -56,6 +58,7 @@ class BackgroundPublishCarrier internal constructor(
     private val pictures: OwnPictures,
     private val connection: Connection,
     private val backup: CarryBackup,
+    private val lookout: StrayLookout,
     private val scope: CoroutineScope,
     private val pauses: Pauses,
 ) : PublishCarrier {
@@ -68,7 +71,8 @@ class BackgroundPublishCarrier internal constructor(
         pictures: OwnPictures,
         connection: Connection,
         backup: CarryBackup,
-    ) : this(boards, community, accounts, preferences, pictures, connection, backup, CoroutineScope(SupervisorJob() + Dispatchers.IO), Pauses())
+        lookout: StrayLookout,
+    ) : this(boards, community, accounts, preferences, pictures, connection, backup, lookout, CoroutineScope(SupervisorJob() + Dispatchers.IO), Pauses())
 
     /** How long it waits; shorter in tests. */
     data class Pauses(
@@ -96,8 +100,8 @@ class BackgroundPublishCarrier internal constructor(
         @Volatile var unanswered = false
     }
 
-    /** Boards whose last trip ended with a request unanswered, until a later one is answered. */
-    private val unanswered = ConcurrentHashMap.newKeySet<Long>()
+    /** Boards whose last trip ended with a request unanswered, until a later one is answered, with that request. */
+    private val unanswered = ConcurrentHashMap<Long, CarryRequest>()
 
     /** Guarded by itself: a Take it down a moment after the tap must find the trip already there. */
     private val trips = mutableMapOf<Long, Trip>()
@@ -156,7 +160,7 @@ class BackgroundPublishCarrier internal constructor(
             ending = attempts(trip)
         } finally {
             slow.cancel()
-            if (trip.unanswered) unanswered += id else unanswered -= id
+            if (trip.unanswered) unanswered[id] = trip.request else unanswered -= id
             synchronized(trips) { trips.remove(id) }
             backup.drop(id)
             // Said before it leaves [going]: a screen sees one or the other, never neither.
@@ -213,11 +217,19 @@ class BackgroundPublishCarrier internal constructor(
     }
 
     override suspend fun stop(boardId: Long): Boolean {
-        val trip = synchronized(trips) { trips[boardId] } ?: return boardId !in unanswered
-        trip.stopping = true
-        if (!trip.onTheWire) trip.job.cancel()
-        trip.job.join()
-        return !trip.unanswered
+        val trip = synchronized(trips) { trips[boardId] }
+        val unansweredRequest = if (trip == null) {
+            unanswered[boardId]
+        } else {
+            trip.stopping = true
+            if (!trip.onTheWire) trip.job.cancel()
+            trip.job.join()
+            trip.request.takeIf { trip.unanswered }
+        }
+        unansweredRequest?.let { request ->
+            request.board.uid.takeIf { it.isNotBlank() }?.let { uid -> lookout.watch(request.owner, uid) }
+        }
+        return unansweredRequest == null
     }
 
     private fun signedInAs(owner: String): Boolean = (accounts.current() as? Account.SignedIn)?.recordKey == owner
