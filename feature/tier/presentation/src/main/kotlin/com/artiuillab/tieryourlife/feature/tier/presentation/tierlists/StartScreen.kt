@@ -22,7 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class StartScreenViewModel @Inject constructor(repository: TierRepository) : ViewModel() {
     val newcomer: StateFlow<Boolean?> = flow {
-        emit(runSuspendCatching { repository.getTierListSummaries().isEmpty() }.getOrDefault(false))
+        emit(runSuspendCatching { !repository.hasTierLists() }.getOrDefault(false))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }
 

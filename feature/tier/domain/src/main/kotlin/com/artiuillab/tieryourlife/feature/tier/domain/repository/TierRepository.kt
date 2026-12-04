@@ -34,6 +34,9 @@ interface TierRepository {
      */
     suspend fun getTierListSummaries(): List<TierListSummary> = getAllTierLists().map { it.summary() }
 
+    /** Whether [getTierListSummaries] would show any board, asked without reading them. */
+    suspend fun hasTierLists(): Boolean = getTierListSummaries().isNotEmpty()
+
     /** [captions] label the five default tiers, best first. */
     suspend fun createTierList(title: String, captions: List<String>): Long
 

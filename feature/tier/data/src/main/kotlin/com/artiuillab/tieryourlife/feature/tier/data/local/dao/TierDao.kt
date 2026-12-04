@@ -297,6 +297,10 @@ interface TierDao {
     @Query("SELECT * FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0 ORDER BY id ASC")
     suspend fun getAllTierListsWithTiers(owner: String?): List<TierListWithTiers>
 
+    /** The same boards as [getAllTierLists], only whether there is one. */
+    @Query("SELECT EXISTS(SELECT 1 FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0)")
+    suspend fun hasTierLists(owner: String?): Boolean
+
     @Transaction
     @Query("SELECT * FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0 AND takenFrom = :publishedId ORDER BY id ASC")
     suspend fun getCopiesWithTiers(publishedId: String, owner: String?): List<TierListWithTiers>
