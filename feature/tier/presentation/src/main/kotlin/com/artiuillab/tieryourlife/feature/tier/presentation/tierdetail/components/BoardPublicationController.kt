@@ -3,8 +3,10 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.compone
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Carried
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CarryRequest
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
@@ -24,6 +26,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 /** A server decision belongs to one immutable board snapshot and one account, never to the next edit. */
 internal class BoardPublicationController(
@@ -221,6 +224,10 @@ internal class BoardPublicationController(
         }
     }
 
+    /**
+     * QA A-D1: an original that is gone answered every check as changed, and
+     * the same question came back each time. Gone is said once, with no way on.
+     */
     fun recheckOriginal() {
         val list = current() ?: return
         val sourceId = list.takenFrom ?: return
@@ -228,7 +235,7 @@ internal class BoardPublicationController(
         val who = owner()
         mutable.value = BoardPublicationState()
         action(refusal = PublishError.SourceChanged) { ticket ->
-            val original = community.open(sourceId).getOrThrow()
+            val original = community.open(sourceId).getOrElse { throw asRecheckRefusal(it) }
             if (!active(ticket, who) || !present(list, who)) return@action
             if (original.summary.id != sourceId) return@action
             repository.setRankingOrigin(list.id, original.summary.updatedAtMillis)
@@ -237,6 +244,12 @@ internal class BoardPublicationController(
             reload()
             if (active(ticket, who)) current()?.let(::review)
         }
+    }
+
+    private fun asRecheckRefusal(failure: Throwable): Throwable = when (failure) {
+        is ListGone -> PublishRefused(PublishError.OriginalGone)
+        is IOException -> PublishRefused(PublishError.Offline)
+        else -> failure
     }
 
     /** One cancellable operation owns each busy state and its error, even across an account round trip. */
@@ -248,7 +261,7 @@ internal class BoardPublicationController(
         actionJob = scope.launch {
             try {
                 if (active(ticket, who)) runSuspendCatching { block(ticket) }.onFailure {
-                    if (active(ticket, who)) fail(refusal ?: publishErrorOf(it, pending != false))
+                    if (active(ticket, who)) fail((it as? PublishRefused)?.error ?: refusal ?: publishErrorOf(it, pending != false))
                 }
             } finally {
                 finish(ticket)
