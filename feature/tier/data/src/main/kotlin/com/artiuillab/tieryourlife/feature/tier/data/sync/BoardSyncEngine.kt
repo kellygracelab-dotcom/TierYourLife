@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.IncomingTier
+import com.artiuillab.tieryourlife.feature.tier.data.local.dao.Library
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.BoardSyncEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierItemEntity
@@ -41,6 +42,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.SyncReport
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.SyncStep
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.SyncedBoard
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.planSync
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.BufferOverflow
@@ -51,6 +53,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -90,21 +93,25 @@ class BoardSyncEngine @Inject constructor(
      * One run at a time. The list screen and a returning connection both start
      * one, at launch together; a run that read the boards before the other
      * restored one took the restore for an edit here and sent it back up.
+     * Off the main thread whoever asks: a screen's viewModelScope starts runs too (Codex AD32).
      */
-    override suspend fun sync(): SyncReport = lock.withLock { run() }.also { report -> runsFinished.tryEmit(report) }
+    override suspend fun sync(): SyncReport =
+        withContext(Dispatchers.Default) { lock.withLock { run() } }.also { report -> runsFinished.tryEmit(report) }
 
     private val runsFinished = MutableSharedFlow<SyncReport>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     override val finished: Flow<SyncReport> = runsFinished.asSharedFlow()
 
-    override suspend fun unsent(): Set<String> {
+    override suspend fun unsent(): Set<String> = withContext(Dispatchers.Default) {
         val account = ownership.current()
-        if (account.isNullOrBlank() || ownership.holding || !preferences.backUpBoards(account)) return emptySet()
+        if (account.isNullOrBlank() || ownership.holding || !preferences.backUpBoards(account)) return@withContext emptySet()
         val records = dao.syncRecordsOf(account).associateBy { it.listUid }
         val agreed = records.mapValues { it.value.fingerprint }
-        val boards = dao.boardsOf(account)
+        val library = dao.libraryOf(account)
+        val boards = library.boards
+        val fingerprints = fingerprintsOf(library)
         val changed = boards.mapNotNull { board ->
-            val now = fingerprintOf(board)
+            val now = fingerprints.getValue(board.uid)
             "${board.uid}:$now".takeIf { agreed[board.uid] != now }
         }
         val starred = boards.mapNotNull { board ->
@@ -112,7 +119,7 @@ class BoardSyncEngine @Inject constructor(
             "${board.uid}:star:${board.star.changedAt}".takeIf { board.star.isNewerThan(record.favouriteChangedAt) }
         }
         val here = boards.mapTo(mutableSetOf()) { it.uid }
-        return (changed + starred + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
+        (changed + starred + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
     }
 
     /**
@@ -128,22 +135,25 @@ class BoardSyncEngine @Inject constructor(
 
         // A record without its board would be planned as a delete in the account.
         ownership.reclaim(account)
-        var local = dao.boardsOf(account)
-        var fingerprints = fingerprintsOf(local)
+        var library = dao.libraryOf(account)
+        var local = library.boards
+        var fingerprints = fingerprintsOf(library)
         val (remote, stars) = readIndex()
         claimUnclaimed(account, fingerprints, remote)
         if (!preferences.coverIdsLearned(account)) {
             runSuspendCatching { learnCoverIds(account, remote, fingerprints) }
                 .onFailure { failure -> Timber.w(failure, "Not every kept cover was read") }
-            local = dao.boardsOf(account)
-            fingerprints = fingerprintsOf(local)
+            library = dao.libraryOf(account)
+            local = library.boards
+            fingerprints = fingerprintsOf(library)
         }
         val records = dao.syncRecordsOf(account)
+        val recorded = records.associateBy { it.listUid }
         val steps = planSync(
             local = local.map { board -> LocalBoard(board.uid, fingerprints.getValue(board.uid), inTrash = board.deletedAt != null) },
             remote = remote.values.toList(),
             synced = records.map { SyncedBoard(it.listUid, it.revision, it.fingerprint, it.remoteFingerprint) },
-        )
+        ).filterNot { step -> step is SyncStep.Remember && agreesAlready(account, step, fingerprints[step.uid], recorded[step.uid]) }
         agreements.seed(account, local, fingerprints, records)
 
         // Pictures before boards, so no board ever names a picture the other
@@ -169,6 +179,15 @@ class BoardSyncEngine @Inject constructor(
 
         return SyncReport(signedIn = true, carried = carried, refused = refused)
     }
+
+    /** Written down as it stands: every unchanged board was remembered again on each run (Codex AD32). */
+    private fun agreesAlready(account: String, step: SyncStep.Remember, fingerprint: String?, record: BoardSyncEntity?): Boolean =
+        record != null &&
+            fingerprint != null &&
+            record.revision == step.revision &&
+            record.fingerprint == fingerprint &&
+            record.remoteFingerprint == fingerprint &&
+            agreements.standsFor(account, step.uid)
 
     private data class Carried(val carried: Int, val refused: Int, val refusal: BackupRefusal?)
 
@@ -269,8 +288,15 @@ class BoardSyncEngine @Inject constructor(
 
     private suspend fun signedInAs(): String? = (accounts.account.first() as? Account.SignedIn)?.recordKey
 
-    private suspend fun fingerprintsOf(boards: List<TierListEntity>): Map<String, String> =
-        boards.associate { board -> board.uid to fingerprintOf(board) }
+    /** Every board's fingerprint from one read of the library. */
+    private fun fingerprintsOf(library: Library): Map<String, String> {
+        val tiersByBoard = library.tiers.groupBy { it.tierListId }
+        val boardOfTier = library.tiers.associate { it.id to it.tierListId }
+        val itemsByBoard = library.items.groupBy { boardOfTier[it.tierId] }
+        return library.boards.associate { board ->
+            board.uid to BoardFingerprint.of(board, tiersByBoard[board.id].orEmpty(), itemsByBoard[board.id].orEmpty(), images::pictureIdOf)
+        }
+    }
 
     /**
      * QA A13: a build before `coverPictureId` read past it, so a board it took
@@ -316,8 +342,7 @@ class BoardSyncEngine @Inject constructor(
     }
 
     /** Read from the database each run, so a download that failed last week is tried again. */
-    private suspend fun wantedPictures(account: String): Map<String, String> = dao.boardsOf(account)
-        .flatMap { board -> dao.itemsOf(board.id) }
+    private suspend fun wantedPictures(account: String): Map<String, String> = dao.itemsOfBoardsOf(account)
         .mapNotNull { item ->
             val pictureId = images.pictureIdOf(item.imageUrl) ?: return@mapNotNull null
             item.uid to pictureId

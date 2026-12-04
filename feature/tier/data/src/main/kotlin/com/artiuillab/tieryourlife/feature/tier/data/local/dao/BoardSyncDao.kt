@@ -18,6 +18,9 @@ import java.util.UUID
 /** One tier and the cards in it, as they arrive from the account. */
 data class IncomingTier(val tier: TierEntity, val items: List<TierItemEntity>)
 
+/** An account's boards with all their tiers and cards, read together. */
+data class Library(val boards: List<TierListEntity>, val tiers: List<TierEntity>, val items: List<TierItemEntity>)
+
 /** The uids a write had to change, because another board here held them: as sent, to as kept. */
 class Renamed {
     val tiers = mutableMapOf<String, String>()
@@ -110,6 +113,23 @@ interface BoardSyncDao {
     /** One account's boards, trash included, but no draft. Another's are never sent, whoever is signed in. */
     @Query("SELECT * FROM tier_lists WHERE ownerUid = :owner AND draft = 0")
     suspend fun boardsOf(owner: String): List<TierListEntity>
+
+    /** [boardsOf] with every tier and card, in three reads rather than two for each board (Codex AD32). */
+    @Transaction
+    suspend fun libraryOf(owner: String): Library = Library(boardsOf(owner), tiersOfBoardsOf(owner), itemsOfBoardsOf(owner))
+
+    @Query("SELECT t.* FROM tiers t JOIN tier_lists l ON t.tierListId = l.id WHERE l.ownerUid = :owner AND l.draft = 0")
+    suspend fun tiersOfBoardsOf(owner: String): List<TierEntity>
+
+    @Query(
+        """
+        SELECT i.* FROM tier_items i
+            JOIN tiers t ON i.tierId = t.id
+            JOIN tier_lists l ON t.tierListId = l.id
+        WHERE l.ownerUid = :owner AND l.draft = 0
+        """,
+    )
+    suspend fun itemsOfBoardsOf(owner: String): List<TierItemEntity>
 
     /** Not touching editedAt: nothing about the board changed, and stamping it would make every phone re-send an identical board. */
     @Query("UPDATE tier_lists SET publishedId = NULL, publishedRevision = NULL WHERE publishedId IN (:goneIds) AND ownerUid = :owner")
