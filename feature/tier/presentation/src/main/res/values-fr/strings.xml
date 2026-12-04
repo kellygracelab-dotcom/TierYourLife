@@ -338,7 +338,7 @@
     <string name="item_search_own_link">Collez le lien d’une image</string>
     <string name="item_search_own_link_sub">Depuis n’importe quel site — la carte prend cette image</string>
     <string name="item_search_own_photo">Votre photo</string>
-    <string name="item_search_own_photo_sub">Depuis la galerie ou l’appareil photo</string>
+    <string name="item_search_own_photo_sub">Depuis la galerie</string>
     <string name="item_search_own_name">Juste un nom</string>
     <string name="item_search_own_name_sub">Tapez-le dans le champ ci-dessus, puis Ajouter</string>
     <string name="started_count">Continuer · %1$d</string>

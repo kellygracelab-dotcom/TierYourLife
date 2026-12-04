@@ -321,7 +321,7 @@
     <string name="item_search_own_link">Paste a picture link</string>
     <string name="item_search_own_link_sub">From any site — the card takes that picture</string>
     <string name="item_search_own_photo">Your photo</string>
-    <string name="item_search_own_photo_sub">From the gallery or the camera</string>
+    <string name="item_search_own_photo_sub">From your gallery</string>
     <string name="item_search_own_name">Just a name</string>
     <string name="item_search_own_name_sub">Type it in the field above, then Add</string>
     <string name="started_count">Continue · %1$d</string>

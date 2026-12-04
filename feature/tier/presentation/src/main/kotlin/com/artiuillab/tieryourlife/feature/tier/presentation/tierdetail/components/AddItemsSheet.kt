@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
@@ -57,13 +56,24 @@ internal fun AddItemsSheet(
         onPauseOrDispose {}
     }
 
-    var selectedItems by remember { mutableStateOf<Map<String, CatalogueItem>>(emptyMap()) }
-    // Where each was in the results when chosen: the statistics' place in the list.
-    var chosenAt by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    val chosen by searchViewModel.chosen.collectAsStateWithLifecycle()
+    val selectedItems = chosen.items
     val usage = LocalUsage.current
     fun countChosen() = selectedItems.values.forEach { item ->
         usage.count(UsageFeature.pickedFrom(item.source))
-        chosenAt[item.id]?.let { usage.count(UsageFeature.pickedAt(it)) }
+        chosen.places[item.id]?.let { usage.count(UsageFeature.pickedAt(it)) }
+    }
+    val dismiss = {
+        searchViewModel.clearChosen()
+        onDismiss()
+    }
+    val uploadInstead = {
+        searchViewModel.clearChosen()
+        onUploadInstead()
+    }
+    val confirm = { drafts: List<PoolItemDraft> ->
+        searchViewModel.clearChosen()
+        onItemsConfirmed(drafts)
     }
 
     val content: @Composable ColumnScope.() -> Unit = {
@@ -75,21 +85,16 @@ internal fun AddItemsSheet(
                 searchViewModel.onQueryChange(it)
             },
             onSearchClick = { searchViewModel.search(query) },
-            onClose = onDismiss,
+            onClose = dismiss,
             listTitle = listTitle,
             selectedIds = selectedItems.keys,
             onToggleSelection = { item ->
-                selectedItems = if (selectedItems.containsKey(item.id)) {
-                    selectedItems - item.id
-                } else {
-                    val place = (searchState as? CatalogueSearchUiState.Success)?.items?.indexOfFirst { it.id == item.id } ?: -1
-                    if (place >= 0) chosenAt = chosenAt + (item.id to place)
-                    selectedItems + (item.id to item)
-                }
+                val place = (searchState as? CatalogueSearchUiState.Success)?.items?.indexOfFirst { it.id == item.id } ?: -1
+                searchViewModel.toggle(item, place)
             },
             onConfirmSelection = {
                 countChosen()
-                onItemsConfirmed(selectedItems.values.map { it.draft() })
+                confirm(selectedItems.values.map { it.draft() })
             },
             onLoadMore = searchViewModel::loadMore,
             scopes = ScopeChoice(first = PictureScope.forCategory(category), selected = scope, onSelect = searchViewModel::setScope),
@@ -106,28 +111,28 @@ internal fun AddItemsSheet(
                 onAdd = { title, found, page ->
                     countChosen()
                     usage.count(UsageFeature.PictureLink)
-                    onItemsConfirmed(
+                    confirm(
                         selectedItems.values.map { it.draft() } +
                             PoolItemDraft(title = title, imageUrl = found.imageUrl, credit = found.credit, attribution = found.attributionWith(page)),
                     )
                 },
                 onAddWithoutPicture = { title ->
                     countChosen()
-                    onItemsConfirmed(selectedItems.values.map { it.draft() } + PoolItemDraft(title = title, imageUrl = null))
+                    confirm(selectedItems.values.map { it.draft() } + PoolItemDraft(title = title, imageUrl = null))
                 },
-                onUpload = onUploadInstead,
+                onUpload = uploadInstead,
                 onSignIn = onSignIn,
                 onRetry = searchViewModel::retryLink,
             ),
-            onOwnPhoto = onUploadInstead,
-            onAddName = { name -> onItemsConfirmed(listOf(PoolItemDraft(title = name, imageUrl = null))) },
+            onOwnPhoto = uploadInstead,
+            onAddName = { name -> confirm(listOf(PoolItemDraft(title = name, imageUrl = null))) },
         )
     }
     if (side) {
-        EndSideSheet(onDismiss = onDismiss, content = content)
+        EndSideSheet(onDismiss = dismiss, content = content)
     } else {
         AdaptiveSheet(
-            onDismiss = onDismiss,
+            onDismiss = dismiss,
             width = SheetWidth.Working,
             maxHeight = 640.dp,
             content = content,

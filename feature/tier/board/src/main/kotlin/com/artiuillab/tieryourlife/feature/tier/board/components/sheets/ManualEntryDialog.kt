@@ -53,17 +53,42 @@ import com.artiuillab.tieryourlife.feature.tier.board.common.dashedBorder
 /** As long as the account keeps a card's name; longer is cut there, and then on every phone. */
 const val CARD_TITLE_MAX_LENGTH = 80
 
+/**
+ * A card of one's own. With [pickFirst] (Your photo, Upload instead) the gallery opens
+ * straight away and the dialog comes after, to name what was picked; backing out of
+ * the gallery adds nothing (Codex AD21).
+ */
 @Composable
 fun ManualEntryDialog(
     onDismiss: () -> Unit,
     onSave: (title: String, photoUris: List<String>) -> Unit,
+    pickFirst: Boolean = false,
 ) {
     var title by rememberSaveable { mutableStateOf("") }
     var photoUris by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var awaitingGallery by rememberSaveable { mutableStateOf(pickFirst) }
+    var galleryOpened by rememberSaveable { mutableStateOf(false) }
 
     val pickPhotos = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(),
-    ) { uris -> if (uris.isNotEmpty()) photoUris = uris.map { it.toString() } }
+    ) { uris ->
+        if (uris.isNotEmpty()) photoUris = uris.map { it.toString() }
+        // Backed out of the first gallery: nothing to name, so no dialog either.
+        if (awaitingGallery) {
+            if (uris.isEmpty()) onDismiss() else awaitingGallery = false
+        }
+    }
+
+    if (awaitingGallery) {
+        // Opened once: a rotation while the gallery is up gets its answer, not a second gallery.
+        LaunchedEffect(Unit) {
+            if (!galleryOpened) {
+                galleryOpened = true
+                pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+        }
+        return
+    }
 
     ManualEntryDialogContent(
         title = title,

@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.catalogue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueSearchPage
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListKind
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureScope
@@ -17,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -66,6 +68,11 @@ class CatalogueSearchViewModel @Inject constructor(
     /** Set while the field holds a picture's address rather than words to search for. */
     val link: StateFlow<LinkUiState?> = _link.asStateFlow()
 
+    private val _chosen = MutableStateFlow(ChosenResults())
+
+    /** The results ticked to add, kept here so a rotation does not lose them (Codex AD21). */
+    val chosen: StateFlow<ChosenResults> = _chosen.asStateFlow()
+
     private var linkJob: Job? = null
     private var searchJob: Job? = null
     private var moreJob: Job? = null
@@ -85,6 +92,16 @@ class CatalogueSearchViewModel @Inject constructor(
         started = true
         _scope.value = PictureScope.forCategory(category)
         forList(category, topic)
+    }
+
+    /** Ticks [item], or unticks it; [place] is where it stood in the results, for the statistics. */
+    fun toggle(item: CatalogueItem, place: Int) {
+        _chosen.update { it.toggled(item, place) }
+    }
+
+    /** The sheet closed, with its results added or not: the next one starts with none ticked. */
+    fun clearChosen() {
+        _chosen.value = ChosenResults()
     }
 
     /** What the list holds, sent with every search so its kind of picture comes first, whatever the scope. */

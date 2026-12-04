@@ -356,7 +356,7 @@
     <string name="item_search_own_link">Вставте посилання на картинку</string>
     <string name="item_search_own_link_sub">З будь-якого сайту — картка візьме цю картинку</string>
     <string name="item_search_own_photo">Своє фото</string>
-    <string name="item_search_own_photo_sub">З галереї або з камери</string>
+    <string name="item_search_own_photo_sub">З галереї</string>
     <string name="item_search_own_name">Лише назва</string>
     <string name="item_search_own_name_sub">Введіть її в поле вище й натисніть «Додати»</string>
     <string name="started_count">Продовжити · %1$d</string>

@@ -407,6 +407,29 @@ class CatalogueSearchViewModelTest {
         assertEquals("Interstellar", more.searchedAs)
     }
 
+    /** Codex AD21: the ticks live in the view model, which a rotation keeps, and close with the sheet. */
+    @Test
+    fun catalogueSelectionSurvivesRecreation() {
+        val viewModel = viewModelWith(FakeCatalogueSearchRepository())
+        val alien = CatalogueItem(id = "tmdb:1", title = "Alien", subtitle = null, imageUrl = null, source = "tmdb")
+        val heat = CatalogueItem(id = "tmdb:2", title = "Heat", subtitle = null, imageUrl = null, source = "tmdb")
+
+        viewModel.toggle(alien, 0)
+        viewModel.toggle(heat, 3)
+
+        // What a recreated sheet reads: the same view model, so the same ticks and places.
+        val chosen = viewModel.chosen.value
+        assertEquals(listOf("tmdb:1", "tmdb:2"), chosen.items.keys.toList())
+        assertEquals(mapOf("tmdb:1" to 0, "tmdb:2" to 3), chosen.places)
+
+        viewModel.toggle(alien, 0)
+        assertEquals(listOf("tmdb:2"), viewModel.chosen.value.items.keys.toList())
+        assertEquals(mapOf("tmdb:2" to 3), viewModel.chosen.value.places)
+
+        viewModel.clearChosen()
+        assertTrue(viewModel.chosen.value.items.isEmpty())
+    }
+
     private fun viewModelWith(repository: CatalogueSearchRepository, links: PictureLinks = FakePictureLinks(LinkPicture.SignInNeeded)) =
         CatalogueSearchViewModel(repository, FakeAppPreferences(), links)
 
