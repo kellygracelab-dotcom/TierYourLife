@@ -25,17 +25,21 @@ sealed interface ReaderBoardEdit {
 }
 
 internal fun ReaderBoardEdit.changesBoard(): Boolean = when (this) {
-    is ReaderBoardEdit.TierDetails -> label.isNotBlank() &&
-        (
-            initial == null ||
-            initial.label != label ||
-            initial.caption != caption ||
-        !initial.colorLight.equals(light, true) ||
-            !initial.colorDark.equals(dark, true)
+    is ReaderBoardEdit.TierDetails -> label.isNotBlank() && (
+        initial == null || initial.label != label || initial.caption != caption ||
+            !initial.colorLight.equals(light, true) || !initial.colorDark.equals(dark, true)
         )
     is ReaderBoardEdit.RemoveTier -> !initial.isPool
     is ReaderBoardEdit.Catalogue -> items.isNotEmpty()
     is ReaderBoardEdit.Manual -> title.isNotBlank() || photos.isNotEmpty()
+}
+
+internal fun ReaderBoardEdit.checkCapacity(board: TierList) {
+    when (this) {
+        is ReaderBoardEdit.TierDetails -> if (initial == null) check(board.hasRoomForATier)
+        is ReaderBoardEdit.RemoveTier -> Unit
+        is ReaderBoardEdit.Catalogue, is ReaderBoardEdit.Manual -> if (board.tiers.sumOf { it.items.size } >= TierList.MAX_CARDS) throw BoardFull(0)
+    }
 }
 
 internal suspend fun ReaderBoardEdit.applyTo(repository: TierRepository, board: TierList, reference: TierList): ListNotice.OpenBoard =

@@ -35,7 +35,6 @@ import com.artiuillab.tieryourlife.feature.community.presentation.navigation.com
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
-import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -138,6 +137,7 @@ class CommunityListViewModel @Inject constructor(
         },
         tiers = tiers,
     )
+    internal val personalBoard = PersonalBoardEditor(_state, progress, viewModelScope, messages, told::send)
     internal val choices: CommunityRankingChoices = CommunityRankingChoices(_state, progress, viewModelScope, messages, told::send, rankings::showMine)
 
     private val timing = OpenTiming()
@@ -403,27 +403,6 @@ class CommunityListViewModel @Inject constructor(
                 // person's problem: they have their copy either way.
                 community.noteTaken(publishedId)
                     .onFailure { Timber.i(it, "Not counting this list as taken") }
-            }
-        }
-    }
-
-    fun editPersonalCopy(edit: ReaderBoardEdit, languageTag: String) {
-        val current = _state.value as? CommunityListUiState.Success ?: return
-        if (current.own || current.arriving || current.saving || !edit.changesBoard()) return
-        val owner = progress.ownerKey
-        _state.value = current.copy(saving = true)
-        viewModelScope.launch {
-            try {
-                messages.guard("Editing a personal copy") {
-                    try {
-                        val destination = progress.editCopy(edit, current, languageTag)
-                        if (progress.isCurrentOwner && progress.ownerKey == owner) told.send(destination)
-                    } catch (full: BoardFull) {
-                        messages.send(UserMessage.BoardFull(TierList.MAX_CARDS, full.added > 0))
-                    }
-                }
-            } finally {
-                _state.update { if (it is CommunityListUiState.Success) it.copy(saving = false) else it }
             }
         }
     }

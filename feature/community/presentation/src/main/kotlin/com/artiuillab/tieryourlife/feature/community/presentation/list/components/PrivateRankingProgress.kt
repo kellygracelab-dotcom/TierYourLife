@@ -14,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.list.ListNotic
 import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderBoardEdit
 import com.artiuillab.tieryourlife.feature.community.presentation.list.Showing
 import com.artiuillab.tieryourlife.feature.community.presentation.list.applyTo
+import com.artiuillab.tieryourlife.feature.community.presentation.list.checkCapacity
 import com.artiuillab.tieryourlife.feature.community.presentation.list.draftOf
 import com.artiuillab.tieryourlife.feature.community.presentation.list.on
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.itemLayout
@@ -223,9 +224,7 @@ internal class PrivateRankingProgress(
         val shown = keeping(current.shown, original, current, languageTag)
         val existing = savedFor(savedCopy?.uid, original)
         check(account == currentOwner())
-        val initial = existing ?: shown
-        if (edit is ReaderBoardEdit.TierDetails && edit.initial == null) check(initial.hasRoomForATier)
-        if ((edit is ReaderBoardEdit.Catalogue || edit is ReaderBoardEdit.Manual) && initial.tiers.sumOf { it.items.size } >= TierList.MAX_CARDS) throw BoardFull(0)
+        edit.checkCapacity(existing ?: shown)
         val id = existing?.id ?: tiers.createRankingCopy(shown, listId, current.version, choice)
         check(account == currentOwner())
         val board = requireNotNull(tiers.getTierListById(id))

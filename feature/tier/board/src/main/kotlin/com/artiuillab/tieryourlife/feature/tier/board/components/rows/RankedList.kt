@@ -181,7 +181,7 @@ fun RankedPoolSection(
     onSelect: (itemId: Long) -> Unit,
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
-    allowReaderAdd: Boolean = false,
+    canAddCards: Boolean = !readOnly,
     openAtStart: Boolean = false,
 ) {
     var expanded by rememberSaveable(pool.id) { mutableStateOf(openAtStart) }
@@ -246,7 +246,7 @@ fun RankedPoolSection(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if ((!readOnly || allowReaderAdd) && onAddClick != null) {
+                if (canAddCards && onAddClick != null) {
                     CollapsedPoolAddChip(onClick = onAddClick)
                     if (Features.GENERATION_OFFERED) {
                         GenerateChip(onClick = onGenerateClick, compact = true)

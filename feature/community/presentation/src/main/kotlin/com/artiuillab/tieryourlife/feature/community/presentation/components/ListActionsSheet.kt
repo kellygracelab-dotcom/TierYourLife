@@ -110,12 +110,7 @@ fun ListActionsSheet(
                     icon = { size, tint -> LeaderboardIcon(size, tint) },
                 )
             }
-            if (onAddCards != null) {
-                ActionRow(stringResource(BoardR.string.tier_detail_add_card), "community_add_card", onAddCards, icon = { size, tint -> GridViewIcon(size, tint) })
-            }
-            if (onAddTier != null) {
-                ActionRow(stringResource(BoardR.string.tier_editor_add_title), "community_add_tier", onAddTier, icon = { size, tint -> FormatListNumberedIcon(size, tint) })
-            }
+            PersonalBoardActions(onAddCards, onAddTier)
             if (onOpenAuthor != null && authorName != null) {
                 ActionRow(
                     text = stringResource(R.string.community_action_view_author, shownName(authorName)),
@@ -280,5 +275,15 @@ private fun ActionRow(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+@Composable
+private fun PersonalBoardActions(onAddCards: (() -> Unit)?, onAddTier: (() -> Unit)?) {
+    if (onAddCards != null) {
+        ActionRow(stringResource(BoardR.string.tier_detail_add_card), "community_add_card", onAddCards, icon = { size, tint -> GridViewIcon(size, tint) })
+    }
+    if (onAddTier != null) {
+        ActionRow(stringResource(BoardR.string.tier_editor_add_title), "community_add_tier", onAddTier, icon = { size, tint -> FormatListNumberedIcon(size, tint) })
     }
 }

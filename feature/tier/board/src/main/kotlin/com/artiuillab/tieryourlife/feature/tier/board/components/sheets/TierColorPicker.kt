@@ -129,7 +129,7 @@ fun tierColorSelectionFor(colorLight: String, colorDark: String): TierColorSelec
     }
     val presetIndex = TIER_COLOR_PRESETS.indexOf(displayed)
     return if (presetIndex >= 0) {
-        TierColorSelection.Preset(presetIndex, light, dark)
+        if (pair.colorLight == OLD_B_LIGHT) presetSelection(presetIndex) else TierColorSelection.Preset(presetIndex, light, dark)
     } else {
         TierColorSelection.Custom(hexToHsl(light), hexToHsl(dark))
     }

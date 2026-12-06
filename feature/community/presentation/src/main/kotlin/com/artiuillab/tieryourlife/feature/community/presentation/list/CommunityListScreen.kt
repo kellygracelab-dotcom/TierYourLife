@@ -69,7 +69,6 @@ import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.AboutTheCover
-import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.TierEditorSheet
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
@@ -124,7 +123,7 @@ fun CommunityListScreen(
         onMoveItem = viewModel::moveItem,
         onSave = { viewModel.saveToMyLists(languageTag) },
         cardPicker = cardPicker,
-        onPersonalEdit = { viewModel.editPersonalCopy(it, languageTag) },
+        onPersonalEdit = { viewModel.personalBoard.edit(it, languageTag) },
         onRetry = viewModel::load,
         preview = viewModel.preview,
         onOpenSaved = onOpenSaved,
@@ -233,15 +232,13 @@ fun CommunityListScreenContent(
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
 ) {
-    var pickingCards by rememberSaveable { mutableStateOf(false) }
-    var removingTierId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var addingTier by rememberSaveable { mutableStateOf(false) }
     var actionsVisible by remember { mutableStateOf(false) }
     // A card in the air on Theirs: the strip says what dropping it will do.
     var lifted by remember { mutableStateOf(false) }
     val snackbars = remember { SnackbarHostState() }
     val sheetSnackbars = remember { SnackbarHostState() }
     val loadedNow = state as? CommunityListUiState.Success
+    val editor = readerEditActions(loadedNow, onPersonalEdit, cardPicker, onSignIn)
     val shareOwn = rememberShareOwnList(loadedNow)
     val onOwnBoard: () -> Unit = {
         when (loadedNow?.ownBoardAction) {
@@ -327,7 +324,6 @@ fun CommunityListScreenContent(
                 Phase.Ready -> {
                     // While the fade runs the state may already be another phase's.
                     val loaded = state as? CommunityListUiState.Success ?: return@Crossfade
-                    val edit = onPersonalEdit?.takeUnless { loaded.arriving || loaded.own || loaded.saving }
                     Box(
                         Modifier
                             .fillMaxSize()
@@ -339,14 +335,10 @@ fun CommunityListScreenContent(
                             actions = TierDetailActions(
                                 onBack = onBack,
                                 onMoveItem = onMoveItem,
-                                onAddClick = if (edit != null && cardPicker != null) ({ pickingCards = true }) else null,
-                                onEditTier = { id, label, caption, light, dark ->
-                                    loaded.shown.tiers.find { it.id == id }?.let { tier ->
-                                        edit?.invoke(ReaderBoardEdit.TierDetails(tier, label, caption, light, dark))
-                                    }
-                                },
-                                readerTierEditable = edit != null,
-                                onAskToRemoveReaderTier = edit?.let { { id -> removingTierId = id } },
+                                onAddClick = editor.addCards,
+                                onEditTier = editor.editTier,
+                                readerTierEditable = editor.askToRemove != null,
+                                onAskToRemoveReaderTier = editor.askToRemove,
                                 onPlay = onPlay.takeUnless { loaded.own || loaded.arriving },
                                 playSaved = playSaved,
                                 onCardLifted = { lifted = it },
@@ -418,34 +410,6 @@ fun CommunityListScreenContent(
 
         val loaded = state as? CommunityListUiState.Success
         if (loaded != null) {
-            val edit = onPersonalEdit?.takeUnless { loaded.own || loaded.arriving || loaded.saving }
-            if (pickingCards && cardPicker != null && edit != null) {
-                cardPicker(
-                    loaded.shown.copy(category = loaded.section), { pickingCards = false }, { edit(ReaderBoardEdit.Catalogue(it)) },
-                    { title, photos -> edit(ReaderBoardEdit.Manual(title, photos)) }, onSignIn,
-                )
-            }
-            val removing = loaded.shown.tiers.firstOrNull { it.id == removingTierId && !it.isPool }
-            if (removing != null && edit != null) {
-                AlertDialog(
-                    onDismissRequest = { removingTierId = null },
-                    title = { Text(stringResource(BoardR.string.tier_editor_remove)) },
-                    text = { Text(stringResource(R.string.community_remove_tier_body, removing.label)) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            removingTierId = null
-                            edit(ReaderBoardEdit.RemoveTier(removing))
-                        }) { Text(stringResource(BoardR.string.tier_editor_remove)) }
-                    },
-                    dismissButton = { TextButton(onClick = { removingTierId = null }) { Text(stringResource(ThemeR.string.action_cancel)) } },
-                )
-            }
-            if (addingTier && edit != null) {
-                TierEditorSheet(onDismiss = { addingTier = false }, onSave = { label, caption, light, dark ->
-                    addingTier = false
-                    edit(ReaderBoardEdit.TierDetails(null, label, caption, light, dark))
-                })
-            }
             if (rankingsVisible) {
                 RankingsSheet(
                     state = loaded,
@@ -467,8 +431,8 @@ fun CommunityListScreenContent(
             if (actionsVisible) {
                 ListMenu(
                     loaded = loaded,
-                    onAddCards = if (edit != null && cardPicker != null) ({ pickingCards = true }) else null,
-                    onAddTier = if (edit != null && loaded.shown.hasRoomForATier) ({ addingTier = true }) else null,
+                    onAddCards = editor.addCards,
+                    onAddTier = editor.addTier,
                     onDismiss = { actionsVisible = false },
                     onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
                     onHide = onHide,

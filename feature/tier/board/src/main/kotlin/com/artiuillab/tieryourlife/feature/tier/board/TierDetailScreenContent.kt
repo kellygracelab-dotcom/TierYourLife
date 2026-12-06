@@ -351,6 +351,7 @@ private fun TierScreenBody(
     val onRestoreItem = actions.onRestoreItem
     val onForgetDeletedItem = actions.onForgetDeletedItem
     val onReorderTiers = actions.onReorderTiers
+    val canAddCards = !readOnly || actions.readerTierEditable
     val onDeleteTierToPool = actions.onDeleteTierToPool
     val onRestoreTier = actions.onRestoreTier
     val onAddTier = actions.onAddTier
@@ -724,7 +725,7 @@ private fun TierScreenBody(
                             onGenerateClick = onGenerateClick,
                             onSelect = { itemId -> chooserItemId = itemId },
                             readOnly = readOnly,
-                            allowReaderAdd = actions.readerTierEditable,
+                            canAddCards = canAddCards,
                         )
                     }
                 } else {
@@ -792,7 +793,7 @@ private fun TierScreenBody(
                             onDeleteItem = deleteAndAnnounce,
                             onDoubleTap = { itemId -> chooserItemId = itemId },
                             readOnly = readOnly,
-                            allowReaderAdd = actions.readerTierEditable,
+                            canAddCards = canAddCards,
                             accessories = poolAccessories.takeUnless { docked },
                             docked = docked,
                             note = poolNote.takeIf { docked },
@@ -818,7 +819,7 @@ private fun TierScreenBody(
                         onDeleteItem = deleteAndAnnounce,
                         onDoubleTap = { itemId -> chooserItemId = itemId },
                         readOnly = readOnly,
-                        allowReaderAdd = actions.readerTierEditable,
+                        canAddCards = canAddCards,
                         roomy = !short,
                         indexBeside = indexBeside,
                         note = poolNote,
@@ -967,14 +968,14 @@ private fun TierScreenBody(
                 }
             } else {
                 tierEditorActions(
-                rankedTierIds = rankedTiers.map { it.id },
-                tierId = editingTier.id,
-                onReorderTiers = onReorderTiers,
-                onRemove = {
-                    editingTierId = null
-                    deleteTierAndAnnounce(editingTier.id)
-                },
-            )
+                    rankedTierIds = rankedTiers.map { it.id },
+                    tierId = editingTier.id,
+                    onReorderTiers = onReorderTiers,
+                    onRemove = {
+                        editingTierId = null
+                        deleteTierAndAnnounce(editingTier.id)
+                    },
+                )
             },
         )
     }

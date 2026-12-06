@@ -3,13 +3,12 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -242,13 +241,14 @@ class CommunityListScreenTest {
         setScreen(onPersonalEdit = { edits += it })
         fun requestRemoval() {
             composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { click() }
-            composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE).performClick()
+            composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE).performScrollTo().assertIsDisplayed().performClick()
+            composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG).assertIsDisplayed()
         }
         requestRemoval()
         composeRule.onNodeWithText(string(ThemeR.string.action_cancel)).performClick()
         composeRule.runOnIdle { assertTrue(edits.isEmpty()) }
         requestRemoval()
-        composeRule.onNode(hasText(string(com.artiuillab.tieryourlife.feature.tier.board.R.string.tier_editor_remove)) and hasClickAction()).performClick()
+        composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_CONFIRM).performClick()
         composeRule.runOnIdle { assertEquals(1L, (edits.single() as ReaderBoardEdit.RemoveTier).initial.id) }
     }
 

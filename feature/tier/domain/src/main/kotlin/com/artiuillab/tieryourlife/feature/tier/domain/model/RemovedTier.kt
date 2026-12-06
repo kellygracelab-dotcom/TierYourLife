@@ -10,4 +10,8 @@ data class RemovedTier(
     val colorDark: String,
     val position: Int,
     val itemIds: List<Long>,
-) : Serializable
+) : Serializable {
+    private companion object {
+        private const val serialVersionUID = 1L
+    }
+}
