@@ -113,7 +113,9 @@ class CommunityPersonalBoardTest {
         assertEquals(ListNotice.OpenBoard(42, focusPoolCardId = 2000), reader.listNotices.firstWithin { it is ListNotice.OpenBoard })
         val board = requireNotNull(copies.saved)
         assertEquals(item.title, board.tiers.first().items.single().title)
-        assertEquals("Mine", board.tiers.single { it.isPool }.items.last().title)
+        val old = opened.mine.tiers.single { it.isPool }.items.filterNot { it.id == item.id }
+        assertEquals(listOf("X", "Y") + old.map { it.title }, board.tiers.single { it.isPool }.items.map { it.title })
+        assertEquals(1, copies.created)
         assertTrue(community.shownRankings.isEmpty())
     }
 
