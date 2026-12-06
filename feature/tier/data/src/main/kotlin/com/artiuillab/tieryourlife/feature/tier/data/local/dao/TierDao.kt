@@ -25,18 +25,11 @@ interface TierDao {
         if (roomOn(tierListId) <= 0) return NO_ROOM
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
 
-        val position = if (source == "GENERATED") {
-            shiftTierPositionsFrom(poolTier.id, 0)
-            0
-        } else {
-            val lastPosition = getAllTierItemsByTierId(poolTier.id).maxOfOrNull { it.position }
-            (lastPosition ?: -1) + 1
-        }
-
+        shiftTierPositionsFrom(poolTier.id, 0)
         return insertTierItem(
             tierItem = TierItemEntity(
                 tierId = poolTier.id,
-                position = position,
+                position = 0,
                 title = title,
                 imageUrl = imageUrl,
                 source = source,
@@ -49,14 +42,15 @@ interface TierDao {
     suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>): List<Long> {
         if (getTierListById(tierListId) == null) return emptyList()
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
-        var nextPosition = (getAllTierItemsByTierId(poolTier.id).maxOfOrNull { it.position } ?: -1) + 1
         val fitting = items.take(roomOn(tierListId).coerceAtLeast(0))
 
-        return fitting.map { item ->
+        if (fitting.isEmpty()) return emptyList()
+        shiftTierPositionsFrom(poolTier.id, 0, fitting.size)
+        return fitting.mapIndexed { index, item ->
             insertTierItem(
                 TierItemEntity(
                     tierId = poolTier.id,
-                    position = nextPosition++,
+                    position = index,
                     title = item.title,
                     imageUrl = item.imageUrl,
                     source = sourceOf(item),
@@ -663,8 +657,8 @@ interface TierDao {
     @Query("UPDATE tier_items SET position = position - 1 WHERE tierId = :tierId AND position > :afterPosition")
     suspend fun compactTierPositionsAfter(tierId: Long, afterPosition: Int)
 
-    @Query("UPDATE tier_items SET position = position + 1 WHERE tierId = :tierId AND position >= :fromPosition")
-    suspend fun shiftTierPositionsFrom(tierId: Long, fromPosition: Int)
+    @Query("UPDATE tier_items SET position = position + :count WHERE tierId = :tierId AND position >= :fromPosition")
+    suspend fun shiftTierPositionsFrom(tierId: Long, fromPosition: Int, count: Int = 1)
 
     @Transaction
     suspend fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) {

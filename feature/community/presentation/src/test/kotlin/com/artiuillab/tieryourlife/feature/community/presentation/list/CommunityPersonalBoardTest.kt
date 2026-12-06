@@ -65,7 +65,7 @@ class CommunityPersonalBoardTest {
         assertEquals(42L, reopened.savedId)
         again.personalBoard.edit(ReaderBoardEdit.Catalogue(listOf(PoolItemDraft("Another film", null))), "en")
         assertEquals(ListNotice.OpenBoard(42, focusPoolCardId = 2000), again.listNotices.firstWithin { it is ListNotice.OpenBoard })
-        assertEquals("Another film", requireNotNull(copies.saved).tiers.single { it.isPool }.items.last().title)
+        assertEquals("Another film", requireNotNull(copies.saved).tiers.single { it.isPool }.items.first().title)
         assertEquals("Favourites", requireNotNull(copies.saved).tiers.first().label)
         assertEquals(1, copies.created)
         assertEquals(opened.list, reopened.list)
@@ -108,7 +108,8 @@ class CommunityPersonalBoardTest {
         val item = opened.mine.tiers.single { it.isPool }.items.last()
         val tier = opened.mine.tiers.first()
         reader.moveItem(item.id, tier.id, 0)
-        reader.personalBoard.edit(ReaderBoardEdit.Manual("Mine", emptyList()), "en")
+        val picked = listOf(PoolItemDraft("X", null), PoolItemDraft("Y", null))
+        reader.personalBoard.edit(ReaderBoardEdit.Catalogue(picked), "en")
         assertEquals(ListNotice.OpenBoard(42, focusPoolCardId = 2000), reader.listNotices.firstWithin { it is ListNotice.OpenBoard })
         val board = requireNotNull(copies.saved)
         assertEquals(item.title, board.tiers.first().items.single().title)
@@ -157,7 +158,7 @@ private class PersonalCopies : TierRepository by RecordingTierRepository() {
         val board = requireNotNull(saved)
         require(board.id == tierListId)
         val additions = items.mapIndexed { i, draft -> TierItem(2000L + i, draft.title, draft.imageUrl) }
-        saved = board.copy(tiers = board.tiers.map { if (it.isPool) it.copy(items = it.items + additions) else it })
+        saved = board.copy(tiers = board.tiers.map { if (it.isPool) it.copy(items = additions + it.items) else it })
         return additions.map { it.id }
     }
 }

@@ -39,6 +39,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
+import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.fits
@@ -407,22 +408,15 @@ class TierDetailViewModel @Inject constructor(
     fun addManualItem(title: String, photoUris: List<String>) {
         mutate("Adding a manual item") {
             withinTheBoard {
-                if (photoUris.isEmpty()) {
-                    revealAdded(repository.addItemToPool(tierListId, title, imageUrl = null))
-                } else {
-                    val itemTitle = if (photoUris.size == 1) title else ""
-                    photoUris.forEachIndexed { index, photoUri ->
-                        val newItemId = try {
-                            repository.addItemToPool(tierListId, itemTitle, imageUrl = null)
-                        } catch (full: BoardFull) {
-                            throw BoardFull(added = index).initCause(full)
-                        }
-                        if (index == 0) revealAdded(newItemId)
-                        repository.attachImageToItem(newItemId, photoUri)
-                        usage.count(UsageFeature.PictureOwn)
-                    }
+                val ids = try {
+                    repository.addItemsToPool(tierListId, manualPoolItems(title, photoUris))
+                } catch (full: BoardFull) {
+                    if (photoUris.isNotEmpty()) repeat(full.added) { usage.count(UsageFeature.PictureOwn) }
+                    throw full
                 }
-                usage.step(UsageStep.FirstCard)
+                ids.firstOrNull()?.let(::revealAdded)
+                if (photoUris.isNotEmpty()) repeat(ids.size) { usage.count(UsageFeature.PictureOwn) }
+                if (ids.isNotEmpty()) usage.step(UsageStep.FirstCard)
             }
         }
         if (photoUris.isNotEmpty()) sayWhenTheyWait(photoUris.size)
