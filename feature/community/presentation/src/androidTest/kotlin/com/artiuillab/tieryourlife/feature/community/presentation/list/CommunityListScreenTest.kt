@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -241,8 +242,11 @@ class CommunityListScreenTest {
         setScreen(onPersonalEdit = { edits += it })
         fun requestRemoval() {
             composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { click() }
-            composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE).performScrollTo().assertIsDisplayed().performClick()
-            composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG).assertIsDisplayed()
+            val remove = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE)
+            composeRule.waitUntil(5_000) { remove.performScrollTo().isDisplayed() }
+            remove.assertIsDisplayed().performClick()
+            val confirmation = composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG)
+            composeRule.waitUntil(5_000) { confirmation.isDisplayed() }
         }
         requestRemoval()
         composeRule.onNodeWithText(string(ThemeR.string.action_cancel)).performClick()
