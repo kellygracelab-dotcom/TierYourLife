@@ -383,6 +383,9 @@ private class RecordingTierDao : TierDao {
     override suspend fun getTierListById(id: Long): TierListEntity? = lists[id]?.takeIf { it.deletedAt == null }
     override suspend fun getAllTierLists(owner: String?): List<TierListEntity> = emptyList()
     override suspend fun getAllTierListsWithTiers(owner: String?): List<TierListWithTiers> = emptyList()
+    override suspend fun activeCopyId(source: String, owner: String?): Long? = lists.values
+        .filter { it.ownerUid == owner && it.takenFrom == source && !it.draft && it.deletedAt == null }
+        .maxWithOrNull(compareBy<TierListEntity> { it.editedAt }.thenBy { it.id })?.id
     override suspend fun getCopiesWithTiers(publishedId: String, owner: String?): List<TierListWithTiers> = emptyList()
     override suspend fun getTierListWithTiers(id: Long, owner: String?): TierListWithTiers? = null
     override suspend fun getPublishedTierListsWithTiers(owner: String?): List<TierListWithTiers> = emptyList()
@@ -404,6 +407,10 @@ private class RecordingTierDao : TierDao {
     }
 
     override suspend fun insertTier(tier: TierEntity): Long = 0L
+    override suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) {
+        val at = tiers.indexOfFirst { it.id == id }
+        if (at >= 0) tiers[at] = tiers[at].copy(label = label, caption = caption, colorLight = colorLight, colorDark = colorDark)
+    }
     override suspend fun renameTier(id: Long, label: String, caption: String?) = Unit
     override suspend fun updateTierColors(id: Long, colorLight: String, colorDark: String) = Unit
     override suspend fun updateTierPosition(id: Long, position: Int) = Unit

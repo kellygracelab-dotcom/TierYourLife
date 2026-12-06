@@ -99,6 +99,8 @@ fun TierRow(
     val colors = tierRowColors(tier.colorLight, tier.colorDark)
     val rowDensity = LocalTierRowDensity.current
     val placing = LocalTierPlacing.current?.takeUnless { tier.isPool }
+    val currentDeleteTier by rememberUpdatedState(onDeleteTier)
+    val currentEditTier by rememberUpdatedState(onEditTier)
     val currentPlacing by rememberUpdatedState(placing)
     val placeHereLabel = stringResource(R.string.tier_detail_place_here)
     val isHovered = dragController.isDragging && dragController.hoveredTierId == tier.id
@@ -205,7 +207,7 @@ fun TierRow(
                                         onDragEnd = {
                                             when (val outcome = dragController.endTierDrag()) {
                                                 is TierDropOutcome.Reorder -> onReorderTiers(outcome.orderedTierIds)
-                                                is TierDropOutcome.Delete -> onDeleteTier(outcome.tierId)
+                                                is TierDropOutcome.Delete -> currentDeleteTier(outcome.tierId)
                                                 null -> Unit
                                             }
                                         },
@@ -213,7 +215,7 @@ fun TierRow(
                                     )
                                 }
                                 .pointerInput(tier.id) {
-                                    detectTapGestures(onTap = { currentPlacing?.invoke(tier.id) ?: onEditTier(tier.id) })
+                                    detectTapGestures(onTap = { currentPlacing?.invoke(tier.id) ?: currentEditTier(tier.id) })
                                 }
                         } else {
                             Modifier

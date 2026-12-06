@@ -28,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TrashEntry
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -657,7 +658,7 @@ class CommunityListViewModelTest {
 
     private fun viewModel(
         community: CommunityRepository = TestCommunity(),
-        tiers: RecordingTierRepository = RecordingTierRepository(),
+        tiers: TierRepository = RecordingTierRepository(),
         handle: SavedStateHandle = SavedStateHandle(mapOf("publishedId" to "abc")),
         preferences: FakeAppPreferences = FakeAppPreferences(),
         accounts: FakeAccountRepository = FakeAccountRepository(),

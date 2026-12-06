@@ -523,9 +523,10 @@ class TierDetailViewModel @Inject constructor(
         }
     }
 
-    fun deleteTierToPool(tierId: Long) {
+    fun deleteTierToPool(tierId: Long, onDeleted: () -> Unit) {
         mutate("Deleting a tier") {
-            repository.deleteTierToPool(tierId)
+            check(repository.deleteTierToPool(tierId))
+            onDeleted()
         }
     }
 
@@ -579,8 +580,7 @@ class TierDetailViewModel @Inject constructor(
 
     fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) {
         mutate("Editing a tier") {
-            repository.renameTier(id, label, caption)
-            repository.updateTierColors(id, colorLight, colorDark)
+            repository.editTier(id, label, caption, colorLight, colorDark)
         }
     }
 

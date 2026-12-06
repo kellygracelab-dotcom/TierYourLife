@@ -1,5 +1,3 @@
-• Pictures come faster: a list's first cards, the next duel's cards, no grey on a slow connection
-• Sharper card pictures on every screen, including duels and list covers
-• Community opens with its new lists in place, without flicker
-• Play: the four games as tiles, with your saved game first
-• Game modes are named the same as on the website
+• Editing a Community list now opens your own copy. Rename, recolor or remove tiers and add cards. Cards from a removed tier go back to your pool.
+• The color picker now recognizes the standard C and D colors on saved boards.
+• Open a hidden author's profile and tap Show again to bring their lists back to your feed.

@@ -6,28 +6,33 @@ import androidx.navigation.compose.composable
 import com.artiuillab.tieryourlife.feature.community.presentation.author.AuthorScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.following.FollowingScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListScreen
+import com.artiuillab.tieryourlife.feature.community.presentation.list.ListNotice
+import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderCardPicker
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ModerationScreen
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 
 fun NavGraphBuilder.communityListScreen(
     onBack: () -> Unit,
-    onOpenSaved: (Long) -> Unit,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit,
     onAuthorClick: (uid: String, name: String, photoUrl: String?) -> Unit,
     /** Another published list named on this one: the one it was based on. */
     onOpenList: (String) -> Unit = {},
     /** Play over the list; its result fills Mine. */
     play: BoardPlay = NoPlay,
+    cardPicker: ReaderCardPicker? = null,
     /** A guest asked to show their ranking or to follow: the account screen, and back to the list after. */
     onSignIn: () -> Unit = {},
 ) {
     composable<CommunityRoute.CommunityList> {
         CommunityListScreen(
             onBack = onBack,
-            onOpenSaved = onOpenSaved,
+            onOpenSaved = { onOpenBoard(ListNotice.OpenBoard(it)) },
+            onOpenBoard = onOpenBoard,
             onAuthorClick = onAuthorClick,
             onOpenList = onOpenList,
             play = play,
+            cardPicker = cardPicker,
             onSignIn = onSignIn,
         )
     }

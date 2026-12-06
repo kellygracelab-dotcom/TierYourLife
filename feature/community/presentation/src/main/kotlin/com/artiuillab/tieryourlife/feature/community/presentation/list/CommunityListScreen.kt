@@ -93,6 +93,8 @@ fun CommunityListScreen(
     onOpenList: (String) -> Unit = {},
     play: BoardPlay = NoPlay,
     onSignIn: () -> Unit = {},
+    cardPicker: ReaderCardPicker? = null,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     viewModel: CommunityListViewModel = hiltViewModel(),
 ) {
     val written by viewModel.state.collectAsStateWithLifecycle()
@@ -120,9 +122,12 @@ fun CommunityListScreen(
         onBack = onBack,
         onMoveItem = viewModel::moveItem,
         onSave = { viewModel.saveToMyLists(languageTag) },
+        cardPicker = cardPicker,
+        onPersonalEdit = { viewModel.personalBoard.edit(it, languageTag) },
         onRetry = viewModel::load,
         preview = viewModel.preview,
         onOpenSaved = onOpenSaved,
+        onOpenBoard = onOpenBoard,
         onShow = viewModel::show,
         onAuthorClick = onAuthorClick,
         onHide = {
@@ -223,6 +228,9 @@ fun CommunityListScreenContent(
     listNotices: Flow<ListNotice> = emptyFlow(),
     /** The board before the last game, or its result again. */
     onTurnGame: () -> Unit = {},
+    cardPicker: ReaderCardPicker? = null,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
+    onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
 ) {
     var actionsVisible by remember { mutableStateOf(false) }
     // A card in the air on Theirs: the strip says what dropping it will do.
@@ -230,6 +238,7 @@ fun CommunityListScreenContent(
     val snackbars = remember { SnackbarHostState() }
     val sheetSnackbars = remember { SnackbarHostState() }
     val loadedNow = state as? CommunityListUiState.Success
+    val editor = readerEditActions(loadedNow, onPersonalEdit, cardPicker, onSignIn)
     val shareOwn = rememberShareOwnList(loadedNow)
     val onOwnBoard: () -> Unit = {
         when (loadedNow?.ownBoardAction) {
@@ -326,8 +335,10 @@ fun CommunityListScreenContent(
                             actions = TierDetailActions(
                                 onBack = onBack,
                                 onMoveItem = onMoveItem,
-                                // As on the website: one's own cards go on one's own copy, after Save.
-                                onAddClick = null,
+                                onAddClick = editor.addCards,
+                                onEditTier = editor.editTier,
+                                readerTierEditable = editor.askToRemove != null,
+                                onAskToRemoveReaderTier = editor.askToRemove,
                                 onPlay = onPlay.takeUnless { loaded.own || loaded.arriving },
                                 playSaved = playSaved,
                                 onCardLifted = { lifted = it },
@@ -420,6 +431,8 @@ fun CommunityListScreenContent(
             if (actionsVisible) {
                 ListMenu(
                     loaded = loaded,
+                    onAddCards = editor.addCards,
+                    onAddTier = editor.addTier,
                     onDismiss = { actionsVisible = false },
                     onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
                     onHide = onHide,
@@ -464,7 +477,7 @@ fun CommunityListScreenContent(
             onUndoStartFromTheirs = onUndoStartFromTheirs,
             onFinishStartFromTheirs = onFinishStartFromTheirs,
             onTakenDown = onBack,
-            onOpenBoard = onOpenSaved,
+            onOpenBoard = onOpenBoard,
         )
     }
 }
@@ -505,6 +518,8 @@ private fun CoverSheet(title: String, cover: CoverCredit?, onDismiss: () -> Unit
  */
 @Composable
 private fun ListMenu(
+    onAddCards: (() -> Unit)?,
+    onAddTier: (() -> Unit)?,
     loaded: CommunityListUiState.Success,
     onDismiss: () -> Unit,
     onOpenAuthor: () -> Unit,
@@ -525,6 +540,8 @@ private fun ListMenu(
     val mine = loaded.own
     ListActionsSheet(
         title = loaded.list.title,
+        onAddCards = onAddCards?.let(::closing),
+        onAddTier = onAddTier?.let(::closing),
         authorName = loaded.authorName.takeUnless { loaded.editorial },
         authorPhotoUrl = loaded.authorPhotoUrl,
         onDismiss = onDismiss,
@@ -564,7 +581,7 @@ private fun ListSnackbar(
     onUndoStartFromTheirs: (Long) -> Unit,
     onFinishStartFromTheirs: (Long) -> Unit,
     onTakenDown: () -> Unit,
-    onOpenBoard: (Long) -> Unit,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit,
 ) {
     val resources = LocalResources.current
     val signIn by rememberUpdatedState(onSignIn)
@@ -576,6 +593,11 @@ private fun ListSnackbar(
     LaunchedEffect(userMessages) {
         userMessages.collect {
             val text = when (it) {
+                is UserMessage.BoardFull -> {
+                    val message = if (it.someWentIn) ThemeR.string.snack_board_full_some else ThemeR.string.snack_board_full
+                    (onTop() ?: host).showSnackbar(resources.getString(message, it.most))
+                    return@collect
+                }
                 UserMessage.TargetIsStaff -> ThemeR.string.snack_target_is_staff
                 UserMessage.ReportsToday -> ThemeR.string.snack_reports_today
                 else -> ThemeR.string.snack_action_failed
@@ -625,7 +647,7 @@ private fun ListSnackbar(
         }.collectLatest { notice ->
             when (notice) {
                 ListNotice.TakenDown -> leave()
-                is ListNotice.OpenBoard -> openBoard(notice.boardId)
+                is ListNotice.OpenBoard -> openBoard(notice)
                 ListNotice.SignInToFollow -> signIn()
                 is ListNotice.FollowRefused -> host.showSnackbar(resources.sentenceFor(notice.refusal))
                 is ListNotice.TheirsUndoDismissed -> Unit

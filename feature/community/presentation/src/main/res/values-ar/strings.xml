@@ -368,4 +368,6 @@
     <string name="community_remove_ranking_confirm">إزالة</string>
     <string name="feed_unverified">تعذّر التحقق من التطبيق، لذا لا يمكن تحميل القوائم.</string>
     <string name="community_rankings_link">%1$s — شاهد كيف رتّبها الآخرون</string>
+    <string name="author_show_again">إظهار مجددًا</string>
+    <string name="community_remove_tier_body">هل تريد إزالة الفئة «%1$s» من نسختك؟ ستُنقل بطاقاتها إلى مجموعتك.</string>
 </resources>

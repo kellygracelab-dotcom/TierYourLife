@@ -2,11 +2,15 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -213,6 +217,41 @@ class CommunityListScreenTest {
         assertEquals(1, saved)
     }
 
+    @Test
+    fun theCommunityTierEditorSendsOnlyTheConfirmedChange() {
+        var requested: ReaderBoardEdit? = null
+        setScreen(onPersonalEdit = { requested = it })
+        fun openTier() = composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { click() }
+        openTier()
+        composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_CANCEL).performClick()
+        assertEquals(null, requested)
+        openTier()
+        composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_LABEL_FIELD).performTextReplacement("Best")
+        composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_SAVE).performClick()
+        composeRule.runOnIdle {
+            val edit = requested as ReaderBoardEdit.TierDetails
+            assertEquals(1L, edit.initial?.id)
+            assertEquals("Best", edit.label)
+        }
+    }
+
+    @Test
+    fun removingATierFromCommunityRequiresConfirmationAndCancelDoesNothing() {
+        val edits = mutableListOf<ReaderBoardEdit>()
+        setScreen(onPersonalEdit = { edits += it })
+        fun requestRemoval() {
+            composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { click() }
+            composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE).performScrollTo().assertIsDisplayed().performClick()
+            composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG).assertIsDisplayed()
+        }
+        requestRemoval()
+        composeRule.onNodeWithText(string(ThemeR.string.action_cancel)).performClick()
+        composeRule.runOnIdle { assertTrue(edits.isEmpty()) }
+        requestRemoval()
+        composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_CONFIRM).performClick()
+        composeRule.runOnIdle { assertEquals(1L, (edits.single() as ReaderBoardEdit.RemoveTier).initial.id) }
+    }
+
     private fun openOverflow() {
         composeRule.onNodeWithContentDescription(string(ThemeR.string.tier_detail_content_description_more))
             .performClick()
@@ -220,6 +259,7 @@ class CommunityListScreenTest {
 
     private fun setScreen(
         state: CommunityListUiState = successState(),
+        onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
         onHide: () -> Unit = {},
         onReport: (ReportReason, String?, (Boolean) -> Unit) -> Unit = { _, _, filed -> filed(true) },
     ) {
@@ -231,6 +271,7 @@ class CommunityListScreenTest {
                     onMoveItem = { _, _, _ -> },
                     onSave = {},
                     onRetry = {},
+                    onPersonalEdit = onPersonalEdit,
                     onHide = onHide,
                     onReport = onReport,
                 )

@@ -347,4 +347,6 @@
     <string name="community_remove_ranking_confirm">Retirer</string>
     <string name="feed_unverified">Impossible de vérifier l’app, les listes ne peuvent donc pas se charger.</string>
     <string name="community_rankings_link">%1$s — voyez comment d’autres les ont placées</string>
+    <string name="author_show_again">Réafficher</string>
+    <string name="community_remove_tier_body">Supprimer le rang « %1$s » de votre copie ? Ses cartes seront déplacées dans votre réserve.</string>
 </resources>

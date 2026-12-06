@@ -340,4 +340,6 @@
     <string name="community_remove_ranking_confirm">Kaldır</string>
     <string name="feed_unverified">Uygulama doğrulanamadı, bu yüzden listeler yüklenemiyor.</string>
     <string name="community_rankings_link">%1$s — başkalarının nasıl yerleştirdiğini gör</string>
+    <string name="author_show_again">Yeniden göster</string>
+    <string name="community_remove_tier_body">%1$s kopyanızdan kaldırılsın mı? Kartları havuzunuza taşınacak.</string>
 </resources>

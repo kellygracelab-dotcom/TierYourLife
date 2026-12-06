@@ -17,6 +17,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItemSource
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 import com.artiuillab.tieryourlife.feature.tier.domain.model.summary
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -56,6 +58,22 @@ class RoomTierRepositoryTest {
     fun tearDown() {
         database.close()
         imagesDir.deleteRecursively()
+    }
+
+    @Test
+    fun concurrentEditsReuseOnePersonalCopyAndKeepItsLocalChanges() = runBlocking {
+        val source = requireNotNull(repository.getTierListById(repository.createTierList("Films", CAPTIONS)))
+        val ids = List(2) { async { repository.createRankingCopy(source, "published", 10, null) } }.awaitAll()
+        assertEquals(1, ids.distinct().size)
+        val copy = repository.getCopiesOf("published").single()
+        val row = copy.tiers.first { !it.isPool }
+        repository.editTier(row.id, "My favourites", row.caption, "#123456", "#654321")
+        assertEquals(copy.id, repository.createRankingCopy(source, "published", 10, null))
+        val edited = repository.getCopiesOf("published").single().tiers.single { it.id == row.id }
+        assertEquals("My favourites", edited.label)
+        assertEquals("#123456", edited.colorLight)
+        assertEquals("#654321", edited.colorDark)
+        assertEquals(source, repository.getTierListById(source.id))
     }
 
     @Test
@@ -195,7 +213,8 @@ class RoomTierRepositoryTest {
         val poolTierId = before.tiers.single { it.isPool }.id
         dao.insertTierItem(TierItemEntity(tierId = sTierId, position = 0, title = "Doomed", imageUrl = null))
 
-        repository.deleteTierToPool(sTierId)
+        assertTrue(repository.deleteTierToPool(sTierId))
+        assertFalse(repository.deleteTierToPool(sTierId))
 
         val list = requireNotNull(repository.getTierListById(listId))
         assertNull(list.tiers.find { it.id == sTierId })
@@ -256,11 +275,28 @@ class RoomTierRepositoryTest {
         val listId = repository.createTierList("Films", CAPTIONS)
         val poolTierId = requireNotNull(repository.getTierListById(listId)).tiers.single { it.isPool }.id
 
-        repository.deleteTierToPool(poolTierId)
+        assertFalse(repository.deleteTierToPool(poolTierId))
 
         val list = requireNotNull(repository.getTierListById(listId))
         assertEquals(1, list.tiers.count { it.isPool })
         assertEquals(poolTierId, list.tiers.single { it.isPool }.id)
+    }
+
+    @Test
+    fun removingTheLastRankedTierKeepsItsPoolAndCanBeUndone() = runBlocking {
+        val id = repository.createTierList("Films", CAPTIONS)
+        val rows = requireNotNull(repository.getTierListById(id)).tiers.filterNot { it.isPool }
+        rows.drop(1).forEach { assertTrue(repository.deleteTierToPool(it.id)) }
+        val last = rows.first()
+        val card = dao.insertTierItem(TierItemEntity(tierId = last.id, position = 0, title = "Moon", imageUrl = null))
+        assertTrue(repository.deleteTierToPool(last.id))
+        val pool = requireNotNull(repository.getTierListById(id)).tiers.single()
+        assertTrue(pool.isPool)
+        assertEquals(listOf(card), pool.items.map { it.id })
+        repository.restoreTier(id, last.label, last.caption, last.colorLight, last.colorDark, 0, listOf(card))
+        val restored = requireNotNull(repository.getTierListById(id)).tiers.single { !it.isPool }
+        assertEquals(last.label, restored.label)
+        assertEquals(listOf(card), restored.items.map { it.id })
     }
 
     @Test

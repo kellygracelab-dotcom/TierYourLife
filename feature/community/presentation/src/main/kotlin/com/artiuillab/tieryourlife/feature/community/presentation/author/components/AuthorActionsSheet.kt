@@ -25,6 +25,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.HideIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PersonIcon
+import com.artiuillab.tieryourlife.core.theme.ui.VisibilityIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.author.AuthorTestTags
 import com.artiuillab.tieryourlife.feature.community.presentation.author.ModeratorAction
@@ -43,6 +44,7 @@ fun AuthorActionsSheet(
     photoUrl: String?,
     onDismiss: () -> Unit,
     onHideAuthor: () -> Unit,
+    hidden: Boolean = false,
     onReport: () -> Unit = {},
     /** The owner's one extra line; null for everyone else. */
     moderatorAction: ModeratorAction? = null,
@@ -115,10 +117,10 @@ fun AuthorActionsSheet(
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HideIcon(20.dp, MaterialTheme.colorScheme.onSurface)
+                if (hidden) VisibilityIcon(20.dp, MaterialTheme.colorScheme.onSurface, off = false) else HideIcon(20.dp, MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.width(16.dp))
                 Text(
-                    text = stringResource(R.string.community_action_hide_author, shownName(name)),
+                    text = if (hidden) stringResource(R.string.author_show_again) else stringResource(R.string.community_action_hide_author, shownName(name)),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,

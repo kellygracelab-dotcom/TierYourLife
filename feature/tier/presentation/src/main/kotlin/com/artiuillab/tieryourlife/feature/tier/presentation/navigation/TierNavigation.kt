@@ -8,11 +8,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.presentation.coveradjust.AdjustCoverScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.coverpicker.CoverPickerScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.TierDetailScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.topicpicker.TopicPickerScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.TrashScreen
+
+const val REMOVED_TIER_RESULT_KEY = "removed_reader_tier"
 
 const val ADDED_ITEMS_RESULT_KEY = "ai_added_item_ids"
 
@@ -41,6 +44,7 @@ fun NavGraphBuilder.tierDetailScreen(
         val addedItemIds by backStackEntry.savedStateHandle
             .getStateFlow<List<Long>>(ADDED_ITEMS_RESULT_KEY, emptyList())
             .collectAsStateWithLifecycle()
+        val removedTier by backStackEntry.savedStateHandle.getStateFlow<RemovedTier?>(REMOVED_TIER_RESULT_KEY, null).collectAsStateWithLifecycle()
         val coverChanged by backStackEntry.savedStateHandle
             .getStateFlow(COVER_CHANGED_RESULT_KEY, false)
             .collectAsStateWithLifecycle()
@@ -65,6 +69,9 @@ fun NavGraphBuilder.tierDetailScreen(
             onOpenPublishedList = onOpenPublishedList,
             onSeeInCommunity = onSeeInCommunity,
             focusTierId = route.focusTierId,
+            focusPoolCardId = route.focusPoolCardId,
+            removedTier = removedTier,
+            onRemovedTierConsumed = { backStackEntry.savedStateHandle.set<RemovedTier?>(REMOVED_TIER_RESULT_KEY, null) },
             play = play,
             onProposeSection = onProposeSection,
             onSignIn = onSignIn,

@@ -174,11 +174,16 @@ interface TierRepository {
         colorDark: String,
     ): Long
 
+    suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) {
+        renameTier(id, label, caption)
+        updateTierColors(id, colorLight, colorDark)
+    }
+
     suspend fun renameTier(id: Long, label: String, caption: String?)
 
     suspend fun updateTierColors(id: Long, colorLight: String, colorDark: String)
 
-    suspend fun deleteTierToPool(id: Long)
+    suspend fun deleteTierToPool(id: Long): Boolean
 
     suspend fun restoreTier(
         tierListId: Long,

@@ -333,4 +333,6 @@
     <string name="community_remove_ranking_confirm">外す</string>
     <string name="feed_unverified">アプリを確認できなかったため、リストを読み込めません。</string>
     <string name="community_rankings_link">%1$s — ほかの人の並べ方を見る</string>
+    <string name="author_show_again">再表示</string>
+    <string name="community_remove_tier_body">自分のコピーから「%1$s」を削除しますか？このランクのカードはプールに移動します。</string>
 </resources>

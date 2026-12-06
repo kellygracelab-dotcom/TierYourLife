@@ -347,4 +347,6 @@
     <string name="community_remove_ranking_confirm">Quitar</string>
     <string name="feed_unverified">No se pudo verificar la app, así que las listas no pueden cargarse.</string>
     <string name="community_rankings_link">%1$s — mira cómo las colocaron otros</string>
+    <string name="author_show_again">Mostrar de nuevo</string>
+    <string name="community_remove_tier_body">¿Quitar %1$s de tu copia? Sus tarjetas se moverán a tu reserva.</string>
 </resources>

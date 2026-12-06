@@ -137,6 +137,7 @@ class CommunityListViewModel @Inject constructor(
         },
         tiers = tiers,
     )
+    internal val personalBoard = PersonalBoardEditor(_state, progress, viewModelScope, messages, told::send)
     internal val choices: CommunityRankingChoices = CommunityRankingChoices(_state, progress, viewModelScope, messages, told::send, rankings::showMine)
 
     private val timing = OpenTiming()

@@ -93,6 +93,7 @@ fun TierEditorSheetContent(
             initialTier?.let { tierColorSelectionFor(it.colorLight, it.colorDark) } ?: defaultTierColorSelection(),
         )
     }
+    var colorChanged by rememberSaveable { mutableStateOf(false) }
     val isLabelValid = label.isNotBlank()
     val labelCounter = counterFor(label, TIER_LABEL_MAX_LENGTH, TIER_LABEL_COUNTER_FROM, TierDetailTestTags.TIER_EDITOR_LABEL_COUNTER)
     val captionCounter = counterFor(caption, TIER_CAPTION_MAX_LENGTH, TIER_CAPTION_COUNTER_FROM, TierDetailTestTags.TIER_EDITOR_CAPTION_COUNTER)
@@ -137,7 +138,10 @@ fun TierEditorSheetContent(
                     )
                 }
 
-                TierColorPicker(selection = colorSelection, onSelectionChange = { colorSelection = it })
+                TierColorPicker(selection = colorSelection, onSelectionChange = {
+                    colorSelection = it
+                    colorChanged = true
+                })
 
                 LivePreviewRow(
                     label = label,
@@ -188,8 +192,8 @@ fun TierEditorSheetContent(
                                     onSave(
                                         label.trim(),
                                         caption.trim().ifBlank { null },
-                                        "#${colorSelection.colorLight}",
-                                        "#${colorSelection.colorDark}",
+                                        initialTier?.colorLight?.takeUnless { colorChanged } ?: "#${colorSelection.colorLight}",
+                                        initialTier?.colorDark?.takeUnless { colorChanged } ?: "#${colorSelection.colorDark}",
                                     )
                                 }
                             } else {
