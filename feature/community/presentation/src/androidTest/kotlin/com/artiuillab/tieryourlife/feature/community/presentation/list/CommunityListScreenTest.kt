@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -241,8 +243,15 @@ class CommunityListScreenTest {
         setScreen(onPersonalEdit = { edits += it })
         fun requestRemoval() {
             composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { click() }
-            composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE).performScrollTo().assertIsDisplayed().performClick()
-            composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG).assertIsDisplayed()
+            val remove = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE)
+            // On a small screen the IME can resize the sheet between scrolling and tapping.
+            val label = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_LABEL_FIELD)
+            composeRule.waitUntil(5_000) { label.isDisplayed() }
+            closeSoftKeyboard()
+            composeRule.waitUntil(5_000) { remove.performScrollTo().isDisplayed() }
+            remove.performTouchInput { click() }
+            val confirmation = composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG)
+            composeRule.waitUntil(5_000) { confirmation.isDisplayed() }
         }
         requestRemoval()
         composeRule.onNodeWithText(string(ThemeR.string.action_cancel)).performClick()
