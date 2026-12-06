@@ -149,6 +149,44 @@ class CatalogueSearchViewModelTest {
     }
 
     @Test
+    fun aFoodPickerWidensTheSameQueryAndOnlyReopeningRestoresTheFoodDefault() = runBlocking {
+        val dish = CatalogueItem("fixture:dish", "Ratatouille", null, null)
+        val film = CatalogueItem("fixture:film", "Ratatouille", null, null)
+        val repository = FakeCatalogueSearchRepository(
+            byScope = mapOf(
+                PictureScope.Food to Result.success(CatalogueSearchPage(listOf(dish), hasMore = false)),
+                PictureScope.All to Result.success(CatalogueSearchPage(listOf(dish, film), hasMore = false)),
+            ),
+        )
+        val model = viewModelWith(repository)
+        withContext(Dispatchers.Main) {
+            model.start("food", "dishes")
+            model.search("Ratatouille")
+        }
+        model.state.firstWithin { it is CatalogueSearchUiState.Success && it.items == listOf(dish) }
+        withContext(Dispatchers.Main) { model.searchEverywhere() }
+        model.state.firstWithin { it is CatalogueSearchUiState.Success && it.items == listOf(dish, film) }
+        assertEquals(listOf(PictureScope.Food to false, PictureScope.All to true), repository.asked)
+        assertTrue(repository.kinds.all { it == ListKind("food", "dishes") })
+        withContext(Dispatchers.Main) {
+            model.start("food", "dishes")
+            assertEquals(PictureScope.All, model.scope.value)
+            model.closePicker()
+            model.start("food", "dishes")
+            assertEquals(PictureScope.Food, model.scope.value)
+            assertEquals(CatalogueSearchUiState.Initial, model.state.value)
+            model.closePicker()
+            model.start("books")
+            assertEquals(PictureScope.Books, model.scope.value)
+            model.setScope(PictureScope.Food)
+            model.search("Ratatouille")
+        }
+        model.state.firstWithin { it is CatalogueSearchUiState.Success && it.items == listOf(dish) }
+        assertEquals(PictureScope.Food to false, repository.asked.last())
+        assertEquals(ListKind("books", null), repository.kinds.last())
+    }
+
+    @Test
     fun aSectionWithNoCatalogueOfItsOwn_searchesEverything() = runBlocking {
         val viewModel = viewModelWith(FakeCatalogueSearchRepository())
 
@@ -426,7 +464,7 @@ class CatalogueSearchViewModelTest {
         assertEquals(listOf("tmdb:2"), viewModel.chosen.value.items.keys.toList())
         assertEquals(mapOf("tmdb:2" to 3), viewModel.chosen.value.places)
 
-        viewModel.clearChosen()
+        viewModel.closePicker()
         assertTrue(viewModel.chosen.value.items.isEmpty())
     }
 
