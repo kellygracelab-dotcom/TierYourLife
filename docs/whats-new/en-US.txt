@@ -1,3 +1,4 @@
 • Editing a Community list now opens your own copy. Rename, recolor or remove tiers and add cards. Cards from a removed tier go back to your pool.
 • The color picker now recognizes the standard C and D colors on saved boards.
 • Open a hidden author's profile and tap Show again to bring their lists back to your feed.
+• Food lists start picture search in Food. Choose Search everywhere to include other results.

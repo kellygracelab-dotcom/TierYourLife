@@ -45,6 +45,7 @@ internal fun AddItemsSheet(
     searchViewModel: CatalogueSearchViewModel = hiltViewModel(),
 ) {
     val searchState by searchViewModel.state.collectAsStateWithLifecycle()
+    val firstScope = PictureScope.forCategory(category)
     val scope by searchViewModel.scope.collectAsStateWithLifecycle()
     LaunchedEffect(category, topic) { searchViewModel.start(category, topic) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -64,15 +65,15 @@ internal fun AddItemsSheet(
         chosen.places[item.id]?.let { usage.count(UsageFeature.pickedAt(it)) }
     }
     val dismiss = {
-        searchViewModel.clearChosen()
+        searchViewModel.closePicker()
         onDismiss()
     }
     val uploadInstead = {
-        searchViewModel.clearChosen()
+        searchViewModel.closePicker()
         onUploadInstead()
     }
     val confirm = { drafts: List<PoolItemDraft> ->
-        searchViewModel.clearChosen()
+        searchViewModel.closePicker()
         onItemsConfirmed(drafts)
     }
 
@@ -97,7 +98,7 @@ internal fun AddItemsSheet(
                 confirm(selectedItems.values.map { it.draft() })
             },
             onLoadMore = searchViewModel::loadMore,
-            scopes = ScopeChoice(first = PictureScope.forCategory(category), selected = scope, onSelect = searchViewModel::setScope),
+            scopes = ScopeChoice(first = firstScope, selected = scope ?: firstScope, onSelect = searchViewModel::setScope),
             onSearchEverywhere = searchViewModel::searchEverywhere,
             links = LinkChoice(
                 state = link,

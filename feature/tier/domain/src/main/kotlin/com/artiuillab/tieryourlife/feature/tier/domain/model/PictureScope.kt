@@ -9,6 +9,7 @@ enum class PictureScope(val id: String) {
     Music("music"),
     Books("books"),
     People("people"),
+    Food("food"),
 
     /** Not a built-in section: an approved one with this id searches animals. */
     Animals("animals"),

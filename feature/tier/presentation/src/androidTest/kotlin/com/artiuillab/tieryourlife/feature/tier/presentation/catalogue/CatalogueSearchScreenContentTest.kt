@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
+import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,7 +43,7 @@ class CatalogueSearchScreenContentTest {
     private var lastQuery = ""
     private var loadMoreCalls = 0
 
-    private fun setContent(initial: CatalogueSearchUiState) {
+    private fun setContent(initial: CatalogueSearchUiState, scopes: ScopeChoice? = null, onEverywhere: () -> Unit = {}) {
         confirmed = null
         closed = false
         lastQuery = ""
@@ -73,6 +74,8 @@ class CatalogueSearchScreenContentTest {
                     },
                     onConfirmSelection = { confirmed = selectedItems.values.toList() },
                     onLoadMore = { loadMoreCalls++ },
+                    scopes = scopes,
+                    onSearchEverywhere = onEverywhere,
                 )
             }
         }
@@ -84,6 +87,23 @@ class CatalogueSearchScreenContentTest {
 
     private fun boundsOf(id: String): Rect =
         composeRule.onNodeWithTag(CatalogueSearchTestTags.itemSearchResult(id)).fetchSemanticsNode().boundsInRoot
+
+    @Test
+    fun foodSearchOffersAnExplicitWayOutForBothEmptyAndMatchingResults() {
+        val scopes = ScopeChoice(first = PictureScope.Food, selected = PictureScope.Food, onSelect = {})
+        var taps = 0
+        setContent(CatalogueSearchUiState.Empty(query = "Ratatouille"), scopes) { taps++ }
+
+        composeRule.onNodeWithTag(CatalogueSearchTestTags.itemSearchScope("food")).assertIsSelected()
+        val everywhere = composeRule.onNodeWithTag(CatalogueSearchTestTags.ITEM_SEARCH_EVERYWHERE)
+        everywhere.assertIsDisplayed().performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, taps)
+            stateHolder.value = CatalogueSearchUiState.Success(listOf(dune))
+        }
+        everywhere.assertIsDisplayed().performClick()
+        composeRule.runOnIdle { assertEquals(2, taps) }
+    }
 
     @Test
     fun reachingTheEndOfTheResults_asksForTheNextPage() {
