@@ -92,10 +92,10 @@ class TierImageStore internal constructor(
         val target = File(directory, UUID.randomUUID().toString())
         val input = openSource(sourceUri)
             ?: throw IOException("Cannot open image source: $sourceUri")
-        input.use { source ->
-            target.outputStream().use { sink -> source.copyTo(sink) }
-        }
         try {
+            input.use { source ->
+                target.outputStream().use { sink -> source.copyTo(sink) }
+            }
             shrinkInPlace(target)
         } catch (refused: IOException) {
             target.delete()

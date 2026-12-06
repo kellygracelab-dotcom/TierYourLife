@@ -328,7 +328,7 @@ class TierDaoTest {
     }
 
     @Test
-    fun add_item_to_pool_appends_items_with_increasing_positions() = runBlocking {
+    fun add_item_to_pool_places_the_latest_first() = runBlocking {
         val listId = dao.createTierListWithDefaultTier(title = "Films", captions = CAPTIONS, owner = null)
         val poolTierId = dao.getAllTiersByTierListId(listId).single { it.isPool }.id
 
@@ -336,7 +336,7 @@ class TierDaoTest {
         dao.addItemToPool(tierListId = listId, title = "Arrival", imageUrl = null)
 
         val poolItems = dao.getAllTierItemsByTierId(poolTierId)
-        assertEquals(listOf("Interstellar", "Arrival"), poolItems.map { it.title })
+        assertEquals(listOf("Arrival", "Interstellar"), poolItems.map { it.title })
         assertEquals(listOf(0, 1), poolItems.map { it.position })
     }
 
@@ -433,7 +433,7 @@ class TierDaoTest {
     }
 
     @Test
-    fun bulk_add_items_to_pool_appends_all_with_contiguous_positions_in_one_call() = runBlocking {
+    fun bulk_add_prepends_one_block_in_selection_order() = runBlocking {
         val listId = dao.createTierListWithDefaultTier(title = "Films", captions = CAPTIONS, owner = null)
         val poolId = dao.getAllTiersByTierListId(listId).single { it.isPool }.id
         dao.insertTierItem(tierItem(tierId = poolId, title = "Existing", position = 0))
@@ -448,9 +448,9 @@ class TierDaoTest {
         )
 
         val poolItems = dao.getAllTierItemsByTierId(poolId)
-        assertEquals(listOf("Existing", "Interstellar", "Arrival", "Moon"), poolItems.map { it.title })
+        assertEquals(listOf("Interstellar", "Arrival", "Moon", "Existing"), poolItems.map { it.title })
         assertEquals(listOf(0, 1, 2, 3), poolItems.map { it.position })
-        assertEquals("https://example.com/1.jpg", poolItems[1].imageUrl)
+        assertEquals("https://example.com/1.jpg", poolItems[0].imageUrl)
     }
 
     @Test
@@ -463,7 +463,7 @@ class TierDaoTest {
         dao.addItemsToPool(listId, listOf(NewPoolItem(title = "New", imageUrl = null)))
 
         val poolItems = dao.getAllTierItemsByTierId(poolId)
-        assertEquals(listOf("Active", "New"), poolItems.map { it.title })
+        assertEquals(listOf("New", "Active"), poolItems.map { it.title })
         assertEquals(listOf(0, 1), poolItems.map { it.position })
     }
 

@@ -450,8 +450,8 @@ private class RecordingTierDao : TierDao {
         items.replaceAll { if (it.tierId == tierId && it.position > afterPosition) it.copy(position = it.position - 1) else it }
     }
 
-    override suspend fun shiftTierPositionsFrom(tierId: Long, fromPosition: Int) {
-        items.replaceAll { if (it.tierId == tierId && it.position >= fromPosition) it.copy(position = it.position + 1) else it }
+    override suspend fun shiftTierPositionsFrom(tierId: Long, fromPosition: Int, count: Int) {
+        items.replaceAll { if (it.tierId == tierId && it.position >= fromPosition) it.copy(position = it.position + count) else it }
     }
 
     override suspend fun updateTierItemImage(id: Long, imageUrl: String?) =

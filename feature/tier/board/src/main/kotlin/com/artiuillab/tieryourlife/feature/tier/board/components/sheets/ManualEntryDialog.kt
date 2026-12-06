@@ -85,7 +85,7 @@ fun ManualEntryDialog(
         LaunchedEffect(Unit) {
             if (!galleryOpened) {
                 galleryOpened = true
-                pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly, isOrderedSelection = true))
             }
         }
         return
@@ -96,7 +96,7 @@ fun ManualEntryDialog(
         onTitleChange = { title = it.takeWhole(CARD_TITLE_MAX_LENGTH) },
         photoUris = photoUris,
         onChoosePhotoClick = {
-            pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly, isOrderedSelection = true))
         },
         onRemovePhotos = { photoUris = emptyList() },
         onDismiss = onDismiss,

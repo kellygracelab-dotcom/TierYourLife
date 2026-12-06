@@ -58,7 +58,7 @@ class TierDetailViewModelTest {
     }
 
     @Test
-    fun addManualItem_withAPhoto_sendsTheGalleryUriOnlyToAttachImageToItem() = runBlocking {
+    fun addManualItem_withAPhoto_passesTheGalleryUriForAnOwnedCopy() = runBlocking {
         val repository = FakeTierRepository(pool())
         val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
@@ -67,8 +67,9 @@ class TierDetailViewModelTest {
             it is TierDetailUiState.Success && it.list.tiers.single().items.isNotEmpty()
         }
 
-        assertEquals(listOf("content://gallery/42"), repository.attachedSources)
-        assertNull(repository.lastAddedImageUrl)
+        val draft = repository.lastPoolBatch.single()
+        assertEquals("content://gallery/42", draft.galleryUri)
+        assertNull(draft.imageUrl)
     }
 
     @Test
@@ -82,9 +83,9 @@ class TierDetailViewModelTest {
             it is TierDetailUiState.Success && it.list.tiers.single().items.size == picked.size
         } as TierDetailUiState.Success
 
-        assertEquals(picked, repository.attachedSources)
+        assertEquals(picked, repository.lastPoolBatch.map { it.galleryUri })
         assertEquals(listOf("", "", ""), state.list.tiers.single().items.map { it.title })
-        assertNull(repository.lastAddedImageUrl)
+        assertTrue(repository.lastPoolBatch.all { it.imageUrl == null })
     }
 
     @Test

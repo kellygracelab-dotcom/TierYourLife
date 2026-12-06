@@ -52,7 +52,9 @@ class BoardCardCeilingTest {
 
         assertEquals(1, (full as BoardFull).added)
         assertEquals(TierList.MAX_CARDS, cardsOn(board))
-        assertEquals("the first of them went in", "New 0", repository.getTierListById(board)!!.tiers.single { it.isPool }.items.last().title)
+        val pool = repository.getTierListById(board)!!.tiers.single { it.isPool }.items
+        assertEquals(listOf("New 0", "Card 0", "Card 1"), pool.take(3).map { it.title })
+        assertEquals(pool.first().id, full.firstAddedId)
     }
 
     @Test fun oneOntoAFullBoard_takesNone_byEitherWay() = runBlocking {

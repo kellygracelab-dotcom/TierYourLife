@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 
 typealias ReaderCardPicker = @Composable (
@@ -73,15 +74,7 @@ internal suspend fun ReaderBoardEdit.applyTo(repository: TierRepository, board: 
         }
         is ReaderBoardEdit.Catalogue -> ListNotice.OpenBoard(board.id, focusPoolCardId = repository.addItemsToPool(board.id, items).firstOrNull())
         is ReaderBoardEdit.Manual -> {
-            val room = TierList.MAX_CARDS - board.tiers.sumOf { it.items.size }
-            if (room <= 0) throw BoardFull(0)
-            val cards = if (photos.isEmpty()) {
-                listOf(PoolItemDraft(title, null))
-            } else {
-                photos.take(room).map { PoolItemDraft(if (photos.size == 1) title else "", repository.keepPicture(it)) }
-            }
-            val ids = repository.addItemsToPool(board.id, cards)
-            if (photos.size > room) throw BoardFull(ids.size, ids.firstOrNull())
+            val ids = repository.addItemsToPool(board.id, manualPoolItems(title, photos))
             ListNotice.OpenBoard(board.id, focusPoolCardId = ids.firstOrNull())
         }
     }

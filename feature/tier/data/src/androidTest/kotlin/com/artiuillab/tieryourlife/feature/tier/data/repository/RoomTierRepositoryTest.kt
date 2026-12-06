@@ -347,9 +347,10 @@ class RoomTierRepositoryTest {
     }
 
     @Test
-    fun bulk_add_items_through_the_repository_appends_all_of_them_to_the_pool() = runBlocking {
+    fun bulk_add_items_through_the_repository_prepends_all_of_them_in_order() = runBlocking {
         val listId = repository.createTierList("Films", CAPTIONS)
 
+        repository.addItemToPool(listId, "Existing", null)
         repository.addItemsToPool(
             listId,
             listOf(
@@ -359,7 +360,7 @@ class RoomTierRepositoryTest {
         )
 
         val pool = requireNotNull(repository.getTierListById(listId)).tiers.single { it.isPool }
-        assertEquals(listOf("Interstellar", "Arrival"), pool.items.map { it.title })
+        assertEquals(listOf("Interstellar", "Arrival", "Existing"), pool.items.map { it.title })
     }
 
     @Test
