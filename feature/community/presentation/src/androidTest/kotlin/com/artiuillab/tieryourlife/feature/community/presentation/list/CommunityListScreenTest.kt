@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -243,8 +244,12 @@ class CommunityListScreenTest {
         fun requestRemoval() {
             composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { click() }
             val remove = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_REMOVE)
+            // On a small screen the IME can resize the sheet between scrolling and tapping.
+            val label = composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_LABEL_FIELD)
+            composeRule.waitUntil(5_000) { label.isDisplayed() }
+            closeSoftKeyboard()
             composeRule.waitUntil(5_000) { remove.performScrollTo().isDisplayed() }
-            remove.assertIsDisplayed().performClick()
+            remove.performTouchInput { click() }
             val confirmation = composeRule.onNodeWithTag(CommunityListTestTags.REMOVE_TIER_DIALOG)
             composeRule.waitUntil(5_000) { confirmation.isDisplayed() }
         }

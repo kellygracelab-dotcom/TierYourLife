@@ -38,6 +38,7 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
+    androidTestImplementation(libs.androidx.test.espresso.core)
     listOf(projects.core.settings, projects.feature.tier.domain, projects.feature.community.domain, projects.feature.account.domain).forEach { owner ->
         testImplementation(testFixtures(owner))
         androidTestImplementation(testFixtures(owner))
