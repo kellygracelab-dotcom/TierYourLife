@@ -517,16 +517,27 @@ private fun TierScreenBody(
 
     val tierDeletedMessageTemplate = stringResource(R.string.tier_detail_tier_removed)
 
+    LaunchedEffect(actions.removedTier) {
+        val removed = actions.removedTier ?: return@LaunchedEffect
+        snackbar.show(String.format(tierDeletedMessageTemplate, removed.label), undoLabel) { result ->
+            if (result == SnackbarResult.ActionPerformed) {
+                onRestoreTier(removed.label, removed.caption, removed.colorLight, removed.colorDark, removed.position, removed.itemIds)
+            }
+            actions.onRemovedTierConsumed()
+        }
+    }
+
     val deleteTierAndAnnounce: (Long) -> Unit = { tierId ->
         val tier = rankedTiers.firstOrNull { it.id == tierId }
         val poolId = pool?.id
-        if (tier != null && poolId != null) {
+        if (onReaderMoreClick != null) {
+            actions.onAskToRemoveReaderTier?.invoke(tierId)
+        } else if (tier != null && poolId != null) {
             val position = rankedTiers.indexOfFirst { it.id == tierId }
             val itemIds = tier.items.map { it.id }
-            onDeleteTierToPool(tierId)
-            snackbar.show(String.format(tierDeletedMessageTemplate, tier.label), undoLabel) { result ->
-                if (result == SnackbarResult.ActionPerformed) {
-                    onRestoreTier(tier.label, tier.caption, tier.colorLight, tier.colorDark, position, itemIds)
+            onDeleteTierToPool(tierId) {
+                snackbar.show(String.format(tierDeletedMessageTemplate, tier.label), undoLabel) { result ->
+                    if (result == SnackbarResult.ActionPerformed) onRestoreTier(tier.label, tier.caption, tier.colorLight, tier.colorDark, position, itemIds)
                 }
             }
         }
@@ -713,6 +724,7 @@ private fun TierScreenBody(
                             onGenerateClick = onGenerateClick,
                             onSelect = { itemId -> chooserItemId = itemId },
                             readOnly = readOnly,
+                            allowReaderAdd = actions.readerTierEditable,
                         )
                     }
                 } else {
@@ -753,7 +765,7 @@ private fun TierScreenBody(
                                     },
                                     onDeleteTier = deleteTierAndAnnounce,
                                     onDoubleTap = { itemId -> chooserItemId = itemId },
-                                    onEditTier = { tierId -> editingTierId = tierId },
+                                    onEditTier = { tierId -> if (onReaderMoreClick == null || actions.readerTierEditable) editingTierId = tierId },
                                     poolHasCards = pool?.items?.isNotEmpty() == true,
                                     listState = tierListState,
                                     itemIndex = index,
@@ -780,6 +792,7 @@ private fun TierScreenBody(
                             onDeleteItem = deleteAndAnnounce,
                             onDoubleTap = { itemId -> chooserItemId = itemId },
                             readOnly = readOnly,
+                            allowReaderAdd = actions.readerTierEditable,
                             accessories = poolAccessories.takeUnless { docked },
                             docked = docked,
                             note = poolNote.takeIf { docked },
@@ -805,6 +818,7 @@ private fun TierScreenBody(
                         onDeleteItem = deleteAndAnnounce,
                         onDoubleTap = { itemId -> chooserItemId = itemId },
                         readOnly = readOnly,
+                        allowReaderAdd = actions.readerTierEditable,
                         roomy = !short,
                         indexBeside = indexBeside,
                         note = poolNote,
@@ -944,7 +958,15 @@ private fun TierScreenBody(
                 onEditTier(editingTier.id, label, caption, colorLight, colorDark)
                 editingTierId = null
             },
-            actions = tierEditorActions(
+            actions = if (onReaderMoreClick != null) {
+                actions.onAskToRemoveReaderTier?.let { ask ->
+                    TierEditorActions(null, null, onRemove = {
+                        editingTierId = null
+                        ask(editingTier.id)
+                    })
+                }
+            } else {
+                tierEditorActions(
                 rankedTierIds = rankedTiers.map { it.id },
                 tierId = editingTier.id,
                 onReorderTiers = onReorderTiers,
@@ -952,7 +974,8 @@ private fun TierScreenBody(
                     editingTierId = null
                     deleteTierAndAnnounce(editingTier.id)
                 },
-            ),
+            )
+            },
         )
     }
 }

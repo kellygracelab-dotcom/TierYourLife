@@ -97,16 +97,16 @@ private fun presetSelection(index: Int): TierColorSelection =
 val TierColorSelectionSaver: Saver<TierColorSelection, Any> = listSaver(
     save = { selection ->
         when (selection) {
-            is TierColorSelection.Preset -> listOf(selection.index)
+            is TierColorSelection.Preset -> listOf(selection.index, selection.colorLight, selection.colorDark)
             is TierColorSelection.Custom -> with(selection) {
                 listOf(light.hue, light.saturation, light.lightness, dark.hue, dark.saturation, dark.lightness)
             }
         }
     },
     restore = { saved ->
-        val index = saved.singleOrNull() as? Int
+        val index = saved.firstOrNull() as? Int
         if (index != null) {
-            presetSelection(index)
+            if (saved.size == 3) TierColorSelection.Preset(index, saved[1] as String, saved[2] as String) else presetSelection(index)
         } else {
             val numbers = saved.map { it as Float }
             TierColorSelection.Custom(
@@ -118,13 +118,18 @@ val TierColorSelectionSaver: Saver<TierColorSelection, Any> = listSaver(
 )
 
 fun tierColorSelectionFor(colorLight: String, colorDark: String): TierColorSelection {
-    val light = colorLight.removePrefix("#").let { if (it.equals(OLD_B_LIGHT, ignoreCase = true)) B_LIGHT else it }
+    val light = colorLight.removePrefix("#")
     val dark = colorDark.removePrefix("#")
-    val presetIndex = TIER_COLOR_PRESETS.indexOfFirst {
-        it.colorLight.equals(light, ignoreCase = true) && it.colorDark.equals(dark, ignoreCase = true)
+    val pair = TierPreset(light.uppercase(), dark.uppercase())
+    val displayed = when (pair) {
+        TierPreset(OLD_B_LIGHT, "D8C05A") -> TierPreset(B_LIGHT, "D8C05A")
+        TierPreset("3F7F55", "7FC393") -> TierPreset("3F7F55", "8FD3A3")
+        TierPreset("3C6E99", "86B8DE") -> TierPreset("3C6E99", "8FC3E8")
+        else -> pair
     }
+    val presetIndex = TIER_COLOR_PRESETS.indexOf(displayed)
     return if (presetIndex >= 0) {
-        presetSelection(presetIndex)
+        TierColorSelection.Preset(presetIndex, light, dark)
     } else {
         TierColorSelection.Custom(hexToHsl(light), hexToHsl(dark))
     }

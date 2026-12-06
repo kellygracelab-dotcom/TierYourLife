@@ -120,6 +120,7 @@ fun PoolSheet(
     onDeleteItem: (itemId: Long) -> Unit,
     onDoubleTap: (itemId: Long) -> Unit = {},
     readOnly: Boolean = false,
+    allowReaderAdd: Boolean = false,
     /** What the screen around the board puts in the strip, folded or open: a reader's switch and save. */
     accessories: (@Composable (folded: Boolean) -> Unit)? = null,
     /**
@@ -227,7 +228,7 @@ fun PoolSheet(
             if (docked) {
                 DockedHead(
                     count = count,
-                    readOnly = readOnly,
+                    readOnly = readOnly && !allowReaderAdd,
                     lifting = lifting,
                     dragController = dragController,
                     note = note,
@@ -239,7 +240,7 @@ fun PoolSheet(
                 return@Column
             }
             accessories?.invoke(!expanded)
-            TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, anyPlaced)
+            TrayHead(pool, expanded, readOnly && !allowReaderAdd, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, anyPlaced)
         }
         SheetCards(
             pool = pool,

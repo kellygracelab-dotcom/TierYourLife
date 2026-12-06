@@ -340,4 +340,6 @@
     <string name="community_remove_ranking_confirm">Entfernen</string>
     <string name="feed_unverified">Diese App konnte nicht geprüft werden, deshalb laden die Listen nicht.</string>
     <string name="community_rankings_link">%1$s — sieh, wie andere sie platziert haben</string>
+    <string name="author_show_again">Wieder anzeigen</string>
+    <string name="community_remove_tier_body">%1$s aus deiner Kopie entfernen? Die Karten werden in deinen Pool verschoben.</string>
 </resources>

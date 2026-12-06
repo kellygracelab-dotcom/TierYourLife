@@ -71,6 +71,7 @@ class RoomTierRepository internal constructor(
             authorName = board.authorName.orEmpty(),
             takenFrom = sourceId,
             owner = owner(),
+            reuseRankingCopy = true,
             metadata = TierListEntity(
                 title = board.title, category = board.category, displayMode = board.displayMode.name,
                 anonymous = board.anonymous, coverImageUrl = board.coverImageUrl,
@@ -287,6 +288,9 @@ class RoomTierRepository internal constructor(
         return dao.addTier(tierListId, label, caption, colorLight, colorDark)
     }
 
+    override suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) =
+        dao.editTier(id, label, caption, colorLight, colorDark)
+
     override suspend fun renameTier(id: Long, label: String, caption: String?) {
         dao.renameTier(id, label, caption)
     }
@@ -295,9 +299,7 @@ class RoomTierRepository internal constructor(
         dao.updateTierColors(id, colorLight, colorDark)
     }
 
-    override suspend fun deleteTierToPool(id: Long) {
-        dao.deleteTierToPool(id)
-    }
+    override suspend fun deleteTierToPool(id: Long): Boolean = dao.deleteTierToPool(id)
 
     override suspend fun restoreTier(
         tierListId: Long,

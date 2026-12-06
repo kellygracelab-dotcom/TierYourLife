@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.BarredScreen
@@ -80,11 +81,18 @@ fun AuthorScreen(
     viewModel: AuthorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val hidden by viewModel.hidden.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshHidden()
+        onPauseOrDispose {}
+    }
     SignInToFollow(viewModel.signInRequests, onSignIn)
     val moderatorAction by viewModel.moderatorAction.collectAsStateWithLifecycle()
     AuthorScreenContent(
         state = state,
         moderatorAction = moderatorAction,
+        hidden = hidden,
+        onShowAuthorAgain = viewModel::showAuthorAgain,
         onToggleModerator = viewModel::toggleModerator,
         onBack = onBack,
         onOpenList = onOpenList,
@@ -111,6 +119,8 @@ fun AuthorScreenContent(
     modifier: Modifier = Modifier,
     onHideList: (id: String, title: String) -> Unit = { _, _ -> },
     onHideAuthor: () -> Unit = {},
+    hidden: Boolean = false,
+    onShowAuthorAgain: () -> Unit = {},
     onReport: (id: String, title: String, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _, _ -> },
     onReportAuthor: (ReportReason, String?, OnFiled) -> Unit = { _, _, _ -> },
     onToggleFollow: () -> Unit = {},
@@ -199,9 +209,10 @@ fun AuthorScreenContent(
                 name = ready.name,
                 photoUrl = ready.photoUrl,
                 onDismiss = { authorActionsVisible = false },
+                hidden = hidden,
                 onHideAuthor = {
                     authorActionsVisible = false
-                    onHideAuthor()
+                    if (hidden) onShowAuthorAgain() else onHideAuthor()
                 },
                 onReport = {
                     authorActionsVisible = false

@@ -298,6 +298,17 @@ class TierDetailTierEditorTest : TierDetailScreenTestBase() {
     }
 
     @Test
+    fun factoryCIsSelectedAndSavingKeepsItsDarkValue() {
+        val c = tier(id = 1, label = "C", items = emptyList()).copy(colorLight = "#3F7F55", colorDark = "#7FC393")
+        var saved: Pair<String, String>? = null
+        setScreen(TierDetailUiState.Success(listOf(c).asTierList()), onEditTier = { _, _, _, light, dark -> saved = light to dark })
+        composeRule.onNodeWithTag(TierDetailTestTags.tierBand(1)).performTouchInput { doubleClick() }
+        composeRule.onNodeWithTag(TierDetailTestTags.tierEditorPresetSwatch(3)).assertIsSelected()
+        composeRule.onNodeWithTag(TierDetailTestTags.TIER_EDITOR_SAVE).performClick()
+        assertEquals(c.colorLight to c.colorDark, saved)
+    }
+
+    @Test
     fun editingTier_savesBothColorValues() {
         var editedColorLight: String? = null
         var editedColorDark: String? = null

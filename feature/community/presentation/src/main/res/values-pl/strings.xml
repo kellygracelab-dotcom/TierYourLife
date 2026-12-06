@@ -354,4 +354,6 @@
     <string name="community_remove_ranking_confirm">Usuń</string>
     <string name="feed_unverified">Nie udało się sprawdzić aplikacji, więc listy się nie wczytają.</string>
     <string name="community_rankings_link">%1$s — zobacz, jak ułożyli je inni</string>
+    <string name="author_show_again">Pokaż ponownie</string>
+    <string name="community_remove_tier_body">Usunąć poziom „%1$s” ze swojej kopii? Jego karty trafią do twojej puli.</string>
 </resources>

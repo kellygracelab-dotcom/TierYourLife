@@ -354,4 +354,6 @@
     <string name="community_remove_ranking_confirm">Убрать</string>
     <string name="feed_unverified">Не удалось проверить приложение, поэтому списки не загружаются.</string>
     <string name="community_rankings_link">%1$s — посмотрите, как разложили другие</string>
+    <string name="author_show_again">Показать снова</string>
+    <string name="community_remove_tier_body">Удалить тир «%1$s» из вашей копии? Его карточки перейдут в ваш пул.</string>
 </resources>

@@ -118,6 +118,7 @@ fun PoolColumn(
     modifier: Modifier = Modifier,
     onDoubleTap: (itemId: Long) -> Unit = {},
     readOnly: Boolean = false,
+    allowReaderAdd: Boolean = false,
     /** A tablet's column: wider, four cards abreast, a larger head. */
     roomy: Boolean = false,
     indexBeside: Boolean = false,
@@ -179,7 +180,7 @@ fun PoolColumn(
         if (collapsed) {
             FoldedStrip(
                 count = count,
-                readOnly = readOnly,
+                readOnly = readOnly && !allowReaderAdd,
                 lifting = lifting,
                 dragController = dragController,
                 onOpen = { choose(false) },
@@ -190,7 +191,7 @@ fun PoolColumn(
         OpenColumnHead(
             count = count,
             roomy = roomy,
-            readOnly = readOnly,
+            readOnly = readOnly && !allowReaderAdd,
             lifting = lifting,
             dragController = dragController,
             note = note,

@@ -354,4 +354,6 @@
     <string name="community_remove_ranking_confirm">Прибрати</string>
     <string name="feed_unverified">Не вдалося перевірити застосунок, тому списки не завантажуються.</string>
     <string name="community_rankings_link">%1$s — подивіться, як розклали інші</string>
+    <string name="author_show_again">Показати знову</string>
+    <string name="community_remove_tier_body">Видалити тир «%1$s» з вашої копії? Його картки перемістяться до вашого пулу.</string>
 </resources>

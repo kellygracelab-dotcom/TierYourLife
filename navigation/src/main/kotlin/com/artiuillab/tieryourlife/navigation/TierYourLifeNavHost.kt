@@ -65,6 +65,7 @@ import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.navi
 import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.settingsScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.ADDED_ITEMS_RESULT_KEY
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.COVER_CHANGED_RESULT_KEY
+import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.REMOVED_TIER_RESULT_KEY
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.Route
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.TOPIC_CHANGED_RESULT_KEY
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.adjustCoverScreen
@@ -77,6 +78,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.navigate
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.tierDetailScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.topicPickerScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.trashScreen
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.BoardCardPicker
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.TierListsScreen
 
 @Composable
@@ -437,14 +439,18 @@ private fun NavContent(
             onOpenSection = { route -> navController.navigateToSection(route) },
         )
         communityListScreen(
+            cardPicker = { board, dismiss, items, manual, signIn ->
+                BoardCardPicker(board, dismiss, items, manual, signIn)
+            },
             onBack = { navController.popBackStack() },
             onOpenList = { id -> navController.navigateToCommunityList(id) },
             // The copy takes the published list's place: one move, and back
             // leads to where the list was found.
-            onOpenSaved = { id ->
-                navController.navigate(Route.TierDetail(id)) {
+            onOpenBoard = { board ->
+                navController.navigate(Route.TierDetail(board.boardId, focusTierId = board.focusTierId, focusPoolCardId = board.focusPoolCardId)) {
                     popUpTo<CommunityRoute.CommunityList> { inclusive = true }
                 }
+                board.removedTier?.let { navController.currentBackStackEntry?.savedStateHandle?.set(REMOVED_TIER_RESULT_KEY, it) }
             },
             onAuthorClick = { uid, name, photoUrl -> navController.navigateToAuthor(uid, name, photoUrl) },
             play = PlayOverBoards,

@@ -82,7 +82,11 @@ interface TierDao {
         takenFrom: String?,
         owner: String?,
         metadata: TierListEntity? = null,
+        reuseRankingCopy: Boolean = false,
     ): Long {
+        if (reuseRankingCopy && takenFrom != null) {
+            activeCopyId(takenFrom, owner)?.let { return it }
+        }
         val tierListId = insertTierList(
             metadata?.copy(id = 0, title = title, authorName = authorName, takenFrom = takenFrom, ownerUid = owner)
                 ?: TierListEntity(title = title, authorName = authorName, takenFrom = takenFrom, ownerUid = owner),
@@ -295,6 +299,9 @@ interface TierDao {
     @Query("SELECT * FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0 AND takenFrom = :publishedId ORDER BY id ASC")
     suspend fun getCopiesWithTiers(publishedId: String, owner: String?): List<TierListWithTiers>
 
+    @Query("SELECT id FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0 AND takenFrom = :source ORDER BY editedAt DESC, id DESC LIMIT 1")
+    suspend fun activeCopyId(source: String, owner: String?): Long?
+
     /** Only one New list is ever open; a draft left by a closed app is nothing anyone made. */
     @Query("DELETE FROM tier_lists WHERE draft = 1")
     suspend fun dropDrafts()
@@ -457,6 +464,9 @@ interface TierDao {
     @Insert
     suspend fun insertTier(tier: TierEntity): Long
 
+    @Query("UPDATE tiers SET label = :label, caption = :caption, colorLight = :colorLight, colorDark = :colorDark WHERE id = :id")
+    suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String)
+
     @Query("UPDATE tiers SET label = :label, caption = :caption WHERE id = :id")
     suspend fun renameTier(id: Long, label: String, caption: String?)
 
@@ -490,11 +500,11 @@ interface TierDao {
     suspend fun reassignTierItem(id: Long, toTierId: Long, position: Int)
 
     @Transaction
-    suspend fun deleteTierToPool(tierId: Long) {
-        val tier = getTierById(tierId) ?: return
-        if (tier.isPool) return
+    suspend fun deleteTierToPool(tierId: Long): Boolean {
+        val tier = getTierById(tierId) ?: return false
+        if (tier.isPool) return false
         val pool = getAllTiersByTierListId(tier.tierListId).firstOrNull { it.isPool }
-            ?: return
+            ?: return false
 
         var nextPosition = (getAllTierItemsByTierId(pool.id).maxOfOrNull { it.position } ?: -1) + 1
         getAllTierItemsByTierId(tierId).forEach { item ->
@@ -504,7 +514,7 @@ interface TierDao {
             reassignTierItem(id = item.id, toTierId = pool.id, position = nextPosition++)
         }
 
-        deleteTierById(tierId)
+        return deleteTierById(tierId) == 1
     }
 
     @Query("UPDATE tiers SET position = position + 1 WHERE tierListId = :tierListId AND position >= :fromPosition")

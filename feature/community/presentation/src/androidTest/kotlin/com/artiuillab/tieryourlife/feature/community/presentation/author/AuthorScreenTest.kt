@@ -102,8 +102,19 @@ class AuthorScreenTest {
         composeRule.runOnIdle { assertEquals("1", reportedId) }
     }
 
+    @Test
+    fun hiddenAuthorMenuOffersShowAgainAndDoesNotCallHide() {
+        var shownAgain = false
+        setScreen(hidden = true, onShowAuthorAgain = { shownAgain = true }, onHideAuthor = { error("already hidden") })
+        composeRule.onNodeWithTag(AuthorTestTags.MORE).performClick()
+        composeRule.onNodeWithText(string(R.string.author_show_again)).performClick()
+        composeRule.runOnIdle { assertTrue(shownAgain) }
+    }
+
     private fun setScreen(
         onHideAuthor: () -> Unit = {},
+        hidden: Boolean = false,
+        onShowAuthorAgain: () -> Unit = {},
         onReport: (String, String, ReportReason, String?, (Boolean) -> Unit) -> Unit = { _, _, _, _, _ -> },
     ) {
         composeRule.setContent {
@@ -118,6 +129,8 @@ class AuthorScreenTest {
                     onOpenList = {},
                     onRetry = {},
                     onHideAuthor = onHideAuthor,
+                    hidden = hidden,
+                    onShowAuthorAgain = onShowAuthorAgain,
                     onReport = onReport,
                 )
             }

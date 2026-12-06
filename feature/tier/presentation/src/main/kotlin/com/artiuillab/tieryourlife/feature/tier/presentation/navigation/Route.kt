@@ -11,7 +11,7 @@ sealed interface Route {
 
     @Serializable
     /** [focusTierId] is the tier the board opens on, when the cover handed it over; [fresh] when New list just made it. */
-    data class TierDetail(val tierListId: Long, val focusTierId: Long? = null, val fresh: Boolean = false, val firstBoard: Boolean = false) : Route
+    data class TierDetail(val tierListId: Long, val focusTierId: Long? = null, val fresh: Boolean = false, val firstBoard: Boolean = false, val focusPoolCardId: Long? = null) : Route
 
     @Serializable
     data class CoverPicker(val tierListId: Long) : Route
@@ -37,6 +37,7 @@ internal fun SavedStateHandle.tierDetailRoute() = Route.TierDetail(
     focusTierId = get<Long>(Route.TierDetail::focusTierId.name),
     fresh = get<Boolean>(Route.TierDetail::fresh.name) ?: false,
     firstBoard = get<Boolean>(Route.TierDetail::firstBoard.name) ?: false,
+    focusPoolCardId = get<Long>(Route.TierDetail::focusPoolCardId.name),
 )
 
 internal fun SavedStateHandle.coverPickerRoute() = Route.CoverPicker(tierListId = required(Route.CoverPicker::tierListId.name))

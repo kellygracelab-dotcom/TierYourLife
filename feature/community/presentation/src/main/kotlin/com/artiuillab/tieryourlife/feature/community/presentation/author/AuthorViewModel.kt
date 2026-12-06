@@ -80,6 +80,8 @@ class AuthorViewModel @Inject constructor(
     val followRefusals: Flow<FollowRefusal> = refusals.receiveAsFlow()
 
     private val route = savedStateHandle.authorRoute()
+    private val _hidden = MutableStateFlow(route.authorUid in preferences.hiddenAuthorUids())
+    val hidden = _hidden.asStateFlow()
     private val target = FollowTarget.Author(route.authorUid)
     private val guest = GuestFollows(afterSignIn, viewModelScope)
 
@@ -211,6 +213,16 @@ class AuthorViewModel @Inject constructor(
     fun hideAuthor() {
         val shown = (_state.value as? AuthorUiState.Ready)?.name ?: route.authorName
         preferences.hideAuthor(route.authorUid, shown)
+        refreshHidden()
+    }
+
+    fun showAuthorAgain() {
+        preferences.unhideAuthor(route.authorUid)
+        refreshHidden()
+    }
+
+    fun refreshHidden() {
+        _hidden.value = route.authorUid in preferences.hiddenAuthorUids()
     }
 
     fun report(publishedId: String, title: String, reason: ReportReason, note: String?, onFiled: OnFiled = {}) {

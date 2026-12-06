@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list.components
 
+import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessages
 import com.artiuillab.tieryourlife.core.theme.messages.guard
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
@@ -9,10 +10,14 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListUiState
+import com.artiuillab.tieryourlife.feature.community.presentation.list.ListNotice
+import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderBoardEdit
 import com.artiuillab.tieryourlife.feature.community.presentation.list.Showing
+import com.artiuillab.tieryourlife.feature.community.presentation.list.applyTo
 import com.artiuillab.tieryourlife.feature.community.presentation.list.draftOf
 import com.artiuillab.tieryourlife.feature.community.presentation.list.on
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.itemLayout
+import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -187,15 +192,14 @@ internal class PrivateRankingProgress(
         val original = requireNotNull(source)
         check(ready && isCurrentOwner && !current.arriving)
         val mine = if (which == Showing.Theirs) current.theirs else current.mine
-        val known = savedCopy ?: savedFor(null, original)
+        val known = savedCopy?.let { tiers.getTierListById(it.id) } ?: savedFor(null, original)
         if (known != null && !known.isCopyOf(original, empty(original))) {
             savedCopy = known
             return@withLock known.id
         }
         val id = if (known != null) {
-            val now = tiers.getTierListById(known.id) ?: known
             // Changed since it was read (Codex A10): its own edits stand, and nothing says Saved.
-            if (!tiers.arrangeBoard(now.id, now.itemLayout(), now.layoutOf(original, mine))) {
+            if (!tiers.arrangeBoard(known.id, known.itemLayout(), known.layoutOf(original, mine))) {
                 savedCopy = null
                 error("The copy changed while it was being saved")
             }
@@ -210,6 +214,33 @@ internal class PrivateRankingProgress(
         state.update { if (it is CommunityListUiState.Success) it.copy(mine = mine, showing = Showing.Mine, arranged = true) else it }
         drafts.keep(listId, draftOf(original, mine).copy(choice = choice, savedBoardUid = savedCopy?.uid, title = original.summary.title, section = original.summary.category), account)
         id
+    }
+
+    suspend fun editCopy(edit: ReaderBoardEdit, current: CommunityListUiState.Success, languageTag: String): ListNotice.OpenBoard = writes.withLock {
+        val original = requireNotNull(source)
+        val account = owner
+        check(ready && isCurrentOwner && !current.own && !current.arriving && original.summary.updatedAtMillis == current.version)
+        val shown = keeping(current.shown, original, current, languageTag)
+        val existing = savedFor(savedCopy?.uid, original)
+        check(account == currentOwner())
+        val initial = existing ?: shown
+        if (edit is ReaderBoardEdit.TierDetails && edit.initial == null) check(initial.hasRoomForATier)
+        if ((edit is ReaderBoardEdit.Catalogue || edit is ReaderBoardEdit.Manual) && initial.tiers.sumOf { it.items.size } >= TierList.MAX_CARDS) throw BoardFull(0)
+        val id = existing?.id ?: tiers.createRankingCopy(shown, listId, current.version, choice)
+        check(account == currentOwner())
+        val board = requireNotNull(tiers.getTierListById(id))
+        check(board.takenFrom == listId && account == currentOwner())
+        val destination = try {
+            edit.applyTo(tiers, board, shown)
+        } catch (full: BoardFull) {
+            if (full.added == 0) throw full
+            messages.send(UserMessage.BoardFull(TierList.MAX_CARDS, true))
+            ListNotice.OpenBoard(id, focusPoolCardId = full.firstAddedId)
+        }
+        check(account == currentOwner())
+        savedCopy = tiers.getTierListById(id)
+        state.update { if (it is CommunityListUiState.Success) it.copy(savedId = id) else it }
+        destination
     }
 
     private fun keeping(board: TierList, original: PublishedList, current: CommunityListUiState.Success, languageTag: String): TierList {

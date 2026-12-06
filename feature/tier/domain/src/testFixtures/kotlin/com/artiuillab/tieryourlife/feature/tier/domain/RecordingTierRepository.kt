@@ -150,7 +150,7 @@ class RecordingTierRepository(
     ): Long = 0
     override suspend fun renameTier(id: Long, label: String, caption: String?) = Unit
     override suspend fun updateTierColors(id: Long, colorLight: String, colorDark: String) = Unit
-    override suspend fun deleteTierToPool(id: Long) = Unit
+    override suspend fun deleteTierToPool(id: Long) = false
     override suspend fun restoreTier(
         tierListId: Long,
         label: String,
