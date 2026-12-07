@@ -66,6 +66,7 @@ class RankingAccountLeaseTest {
 
     @Test fun switchingAwayAndBackDoesNotReviveTheOldConsentEvenWithTheSameUidAndSnapshot() = runBlocking {
         val fixture = LeaseFixture(holdRead = true)
+        fixture.drafts.keep("abc", RankingDraft(0, listOf(listOf(0), emptyList()), listOf(1)), fixture.a.recordKey)
         val vm = open(fixture)
         vm.rankings.showMine()
         withTimeout(5_000) { fixture.readStarted.await() }

@@ -142,11 +142,8 @@ class RankingChoiceJourneyTest {
     // and its menu says Update rather than Show.
     @Test fun aRankingShownEarlier_isKnownAsThePageOpens_withoutACopy() = onMain {
         val fixture = ChoiceFixture(signedIn = true)
-        open(fixture).also { vm ->
-            placeSeven(vm)
-            vm.saveToMyLists()
-            vm.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }
-        }
+        // An earlier app version kept a private arrangement in Continue without creating a board.
+        fixture.drafts.keep("abc", RankingDraft(123, listOf(listOf(0), emptyList()), (1 until 20).toList()), "me")
         fixture.served = listOf(someone("olena"), Ranking("me", "Me", null, emptyList(), listOf("S"), 1, mine = true))
 
         val reopened = open(fixture)
@@ -415,6 +412,7 @@ private class ChoiceFixture(signedIn: Boolean = false, translations: ListTransla
         return if (readable) Result.success(RankingsPage(served, null)) else Result.failure(IllegalStateException("offline"))
     }
     override suspend fun withdrawRanking(listId: String): Result<Unit> {
+        served = served.filterNot { it.mine }
         withdrawn++
         return Result.success(Unit)
     }
