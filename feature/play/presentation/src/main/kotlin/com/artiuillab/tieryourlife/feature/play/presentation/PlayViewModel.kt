@@ -234,7 +234,7 @@ class PlayViewModel @Inject constructor(
                         stored = current.game
                         quitted = current
                         val played = progress(current.game.spec, current.game.history).played
-                        say(PlayNotice.GameSaved(played, totalOf(current.game)))
+                        if (current.own) say(PlayNotice.GameSaved(played, totalOf(current.game)))
                     }
                     Shelved.Lost -> say(PlayNotice.NotSaved)
                     Shelved.NothingToKeep -> Unit

@@ -47,7 +47,7 @@
     <string name="community_list_gone_back">رجوع</string>
     <string name="community_rank_it_your_way">رتّبها كما يحلو لك.</string>
     <string name="community_save_authors_list">حفظ قائمة المؤلف</string>
-    <string name="community_save_my_list">حفظ قائمتي</string>
+    <string name="community_save_my_list">حفظ في قوائمي</string>
     <string name="community_saved">تم الحفظ</string>
     <string name="community_saved_to_your_lists">تم الحفظ في قوائمك.</string>
     <string name="community_someone_elses">قائمة شخص آخر. رتّبها كما يحلو لك.</string>
@@ -370,4 +370,5 @@
     <string name="community_rankings_link">%1$s — شاهد كيف رتّبها الآخرون</string>
     <string name="author_show_again">إظهار مجددًا</string>
     <string name="community_remove_tier_body">هل تريد إزالة الفئة «%1$s» من نسختك؟ ستُنقل بطاقاتها إلى مجموعتك.</string>
+    <string name="community_version_unsaved">نسختك · غير محفوظة</string>
 </resources>

@@ -74,11 +74,11 @@ class BoardRankingTest {
     private val fromMine = ShowRankingRequestDto(arrangement = listOf(0, 0, 1), rows = listOf(listOf(1, 0), listOf(2)), tierLabels = listOf("S", "A"), version = 7)
 
     @Test
-    fun mineFromTheListsPage_takesTheAddedCardsFromTheSavedBoard_inItsTiers() = runBlocking {
+    fun explicitPublication_usesTheWholeVisibleBoard_includingInterleavedNewCards() = runBlocking {
         val request = fromMine.keepingAdded(board, { error("the board is enough") }, pictures(setOf("mine")))
 
-        assertEquals(listOf(listOf(1, 0, 3), listOf(2, 4)), request.rows)
-        assertEquals(listOf(0, 0, 1), request.arrangement)
+        assertEquals(listOf(listOf(3, 2), listOf(0, 4)), request.rows)
+        assertEquals(listOf(1, null, 0), request.arrangement)
         assertEquals(listOf("mine", null), request.addedCards!!.map { it.pictureId })
     }
 

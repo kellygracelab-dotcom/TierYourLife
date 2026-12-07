@@ -1,12 +1,10 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.itemLayout
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.returningAllToPool
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -18,12 +16,9 @@ internal class TheirsStart(
     private val state: MutableStateFlow<CommunityListUiState>,
     private val scope: CoroutineScope,
     private val tell: suspend (ListNotice) -> Unit,
-    private val replacing: () -> Unit,
-    private val changed: () -> Unit,
+    private val history: ReaderHistory,
 ) {
-    /** Mine as it was before the last replacement, for Undo. */
-    private var before: UndoStart? = null
-    private var nextUndoId = 0L
+    private var noticeId: Long? = null
 
     /**
      * A move while their placing is on screen and the reader has no version
@@ -52,33 +47,20 @@ internal class TheirsStart(
 
     /** Mine as it was before, and the page as it showed it. */
     fun undo() {
-        before?.let { undo(it.id) }
+        noticeId?.let(::undo)
     }
 
     fun undo(id: Long) {
-        val step = before?.takeIf { it.id == id } ?: return
-        val current = state.value as? CommunityListUiState.Success ?: return
-        if (current.arriving || current.version != step.version || current.mine.itemLayout() != step.after.itemLayout()) {
-            forget(id)
-            return
-        }
-        before = null
-        state.value = current.copy(mine = step.mine, arranged = step.arranged, showing = step.showing)
-        scope.launch { tell(ListNotice.TheirsUndoDismissed(id)) }
-        changed()
+        if (history.undo(id)) forget(id)
     }
 
-    /** Undo no longer applies: the board was reopened, emptied or changed under it. */
     fun forget() {
-        val old = before ?: return
-        before = null
-        scope.launch { tell(ListNotice.TheirsUndoDismissed(old.id)) }
+        noticeId?.let { forget(it) }
     }
 
-    /** A late snackbar completion must never consume a newer action's snapshot. */
     fun forget(id: Long) {
-        if (before?.id != id) return
-        before = null
+        if (id != noticeId) return
+        noticeId = null
         scope.launch { tell(ListNotice.TheirsUndoDismissed(id)) }
     }
 
@@ -87,16 +69,10 @@ internal class TheirsStart(
         notice: (name: String?, undoId: Long) -> ListNotice,
         newMine: (CommunityListUiState.Success) -> TierList,
     ) {
-        val id = nextUndoId++
-        replacing()
-        state.update { now ->
-            if (now !is CommunityListUiState.Success) return@update now
-            now.copy(mine = newMine(now), showing = Showing.Mine, arranged = true, gameStep = null)
-        }
-        val after = (state.value as? CommunityListUiState.Success)?.mine ?: return
-        before = UndoStart(id, current.mine, current.arranged, current.showing, after, current.version)
+        val id = history.apply(newMine(current)) ?: return
+        forget()
+        noticeId = id
         scope.launch { tell(notice(current.theirsName, id)) }
-        changed()
     }
 
     /** Their placing in Mine's frame, without the cards another reader added. */
@@ -106,13 +82,4 @@ internal class TheirsStart(
     }
 
     private fun CommunityListUiState.Success.listCards(): Set<Long> = list.tiers.flatMap { it.items }.mapTo(mutableSetOf()) { it.id }
-
-    private data class UndoStart(
-        val id: Long,
-        val mine: TierList,
-        val arranged: Boolean,
-        val showing: Showing,
-        val after: TierList,
-        val version: Long,
-    )
 }

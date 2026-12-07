@@ -99,7 +99,7 @@ internal fun RowScope.ReaderBarControls(
 /** Save, or Open once the copy exists; a tablet's bar has a tonal one with its icon. */
 @Composable
 private fun SaveInBar(state: CommunityListUiState.Success, mode: BoardBar, onSaveClick: () -> Unit, onOpenSaved: (Long) -> Unit) {
-    val savedId = state.savedId
+    val savedId = state.savedId.takeUnless { state.unsaved }
     val onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() }
     val tag = if (savedId != null) CommunityListTestTags.OPEN_SAVED else CommunityListTestTags.SAVE
     if (mode == BoardBar.Docked && savedId == null) {
@@ -148,7 +148,7 @@ internal fun RowScope.ReaderActions(
     onOpenSaved: (Long) -> Unit,
     onShareLink: () -> Unit,
 ) {
-    val savedId = state.savedId
+    val savedId = state.savedId.takeUnless { state.unsaved }
     OutlinedButton(
         onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() },
         enabled = savedId != null || !state.saving,

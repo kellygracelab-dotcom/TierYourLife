@@ -44,7 +44,7 @@
     <string name="community_list_gone_back">Volver</string>
     <string name="community_rank_it_your_way">Ordénala como quieras.</string>
     <string name="community_save_authors_list">Guardar la lista del autor</string>
-    <string name="community_save_my_list">Guardar mi lista</string>
+    <string name="community_save_my_list">Guardar en mis listas</string>
     <string name="community_saved">Guardada</string>
     <string name="community_saved_to_your_lists">Guardado en tus listas.</string>
     <string name="community_someone_elses">Lista de otra persona. Ordénala como quieras.</string>
@@ -349,4 +349,5 @@
     <string name="community_rankings_link">%1$s — mira cómo las colocaron otros</string>
     <string name="author_show_again">Mostrar de nuevo</string>
     <string name="community_remove_tier_body">¿Quitar %1$s de tu copia? Sus tarjetas se moverán a tu reserva.</string>
+    <string name="community_version_unsaved">Tu versión · sin guardar</string>
 </resources>

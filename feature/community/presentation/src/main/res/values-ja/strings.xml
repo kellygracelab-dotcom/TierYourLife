@@ -42,7 +42,7 @@
     <string name="community_list_gone_back">戻る</string>
     <string name="community_rank_it_your_way">好きなように並べてください。</string>
     <string name="community_save_authors_list">作者のリストを保存</string>
-    <string name="community_save_my_list">自分のリストを保存</string>
+    <string name="community_save_my_list">マイリストに保存</string>
     <string name="community_saved">保存済み</string>
     <string name="community_saved_to_your_lists">あなたのリストに保存しました。</string>
     <string name="community_someone_elses">ほかの人のリストです。好きなように並べてください。</string>
@@ -335,4 +335,5 @@
     <string name="community_rankings_link">%1$s — ほかの人の並べ方を見る</string>
     <string name="author_show_again">再表示</string>
     <string name="community_remove_tier_body">自分のコピーから「%1$s」を削除しますか？このランクのカードはプールに移動します。</string>
+    <string name="community_version_unsaved">あなたのバージョン · 未保存</string>
 </resources>

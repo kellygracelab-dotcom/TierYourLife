@@ -45,7 +45,7 @@
     <string name="community_list_gone_back">Назад</string>
     <string name="community_rank_it_your_way">Разложите его как захотите.</string>
     <string name="community_save_authors_list">Сохранить список автора</string>
-    <string name="community_save_my_list">Сохранить мой список</string>
+    <string name="community_save_my_list">Сохранить в мои списки</string>
     <string name="community_saved">Сохранено</string>
     <string name="community_saved_to_your_lists">Сохранено в ваши списки.</string>
     <string name="community_someone_elses">Чужой список. Разложите его как захотите.</string>
@@ -356,4 +356,5 @@
     <string name="community_rankings_link">%1$s — посмотрите, как разложили другие</string>
     <string name="author_show_again">Показать снова</string>
     <string name="community_remove_tier_body">Удалить тир «%1$s» из вашей копии? Его карточки перейдут в ваш пул.</string>
+    <string name="community_version_unsaved">Ваша версия · не сохранена</string>
 </resources>

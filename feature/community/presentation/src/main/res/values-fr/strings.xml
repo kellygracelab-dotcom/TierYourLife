@@ -44,7 +44,7 @@
     <string name="community_list_gone_back">Retour</string>
     <string name="community_rank_it_your_way">Classez-la librement.</string>
     <string name="community_save_authors_list">Enregistrer la liste de l’auteur</string>
-    <string name="community_save_my_list">Enregistrer ma liste</string>
+    <string name="community_save_my_list">Enregistrer dans mes listes</string>
     <string name="community_saved">Enregistrée</string>
     <string name="community_saved_to_your_lists">Enregistré dans vos listes.</string>
     <string name="community_someone_elses">Liste de quelqu’un d’autre. Classez-la librement.</string>
@@ -349,4 +349,5 @@
     <string name="community_rankings_link">%1$s — voyez comment d’autres les ont placées</string>
     <string name="author_show_again">Réafficher</string>
     <string name="community_remove_tier_body">Supprimer le rang « %1$s » de votre copie ? Ses cartes seront déplacées dans votre réserve.</string>
+    <string name="community_version_unsaved">Votre version · non enregistrée</string>
 </resources>

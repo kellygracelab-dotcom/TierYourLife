@@ -29,7 +29,6 @@ import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowA
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowTarget
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.GuestFollows
-import com.artiuillab.tieryourlife.feature.community.presentation.list.components.CommunityRankingChoices
 import com.artiuillab.tieryourlife.feature.community.presentation.list.components.PrivateRankingProgress
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.communityListRoute
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
@@ -94,7 +93,7 @@ class CommunityListViewModel @Inject constructor(
         visibilityChanged = { progress.publicVisibility(it) },
         accounts = accounts,
         mineReady = { progress.isCurrentOwner },
-        savedBoard = { tiers.getCopiesOf(publishedId).firstOrNull() },
+        withBoard = { send -> progress.withPublicBoard(send) },
         hiddenAuthors = { preferences.hiddenAuthorUids() },
     )
 
@@ -118,27 +117,22 @@ class CommunityListViewModel @Inject constructor(
     )
 
     /** Mine put in place in one step, with Undo: from a move on Theirs, from Theirs again, or from scratch. */
-    internal val theirsStart: TheirsStart = TheirsStart(_state, viewModelScope, told::send, replacing = { game.forget() }) {
-        progress.keep()
-        choices.offerIfNeeded()
-    }
-    internal val game: GameTurns = GameTurns(_state) { afterGame ->
-        progress.keep()
-        choices.offerIfNeeded(afterGame)
-    }
+    private val history = ReaderHistory(_state)
+    internal val theirsStart = TheirsStart(_state, viewModelScope, told::send, history)
+    internal val game = GameTurns(_state, history)
 
     /** When the board on screen was last changed by its author, as the server said. */
     private var shownUpdatedAt: Long? = null
     internal val progress: PrivateRankingProgress = PrivateRankingProgress(
-        publishedId, _state, accounts, drafts, viewModelScope, messages, ::emptied,
+        publishedId, _state, accounts, drafts, ::emptied,
         invalidateUndo = {
+            history.clear()
             game.forget()
             theirsStart.forget()
         },
         tiers = tiers,
     )
-    internal val personalBoard = PersonalBoardEditor(_state, progress, viewModelScope, messages, told::send)
-    internal val choices: CommunityRankingChoices = CommunityRankingChoices(_state, progress, viewModelScope, messages, told::send, rankings::showMine)
+    internal val personalBoard = PersonalBoardEditor(_state, history, viewModelScope, messages)
 
     private val timing = OpenTiming()
 
@@ -286,13 +280,13 @@ class CommunityListViewModel @Inject constructor(
         ownList.opened(answer)
         shownUpdatedAt = answer.summary.updatedAtMillis
         if (!sameBoard) {
+            history.clear()
             game.forget()
             theirsStart.forget()
         }
         val continuing = if (sameBoard) fresh.keepingWhatTheReaderDid(before) else null
         val shown = progress.opened(answer, fresh, before, continuing)
         _state.value = shown
-        choices.offerIfNeeded()
         return shown
     }
 
@@ -343,20 +337,16 @@ class CommunityListViewModel @Inject constructor(
         _state.update { current ->
             if (current !is CommunityListUiState.Success) current else current.copy(showing = which)
         }
-        choices.offerIfNeeded()
     }
 
     /** The private draft follows ordinary moves without publishing anything. */
     fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) {
         val current = _state.value as? CommunityListUiState.Success ?: return
-        if (current.own || current.arriving) return
+        if (current.own || current.arriving || current.saving) return
         if (current.showing == Showing.Theirs) return theirsStart.move(current, itemId, toTierId, toPosition)
-        game.forget()
+        val moved = current.mine.withItemMoved(itemId, toTierId, toPosition)
+        if (history.apply(moved) == null) return
         theirsStart.forget()
-        _state.update { state ->
-            if (state !is CommunityListUiState.Success) return@update state
-            state.copy(mine = state.mine.withItemMoved(itemId, toTierId, toPosition), arranged = true)
-        }
         val mine = (_state.value as? CommunityListUiState.Success)?.mine
         if (mine != null && mine.finishedFrom(current.mine)) {
             viewModelScope.launch {
@@ -365,8 +355,6 @@ class CommunityListViewModel @Inject constructor(
                 usage.listFinished(mine.cardCount())
             }
         }
-        progress.keep()
-        choices.offerIfNeeded()
     }
 
     /** A game's result on someone else's list, or the game's own undo of it. */
@@ -384,20 +372,22 @@ class CommunityListViewModel @Inject constructor(
     fun saveToMyLists(languageTag: String = "") {
         val current = _state.value as? CommunityListUiState.Success ?: return
         if (current.own || current.arriving) return
-        if (current.saving || current.savedId != null) return
-        val which = if (current.twoHalves && !current.arranged) current.showing else Showing.Mine
+        if (!current.needsPrivateSave) return
+        val which = if (current.twoHalves && !current.unsaved) current.showing else Showing.Mine
         _state.value = current.copy(saving = true)
 
         viewModelScope.launch {
+            val owner = progress.ownerKey
             var newId: Long? = null
             val saved = messages.guard("Saving a community list") {
                 newId = progress.saveCopy(which, languageTag)
             }
-            // The list may have gone from the screen meanwhile (Codex A05).
-            _state.update { now ->
-                if (now is CommunityListUiState.Success) now.copy(saving = false, savedId = newId.takeIf { saved }) else now
+            if (progress.ownerKey != owner || !progress.isCurrentOwner) return@launch
+            if ((_state.value as? CommunityListUiState.Success)?.version == current.version) {
+                finishSaving(newId, saved)
+                if (saved) history.clear()
             }
-            if (saved) {
+            if (saved && current.savedId == null) {
                 usage.boardMade(ranked = current.mine.displayMode == TierListDisplayMode.FLAT_RANKED)
                 // What the popular ordering counts. Its failure is not this
                 // person's problem: they have their copy either way.
@@ -407,11 +397,21 @@ class CommunityListViewModel @Inject constructor(
         }
     }
 
-    fun showMyRanking(languageTag: String = "") {
+    private fun finishSaving(id: Long?, saved: Boolean) {
+        _state.update { now ->
+            when {
+                now !is CommunityListUiState.Success -> now
+                saved -> now.copy(saving = false, savedId = id, unsaved = false, gameStep = null)
+                else -> now.copy(saving = false)
+            }
+        }
+    }
+
+    fun showMyRanking() {
         val current = _state.value as? CommunityListUiState.Success ?: return
         // Nothing placed is nothing to show: saving the copy would mark the empty board arranged and send it.
         if (!current.canShowRanking) return
-        if (current.signedIn) choices.showMine(languageTag) else rankings.showMine()
+        rankings.showMine()
     }
 
     fun hide() {
@@ -482,6 +482,7 @@ private fun CommunityListUiState.Success.keepingWhatTheReaderDid(before: Communi
     showing = before.showing,
     arranged = before.arranged,
     saving = before.saving,
+    unsaved = before.unsaved,
     savedId = before.savedId,
     rankings = before.rankings,
     rankingsLoading = before.rankingsLoading,

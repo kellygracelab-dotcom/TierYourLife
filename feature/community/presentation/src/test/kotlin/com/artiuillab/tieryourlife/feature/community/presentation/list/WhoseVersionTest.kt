@@ -1,6 +1,11 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -41,7 +46,7 @@ class WhoseVersionTest {
     )
     private val emptied = board.copy(tiers = board.tiers.map { if (it.isPool) it.copy(items = board.tiers.flatMap { tier -> tier.items }) else it.copy(items = emptyList()) })
     private val theirs = CommunityListUiState.Success(list = board, mine = emptied, authorName = "Olena M.", authorUid = "olena")
-    private val yours = theirs.copy(mine = board, arranged = true, showing = Showing.Mine)
+    private val yours = theirs.copy(mine = board, arranged = true, showing = Showing.Mine, unsaved = true)
 
     private val shown = mutableListOf<Showing>()
     private var saves = 0
@@ -81,8 +86,8 @@ class WhoseVersionTest {
     fun yourVersion_linksToTheirs() {
         show(yours)
 
-        composeRule.onNodeWithText("Your version · ").assertExists()
-        composeRule.onNodeWithText("see Olena M.’s").performClick()
+        composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).onFirst().assertExists()
+        composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(Showing.Theirs), shown) }
     }
@@ -100,7 +105,7 @@ class WhoseVersionTest {
     fun yourVersion_saveKeepsYours() {
         show(yours)
 
-        composeRule.onNodeWithText("Save my list").assertExists()
+        composeRule.onNodeWithText("Save to my lists").assertExists()
     }
 
     // Looking at theirs, the same Save my list keeps the reader's version, not theirs.
@@ -111,7 +116,7 @@ class WhoseVersionTest {
         composeRule.onNodeWithTag(CommunityListTestTags.THEIRS_RANKING, useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("Olena M.’s ranking", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("Save author’s list").assertDoesNotExist()
-        composeRule.onNodeWithText("Save my list").performClick()
+        composeRule.onNodeWithText("Save to my lists").performClick()
         composeRule.runOnIdle { assertEquals(1, saves) }
         composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).assertDoesNotExist()
         composeRule.onNodeWithText("Back to yours").performClick()
@@ -123,7 +128,7 @@ class WhoseVersionTest {
     fun anAuthorWithoutAName_isTheAuthor() {
         show(yours.copy(showing = Showing.Theirs, authorName = "", editorial = true))
 
-        composeRule.onNodeWithText("The author’s ranking", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag(CommunityListTestTags.THEIRS_RANKING, useUnmergedTree = true).assertTextEquals("The author’s ranking")
     }
 
     @Test
@@ -162,7 +167,7 @@ class WhoseVersionTest {
         show(yours, notices = flowOf(ListNotice.StartedFromScratch(undoId = 4)))
 
         composeRule.onNodeWithText("All cards are back in Cards left").assertExists()
-        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.onNode(hasText("Undo") and !hasTestTag(CommunityListTestTags.GAME_STEP)).performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(4L), undone) }
     }

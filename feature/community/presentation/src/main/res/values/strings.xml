@@ -43,7 +43,7 @@
     <string name="community_list_gone_back">Go back</string>
     <string name="community_rank_it_your_way">Rank it however you like.</string>
     <string name="community_save_authors_list">Save author’s list</string>
-    <string name="community_save_my_list">Save my list</string>
+    <string name="community_save_my_list">Save to my lists</string>
     <string name="community_saved">Saved</string>
     <string name="community_saved_to_your_lists">Saved to your lists.</string>
     <string name="community_someone_elses">Someone else’s list. Rank it however you like.</string>
@@ -342,4 +342,5 @@
     <string name="community_rankings_link">%1$s — see how others placed them</string>
     <string name="author_show_again">Show again</string>
     <string name="community_remove_tier_body">Remove %1$s from your copy? Its cards will move to your pool.</string>
+    <string name="community_version_unsaved">Your version · not saved</string>
 </resources>

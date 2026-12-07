@@ -27,21 +27,26 @@ internal val CommunityListUiState.Success.mineOverTheirs: Boolean
 /** "Your version · see Olena’s" under the title: no switch, one link to their placing. */
 @Composable
 internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, modifier: Modifier = Modifier) {
-    if (!state.mineOverTheirs) return
+    if (!state.twoHalves || state.own) return
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val caption = when {
+            state.mineOverTheirs && state.unsaved -> stringResource(R.string.community_version_unsaved)
+            state.showing == Showing.Mine -> stringResource(R.string.community_your_version)
+            else -> stringResource(R.string.community_theirs_ranking_unnamed)
+        }
         Text(
-            text = stringResource(R.string.community_your_version) + " · ",
+            text = caption,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
-        Text(
-            text = seeTheirs(state),
+        if (state.mineOverTheirs) Text(
+            text = " · " + seeTheirs(state),
             modifier = Modifier
                 .clickable(onClick = onSeeTheirs)
                 .testTag(CommunityListTestTags.SEE_THEIRS),
