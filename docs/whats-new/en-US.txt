@@ -1,2 +1,2 @@
-• New cards now go to the front of the pool. When you add several photos or search results together, they stay in the order you picked them.
-• Food lists start picture search in Food. Choose Search everywhere to include other results.
+• Move cards, change tier colours or play on a Community list. You can undo your changes and leave without saving.
+• Choose Save to my lists for a private copy or Show in Rankings to share your arrangement.

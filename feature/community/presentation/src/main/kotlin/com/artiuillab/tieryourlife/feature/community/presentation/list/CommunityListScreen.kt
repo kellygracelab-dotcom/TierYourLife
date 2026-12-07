@@ -50,7 +50,6 @@ import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
-import com.artiuillab.tieryourlife.core.theme.ui.RankingChoiceDialog
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -105,7 +104,7 @@ fun CommunityListScreen(
     // Their own list is played on their own board, not here; blank cards are not played at all.
     val playRequest = (state as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }?.let { loaded ->
         remember(loaded.shown, loaded.mine, loaded.version) {
-            PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.mine)
+            PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.shown)
         }
     }
 
@@ -123,7 +122,7 @@ fun CommunityListScreen(
         onMoveItem = viewModel::moveItem,
         onSave = { viewModel.saveToMyLists(languageTag) },
         cardPicker = cardPicker,
-        onPersonalEdit = { viewModel.personalBoard.edit(it, languageTag) },
+        onPersonalEdit = viewModel.personalBoard::edit,
         onRetry = viewModel::load,
         preview = viewModel.preview,
         onOpenSaved = onOpenSaved,
@@ -151,7 +150,7 @@ fun CommunityListScreen(
         onBackToTheirs = viewModel.theirsStart::backToTheirs,
         onPlay = { playOpen = true },
         playSaved = playRequest?.let { play.isSaved(it.key) } == true,
-        onShowMyRanking = { viewModel.showMyRanking(languageTag) },
+        onShowMyRanking = viewModel::showMyRanking,
         onSignIn = onSignIn,
         userMessages = viewModel.userMessages,
         rankingNotices = viewModel.rankingNotices,
@@ -166,23 +165,13 @@ fun CommunityListScreen(
         onTurnGame = viewModel.game::turn,
     )
     val loaded = state as? CommunityListUiState.Success
-    // While Play is up, its window at the game's end among it, the question waits until it is closed.
-    val offer = loaded?.rankingOffer?.takeUnless { playOpen }
-    if (offer != null) {
-        RankingChoiceDialog(
-            signedIn = loaded.signedIn,
-            busy = loaded.saving,
-            onShow = { viewModel.choices.choose(public = true, languageTag) },
-            onNotNow = viewModel.choices::dismiss,
-        )
-    }
     if (playRequest != null) {
         play.Layer(
             request = playRequest,
             open = playOpen,
             onArranged = viewModel::putInMine,
             onClose = { playOpen = false },
-            rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = { viewModel.choices.choose(public = true, languageTag) }),
+            rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = viewModel::showMyRanking),
         )
     }
 }
@@ -342,14 +331,14 @@ fun CommunityListScreenContent(
                                 onPlay = onPlay.takeUnless { loaded.own || loaded.arriving },
                                 playSaved = playSaved,
                                 onCardLifted = { lifted = it },
-                                poolSide = loaded.showing,
+                                poolSide = loaded.listId,
                                 emptyPoolCounted = false,
                                 poolCountsCardsLeft = !loaded.own,
                             ),
                             // Theirs is theirs, and their own list changes on its board; a move
                             // on Theirs still arrives, and starts the reader's own version from it.
                             readOnly = loaded.readOnly,
-                            subtitle = sectionAndCards(loaded),
+                            subtitle = if (loaded.unsaved && loaded.showing == Showing.Mine) stringResource(R.string.community_version_unsaved) else sectionAndCards(loaded),
                             subtitleLink = rankingsLink(loaded, openRankings),
                             onReaderMoreClick = { actionsVisible = true },
                             belowTopBar = {
@@ -798,7 +787,7 @@ private fun ReaderStrip(
  */
 @Composable
 private fun GameStepButton(state: CommunityListUiState.Success, onTurnGame: () -> Unit) {
-    val step = state.gameStep?.takeUnless { state.own } ?: return
+    val step = state.gameStep ?: GameStep.Undo.takeIf { state.unsaved } ?: return
     TextButton(
         onClick = onTurnGame,
         contentPadding = PaddingValues(horizontal = 12.dp),
@@ -878,6 +867,7 @@ private fun CommunityListArrangedDarkPreview() = TierYourLifeTheme(true) {
 private val CommunityListUiState.Success.statusRes: Int
     get() = when {
         own -> R.string.community_own_list_line
+        unsaved -> R.string.community_version_unsaved
         savedId != null -> R.string.community_saved_to_your_lists
         arranged -> R.string.community_not_saved_yet
         // "Someone else's" would name an owner a list without an author does not have.

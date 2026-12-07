@@ -43,7 +43,7 @@
     <string name="community_list_gone_back">Geri dön</string>
     <string name="community_rank_it_your_way">Nasıl isterseniz öyle sıralayın.</string>
     <string name="community_save_authors_list">Yazarın listesini kaydet</string>
-    <string name="community_save_my_list">Listemi kaydet</string>
+    <string name="community_save_my_list">Listelerime kaydet</string>
     <string name="community_saved">Kaydedildi</string>
     <string name="community_saved_to_your_lists">Listelerinize kaydedildi.</string>
     <string name="community_someone_elses">Başkasının listesi. Nasıl isterseniz öyle sıralayın.</string>
@@ -342,4 +342,5 @@
     <string name="community_rankings_link">%1$s — başkalarının nasıl yerleştirdiğini gör</string>
     <string name="author_show_again">Yeniden göster</string>
     <string name="community_remove_tier_body">%1$s kopyanızdan kaldırılsın mı? Kartları havuzunuza taşınacak.</string>
+    <string name="community_version_unsaved">Sizin sürümünüz · kaydedilmedi</string>
 </resources>

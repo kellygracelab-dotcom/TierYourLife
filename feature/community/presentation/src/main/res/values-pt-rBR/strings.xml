@@ -44,7 +44,7 @@
     <string name="community_list_gone_back">Voltar</string>
     <string name="community_rank_it_your_way">Organize do seu jeito.</string>
     <string name="community_save_authors_list">Salvar a lista do autor</string>
-    <string name="community_save_my_list">Salvar minha lista</string>
+    <string name="community_save_my_list">Salvar nas minhas listas</string>
     <string name="community_saved">Salva</string>
     <string name="community_saved_to_your_lists">Salvo nas suas listas.</string>
     <string name="community_someone_elses">Lista de outra pessoa. Organize do seu jeito.</string>
@@ -349,4 +349,5 @@
     <string name="community_rankings_link">%1$s — veja como outros as posicionaram</string>
     <string name="author_show_again">Mostrar de novo</string>
     <string name="community_remove_tier_body">Remover %1$s da sua cópia? As cartas vão para a sua reserva.</string>
+    <string name="community_version_unsaved">Sua versão · não salva</string>
 </resources>

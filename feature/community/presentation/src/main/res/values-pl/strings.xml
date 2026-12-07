@@ -45,7 +45,7 @@
     <string name="community_list_gone_back">Wróć</string>
     <string name="community_rank_it_your_way">Ułóż ją po swojemu.</string>
     <string name="community_save_authors_list">Zapisz listę autora</string>
-    <string name="community_save_my_list">Zapisz moją listę</string>
+    <string name="community_save_my_list">Zapisz w moich listach</string>
     <string name="community_saved">Zapisano</string>
     <string name="community_saved_to_your_lists">Zapisano na twoich listach.</string>
     <string name="community_someone_elses">Cudza lista. Ułóż ją po swojemu.</string>
@@ -356,4 +356,5 @@
     <string name="community_rankings_link">%1$s — zobacz, jak ułożyli je inni</string>
     <string name="author_show_again">Pokaż ponownie</string>
     <string name="community_remove_tier_body">Usunąć poziom „%1$s” ze swojej kopii? Jego karty trafią do twojej puli.</string>
+    <string name="community_version_unsaved">Twoja wersja · niezapisana</string>
 </resources>

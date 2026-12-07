@@ -66,13 +66,55 @@ class RoomTierRepository internal constructor(
     }
 
     override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
+        return insertRankingCopy(board, sourceId, sourceVersion, choice, requireNew = false, account = owner())
+    }
+
+    override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+        val account = owner()
+        val copies = mutableSetOf<String>()
+        try {
+            val prepared = withContext(Dispatchers.IO) {
+                board.copy(
+                    tiers = board.tiers.map { row ->
+                    row.copy(
+                        items = row.items.map { item ->
+                        val uri = item.imageUrl
+                        if (uri != null && uri.startsWith("content://")) {
+                            val local = imageStore.copyToInternalStorage(uri)
+                            copies += local
+                            item.copy(imageUrl = local)
+                        } else {
+                            item
+                        }
+                    },
+                    )
+                },
+                )
+            }
+            check(account == owner())
+            if (previous == null) return insertRankingCopy(prepared, source, version, choice, requireNew = true, account = account)
+            check(previous.takenFrom == source && (previous.originVersion == null || previous.originVersion == version))
+            dao.reviseReaderCopy(previous, prepared, account)
+            return previous.id
+        } finally {
+            if (copies.isNotEmpty()) withContext(NonCancellable + Dispatchers.IO) {
+                val used = picturesInUse().toSet()
+                copies.filterNot(used::contains).forEach(imageStore::deleteCopy)
+            }
+        }
+    }
+
+    private suspend fun insertRankingCopy(
+        board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?, requireNew: Boolean, account: String?,
+    ): Long {
         require(sourceId.isNotBlank() && sourceVersion >= 0)
         return dao.createTierListFromTemplate(
             title = board.title,
             authorName = board.authorName.orEmpty(),
             takenFrom = sourceId,
-            owner = owner(),
+            owner = account,
             reuseRankingCopy = true,
+            requireNew = requireNew,
             metadata = TierListEntity(
                 title = board.title, category = board.category, displayMode = board.displayMode.name,
                 anonymous = board.anonymous, coverImageUrl = board.coverImageUrl,

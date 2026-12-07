@@ -1,8 +1,5 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list.components
 
-import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
-import com.artiuillab.tieryourlife.core.theme.messages.UserMessages
-import com.artiuillab.tieryourlife.core.theme.messages.guard
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
@@ -10,28 +7,17 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListUiState
-import com.artiuillab.tieryourlife.feature.community.presentation.list.ListNotice
-import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderBoardEdit
 import com.artiuillab.tieryourlife.feature.community.presentation.list.Showing
-import com.artiuillab.tieryourlife.feature.community.presentation.list.applyTo
-import com.artiuillab.tieryourlife.feature.community.presentation.list.checkCapacity
 import com.artiuillab.tieryourlife.feature.community.presentation.list.draftOf
 import com.artiuillab.tieryourlife.feature.community.presentation.list.on
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.itemLayout
-import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 /** Private progress and its account boundary, separate from the public Rankings controller. */
 internal class PrivateRankingProgress(
@@ -39,8 +25,6 @@ internal class PrivateRankingProgress(
     private val state: MutableStateFlow<CommunityListUiState>,
     private val accounts: AccountRepository,
     private val drafts: RankingDrafts,
-    private val scope: CoroutineScope,
-    private val messages: UserMessages,
     private val empty: (PublishedList) -> TierList,
     private val invalidateUndo: () -> Unit,
     private val tiers: TierRepository,
@@ -75,19 +59,19 @@ internal class PrivateRankingProgress(
             savedCopy = copy
             choice = copy?.rankingChoice ?: record?.choice
         }
-        val shown = kept?.let { fresh.copy(mine = it, showing = Showing.Mine, arranged = true) } ?: fresh
+        val personal = copy?.screenVersion(answer) ?: kept
+        val shown = personal?.let { fresh.copy(mine = it, showing = if (fresh.knowsTheirs && copy != null) fresh.showing else Showing.Mine, arranged = true) } ?: fresh
         return continuing ?: shown.copy(savedId = copy?.id, rankingShown = copy?.rankingOf == listId)
     }
 
     suspend fun ownerChanged(account: String?) {
         if (account == owner && ready) return
-        keep()
         ready = false
-        invalidateUndo()
         val original = source
         val current = state.value as? CommunityListUiState.Success
         val signingIn = owner == null && account != null
-        val guestProgress = current?.mine?.takeIf { signingIn && current.arranged && !current.own }
+        val guestProgress = current?.mine?.takeIf { signingIn && current.unsaved && !current.own }
+        if (guestProgress == null) invalidateUndo()
         if (current != null) state.value = current.copy(arriving = true)
         val record = drafts.read(listId, account)
         val copy = original?.let { savedFor(record?.savedBoardUid, it) }
@@ -107,21 +91,21 @@ internal class PrivateRankingProgress(
         if (pair != null) {
             val (answer, now) = pair
             val emptyBoard = empty(answer)
-            val mine = kept?.on(answer, emptyBoard) ?: guestProgress.takeIf { kept == null }
+            val mine = guestProgress ?: copy?.screenVersion(answer) ?: kept?.on(answer, emptyBoard)
             state.value = now.copy(
                 mine = mine ?: emptyBoard,
                 showing = Showing.Mine,
                 arranged = mine != null,
+                unsaved = guestProgress != null && now.unsaved,
+                gameStep = null,
                 arriving = false,
                 chosenRanking = null,
                 rankings = emptyList(),
                 rankingsLoading = false,
                 moreRankings = false,
                 savedId = copy?.id,
-                rankingOffer = null,
                 rankingShown = copy?.rankingOf == listId,
             )
-            if (mine === guestProgress && guestProgress != null) keep()
         }
     }
 
@@ -134,7 +118,7 @@ internal class PrivateRankingProgress(
         val account = owner
         if (!waitingForMine(account) || drafts.read(listId, account) != null) return
         val copy = savedFor(null, answer) ?: return
-        val mine = (copy.draftOn(answer, empty(answer)) ?: copy.placedOn(answer))?.on(answer, empty(answer)) ?: return
+        val mine = copy.screenVersion(answer) ?: (copy.draftOn(answer, empty(answer)) ?: copy.placedOn(answer))?.on(answer, empty(answer)) ?: return
         if (account != currentOwner()) return
         savedCopy = copy
         choice = choice ?: copy.rankingChoice
@@ -149,35 +133,17 @@ internal class PrivateRankingProgress(
 
     private fun CommunityListUiState.Success.unarranged() = !arranged && !arriving
 
-    fun keep() {
-        if (!ready) return
-        val current = state.value as? CommunityListUiState.Success ?: return
-        val original = source ?: return
-        if (current.own || current.arriving || current.version != original.summary.updatedAtMillis) return
-        val account = owner
-        val draft = draftOf(original, current.mine).copy(choice = choice, savedBoardUid = savedCopy?.uid, title = original.summary.title, section = original.summary.category)
-        scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            messages.guard("Keeping private ranking progress") {
-                withContext(NonCancellable) {
-                    // Reserve the shared file queue immediately, before a reopened screen can read it.
-                    drafts.keep(listId, draft, account)
-                    writes.withLock {
-                        updateCopy(original, current.mine, account, draft.choice)
-                    }
-                }
-            }
-        }
-    }
-
-    fun rememberChoice(value: RankingChoice) {
-        if (value != RankingChoice.Offered || choice == null) choice = value
-        keep()
+    fun publicBoard(): TierList? {
+        val current = state.value as? CommunityListUiState.Success ?: return null
+        val original = source ?: return null
+        return keeping(current.mine, original, current, "")
     }
 
     suspend fun publicVisibility(shown: Boolean) {
         state.update { if (it is CommunityListUiState.Success) it.copy(rankingShown = shown) else it }
-        rememberChoice(RankingChoice.Ranking)
-        savedCopy?.takeIf { isCurrentOwner }?.let { tiers.setRankingOf(it.id, listId.takeIf { shown }) }
+        choice = RankingChoice.Ranking
+        savedCopy?.takeIf { isCurrentOwner && (!shown || (state.value as? CommunityListUiState.Success)?.unsaved == false) }
+            ?.let { tiers.setRankingOf(it.id, listId.takeIf { shown }) }
     }
 
     /**
@@ -193,85 +159,49 @@ internal class PrivateRankingProgress(
         val original = requireNotNull(source)
         check(ready && isCurrentOwner && !current.arriving)
         val mine = if (which == Showing.Theirs) current.theirs else current.mine
-        val known = savedCopy?.let { tiers.getTierListById(it.id) } ?: savedFor(null, original)
-        if (known != null && !known.isCopyOf(original, empty(original))) {
-            savedCopy = known
-            return@withLock known.id
-        }
-        val id = if (known != null) {
-            // Changed since it was read (Codex A10): its own edits stand, and nothing says Saved.
-            if (!tiers.arrangeBoard(known.id, known.itemLayout(), known.layoutOf(original, mine))) {
-                savedCopy = null
-                error("The copy changed while it was being saved")
-            }
-            known.id
-        } else {
-            tiers.createRankingCopy(keeping(mine, original, current, languageTag), listId, original.summary.updatedAtMillis, value)
-        }
+        val known = savedCopy
+        val prepared = keeping(mine, original, current, languageTag)
+        val id = tiers.saveReaderVersion(known, prepared, listId, original.summary.updatedAtMillis, value)
         check(account == currentOwner())
         if (value != null) tiers.setRankingChoice(id, value)
+        if (current.rankingShown) tiers.setRankingOf(id, listId)
         savedCopy = tiers.getTierListById(id)
         choice = value
-        state.update { if (it is CommunityListUiState.Success) it.copy(mine = mine, showing = Showing.Mine, arranged = true) else it }
+        val bound = savedCopy?.let { copy ->
+            // Retain the on-screen ids, including newly picked photos, but bind them to their durable rows.
+            mine.copy(
+                tiers = mine.tiers.mapIndexed { index, row ->
+                val stored = copy.tiers.getOrNull(index) ?: return@mapIndexed row
+                row.copy(
+                    uid = stored.uid,
+                    items = row.items.mapIndexed { at, card ->
+                    val kept = stored.items.getOrNull(at)
+                    if (kept == null) card else card.copy(uid = kept.uid, imageUrl = kept.imageUrl)
+                },
+                )
+            },
+            )
+        } ?: mine
+        state.update { if (it is CommunityListUiState.Success && it.version == current.version) it.copy(mine = bound, showing = Showing.Mine, arranged = true) else it }
         drafts.keep(listId, draftOf(original, mine).copy(choice = choice, savedBoardUid = savedCopy?.uid, title = original.summary.title, section = original.summary.category), account)
         id
-    }
-
-    suspend fun editCopy(edit: ReaderBoardEdit, current: CommunityListUiState.Success, languageTag: String): ListNotice.OpenBoard = writes.withLock {
-        val original = requireNotNull(source)
-        val account = owner
-        check(ready && isCurrentOwner && !current.own && !current.arriving && original.summary.updatedAtMillis == current.version)
-        val shown = keeping(current.shown, original, current, languageTag)
-        val existing = savedFor(savedCopy?.uid, original)
-        check(account == currentOwner())
-        edit.checkCapacity(existing ?: shown)
-        val id = existing?.id ?: tiers.createRankingCopy(shown, listId, current.version, choice)
-        check(account == currentOwner())
-        val board = requireNotNull(tiers.getTierListById(id))
-        check(board.takenFrom == listId && account == currentOwner())
-        val destination = try {
-            edit.applyTo(tiers, board, shown)
-        } catch (full: BoardFull) {
-            if (full.added == 0) throw full
-            messages.send(UserMessage.BoardFull(TierList.MAX_CARDS, true))
-            ListNotice.OpenBoard(id, focusPoolCardId = full.firstAddedId)
-        }
-        check(account == currentOwner())
-        savedCopy = tiers.getTierListById(id)
-        state.update { if (it is CommunityListUiState.Success) it.copy(savedId = id) else it }
-        destination
     }
 
     private fun keeping(board: TierList, original: PublishedList, current: CommunityListUiState.Success, languageTag: String): TierList {
         val indices = original.items.withIndex().associate { it.value.id to it.index }
         val translated = board.readIn(current.translations.wordsIn(languageTag))
+        val sourceRows = original.tiers.withIndex().associate { it.value.id to it.index }
+        val storedRows = savedCopy?.tiers?.filterNot { it.isPool }.orEmpty()
         return translated.copy(
             category = current.section,
             coverImageUrl = original.summary.coverImageUrl,
             coverFocus = original.summary.coverFocus,
             coverImageUrls = emptyList(),
-            tiers = translated.tiers.map { tier -> tier.copy(items = tier.items.map { it.copy(sourceIndex = indices[it.id]) }) },
+            tiers = translated.tiers.map { tier ->
+                val stored = sourceRows[tier.id]?.let(storedRows::getOrNull)
+                tier.copy(uid = tier.uid.ifBlank { stored?.uid.orEmpty() }, items = tier.items.map { it.copy(sourceIndex = indices[it.id]) })
+            },
         )
-    }
-
-    private suspend fun updateCopy(original: PublishedList, mine: TierList, account: String?, remembered: RankingChoice?) {
-        val known = savedCopy ?: return
-        if (account != currentOwner()) return
-        val actual = tiers.getTierListByUid(known.uid)
-        if (actual == null) {
-            savedCopy = null
-            val current = state.value as? CommunityListUiState.Success
-            if (current?.savedId == known.id) state.value = current.copy(savedId = null)
-            return
-        }
-        if (!actual.isCopyOf(original, empty(original))) return
-        val target = actual.layoutOf(original, mine)
-        if (remembered != null) tiers.setRankingChoice(actual.id, remembered)
-        if (tiers.arrangeBoard(actual.id, known.itemLayout(), target)) {
-            savedCopy = tiers.getTierListById(actual.id)
-        } else {
-            savedCopy = null
-        }
     }
 
     /**

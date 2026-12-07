@@ -45,82 +45,74 @@ class RankingChoiceJourneyTest {
 
     @After fun clear() = models.forEach { it.viewModelScope.cancel() }
 
-    @Test fun lookingAtTheAuthorsFinishedRankingNeverOffers_andNineteenIsNotTwenty_andDismissalSurvivesReopen() = onMain {
+    @Test fun allTwentyMovesStayOnThePageAndLeaveNoContinueEntry() = onMain {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
-        assertNull(vm.loaded().rankingOffer)
         vm.show(Showing.Mine)
-        repeat(19) { vm.moveItem(it.toLong(), 0, it) }
-        assertNull(vm.loaded().rankingOffer)
-        vm.moveItem(19, 0, 19)
-        assertEquals(20, vm.loaded().rankingOffer?.placed)
-        assertEquals(0, fixture.shown)
-        vm.choices.dismiss()
-        val again = open(fixture)
-        assertNull(again.loaded().rankingOffer)
-        assertEquals(20, again.loaded().mine.tiers.first().items.size)
+        repeat(20) { vm.moveItem(it.toLong(), 0, it) }
+        assertEquals(20, vm.loaded().mine.tiers.first().items.size)
+        assertTrue(vm.loaded().unsaved)
+        assertNull(fixture.drafts.read("abc", null))
+        assertNull(fixture.boards.saved)
+        assertFalse(open(fixture).loaded().arranged)
         assertEquals(0, fixture.shown)
     }
 
-    @Test fun privateChoiceKeepsAnEditableLibraryCopy_andAnotherDeviceRestoresLaterMovesWithoutPromptOrPublication() = onMain {
+    @Test fun explicitSaveKeepsOnlyTheAcceptedMovesAcrossDevices() = onMain {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = false, languageTag = "")
+        vm.saveToMyLists("")
         vm.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
-        assertEquals(RankingChoice.Private, fixture.boards.saved?.rankingChoice)
+        assertFalse(requireNotNull(fixture.boards.saved).isPublic)
         vm.moveItem(7, 1, 0)
         val anotherDevice = open(fixture, RankingDrafts.None)
-        assertEquals(listOf(7L), anotherDevice.loaded().mine.tiers[1].items.map { it.id })
-        assertNull(anotherDevice.loaded().rankingOffer)
+        assertTrue(anotherDevice.loaded().mine.tiers[1].items.isEmpty())
+        assertFalse(anotherDevice.loaded().unsaved)
         assertFalse(requireNotNull(fixture.boards.saved).isPublic)
         assertEquals(0, fixture.shown)
     }
 
-    @Test fun completingSignInAfterTheGuestPublicButtonNeverPublishesWithoutAnotherExplicitAction() = onMain {
+    @Test fun signInDoesNotPublishOrSaveTheGuestPreview() = onMain {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = true, languageTag = "")
-        assertEquals(ListNotice.SignInToFollow, nextNotice(vm))
+        vm.showMyRanking()
+        assertEquals(RankingNotice.SignInFirst, vm.rankingNotices.firstWithin { true })
         fixture.accounts.accounts.value = Account.SignedIn("me@example.com", null, uid = "me")
-        vm.state.firstWithin { (it as? CommunityListUiState.Success)?.let { state -> state.signedIn && !state.arriving } == true }
+        vm.state.firstWithin { it is CommunityListUiState.Success && it.signedIn && !it.arriving }
         assertEquals(0, fixture.shown)
-        assertFalse(requireNotNull(fixture.boards.saved).isPublic)
+        assertNull(fixture.boards.saved)
+        assertTrue(vm.loaded().unsaved)
         assertEquals(7, vm.loaded().mine.tiers.first().items.size)
     }
 
-    @Test fun placingTheLastCardAfterAnEarlierManualSaveAlsoKeepsTheOfferMemoryOnTheSharedCopy() = onMain {
+    @Test fun placingTheLastCardAfterSaveLeavesThePreviousCopyAlone() = onMain {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         vm.show(Showing.Mine)
         repeat(3) { vm.moveItem(it.toLong(), 0, it) }
         vm.saveToMyLists()
-        vm.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
-        assertNull(fixture.boards.saved?.rankingChoice)
+        vm.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }
+        val kept = fixture.boards.saved
         repeat(17) { vm.moveItem((it + 3).toLong(), 0, it + 3) }
-        assertEquals(RankingChoice.Offered, fixture.boards.saved?.rankingChoice)
-        assertNull(open(fixture, RankingDrafts.None).loaded().rankingOffer)
-        assertEquals(0, fixture.shown)
+        assertTrue(vm.loaded().unsaved)
+        assertEquals(kept, fixture.boards.saved)
+        assertEquals(3, open(fixture).loaded().mine.tiers.first().items.size)
     }
 
-    @Test fun explicitPublicChoicePublishesOnce_andWithdrawalKeepsBothPrivateCopyAndChoiceMemory() = onMain {
+    @Test fun explicitPublicChoicePublishesOnceWithoutMakingAPrivateCopy() = onMain {
         val fixture = ChoiceFixture(signedIn = true)
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = true, languageTag = "")
-        vm.state.firstWithin { (it as? CommunityListUiState.Success)?.rankings?.any { row -> row.mine } == true }
-        until { fixture.boards.saved?.rankingOf != null }
+        vm.showMyRanking()
+        vm.state.firstWithin { it is CommunityListUiState.Success && it.rankingShown }
         assertEquals(1, fixture.shown)
-        assertEquals("abc", fixture.boards.saved?.rankingOf)
+        assertNull(fixture.boards.saved)
         vm.rankings.withdrawMine()
-        vm.state.firstWithin { (it as? CommunityListUiState.Success)?.rankingCount == 0 }
-        until { fixture.boards.saved?.rankingOf == null }
-        assertNull(fixture.boards.saved?.rankingOf)
-        val reopened = open(fixture, RankingDrafts.None)
-        assertNull(reopened.loaded().rankingOffer)
-        assertEquals(7, reopened.loaded().mine.tiers.first().items.size)
-        assertEquals(RankingChoice.Ranking, fixture.boards.saved?.rankingChoice)
+        until { fixture.withdrawn == 1 }
+        assertTrue(fixture.served.none { it.mine })
+        assertNull(fixture.boards.saved)
     }
 
     // Coordinator, parity with the website: a page opened over a copy already in Rankings knows it,
@@ -129,9 +121,11 @@ class RankingChoiceJourneyTest {
         val fixture = ChoiceFixture(signedIn = true)
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = true, languageTag = "")
-        until { fixture.boards.saved?.rankingOf != null }
+        vm.showMyRanking()
+        vm.state.firstWithin { it is CommunityListUiState.Success && it.rankingShown }
         // The rankings cannot be read now: the page still knows, and says nothing about the read that failed.
+        vm.saveToMyLists()
+        vm.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }
         fixture.readable = false
 
         val reopened = open(fixture, RankingDrafts.None)
@@ -149,7 +143,11 @@ class RankingChoiceJourneyTest {
     // and its menu says Update rather than Show.
     @Test fun aRankingShownEarlier_isKnownAsThePageOpens_withoutACopy() = onMain {
         val fixture = ChoiceFixture(signedIn = true)
-        placeSeven(open(fixture))
+        open(fixture).also { vm ->
+            placeSeven(vm)
+            vm.saveToMyLists()
+            vm.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }
+        }
         fixture.served = listOf(someone("olena"), Ranking("me", "Me", null, emptyList(), listOf("S"), 1, mine = true))
 
         val reopened = open(fixture)
@@ -162,7 +160,11 @@ class RankingChoiceJourneyTest {
     // ... and where their own is not among them, Show sends it, and again only replaces it: one row, one copy.
     @Test fun withoutOneOfTheirOwn_showSendsIt_andShowingAgainReplacesIt() = onMain {
         val fixture = ChoiceFixture(signedIn = true)
-        placeSeven(open(fixture))
+        open(fixture).also { vm ->
+            placeSeven(vm)
+            vm.saveToMyLists()
+            vm.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }
+        }
         fixture.served = listOf(someone("olena"))
         val reopened = open(fixture)
         reopened.state.firstWithin { (it as CommunityListUiState.Success).rankings.isNotEmpty() && !it.rankingsLoading }
@@ -190,7 +192,7 @@ class RankingChoiceJourneyTest {
     }
 
     // The game's result is on the board: the offer comes straight away, however many cards it placed.
-    @Test fun aGameEndingOnTheBoardOffersToShowIt_once() = onMain {
+    @Test fun aGameResultStaysUnsavedEvenAfterUndoAndReplay() = onMain {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         val played = vm.loaded().mine.let { mine ->
@@ -198,11 +200,12 @@ class RankingChoiceJourneyTest {
             mine.copy(tiers = mine.tiers.mapIndexed { i, tier -> if (i == 0) tier.copy(items = cards.take(5)) else if (tier.isPool) tier.copy(items = cards.drop(5)) else tier.copy(items = emptyList()) })
         }
         vm.putInMine(played)
-        assertEquals(5, vm.loaded().rankingOffer?.placed)
-        vm.choices.dismiss()
+        assertTrue(vm.loaded().unsaved)
+        assertNull(fixture.boards.saved)
+        assertEquals(5, vm.loaded().mine.tiers.first().items.size)
         vm.putInMine(played, undone = true)
         vm.putInMine(played)
-        assertNull(vm.loaded().rankingOffer)
+        assertNull(fixture.drafts.read("abc", null))
         assertEquals(0, fixture.shown)
     }
 
@@ -257,13 +260,15 @@ class RankingChoiceJourneyTest {
         val fixture = ChoiceFixture(signedIn = true)
         val first = open(fixture)
         placeSeven(first)
-        first.choices.choose(public = false, languageTag = "")
+        first.saveToMyLists("")
         first.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
         val vm = open(fixture, RankingDrafts.None)
         val before = fixture.boards.saved
         fixture.boards.refuseArranging = true
 
-        vm.choices.choose(public = true, languageTag = "")
+        vm.show(Showing.Mine)
+        vm.moveItem(7, 1, 0)
+        vm.saveToMyLists()
         val after = vm.state.firstWithin { !(it as CommunityListUiState.Success).saving } as CommunityListUiState.Success
 
         assertEquals(0, fixture.shown)
@@ -285,26 +290,26 @@ class RankingChoiceJourneyTest {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = false, languageTag = "")
+        vm.saveToMyLists("")
         vm.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
         fixture.boards.saved = requireNotNull(fixture.boards.saved).copy(title = "My different criterion")
         vm.moveItem(7, 1, 0)
         assertEquals("My different criterion", fixture.boards.saved?.title)
         assertEquals(0, fixture.boards.saved?.tiers?.get(1)?.items?.size)
-        assertEquals(1, open(fixture).loaded().mine.tiers[1].items.size)
+        assertEquals(0, open(fixture).loaded().mine.tiers[1].items.size)
     }
 
     @Test fun aWholeOfficialTranslationWithBaseFallbackRestoresTheSamePrivateCopyOnAnotherDevice() = onMain {
         val fixture = ChoiceFixture(translations = ListTranslations(mapOf("ru" to mapOf("Every A24 film" to "Все фильмы A24", "S" to "Лучшие", "Card 0" to "Карточка 0"))))
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = false, languageTag = "ru")
+        vm.saveToMyLists("ru")
         vm.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
         assertEquals("Все фильмы A24", fixture.boards.saved?.title)
         val reopened = open(fixture, RankingDrafts.None).loaded()
         assertEquals(100L, reopened.savedId)
         assertEquals(7, reopened.mine.tiers.first().items.size)
-        assertNull(reopened.rankingOffer)
+        assertFalse(reopened.unsaved)
         assertEquals(0, fixture.shown)
     }
 
@@ -313,13 +318,13 @@ class RankingChoiceJourneyTest {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = false, languageTag = "")
+        vm.saveToMyLists("")
         vm.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
         fixture.boards.saved = changed(requireNotNull(fixture.boards.saved))
 
         val elsewhere = open(fixture, RankingDrafts.None).loaded()
 
-        assertEquals((0L..6L).toList(), elsewhere.mine.tiers.first().items.map { it.id })
+        assertEquals((0L..6L).toList(), elsewhere.mine.tiers.first().items.mapNotNull { it.sourceIndex?.toLong() })
         assertEquals(13, elsewhere.mine.tiers.last().items.size)
         assertEquals(100L, elsewhere.savedId)
     }
@@ -328,7 +333,7 @@ class RankingChoiceJourneyTest {
         val fixture = ChoiceFixture()
         val vm = open(fixture)
         placeSeven(vm)
-        vm.choices.choose(public = false, languageTag = "")
+        vm.saveToMyLists("")
         vm.state.firstWithin { (it as? CommunityListUiState.Success)?.savedId != null && !it.saving }
         val copy = changed(requireNotNull(fixture.boards.saved))
         fixture.boards.saved = null
@@ -339,7 +344,7 @@ class RankingChoiceJourneyTest {
         fixture.boards.saved = copy
         sync.finish()
         val shown = late.state.firstWithin { (it as CommunityListUiState.Success).arranged } as CommunityListUiState.Success
-        assertEquals((0L..6L).toList(), shown.mine.tiers.first().items.map { it.id })
+        assertEquals((0L..6L).toList(), shown.mine.tiers.first().items.mapNotNull { it.sourceIndex?.toLong() })
 
         late.show(Showing.Mine)
         late.moveItem(7, 1, 0)

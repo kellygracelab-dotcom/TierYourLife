@@ -77,9 +77,13 @@ interface TierDao {
         owner: String?,
         metadata: TierListEntity? = null,
         reuseRankingCopy: Boolean = false,
+        requireNew: Boolean = false,
     ): Long {
         if (reuseRankingCopy && takenFrom != null) {
-            activeCopyId(takenFrom, owner)?.let { return it }
+            activeCopyId(takenFrom, owner)?.let {
+                check(!requireNew) { "Another reader visit saved this list" }
+                return it
+            }
         }
         val tierListId = insertTierList(
             metadata?.copy(id = 0, title = title, authorName = authorName, takenFrom = takenFrom, ownerUid = owner)
@@ -115,6 +119,10 @@ interface TierDao {
 
         return tierListId
     }
+
+    @Transaction
+    suspend fun reviseReaderCopy(previous: TierList, board: TierList, owner: String?) =
+        reconcileReaderCopy(previous, board, owner)
 
     private fun templateItem(tierId: Long, position: Int, item: NewPoolItem) = TierItemEntity(
         tierId = tierId,

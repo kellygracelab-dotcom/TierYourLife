@@ -5,7 +5,6 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListSource
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
-import com.artiuillab.tieryourlife.feature.community.domain.model.RankingOffer
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
@@ -41,6 +40,7 @@ sealed interface CommunityListUiState {
         val editorial: Boolean = false,
         /** True once the reader has edited their private draft; showing it publicly is a separate action. */
         val arranged: Boolean = false,
+        val unsaved: Boolean = false,
         /** Null until the server answers whether this author is followed. */
         val follow: FollowState? = null,
         val saving: Boolean = false,
@@ -93,7 +93,6 @@ sealed interface CommunityListUiState {
         val arriving: Boolean = false,
         /** A house list's texts in the readers' languages; the boards above stay as written. */
         val translations: ListTranslations = ListTranslations(),
-        val rankingOffer: RankingOffer? = null,
         /** A house list's cover and who made it, when the editor said so: the menu offers it. */
         val cover: CoverCredit? = null,
         /** A game's result on Mine, there to turn over until the next change. */
@@ -130,7 +129,7 @@ sealed interface CommunityListUiState {
          * Their placing looked at over a version of the reader's own: only to
          * look at, with the way back to theirs beside it.
          */
-        val peeking: Boolean get() = twoHalves && arranged && showing == Showing.Theirs
+        val peeking: Boolean get() = twoHalves && unsaved && showing == Showing.Theirs
 
         /** Something in Mine's tiers to send back to the pool. */
         val minePlaced: Boolean get() = mine.tiers.any { !it.isPool && it.items.isNotEmpty() }
@@ -143,7 +142,7 @@ sealed interface CommunityListUiState {
          * card the reader places: on an untouched board they promised work not done.
          */
         val nothingToSaveYet: Boolean
-            get() = !own && savedId == null && !savesTheAuthors && !minePlaced
+            get() = !own && savedId == null && !unsaved && !savesTheAuthors && !minePlaced
     }
 
     /** A failure that may pass: trying again can work. */

@@ -29,6 +29,9 @@ internal class GameShelf(
     private val now: () -> Long,
 ) {
 
+    // Foreign-board games live only as long as the Community screen's ViewModel.
+    private val visiting = mutableMapOf<String, SavedGame>()
+
     /** A game with nothing answered is not worth keeping. */
     suspend fun put(session: Session): Shelved {
         val game = session.game.copy(round = progress(session.game.spec, session.game.history).round)
@@ -36,7 +39,11 @@ internal class GameShelf(
             clear(session)
             return Shelved.NothingToKeep
         }
-        val shared = if (session.own) shared(session.board, game) else null
+        if (!session.own) {
+            visiting[session.key] = game
+            return Shelved.Kept
+        }
+        val shared = shared(session.board, game)
         val onBoard = shared != null && write(session.board.id, SharedGameJson.encode(shared))
         val kept = game.copy(onBoard = onBoard, uids = shared?.ids, scopeUids = shared?.scope, touchedAt = now())
         val inFile = runSuspendCatching { games.save(session.key, kept) }.getOrDefault(false)
@@ -44,6 +51,10 @@ internal class GameShelf(
     }
 
     suspend fun clear(session: Session) {
+        if (!session.own) {
+            visiting.remove(session.key)
+            return
+        }
         games.discard(session.key)
         if (session.own) write(session.board.id, null)
     }
@@ -57,6 +68,7 @@ internal class GameShelf(
      * last write.
      */
     suspend fun take(request: PlayRequest): SavedGame? {
+        if (request.intoMine) return visiting[request.key] ?: games.load(request.key)?.takeUnless { it.isExpired(now()) }
         games.keys().filter { it != request.key && PlayRequest.sameBoard(it, request.key) }.forEach { games.discard(it) }
         val board = if (request.intoMine) null else runSuspendCatching { boards.getTierListById(request.board.id) }.getOrNull()
         val stored = games.load(request.key)?.let { file -> board?.let { file.foundOn(it) } ?: file }

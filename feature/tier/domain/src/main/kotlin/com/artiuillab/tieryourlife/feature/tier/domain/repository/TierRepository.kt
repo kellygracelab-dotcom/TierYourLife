@@ -71,6 +71,12 @@ interface TierRepository {
         return id
     }
 
+    /** Commit an explicit Community save against the copy seen on opening the page. */
+    suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+        check(previous == null) { "Updating an existing reader copy is unsupported" }
+        return createRankingCopy(board, source, version, choice)
+    }
+
     suspend fun setRankingChoice(id: Long, choice: RankingChoice) = Unit
 
     /** The published list's revision, kept for its next Update; only on a board that is out as a list. */

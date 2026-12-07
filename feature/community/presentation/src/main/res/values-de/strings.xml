@@ -43,7 +43,7 @@
     <string name="community_list_gone_back">Zurück</string>
     <string name="community_rank_it_your_way">Ordne sie frei.</string>
     <string name="community_save_authors_list">Liste des Autors speichern</string>
-    <string name="community_save_my_list">Meine Liste speichern</string>
+    <string name="community_save_my_list">In meinen Listen speichern</string>
     <string name="community_saved">Gespeichert</string>
     <string name="community_saved_to_your_lists">In deinen Listen gespeichert.</string>
     <string name="community_someone_elses">Die Liste von jemand anderem. Ordne sie frei.</string>
@@ -342,4 +342,5 @@
     <string name="community_rankings_link">%1$s — sieh, wie andere sie platziert haben</string>
     <string name="author_show_again">Wieder anzeigen</string>
     <string name="community_remove_tier_body">%1$s aus deiner Kopie entfernen? Die Karten werden in deinen Pool verschoben.</string>
+    <string name="community_version_unsaved">Deine Version · nicht gespeichert</string>
 </resources>
