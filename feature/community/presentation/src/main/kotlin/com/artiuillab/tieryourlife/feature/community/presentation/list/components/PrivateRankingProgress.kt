@@ -54,12 +54,15 @@ internal class PrivateRankingProgress(
         if (continuing != null) return continuing
         val record = if (fresh.own) null else drafts.read(listId, account)
         val copy = if (fresh.own) null else savedFor(record?.savedBoardUid, answer)
-        if (account != currentOwner()) return previous ?: fresh
-        owner = account
-        savedCopy = copy
-        choice = copy?.rankingChoice ?: record?.choice
-        val personal = copy?.screenVersion(answer) ?: record?.on(answer, fresh.mine) ?: copy?.placedOn(answer)?.on(answer, fresh.mine)
-        return restored(fresh, personal, copy)
+        return if (account == currentOwner()) {
+            owner = account
+            savedCopy = copy
+            choice = copy?.rankingChoice ?: record?.choice
+            val personal = copy?.screenVersion(answer) ?: record?.on(answer, fresh.mine) ?: copy?.placedOn(answer)?.on(answer, fresh.mine)
+            restored(fresh, personal, copy)
+        } else {
+            previous ?: fresh
+        }
     }
 
     private fun restored(fresh: CommunityListUiState.Success, personal: TierList?, copy: TierList?): CommunityListUiState.Success {
@@ -73,8 +76,7 @@ internal class PrivateRankingProgress(
 
     suspend fun ownerChanged(account: String?) {
         if (account == owner) {
-            if (!ready) state.update { if (it is CommunityListUiState.Success) it.copy(arriving = false) else it }
-            ready = true
+            resumeOwner()
             return
         }
         ready = false
@@ -94,6 +96,11 @@ internal class PrivateRankingProgress(
         val carried = guestProgress.takeIf { kept == null && copy == null }
         if (carried == null) invalidateUndo()
         restoreOwner(original, kept, carried, copy)
+    }
+
+    private fun resumeOwner() {
+        if (!ready) state.update { if (it is CommunityListUiState.Success) it.copy(arriving = false) else it }
+        ready = true
     }
 
     private fun restoreOwner(original: PublishedList?, kept: RankingDraft?, guestProgress: TierList?, copy: TierList?) {

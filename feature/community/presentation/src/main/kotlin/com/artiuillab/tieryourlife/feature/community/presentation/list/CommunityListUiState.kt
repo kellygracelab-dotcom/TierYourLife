@@ -135,6 +135,8 @@ sealed interface CommunityListUiState {
         val minePlaced: Boolean get() = mine.tiers.any { !it.isPool && it.items.isNotEmpty() }
 
         /** Somebody else's list, arranged the reader's way, by hand or by a game. */
+        val needsPrivateSave: Boolean get() = !saving && (savedId == null || unsaved)
+
         val canShowRanking: Boolean get() = !own && arranged
 
         /**

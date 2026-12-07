@@ -372,7 +372,7 @@ class CommunityListViewModel @Inject constructor(
     fun saveToMyLists(languageTag: String = "") {
         val current = _state.value as? CommunityListUiState.Success ?: return
         if (current.own || current.arriving) return
-        if (current.saving || (current.savedId != null && !current.unsaved)) return
+        if (!current.needsPrivateSave) return
         val which = if (current.twoHalves && !current.unsaved) current.showing else Showing.Mine
         _state.value = current.copy(saving = true)
 
