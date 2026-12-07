@@ -34,11 +34,9 @@ internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: (
             .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val author = state.theirsName
         val caption = when {
             state.mineOverTheirs && state.unsaved -> stringResource(R.string.community_version_unsaved)
             state.showing == Showing.Mine -> stringResource(R.string.community_your_version)
-            author != null -> stringResource(R.string.community_theirs_ranking, author)
             else -> stringResource(R.string.community_theirs_ranking_unnamed)
         }
         Text(

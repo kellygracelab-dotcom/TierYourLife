@@ -71,31 +71,41 @@ class RoomTierRepository internal constructor(
 
     override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
         val account = owner()
+        return withReaderPictures(board, keepWebCopies = true) { prepared ->
+            check(account == owner())
+            if (previous == null) {
+                insertRankingCopy(prepared, source, version, choice, requireNew = true, account = account)
+            } else {
+                check(previous.takenFrom == source && (previous.originVersion == null || previous.originVersion == version))
+                dao.reviseReaderCopy(previous, prepared, account)
+                previous.id
+            }
+        }
+    }
+
+    override suspend fun <T> withReaderPictures(board: TierList, keepWebCopies: Boolean, action: suspend (TierList) -> T): T {
         val copies = mutableSetOf<String>()
         try {
             val prepared = withContext(Dispatchers.IO) {
                 board.copy(
                     tiers = board.tiers.map { row ->
-                    row.copy(
-                        items = row.items.map { item ->
-                        val uri = item.imageUrl
-                        if (uri != null && uri.startsWith("content://")) {
-                            val local = imageStore.copyToInternalStorage(uri)
-                            copies += local
-                            item.copy(imageUrl = local)
-                        } else {
-                            item
-                        }
+                        row.copy(
+                            items = row.items.map { item ->
+                            val uri = item.imageUrl
+                            val local = when {
+                                uri == null -> null
+                                uri.startsWith("content://") -> imageStore.copyToInternalStorage(uri)
+                                keepWebCopies && item.keepWebCopyOnSave -> imageStore.downloadToInternalStorage(uri)
+                                else -> null
+                            }
+                            if (local != null) copies += local
+                            item.copy(imageUrl = local ?: uri, keepWebCopyOnSave = false)
+                        },
+                        )
                     },
-                    )
-                },
                 )
             }
-            check(account == owner())
-            if (previous == null) return insertRankingCopy(prepared, source, version, choice, requireNew = true, account = account)
-            check(previous.takenFrom == source && (previous.originVersion == null || previous.originVersion == version))
-            dao.reviseReaderCopy(previous, prepared, account)
-            return previous.id
+            return action(prepared)
         } finally {
             if (copies.isNotEmpty()) withContext(NonCancellable + Dispatchers.IO) {
                 val used = picturesInUse().toSet()

@@ -18,7 +18,6 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDr
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.itemLayout
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -435,10 +434,11 @@ private class ChoiceBoards : TierRepository by RecordingTierRepository() {
 
     /** Stands in for the copy changing on its board between reading and writing it. */
     @Volatile var refuseArranging = false
-    override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
-        created++
+    override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+        check(!refuseArranging && previous == saved && (previous?.originVersion ?: version) == version)
+        if (previous == null) created++
         saved = board.copy(
-            id = 100, uid = "local-copy", takenFrom = sourceId, originVersion = sourceVersion, rankingChoice = choice,
+            id = 100, uid = "local-copy", takenFrom = source, originVersion = version, rankingChoice = choice,
             tiers = board.tiers.mapIndexed { row, tier -> tier.copy(id = 900L + row, items = tier.items.map { it.copy(id = 1000 + it.id) }) },
         )
         return 100
@@ -452,13 +452,6 @@ private class ChoiceBoards : TierRepository by RecordingTierRepository() {
     }
     override suspend fun setRankingOf(id: Long, listId: String?) {
         saved = saved?.copy(rankingOf = listId)
-    }
-    override suspend fun arrangeBoard(id: Long, expected: Map<Long, List<Long>>, target: Map<Long, List<Long>>): Boolean {
-        val before = saved ?: return false
-        if (refuseArranging || before.itemLayout() != expected) return false
-        val cards = before.tiers.flatMap { it.items }.associateBy { it.id }
-        saved = before.copy(tiers = before.tiers.map { tier -> tier.copy(items = target.getValue(tier.id).map(cards::getValue)) })
-        return true
     }
 }
 

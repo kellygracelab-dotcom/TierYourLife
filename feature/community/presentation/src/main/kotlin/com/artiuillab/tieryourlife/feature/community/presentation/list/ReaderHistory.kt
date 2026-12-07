@@ -13,7 +13,8 @@ internal class ReaderHistory(private val state: MutableStateFlow<CommunityListUi
     fun apply(board: TierList, game: GameStep? = null): Long? {
         val current = state.value as? CommunityListUiState.Success ?: return null
         val baseline = if (current.peeking) current.mine else current.shown
-        if (current.own || current.arriving || current.saving || board.tiers == baseline.tiers) return null
+        if (current.own || current.arriving || current.saving) return null
+        if (board.tiers == baseline.tiers) return null
         val id = ++sequence
         undo.addLast(Step(id, current.mine, current.showing, current.arranged, current.unsaved))
         state.value = current.copy(mine = board, arranged = true, showing = Showing.Mine, unsaved = true, gameStep = game)

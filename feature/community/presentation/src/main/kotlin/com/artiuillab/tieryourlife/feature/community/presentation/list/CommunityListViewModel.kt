@@ -93,7 +93,7 @@ class CommunityListViewModel @Inject constructor(
         visibilityChanged = { progress.publicVisibility(it) },
         accounts = accounts,
         mineReady = { progress.isCurrentOwner },
-        savedBoard = { progress.publicBoard() },
+        withBoard = { send -> progress.withPublicBoard(send) },
         hiddenAuthors = { preferences.hiddenAuthorUids() },
     )
 
@@ -382,18 +382,27 @@ class CommunityListViewModel @Inject constructor(
             val saved = messages.guard("Saving a community list") {
                 newId = progress.saveCopy(which, languageTag)
             }
-            if (progress.ownerKey != owner || !progress.isCurrentOwner || (_state.value as? CommunityListUiState.Success)?.version != current.version) return@launch
-            // The list may have gone from the screen meanwhile (Codex A05).
-            _state.update { now ->
-                if (now is CommunityListUiState.Success) now.copy(saving = false, savedId = newId ?: now.savedId, unsaved = if (saved) false else now.unsaved, gameStep = if (saved) null else now.gameStep) else now
+            if (progress.ownerKey != owner || !progress.isCurrentOwner) return@launch
+            if ((_state.value as? CommunityListUiState.Success)?.version == current.version) {
+                finishSaving(newId, saved)
+                if (saved) history.clear()
             }
-            if (saved) {
-                history.clear()
+            if (saved && current.savedId == null) {
                 usage.boardMade(ranked = current.mine.displayMode == TierListDisplayMode.FLAT_RANKED)
                 // What the popular ordering counts. Its failure is not this
                 // person's problem: they have their copy either way.
                 community.noteTaken(publishedId)
                     .onFailure { Timber.i(it, "Not counting this list as taken") }
+            }
+        }
+    }
+
+    private fun finishSaving(id: Long?, saved: Boolean) {
+        _state.update { now ->
+            when {
+                now !is CommunityListUiState.Success -> now
+                saved -> now.copy(saving = false, savedId = id, unsaved = false, gameStep = null)
+                else -> now.copy(saving = false)
             }
         }
     }

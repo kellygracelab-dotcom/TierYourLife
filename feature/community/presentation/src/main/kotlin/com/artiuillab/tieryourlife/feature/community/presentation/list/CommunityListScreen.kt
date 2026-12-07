@@ -760,9 +760,7 @@ private fun ReaderStrip(
             Box(Modifier.weight(1f)) {
                 if (state.foldsToRankIt && !lifted) {
                     RankItYourselfLine()
-                } else if (state.nothingToSaveYet && !lifted) {
-                    Unit
-                } else {
+                } else if (!state.nothingToSaveYet || lifted) {
                     Text(
                         text = statusText(state, lifted),
                         modifier = Modifier

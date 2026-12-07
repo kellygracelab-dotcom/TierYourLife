@@ -28,6 +28,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -247,13 +248,13 @@ class ListFirstFrameTest {
         viewModel.state.firstWithin { (it as? CommunityListUiState.Success)?.arriving == false }
 
         withContext(Dispatchers.Main) { viewModel.saveToMyLists() }
-        tiers.saving.await()
+        withTimeout(5_000) { tiers.saving.await() }
         server.complete(Unit)
         viewModel.state.firstWithin { it == CommunityListUiState.Gone }
         tiers.release.complete(Unit)
 
         // The save ran to its end, and the page still says the list is gone.
-        assertEquals("abc", community.taken.await())
+        assertEquals("abc", withTimeout(5_000) { community.taken.await() })
         withContext(Dispatchers.Main) {}
         assertEquals(CommunityListUiState.Gone, viewModel.state.value)
     }
@@ -366,7 +367,7 @@ private class SlowSave : TierRepository by RecordingTierRepository() {
     val saving = CompletableDeferred<Unit>()
     val release = CompletableDeferred<Unit>()
 
-    override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
+    override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
         saving.complete(Unit)
         release.await()
         return 7

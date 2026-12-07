@@ -92,7 +92,7 @@ class GameStepButtonTest {
         val danylo = Ranking("r1", "Danylo Petrov", null, arrangement = listOf(0, null), tierLabels = listOf("S"), updatedAtMillis = 0)
         show(afterGame.copy(showing = Showing.Theirs, chosenRanking = danylo, gameStep = null, arranged = false))
 
-        composeRule.onNodeWithTag(CommunityListTestTags.SAVE).assertTextEquals("Save my list")
+        composeRule.onNodeWithTag(CommunityListTestTags.SAVE).assertTextEquals("Save to my lists")
     }
 
     @Test

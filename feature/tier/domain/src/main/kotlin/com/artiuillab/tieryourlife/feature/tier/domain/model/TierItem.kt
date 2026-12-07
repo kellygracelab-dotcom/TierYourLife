@@ -15,6 +15,8 @@ data class TierItem(
     val sourceIndex: Int? = null,
     /** Which part of the picture the card shows, by the covers' formula; null for the picture's default. */
     val focus: CoverFocus? = null,
+    /** A search hit from an external site gets a local copy when the reader explicitly saves it. */
+    val keepWebCopyOnSave: Boolean = false,
 )
 
 /**

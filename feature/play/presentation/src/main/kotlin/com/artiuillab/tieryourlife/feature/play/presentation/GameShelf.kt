@@ -17,11 +17,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import timber.log.Timber
 
 /**
- * Where a game is put down: always in this phone's file, and on your own board
- * as well, whose `play` travels with the board on the next sync, so the website
- * and your other phones can pick it up. Someone else's list keeps its game in
- * the file alone. Sync runs on its own schedule, never on a write, so a pick
- * costs one small row update and nothing goes out until then.
+ * Games on an owned board use the local file and the synced board. A Community
+ * visit keeps its game in memory and can still read a previous release's game.
  */
 internal class GameShelf(
     private val games: SavedGames,
@@ -30,7 +27,7 @@ internal class GameShelf(
 ) {
 
     // Foreign-board games live only as long as the Community screen's ViewModel.
-    private val visiting = mutableMapOf<String, SavedGame>()
+    private val visiting = mutableMapOf<String, SavedGame?>()
 
     /** A game with nothing answered is not worth keeping. */
     suspend fun put(session: Session): Shelved {
@@ -52,11 +49,11 @@ internal class GameShelf(
 
     suspend fun clear(session: Session) {
         if (!session.own) {
-            visiting.remove(session.key)
+            visiting[session.key] = null
             return
         }
         games.discard(session.key)
-        if (session.own) write(session.board.id, null)
+        write(session.board.id, null)
     }
 
     /**
@@ -68,9 +65,13 @@ internal class GameShelf(
      * last write.
      */
     suspend fun take(request: PlayRequest): SavedGame? {
-        if (request.intoMine) return visiting[request.key] ?: games.load(request.key)?.takeUnless { it.isExpired(now()) }
+        if (request.intoMine) return if (request.key in visiting) visiting[request.key] else peek(request.key)
+        return takeOwn(request)
+    }
+
+    private suspend fun takeOwn(request: PlayRequest): SavedGame? {
         games.keys().filter { it != request.key && PlayRequest.sameBoard(it, request.key) }.forEach { games.discard(it) }
-        val board = if (request.intoMine) null else runSuspendCatching { boards.getTierListById(request.board.id) }.getOrNull()
+        val board = runSuspendCatching { boards.getTierListById(request.board.id) }.getOrNull()
         val stored = games.load(request.key)?.let { file -> board?.let { file.foundOn(it) } ?: file }
         var onBoard = board?.let(::gameOn)
         val inFile = stored?.takeUnless { it.isExpired(now()) }

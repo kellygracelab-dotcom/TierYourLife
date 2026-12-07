@@ -78,7 +78,7 @@ private fun TierList.withAdded(drafts: List<PoolItemDraft>): List<Tier> {
     val cards = tiers.flatMap { it.items }
     val firstId = minOf(-1L, cards.minOfOrNull { it.id } ?: 0L) - 1
     val new = drafts.take((TierList.MAX_CARDS - cards.size).coerceAtLeast(0)).mapIndexed { index, item ->
-        TierItem(firstId - index, item.title, item.galleryUri ?: item.imageUrl, credit = item.credit, attribution = item.attribution)
+        TierItem(firstId - index, item.title, item.galleryUri ?: item.imageUrl, credit = item.credit, attribution = item.attribution, keepWebCopyOnSave = item.keepCopy)
     }
     return tiers.map { if (it.isPool) it.copy(items = new + it.items) else it }
 }

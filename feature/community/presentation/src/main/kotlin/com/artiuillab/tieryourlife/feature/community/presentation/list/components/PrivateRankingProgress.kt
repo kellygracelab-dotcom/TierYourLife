@@ -1,8 +1,10 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list.components
 
+import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
+import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
@@ -49,29 +51,37 @@ internal class PrivateRankingProgress(
     ): CommunityListUiState.Success {
         val account = currentOwner()
         source = answer
-        val record = if (continuing == null && !fresh.own) drafts.read(listId, account) else null
-        val copy = if (continuing == null && !fresh.own) savedFor(record?.savedBoardUid, answer) else null
-        val kept = copy?.draftOn(answer, fresh.mine)?.on(answer, fresh.mine) ?: record?.on(answer, fresh.mine)
-            ?: copy?.placedOn(answer)?.on(answer, fresh.mine)
+        if (continuing != null) return continuing
+        val record = if (fresh.own) null else drafts.read(listId, account)
+        val copy = if (fresh.own) null else savedFor(record?.savedBoardUid, answer)
         if (account != currentOwner()) return previous ?: fresh
         owner = account
-        if (continuing == null) {
-            savedCopy = copy
-            choice = copy?.rankingChoice ?: record?.choice
-        }
-        val personal = copy?.screenVersion(answer) ?: kept
-        val shown = personal?.let { fresh.copy(mine = it, showing = if (fresh.knowsTheirs && copy != null) fresh.showing else Showing.Mine, arranged = true) } ?: fresh
-        return continuing ?: shown.copy(savedId = copy?.id, rankingShown = copy?.rankingOf == listId)
+        savedCopy = copy
+        choice = copy?.rankingChoice ?: record?.choice
+        val personal = copy?.screenVersion(answer) ?: record?.on(answer, fresh.mine) ?: copy?.placedOn(answer)?.on(answer, fresh.mine)
+        return restored(fresh, personal, copy)
+    }
+
+    private fun restored(fresh: CommunityListUiState.Success, personal: TierList?, copy: TierList?): CommunityListUiState.Success {
+        val shown = if (personal == null) fresh else fresh.copy(
+            mine = personal,
+            showing = if (fresh.knowsTheirs && copy != null) fresh.showing else Showing.Mine,
+            arranged = true,
+        )
+        return shown.copy(savedId = copy?.id, rankingShown = copy?.rankingOf == listId)
     }
 
     suspend fun ownerChanged(account: String?) {
-        if (account == owner && ready) return
+        if (account == owner) {
+            if (!ready) state.update { if (it is CommunityListUiState.Success) it.copy(arriving = false) else it }
+            ready = true
+            return
+        }
         ready = false
         val original = source
         val current = state.value as? CommunityListUiState.Success
         val signingIn = owner == null && account != null
         val guestProgress = current?.mine?.takeIf { signingIn && current.unsaved && !current.own }
-        if (guestProgress == null) invalidateUndo()
         if (current != null) state.value = current.copy(arriving = true)
         val record = drafts.read(listId, account)
         val copy = original?.let { savedFor(record?.savedBoardUid, it) }
@@ -81,7 +91,9 @@ internal class PrivateRankingProgress(
         ready = true
         savedCopy = copy
         choice = kept?.choice
-        restoreOwner(original, kept, guestProgress, copy)
+        val carried = guestProgress.takeIf { kept == null && copy == null }
+        if (carried == null) invalidateUndo()
+        restoreOwner(original, kept, carried, copy)
     }
 
     private fun restoreOwner(original: PublishedList?, kept: RankingDraft?, guestProgress: TierList?, copy: TierList?) {
@@ -99,6 +111,7 @@ internal class PrivateRankingProgress(
                 unsaved = guestProgress != null && now.unsaved,
                 gameStep = null,
                 arriving = false,
+                saving = false,
                 chosenRanking = null,
                 rankings = emptyList(),
                 rankingsLoading = false,
@@ -133,10 +146,10 @@ internal class PrivateRankingProgress(
 
     private fun CommunityListUiState.Success.unarranged() = !arranged && !arriving
 
-    fun publicBoard(): TierList? {
-        val current = state.value as? CommunityListUiState.Success ?: return null
-        val original = source ?: return null
-        return keeping(current.mine, original, current, "")
+    suspend fun withPublicBoard(send: suspend (TierList) -> ShownRanking): Result<ShownRanking> = runSuspendCatching {
+        val current = checkNotNull(state.value as? CommunityListUiState.Success)
+        val board = keeping(current.mine, requireNotNull(source), current, "")
+        tiers.withReaderPictures(board, keepWebCopies = false, action = send)
     }
 
     suspend fun publicVisibility(shown: Boolean) {
@@ -176,7 +189,7 @@ internal class PrivateRankingProgress(
                     uid = stored.uid,
                     items = row.items.mapIndexed { at, card ->
                     val kept = stored.items.getOrNull(at)
-                    if (kept == null) card else card.copy(uid = kept.uid, imageUrl = kept.imageUrl)
+                    if (kept == null) card else card.copy(uid = kept.uid, imageUrl = kept.imageUrl, keepWebCopyOnSave = false)
                 },
                 )
             },
