@@ -585,6 +585,7 @@ fun OwnBoardTopBar(
                         style = titleStyle,
                         modifier = Modifier.fillMaxWidth(),
                         wraps = true,
+                        finishEditing = folded > FOLDED_TITLE_FROM,
                     )
                 } else {
                     Text(
@@ -654,6 +655,7 @@ private fun EditableListTitle(
     modifier: Modifier = Modifier,
     /** The whole name on as many lines as it takes, as the two-storey bar shows it. */
     wraps: Boolean = false,
+    finishEditing: Boolean = false,
 ) {
     var isEditing by remember { mutableStateOf(false) }
 
@@ -670,6 +672,9 @@ private fun EditableListTitle(
             if (trimmed.isNotEmpty()) onRename(trimmed)
             isEditing = false
         }
+
+        // Scrolling the editor out of view does not move keyboard focus.
+        LaunchedEffect(finishEditing) { if (finishEditing) commit() }
 
         // Going to the background moves no focus: keep what is typed so far, in case
         // the app is closed there (seen on a fresh list, 26.11.2026). The field stays open.

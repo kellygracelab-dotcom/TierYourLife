@@ -1,2 +1,2 @@
-• Move cards, change tier colours or play on a Community list. You can undo your changes and leave without saving.
-• Choose Save to my lists for a private copy or Show in Rankings to share your arrangement.
+• A card lands in the tier where you lift your finger, even near the edge.
+• When you rename a board and scroll up, the compact header shows its new name.
