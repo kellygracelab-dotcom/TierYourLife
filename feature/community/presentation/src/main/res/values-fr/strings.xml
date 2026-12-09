@@ -86,7 +86,7 @@
     <string name="moderation_take_down_title">La retirer</string>
     <string name="moderation_take_down_with">Retirer · %1$s</string>
     <string name="moderation_taken_down">Retirée</string>
-    <string name="moderation_title">Signalements</string>
+    <string name="moderation_title">Modération</string>
     <string name="moderation_unblur">Afficher les couvertures</string>
     <string name="moderation_undo">Annuler</string>
     <string name="report_action_send">Signaler</string>
@@ -350,4 +350,22 @@
     <string name="author_show_again">Réafficher</string>
     <string name="community_remove_tier_body">Supprimer le rang « %1$s » de votre copie ? Ses cartes seront déplacées dans votre réserve.</string>
     <string name="community_version_unsaved">Votre version · non enregistrée</string>
+    <string name="moderation_tab_approvals">Listes à valider</string>
+    <string name="approvals_empty">Aucune liste en attente de validation.</string>
+    <string name="approvals_load_failed">Impossible de charger les listes en attente.</string>
+    <string name="approvals_not_approved">Impossible de valider cette liste. Réessayez.</string>
+    <string name="moderation_open_site">Ouvrir la modération complète sur le site</string>
+    <string name="moderation_browser_failed">Impossible d’ouvrir le navigateur.</string>
+    <string name="reader_save_copy">Enregistrer une copie</string>
+    <string name="reader_save_my_version">Enregistrer ma version</string>
+    <string name="reader_open_copy">Ouvrir la copie</string>
+    <string name="reader_update_copy">Mettre à jour la copie</string>
+    <string name="reader_original_link_hint">Le destinataire ouvrira la liste d’origine.</string>
+    <string name="reader_original_link">Lien vers le tableau original</string>
+    <string name="reader_my_image">Image de mon classement</string>
+    <string name="reader_current_image">Image de ce classement</string>
+    <string name="reader_public_visibility">Toute personne qui ouvre les classements de ce tableau verra votre classement et votre nom de profil.</string>
+    <string name="reader_remove_public_only">Votre classement sera retiré des classements publics de ce tableau.</string>
+    <string name="reader_empty_rankings">Les classements des participants apparaîtront ici.</string>
+    <string name="reader_on_device">Sur cet appareil</string>
 </resources>

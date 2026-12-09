@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,9 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -519,7 +522,9 @@ fun OwnBoardTopBar(
      * Someone else's list: a row under the counts, Play and then these (Save,
      * Share), as on the site. Folded, Play comes up into the bar as its triangle.
      */
-    readerActions: (@Composable RowScope.() -> Unit)? = null,
+    readerActions: (@Composable () -> Unit)? = null,
+    readerAuthor: (@Composable () -> Unit)? = null,
+    expandedContentMaxHeight: Dp = Dp.Infinity,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
@@ -576,7 +581,14 @@ fun OwnBoardTopBar(
         }
         }
         FoldingStorey(state) {
-            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+            // Large type can stack all three reader actions. Keep the tiers in reach;
+            // the expanded header's contents can be scrolled independently when needed.
+            val expandedContent = if (expandedContentMaxHeight == Dp.Infinity) {
+                Modifier
+            } else {
+                Modifier.heightIn(max = expandedContentMaxHeight).verticalScroll(rememberScrollState())
+            }
+            Column(Modifier.fillMaxWidth().then(expandedContent).padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 val titleStyle = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, lineHeight = 30.sp)
                 if (onRenameList != null) {
                     EditableListTitle(
@@ -607,15 +619,16 @@ fun OwnBoardTopBar(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (readerActions != null) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.padding(top = 12.dp).offset(x = (-4).dp).testTag(TierDetailTestTags.READER_ACTIONS),
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         play?.let { PlayAction(it, worded = true) }
-                        Spacer(Modifier.width(4.dp))
                         readerActions()
                     }
                 }
+                readerAuthor?.invoke()
             }
         }
     }
@@ -630,9 +643,17 @@ private fun FoldingStorey(state: TopAppBarState, content: @Composable () -> Unit
     Layout(content = content, modifier = Modifier.clipToBounds()) { measurables, constraints ->
         val placeable = measurables.first().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
         val full = placeable.height
-        if (state.heightOffsetLimit != -full.toFloat()) state.heightOffsetLimit = -full.toFloat()
+        val limit = -full.toFloat()
+        if (state.heightOffsetLimit != limit) {
+            // The Save action can wrap onto a new line after the first Community edit.
+            // Preserve the visible height of a folded or partially folded header.
+            val visibleBefore = state.heightOffset - state.heightOffsetLimit
+            val wasFolding = state.heightOffset < 0f
+            state.heightOffsetLimit = limit
+            if (wasFolding) state.heightOffset = limit + visibleBefore
+        }
         val shown = (full + state.heightOffset).roundToInt().coerceIn(0, full)
-        layout(placeable.width, shown) { placeable.place(0, shown - full) }
+        layout(placeable.width, shown) { if (shown > 0) placeable.place(0, shown - full) }
     }
 }
 

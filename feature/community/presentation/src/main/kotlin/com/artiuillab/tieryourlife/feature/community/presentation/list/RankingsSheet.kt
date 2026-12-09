@@ -37,6 +37,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.ThumbUpIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorFace
+import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownName
 import com.artiuillab.tieryourlife.feature.community.presentation.feed.components.Day
 import com.artiuillab.tieryourlife.feature.community.presentation.feed.components.dayOf
@@ -64,6 +65,7 @@ internal fun RankingsSheet(
     onChoose: (Ranking?) -> Unit,
     onLoadMore: () -> Unit,
     onWithdraw: () -> Unit,
+    onShowMine: () -> Unit = {},
     onLike: (Ranking) -> Unit = {},
     /** Somebody else's placing reported on a long press; null where nothing can be reported. */
     onReport: ((Ranking) -> Unit)? = null,
@@ -81,6 +83,9 @@ internal fun RankingsSheet(
                 .collect { lastVisible -> if (lastVisible >= shown - LOAD_MORE_ROWS_AHEAD) onLoadMore() }
         }
         LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
+            if (!state.own && (state.canShowRanking || state.rankingShown)) item(key = "my-public-ranking") {
+                PublicRankingActions(state, onShowMine, onWithdraw)
+            }
             if (state.knowsTheirs) {
                 item(key = "author") {
                     AuthorRankingRow(state, onChoose = { onChoose(null) })
@@ -98,11 +103,7 @@ internal fun RankingsSheet(
                     onLongClick = onReport?.takeUnless { ranking.mine }?.let { report -> { report(ranking) } },
                     modifier = Modifier.testTag(CommunityListTestTags.ranking(ranking.uid)),
                     trailing = if (ranking.mine) {
-                        {
-                            TextButton(onClick = onWithdraw, modifier = Modifier.testTag(CommunityListTestTags.WITHDRAW_RANKING)) {
-                                Text(stringResource(R.string.community_ranking_withdraw))
-                            }
-                        }
+                        null
                     } else {
                         { LikeButton(liked = ranking.likedByMe, onToggle = { onLike(ranking) }, tag = CommunityListTestTags.like(ranking.uid)) }
                     },
@@ -117,6 +118,30 @@ internal fun RankingsSheet(
             }
         }
         snackbars?.let { SnackbarHost(it) }
+    }
+}
+
+@Composable
+private fun PublicRankingActions(state: CommunityListUiState.Success, onShowMine: () -> Unit, onWithdraw: () -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        if (state.rankingShown) Text(stringResource(R.string.community_ranking_shown))
+        Text(stringResource(R.string.reader_public_visibility), style = MaterialTheme.typography.bodySmall)
+        if (state.canShowRanking) TextButton(
+            onClick = onShowMine,
+            enabled = !state.sendingRanking && !state.arriving,
+            modifier = Modifier.testTag(CommunityTestTags.ACTION_SHOW_RANKING),
+        ) {
+            val label = when {
+                !state.signedIn -> R.string.community_sign_in_to_show_ranking
+                state.rankingShown -> R.string.community_update_in_rankings
+                else -> ThemeR.string.ranking_offer_show
+            }
+            Text(stringResource(label))
+        }
+        if (state.signedIn && state.rankingShown) TextButton(
+            onClick = onWithdraw,
+            modifier = Modifier.testTag(CommunityTestTags.ACTION_REMOVE_RANKING),
+        ) { Text(stringResource(R.string.community_remove_from_rankings)) }
     }
 }
 
@@ -136,9 +161,9 @@ private fun LikeButton(liked: Boolean, onToggle: () -> Unit, tag: String) {
     }
 }
 
-/** Nobody's placing to show: the author placed nothing, and no reader has yet. */
+/** The author's pinned arrangement is separate from the participant count. */
 private val CommunityListUiState.Success.nobodyRankedYet: Boolean
-    get() = !knowsTheirs && rankingCount == 0 && rankings.isEmpty() && !rankingsLoading
+    get() = rankingCount == 0 && rankings.isEmpty() && !rankingsLoading
 
 @Composable
 private fun RankingsHeading(nobodyYet: Boolean) {
@@ -148,7 +173,7 @@ private fun RankingsHeading(nobodyYet: Boolean) {
         style = MaterialTheme.typography.titleMedium,
     )
     Text(
-        text = stringResource(if (nobodyYet) R.string.community_rankings_empty else R.string.community_rankings_body),
+        text = stringResource(if (nobodyYet) R.string.reader_empty_rankings else R.string.community_rankings_body),
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp, bottom = if (nobodyYet) 24.dp else 8.dp)
             .then(if (nobodyYet) Modifier.testTag(CommunityListTestTags.RANKINGS_EMPTY) else Modifier),

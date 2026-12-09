@@ -17,8 +17,11 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LongBoardCardDropTest : TierDetailScreenTestBase() {
-    @Test fun droppingFromCIntoDFullRowKeepsDInPlace() = moveAcrossVisibleTiers(downwards = true)
-    @Test fun droppingFromDIntoCFullRowKeepsCInPlace() = moveAcrossVisibleTiers(downwards = false)
+    @Test
+    fun droppingFromCIntoDFullRowKeepsDInPlace() = moveAcrossVisibleTiers(downwards = true)
+
+    @Test
+    fun droppingFromDIntoCFullRowKeepsCInPlace() = moveAcrossVisibleTiers(downwards = false)
 
     private fun moveAcrossVisibleTiers(downwards: Boolean) {
         val labels = listOf("S", "A", "B", "C", "D", "E", "F", "G")

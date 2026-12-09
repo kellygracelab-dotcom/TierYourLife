@@ -35,18 +35,20 @@ internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: (
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val caption = when {
-            state.mineOverTheirs && state.unsaved -> stringResource(R.string.community_version_unsaved)
+            state.mineOverTheirs && state.unsaved -> null
             state.showing == Showing.Mine -> stringResource(R.string.community_your_version)
+            state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
+            state.chosenRanking != null -> stringResource(R.string.community_theirs_ranking, com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName))
             else -> stringResource(R.string.community_theirs_ranking_unnamed)
         }
-        Text(
+        if (caption != null) Text(
             text = caption,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
         if (state.mineOverTheirs) Text(
-            text = " · " + seeTheirs(state),
+            text = if (caption == null) seeTheirs(state) else " · " + seeTheirs(state),
             modifier = Modifier
                 .clickable(onClick = onSeeTheirs)
                 .testTag(CommunityListTestTags.SEE_THEIRS),

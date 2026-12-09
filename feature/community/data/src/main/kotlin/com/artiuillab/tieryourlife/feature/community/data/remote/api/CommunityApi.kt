@@ -182,6 +182,12 @@ interface CommunityApi {
     @GET("lists/reports")
     suspend fun reports(): ModerationQueueDto
 
+    @GET("lists/admin/approvals")
+    suspend fun pendingLists(@Tag expectedUser: ExpectedUser): PublishedFeedDto
+
+    @POST("lists/{id}/approve")
+    suspend fun approveList(@Path("id") id: String, @Tag expectedUser: ExpectedUser)
+
     @POST("lists/{id}/takedown")
     suspend fun takeDown(@Path("id") id: String, @Body ban: TakeDownRequestDto)
 

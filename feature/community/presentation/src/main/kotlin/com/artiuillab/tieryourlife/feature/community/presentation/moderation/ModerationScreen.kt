@@ -98,10 +98,12 @@ fun ModerationScreen(
     onOpenList: (String) -> Unit,
     viewModel: ModerationViewModel = hiltViewModel(),
     queues: TopicQueueViewModel = hiltViewModel(),
+    approvalQueue: ListApprovalsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val looking by viewModel.looking.collectAsStateWithLifecycle()
     val topics by queues.topics.collectAsStateWithLifecycle()
+    val approvals by approvalQueue.state.collectAsStateWithLifecycle()
     val moderators by queues.moderators.collectAsStateWithLifecycle()
     ModerationScreenContent(
         state = state,
@@ -116,6 +118,9 @@ fun ModerationScreen(
         onOpenList = onOpenList,
         onLook = viewModel::look,
         topics = topics,
+        approvals = approvals,
+        onApproveList = approvalQueue::approve,
+        onRetryApprovals = approvalQueue::load,
         onApproveTopic = queues::approveTopic,
         onRenameTopic = queues::renameTopic,
         onMergeTopic = queues::mergeTopic,
@@ -145,6 +150,9 @@ fun ModerationScreenContent(
     onOpenList: (String) -> Unit = {},
     onLook: (String) -> Unit = {},
     topics: TopicQueueUiState = TopicQueueUiState.Loading,
+    approvals: ListApprovalState = ListApprovalState.Loading,
+    onApproveList: (String) -> Unit = {},
+    onRetryApprovals: () -> Unit = {},
     onApproveTopic: (String, String) -> Unit = { _, _ -> },
     onRenameTopic: (String, String) -> Unit = { _, _ -> },
     onMergeTopic: (String, String) -> Unit = { _, _ -> },
@@ -183,6 +191,9 @@ fun ModerationScreenContent(
 
     val queue = Queues(
         reports = state,
+        approvals = approvals,
+        approve = onApproveList,
+        retryApprovals = onRetryApprovals,
         topics = topics,
         moderators = moderators,
         tab = tab,
@@ -216,6 +227,7 @@ fun ModerationScreenContent(
     // its tabs; a queue pane beside a list does not, and keeps them in its list.
     val chipsInBar = isShortWindow && !besideIt && shape == WindowShape.Medium
     val onRefresh = when (tab) {
+        ModerationTab.Approvals -> onRetryApprovals
         ModerationTab.Reports -> onRetry
         ModerationTab.Topics -> onRetryTopics
         ModerationTab.Moderators -> onRetryModerators
@@ -282,9 +294,12 @@ fun ModerationScreenContent(
 /** Its own width, wider than the board index: these rows carry three lines. */
 private val QUEUE_WIDTH = 360.dp
 
-/** The three queues and which is open, bundled so the column below takes one thing. */
+/** Staff queues and the selected tab. */
 private data class Queues(
     val reports: ModerationUiState,
+    val approvals: ListApprovalState,
+    val approve: (String) -> Unit,
+    val retryApprovals: () -> Unit,
     val topics: TopicQueueUiState,
     val moderators: ModeratorsUiState,
     val tab: ModerationTab,
@@ -328,6 +343,7 @@ private fun QueueBody(
         null
     }
     when (queues.tab) {
+        ModerationTab.Approvals -> ListsAwaitingApproval(queues.approvals, queues.approve, onChoose, queues.retryApprovals, chips)
         ModerationTab.Reports -> Reports(queues.reports, reports, onChoose, besideIt, queues.coversShown, chips)
         ModerationTab.Topics -> TopicQueue(
             state = queues.topics,
@@ -353,10 +369,9 @@ private fun QueueBody(
 @Composable
 private fun Chips(queues: Queues, modifier: Modifier = Modifier) {
     val ownerToo = queues.moderators is ModeratorsUiState.Ready || queues.tab == ModerationTab.Moderators
-    Row(
+    androidx.compose.foundation.layout.FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
         ModerationTab.entries
             .filter { it != ModerationTab.Moderators || ownerToo }
@@ -373,6 +388,7 @@ private fun Chips(queues: Queues, modifier: Modifier = Modifier) {
 
 private val ModerationTab.labelRes: Int
     get() = when (this) {
+        ModerationTab.Approvals -> R.string.moderation_tab_approvals
         ModerationTab.Reports -> R.string.moderation_tab_reports
         ModerationTab.Topics -> R.string.moderation_tab_topics
         ModerationTab.Moderators -> R.string.moderation_tab_moderators
@@ -450,7 +466,7 @@ private fun QueueBar(
     contentMax: Dp = Dp.Infinity,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
-    val open = (queues.reports as? ModerationUiState.Ready)?.reports?.size
+    val open = (queues.reports as? ModerationUiState.Ready)?.reports?.size?.takeIf { queues.tab == ModerationTab.Reports }
     ColumnAlignedTopBar(
         title = stringResource(R.string.moderation_title),
         contentMax = contentMax,
@@ -495,6 +511,8 @@ private fun CoversToggle(coversShown: Boolean, onToggle: () -> Unit) {
 /** Asking the server again: the queue does not watch for new reports while it is open. */
 @Composable
 private fun QueueOverflow(onRefresh: () -> Unit) {
+    val browser = androidx.compose.ui.platform.LocalUriHandler.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     var open by remember { mutableStateOf(false) }
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
     Box {
@@ -513,6 +531,14 @@ private fun QueueOverflow(onRefresh: () -> Unit) {
                     onRefresh()
                 },
                 modifier = Modifier.testTag(ModerationTestTags.REFRESH),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.moderation_open_site)) },
+                onClick = {
+                    open = false
+                    runCatching { browser.openUri(com.artiuillab.tieryourlife.core.settings.AppLinks.SITE + "/admin") }
+                        .onFailure { android.widget.Toast.makeText(context, R.string.moderation_browser_failed, android.widget.Toast.LENGTH_SHORT).show() }
+                },
             )
         }
     }

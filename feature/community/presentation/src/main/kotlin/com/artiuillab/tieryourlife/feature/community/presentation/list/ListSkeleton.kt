@@ -41,7 +41,6 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.POOL_STRIP
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
-import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 /** The board's own measures: a row of placeholders must be the row that replaces it, or the cards jump. */
@@ -138,9 +137,7 @@ private fun SkeletonTwoStoreyBar(preview: ListPreview, onBack: () -> Unit) {
     val cards = pluralStringResource(BoardR.plurals.board_cards_count, preview.itemCount, preview.itemCount)
     val counts = preview.section?.let { stringResource(BoardR.string.board_header_counts, sectionLabel(it), cards) } ?: cards
     // The board's line ends in the rankings link: drawn here too, or the line grows as the board arrives.
-    val rankings = preview.rankingCount.takeIf { it > 0 }?.let { count ->
-        SubtitleLink(stringResource(R.string.community_rankings_link, pluralStringResource(ThemeR.plurals.tier_lists_rankings_count, count, count))) {}
-    }
+    val rankings = if (preview.mine) null else SubtitleLink(stringResource(R.string.community_rankings_title)) {}
     OwnBoardTopBar(
         title = preview.title,
         counts = counts,

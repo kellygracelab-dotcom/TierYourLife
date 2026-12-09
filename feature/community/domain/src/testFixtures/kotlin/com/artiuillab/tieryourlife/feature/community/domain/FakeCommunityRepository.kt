@@ -150,6 +150,10 @@ open class FakeCommunityRepository : CommunityRepository {
     override suspend fun report(subject: ReportSubject, reason: ReportReason, note: String?): Result<Unit> =
         Result.success(Unit)
 
+    override suspend fun pendingLists(staffUid: String): Result<List<PublishedListSummary>> = Result.success(emptyList())
+
+    override suspend fun approveList(id: String, staffUid: String): Result<Unit> = Result.success(Unit)
+
     override suspend fun reports(): Result<List<ModerationReport>> =
         Result.failure(IllegalStateException("Only a moderator reads the report queue"))
 

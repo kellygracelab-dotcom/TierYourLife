@@ -36,6 +36,7 @@ internal class PrivateRankingProgress(
     private var owner = currentOwner()
     private var ready = true
     private var savedCopy: TierList? = null
+    private var guestRankingAtSignIn: TierList? = null
     private val writes = Mutex()
     var choice: RankingChoice? = null
         private set
@@ -74,6 +75,11 @@ internal class PrivateRankingProgress(
         return shown.copy(savedId = copy?.id, rankingShown = copy?.rankingOf == listId)
     }
 
+    fun keepTrialForRankingSignIn() {
+        val current = state.value as? CommunityListUiState.Success ?: return
+        if (accounts.current() == Account.Guest && current.unsaved) guestRankingAtSignIn = current.mine
+    }
+
     suspend fun ownerChanged(account: String?) {
         if (account == owner) {
             resumeOwner()
@@ -82,8 +88,7 @@ internal class PrivateRankingProgress(
         ready = false
         val original = source
         val current = state.value as? CommunityListUiState.Success
-        val signingIn = owner == null && account != null
-        val guestProgress = current?.mine?.takeIf { signingIn && current.unsaved && !current.own }
+        val guestProgress = current?.takeIf { owner == null && account != null && it.unsaved }?.mine
         if (current != null) state.value = current.copy(arriving = true)
         val record = drafts.read(listId, account)
         val copy = original?.let { savedFor(record?.savedBoardUid, it) }
@@ -93,7 +98,8 @@ internal class PrivateRankingProgress(
         ready = true
         savedCopy = copy
         choice = kept?.choice
-        val carried = guestProgress.takeIf { kept == null && copy == null }
+        val carried = guestProgress.takeIf { it == guestRankingAtSignIn || (kept == null && copy == null) }
+        guestRankingAtSignIn = null
         if (carried == null) invalidateUndo()
         restoreOwner(original, kept, carried, copy)
     }
