@@ -52,6 +52,23 @@ class ReaderLargeTextTest {
     @Config(qualifiers = "ru-w320dp-h640dp")
     fun anOpenPoolLeavesAVisibleTierWithRoomTakenByNavigation() = checkReaderActions(520.dp)
 
+    @Test
+    @Config(qualifiers = "ru-w320dp-h640dp")
+    fun theSavedCopyActionIsFullyVisibleAtFirstOpen() {
+        val cards = listOf(TierItem(1L, "One", null), TierItem(2L, "Two", null))
+        val board = TierList(0, "A".repeat(80), tiers = listOf(Tier(1, "S", "#998877", "#998877", cards)))
+        val state = CommunityListUiState.Success(list = board, authorName = "Olena", authorUid = "olena", follow = FollowState(false), savedId = 17, signedIn = true)
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                TierYourLifeTheme {
+                    CommunityListScreenContent(state, onBack = {}, onMoveItem = { _, _, _ -> }, onSave = {}, onRetry = {}, onPlay = {})
+                }
+            }
+        }
+        val node = rule.onNodeWithTag(CommunityListTestTags.OPEN_SAVED).assertIsDisplayed().fetchSemanticsNode()
+        assertTrue("The whole copy action must fit at first open", node.boundsInRoot.height >= node.size.height - 1f)
+    }
+
     private fun checkReaderActions(boardHeight: Dp? = null) {
         val rows = (1L..24L).map { id ->
             Tier(id, "Festival $id", "#998877", "#998877", listOf(TierItem(id, "Film $id", null)))

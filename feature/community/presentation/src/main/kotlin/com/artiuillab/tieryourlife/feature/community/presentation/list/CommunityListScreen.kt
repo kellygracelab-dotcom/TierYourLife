@@ -753,10 +753,10 @@ private fun ReaderStrip(
                 OwnBoardButton(state = state, onClick = onOwnBoard)
             }
         }
-        // Their placing looked at over the reader's own: whose it is and the way back.
+        // The caption above the tiers identifies this view. Keep the way back within reach.
         if (state.peeking) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TheirsRankingLabel(state, Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
                 BackToYoursButton(onClick = { onShow(Showing.Mine) })
             }
             return@Column

@@ -634,7 +634,7 @@ private fun ReaderPlayAndCopy(play: PlayButton?, actions: ReaderHeaderActions) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp).offset(x = (-4).dp).testTag(TierDetailTestTags.READER_ACTIONS)) {
         val playAction: @Composable () -> Unit = { play?.let { PlayAction(it, worded = true, primary = !actions.emphasizeCopy) } }
         // Choose the row from available space, not from a label which changes at drop time.
-        if (maxWidth / LocalDensity.current.fontScale < 240.dp) {
+        if (maxWidth / LocalDensity.current.fontScale < 128.dp) {
             Column {
                 playAction()
                 actions.copy()
