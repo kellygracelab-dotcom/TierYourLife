@@ -306,9 +306,9 @@
     <string name="community_replaced_yours_unnamed">Replaced your version with the author’s ranking</string>
     <string name="community_your_version">Your version</string>
     <string name="community_see_theirs">see %1$s’s</string>
-    <string name="community_see_theirs_unnamed">see the author’s</string>
+    <string name="community_see_theirs_unnamed">View author’s ranking</string>
     <string name="community_theirs_ranking">%1$s’s ranking</string>
-    <string name="community_theirs_ranking_unnamed">The author’s ranking</string>
+    <string name="community_theirs_ranking_unnamed">Author’s ranking</string>
     <string name="community_back_to_yours">Back to yours</string>
     <string name="community_back_to_theirs">Back to %1$s’s ranking</string>
     <string name="community_back_to_theirs_unnamed">Back to the author’s ranking</string>

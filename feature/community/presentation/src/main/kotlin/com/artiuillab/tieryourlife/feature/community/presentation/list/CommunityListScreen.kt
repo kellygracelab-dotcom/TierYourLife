@@ -390,12 +390,8 @@ fun CommunityListScreenContent(
                                     onShareLink = shareOwn,
                                 )
                             },
-                            // A phone's bar: Save and Share under the title, after Play.
-                            readerActions = if (loaded.own) {
-                                null
-                            } else {
-                                { ReaderActions(loaded, onSaveClick = onSaveClick, onOpenSaved = onOpenSaved, onShareLink = shareOwn) }
-                            },
+                            // Keep Share beside the title while the private action changes with the visible version.
+                            readerActions = loaded.headerActions(onSaveClick, onOpenSaved, shareOwn),
                             // On a tablet held upright the bar grows and says who and where under the title.
                             titleSubline = {
                                 AuthorAndSection(
@@ -644,7 +640,7 @@ private fun ListSnackbar(
     }
     LaunchedEffect(listNotices) {
         var shownUndo: Long? = null
-        listNotices.filter { notice ->
+        listNotices.filter { it.needsSnackbar(finishUndo) }.filter { notice ->
             val current = notice !is ListNotice.TheirsUndoDismissed || notice.undoId == shownUndo
             if (current) shownUndo = (notice as? ListNotice.Undoable)?.undoId
             current
@@ -672,6 +668,13 @@ private fun ListSnackbar(
         }
     }
     SnackbarHost(host, Modifier.fillMaxSize().wrapContentHeight(Alignment.Bottom).navigationBarsPadding())
+}
+
+/** A first move is already identified above the tiers and has a persistent Undo. */
+private fun ListNotice.needsSnackbar(finishUndo: (Long) -> Unit): Boolean {
+    if (this !is ListNotice.StartedFromTheirs || replaced) return true
+    finishUndo(undoId)
+    return false
 }
 
 private fun Resources.replaced(notice: ListNotice.Undoable): String {
@@ -750,19 +753,20 @@ private fun ReaderStrip(
                 OwnBoardButton(state = state, onClick = onOwnBoard)
             }
         }
-        // Their placing looked at over the reader's own: whose it is and the way back.
+        // The caption above the tiers identifies this view. Keep the way back within reach.
         if (state.peeking) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TheirsRankingLabel(state, Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
                 BackToYoursButton(onClick = { onShow(Showing.Mine) })
             }
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
+                val statusAboveTiers = state.mineOverTheirs && state.unsaved
                 if (state.foldsToRankIt && !lifted) {
                     RankItYourselfLine()
-                } else if (!state.nothingToSaveYet || lifted) {
+                } else if ((!state.nothingToSaveYet || lifted) && !statusAboveTiers) {
                     Text(
                         text = statusText(state, lifted),
                         modifier = Modifier

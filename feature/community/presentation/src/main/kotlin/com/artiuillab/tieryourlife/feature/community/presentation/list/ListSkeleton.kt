@@ -38,6 +38,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.common.tierColorOrNull
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TIER_LIST_ITEM_SPACING
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.OwnBoardTopBar
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.POOL_STRIP_WIDTH
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
@@ -73,7 +74,8 @@ internal fun ListSkeleton(preview: ListPreview, onBack: () -> Unit, modifier: Mo
                 .testTag(CommunityListTestTags.SKELETON),
         ) {
             SkeletonBar(preview, authorName, short, docked, poolBeside, onBack)
-            if (!short && !docked) {
+            val authorInBar = !poolBeside && !preview.mine
+            if (!short && !docked && !authorInBar) {
                 authorName?.let { name ->
                     AuthorLine(name = name, photoUrl = null, follow = null, onOpenAuthor = {}, onToggleFollow = {})
                 }
@@ -102,7 +104,7 @@ internal fun ListSkeleton(preview: ListPreview, onBack: () -> Unit, modifier: Mo
 @Composable
 private fun SkeletonBar(preview: ListPreview, authorName: String?, short: Boolean, docked: Boolean, poolBeside: Boolean, onBack: () -> Unit) {
     if (!short && !docked && !poolBeside) {
-        SkeletonTwoStoreyBar(preview, onBack)
+        SkeletonTwoStoreyBar(preview, authorName, onBack)
     } else {
         SkeletonFlatBar(preview.title, authorName?.takeIf { docked }, short, docked, onBack)
     }
@@ -133,7 +135,7 @@ private fun SkeletonFlatBar(title: String, author: String?, short: Boolean, dock
 /** A phone held upright: the board's bar in two storeys, the whole name and its section, as the board that replaces it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SkeletonTwoStoreyBar(preview: ListPreview, onBack: () -> Unit) {
+private fun SkeletonTwoStoreyBar(preview: ListPreview, authorName: String?, onBack: () -> Unit) {
     val cards = pluralStringResource(BoardR.plurals.board_cards_count, preview.itemCount, preview.itemCount)
     val counts = preview.section?.let { stringResource(BoardR.string.board_header_counts, sectionLabel(it), cards) } ?: cards
     // The board's line ends in the rankings link: drawn here too, or the line grows as the board arrives.
@@ -148,8 +150,13 @@ private fun SkeletonTwoStoreyBar(preview: ListPreview, onBack: () -> Unit) {
         play = null,
         publish = null,
         countsLink = rankings,
-        // The row Play, Save and Share will stand in, so the board does not drop when they come.
-        readerActions = { Spacer(Modifier.height(40.dp)) },
+        readerActions = if (preview.mine) null else ReaderHeaderActions(
+            share = { ReaderShareAction(onClick = {}, enabled = false) },
+            copy = { Spacer(Modifier.height(48.dp)) },
+        ),
+        readerAuthor = authorName?.takeUnless { preview.mine }?.let { name ->
+            { AuthorLine(name = name, photoUrl = null, follow = null, onOpenAuthor = {}, onToggleFollow = {}) }
+        },
     )
 }
 

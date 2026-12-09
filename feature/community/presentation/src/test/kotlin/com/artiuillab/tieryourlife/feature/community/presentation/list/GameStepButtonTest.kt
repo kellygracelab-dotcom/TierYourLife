@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -67,8 +68,9 @@ class GameStepButtonTest {
 
     @Test
     fun afterAGame_thePageHasItsOwnUndo() {
-        show(afterGame)
+        show(afterGame.copy(unsaved = true))
 
+        composeRule.onNodeWithText("Your version · not saved").assertIsDisplayed()
         composeRule.onNodeWithTag(CommunityListTestTags.GAME_STEP).assertTextEquals("Undo").performClick()
 
         composeRule.runOnIdle { assertEquals(1, turns) }
@@ -94,7 +96,7 @@ class GameStepButtonTest {
         val danylo = Ranking("r1", "Danylo Petrov", null, arrangement = listOf(0, null), tierLabels = listOf("S"), updatedAtMillis = 0)
         show(afterGame.copy(showing = Showing.Theirs, chosenRanking = danylo, gameStep = null, arranged = false))
         composeRule.onNodeWithText("Danylo Petrov’s ranking").assertExists()
-        composeRule.onNodeWithText("The author’s ranking").assertDoesNotExist()
+        composeRule.onNodeWithText("Author’s ranking").assertDoesNotExist()
 
         composeRule.onNodeWithTag(CommunityListTestTags.SAVE).assertTextContains("Save a copy")
     }

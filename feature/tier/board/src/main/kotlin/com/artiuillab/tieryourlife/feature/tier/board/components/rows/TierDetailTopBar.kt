@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -28,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -67,6 +67,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -254,7 +255,7 @@ data class PlayButton(val cards: Int, val saved: Boolean, val onClick: () -> Uni
  * as a video. A short window's bar has room for the triangle only.
  */
 @Composable
-private fun PlayAction(play: PlayButton, worded: Boolean) {
+private fun PlayAction(play: PlayButton, worded: Boolean, primary: Boolean? = null) {
     val description = stringResource(if (play.enabled) R.string.tier_detail_content_description_play else R.string.tier_detail_play_needs_cards)
     val color = if (play.enabled) {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -262,8 +263,14 @@ private fun PlayAction(play: PlayButton, worded: Boolean) {
         MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
     }
     if (worded) {
-        FilledTonalButton(
+        Button(
             onClick = play.onClick,
+            colors = when (primary) {
+                true -> ButtonDefaults.buttonColors()
+                false -> ButtonDefaults.outlinedButtonColors()
+                null -> ButtonDefaults.filledTonalButtonColors()
+            },
+            border = if (primary == false) ButtonDefaults.outlinedButtonBorder(play.enabled) else null,
             enabled = play.enabled,
             contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
             modifier = Modifier
@@ -470,6 +477,12 @@ fun PublishingIcon(kind: Publishing, tint: Color, size: Dp = 18.dp) = when (kind
     Publishing.ShareRanking -> LeaderboardIcon(size, tint)
 }
 
+class ReaderHeaderActions(
+    val share: @Composable () -> Unit,
+    val copy: @Composable () -> Unit,
+    val emphasizeCopy: Boolean = false,
+)
+
 /** The publish button's room in the two-storey bar: back, Play's triangle, the overflow and their margins. */
 val OWN_BAR_BESIDE_PUBLISH: Dp = 48.dp * 3 + 16.dp
 
@@ -518,17 +531,14 @@ fun OwnBoardTopBar(
     countsLink: SubtitleLink? = null,
     /** The published list's link, in Publish's place while there is nothing to publish; null while it is not out. */
     shareLink: (() -> Unit)? = null,
-    /**
-     * Someone else's list: a row under the counts, Play and then these (Save,
-     * Share), as on the site. Folded, Play comes up into the bar as its triangle.
-     */
-    readerActions: (@Composable () -> Unit)? = null,
+    readerActions: ReaderHeaderActions? = null,
     readerAuthor: (@Composable () -> Unit)? = null,
     expandedContentMaxHeight: Dp = Dp.Infinity,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
     val folded = state.collapsedFraction
+    val reader = readerActions != null
     Column(
         Modifier
             .fillMaxWidth()
@@ -541,7 +551,7 @@ fun OwnBoardTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(if (readerActions == null) 56.dp else 48.dp)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -553,23 +563,14 @@ fun OwnBoardTopBar(
             ) { BackIcon() }
             // The short title only once the long one is mostly gone; until then it would be said twice.
             val titleUp = folded > FOLDED_TITLE_FROM
-            Box(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-                if (titleUp) {
-                    Text(
-                        text = title,
-                        modifier = Modifier.graphicsLayer { alpha = (folded - FOLDED_TITLE_FROM) / (1f - FOLDED_TITLE_FROM) },
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+            Box(Modifier.weight(1f).padding(start = if (readerActions == null) 4.dp else 12.dp, end = 4.dp)) {
+                TopRowTitle(title, reader, folded)
             }
             // With the title up the actions are icons, so it is the title that has the room.
             if (readerActions == null) {
                 BarActions(publish, shareLink, play, playWorded = playKeepsItsWord(publish, barWidth, shareLink != null), iconsOnly = titleUp)
             } else {
-                BarActions(publish, null, play.takeIf { titleUp }, playWorded = false, iconsOnly = titleUp)
+                readerActions.share()
             }
             IconButton(
                 onClick = onMoreClick,
@@ -588,7 +589,8 @@ fun OwnBoardTopBar(
             } else {
                 Modifier.heightIn(max = expandedContentMaxHeight).verticalScroll(rememberScrollState())
             }
-            Column(Modifier.fillMaxWidth().then(expandedContent).padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+            val inset = if (readerActions == null) 16.dp else 14.dp
+            Column(Modifier.fillMaxWidth().then(expandedContent).padding(start = inset, end = inset, bottom = if (readerActions == null) 12.dp else 6.dp)) {
                 val titleStyle = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, lineHeight = 30.sp)
                 if (onRenameList != null) {
                     EditableListTitle(
@@ -599,7 +601,7 @@ fun OwnBoardTopBar(
                         wraps = true,
                         finishEditing = folded > FOLDED_TITLE_FROM,
                     )
-                } else {
+                } else if (readerActions == null) {
                     Text(
                         text = title,
                         modifier = Modifier.fillMaxWidth().testTag(TierDetailTestTags.HEADER_TITLE),
@@ -618,19 +620,53 @@ fun OwnBoardTopBar(
                     maxLines = if (countsLink != null) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (readerActions != null) {
-                    FlowRow(
-                        modifier = Modifier.padding(top = 12.dp).offset(x = (-4).dp).testTag(TierDetailTestTags.READER_ACTIONS),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        play?.let { PlayAction(it, worded = true) }
-                        readerActions()
-                    }
-                }
                 readerAuthor?.invoke()
+                if (readerActions != null) {
+                    ReaderPlayAndCopy(play, readerActions)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun ReaderPlayAndCopy(play: PlayButton?, actions: ReaderHeaderActions) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp).offset(x = (-4).dp).testTag(TierDetailTestTags.READER_ACTIONS)) {
+        val playAction: @Composable () -> Unit = { play?.let { PlayAction(it, worded = true, primary = !actions.emphasizeCopy) } }
+        // Choose the row from available space, not from a label which changes at drop time.
+        if (maxWidth / LocalDensity.current.fontScale < 128.dp) {
+            Column {
+                playAction()
+                actions.copy()
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                playAction()
+                actions.copy()
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopRowTitle(title: String, reader: Boolean, folded: Float) {
+    if (reader) {
+        Text(
+            text = title,
+            modifier = Modifier.testTag(TierDetailTestTags.HEADER_TITLE),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    } else if (folded > FOLDED_TITLE_FROM) {
+        Text(
+            text = title,
+            modifier = Modifier.graphicsLayer { alpha = (folded - FOLDED_TITLE_FROM) / (1f - FOLDED_TITLE_FROM) },
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +14,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -24,37 +30,64 @@ import com.artiuillab.tieryourlife.feature.community.presentation.R
 internal val CommunityListUiState.Success.mineOverTheirs: Boolean
     get() = twoHalves && arranged && showing == Showing.Mine
 
-/** "Your version · see Olena’s" under the title: no switch, one link to their placing. */
+/** The displayed ranking and its comparison action keep the same slots through a drop. */
 @Composable
 internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, modifier: Modifier = Modifier) {
     if (!state.twoHalves || state.own) return
+    val trial = state.mineOverTheirs && state.unsaved
+    val unsavedLabel = stringResource(R.string.community_version_unsaved)
+    val sourceLabel = when {
+        state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
+        state.chosenRanking != null -> stringResource(
+            R.string.community_theirs_ranking,
+            com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName),
+        )
+        else -> stringResource(R.string.community_theirs_ranking_unnamed)
+    }
+    val caption = when {
+        trial -> unsavedLabel
+        state.showing == Showing.Mine -> stringResource(R.string.community_your_version)
+        else -> sourceLabel
+    }
+    val style = MaterialTheme.typography.bodySmall
+    val measurer = rememberTextMeasurer()
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val caption = when {
-            state.mineOverTheirs && state.unsaved -> null
-            state.showing == Showing.Mine -> stringResource(R.string.community_your_version)
-            state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
-            state.chosenRanking != null -> stringResource(R.string.community_theirs_ranking, com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName))
-            else -> stringResource(R.string.community_theirs_ranking_unnamed)
-        }
-        if (caption != null) Text(
+        Text(
             text = caption,
-            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f).layout { measurable, constraints ->
+                val text = measurable.measure(constraints)
+                val other = if (trial) sourceLabel else unsavedLabel
+                val otherHeight = measurer.measure(other, style, maxLines = 2, constraints = constraints).size.height
+                val height = maxOf(text.height, otherHeight)
+                layout(text.width, height) { text.placeRelative(0, (height - text.height) / 2) }
+            }.then(if (trial) Modifier.testTag(CommunityListTestTags.STATUS) else Modifier),
+            style = style,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            minLines = 1,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
-        if (state.mineOverTheirs) Text(
-            text = if (caption == null) seeTheirs(state) else " · " + seeTheirs(state),
+        // Measure the comparison label in both states so wrapping cannot shift a drop target.
+        val comparison = if (state.chosenRanking != null) seeTheirs(state) else stringResource(R.string.community_see_theirs_unnamed)
+        Text(
+            text = comparison,
             modifier = Modifier
-                .clickable(onClick = onSeeTheirs)
-                .testTag(CommunityListTestTags.SEE_THEIRS),
+                .weight(1f)
+                .then(
+                    if (state.mineOverTheirs) {
+                        Modifier.clickable(onClick = onSeeTheirs).testTag(CommunityListTestTags.SEE_THEIRS)
+                    } else {
+                        Modifier.clearAndSetSemantics {}.drawWithContent {}
+                    },
+                ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
+            textAlign = TextAlign.End,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
