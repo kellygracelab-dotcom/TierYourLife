@@ -77,7 +77,7 @@ class ReaderLargeTextTest {
         rule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(CommunityListTestTags.SAVE).performScrollTo().assertIsDisplayed().performClick()
-        rule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).performScrollTo().assertIsDisplayed().assertHasClickAction()
+        rule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).assertIsDisplayed().assertHasClickAction()
         rowsNode.performTouchInput { swipeUp() }
         rowsNode.performScrollToIndex(12)
         rule.onNodeWithTag(CommunityListTestTags.MORE).performClick()

@@ -1,13 +1,10 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.rows
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -15,7 +12,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -87,7 +83,7 @@ class OwnBarActionsTest {
     }
 
     @Test
-    fun someoneElsesList_hasPlaySaveAndShareUnderItsTitle() {
+    fun someoneElsesList_hasShareBesideTitleAndPlayBesideCopy() {
         show(publish = null, share = null, reader = true)
 
         val row = composeRule.onNodeWithTag(TierDetailTestTags.READER_ACTIONS)
@@ -101,12 +97,12 @@ class OwnBarActionsTest {
     }
 
     @Test
-    fun someoneElsesList_folded_bringsPlayUpAsItsTriangle() {
+    fun someoneElsesList_folded_keepsShareBesideTheTitle() {
         show(publish = null, share = null, reader = true)
         fold()
 
-        // The triangle in the bar, and the worded one folded away with the row.
-        assertEquals(2, count(TierDetailTestTags.PLAY))
+        composeRule.onNodeWithText("Share").assertIsDisplayed()
+        composeRule.onNodeWithTag(TierDetailTestTags.HEADER_TITLE).assertIsDisplayed()
     }
 
     private val readerLabel = mutableStateOf("Save my list")
@@ -118,7 +114,7 @@ class OwnBarActionsTest {
         val initialLimit = state.heightOffsetLimit
         val bar = composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR)
         val initialBottom = bar.fetchSemanticsNode().boundsInRoot.bottom
-        composeRule.runOnIdle { readerLabel.value = "Save my current ranking as a private copy on this device" }
+        composeRule.runOnIdle { readerLabel.value = "Save my current ranking as a private copy on this device. ".repeat(3).trimEnd() }
         composeRule.waitForIdle()
         assertTrue("The changed action must use another line", state.heightOffsetLimit < initialLimit)
         assertEquals(state.heightOffsetLimit, state.heightOffset, 0f)
@@ -142,10 +138,7 @@ class OwnBarActionsTest {
                     publish = publish,
                     shareLink = share,
                     readerActions = if (reader) {
-                        {
-                            Text(readerLabel.value)
-                            Spacer(Modifier.width(8.dp))
-                        }
+                        ReaderHeaderActions(share = { Text("Share") }, copy = { Text(readerLabel.value) })
                     } else {
                         null
                     },

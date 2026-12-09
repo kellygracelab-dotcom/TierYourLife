@@ -105,6 +105,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PoolSheet
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedPoolSection
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierReorderOverlay
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRow
@@ -182,8 +183,8 @@ fun TierDetailScreenContent(
     poolNote: (@Composable () -> Unit)? = null,
     /** On a tablet held upright, the line under the title that takes [belowTopBar]'s place: who made it, in which section. */
     titleSubline: (@Composable () -> Unit)? = null,
-    /** On a phone held upright, a reader's row under the title after Play: Save and Share. */
-    readerActions: (@Composable () -> Unit)? = null,
+    /** On a phone held upright, a reader's Share action beside the title and private copy action beside Play. */
+    readerActions: ReaderHeaderActions? = null,
     /** Under the last row, scrolling with them. */
     footer: (@Composable () -> Unit)? = null,
     /** The first cards' pictures, known before the list's own cards are: fetched at their tiles' size meanwhile. */
@@ -250,7 +251,7 @@ private fun TierDetailPane(
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)?,
     poolNote: (@Composable () -> Unit)?,
     titleSubline: (@Composable () -> Unit)?,
-    readerActions: (@Composable () -> Unit)?,
+    readerActions: ReaderHeaderActions?,
     footer: (@Composable () -> Unit)?,
     indexBeside: Boolean,
     picturesAhead: List<String>,
@@ -347,7 +348,7 @@ private fun TierScreenBody(
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)? = null,
     poolNote: (@Composable () -> Unit)? = null,
     titleSubline: (@Composable () -> Unit)? = null,
-    readerActions: (@Composable () -> Unit)? = null,
+    readerActions: ReaderHeaderActions? = null,
     footer: (@Composable () -> Unit)? = null,
     indexBeside: Boolean = false,
     picturesAhead: List<String> = emptyList(),

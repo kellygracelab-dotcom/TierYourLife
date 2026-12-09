@@ -153,6 +153,14 @@ class WhoseVersionTest {
 
     // Designer 25.11, as on the web: Save author's list before a version, Save my list after.
     @Test
+    fun firstMoveKeepsUndoWithoutCoveringTheBoardWithAnotherByline() {
+        show(yours, notices = flowOf(ListNotice.StartedFromTheirs("Olena M.", replaced = false)))
+        composeRule.onNodeWithTag(CommunityListTestTags.GAME_STEP).assertIsDisplayed()
+        composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).assertCountEquals(1)
+        composeRule.onNodeWithText("Your version starts from", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun beforeAVersion_saveKeepsTheAuthors() {
         show(theirs)
 
@@ -187,7 +195,7 @@ class WhoseVersionTest {
     fun anAuthorWithoutAName_isTheAuthor() {
         show(yours.copy(showing = Showing.Theirs, authorName = "", editorial = true))
 
-        composeRule.onNodeWithTag(CommunityListTestTags.THEIRS_RANKING, useUnmergedTree = true).assertTextEquals("The author’s ranking")
+        composeRule.onNodeWithTag(CommunityListTestTags.THEIRS_RANKING, useUnmergedTree = true).assertTextEquals("Author’s ranking")
     }
 
     @Test

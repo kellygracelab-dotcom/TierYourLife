@@ -313,7 +313,7 @@
     <string name="community_replaced_yours_unnamed">Votre version remplacée par le classement de l’auteur</string>
     <string name="community_your_version">Votre version</string>
     <string name="community_see_theirs">voir celui de %1$s</string>
-    <string name="community_see_theirs_unnamed">voir celui de l’auteur</string>
+    <string name="community_see_theirs_unnamed">Voir le classement de l’auteur</string>
     <string name="community_theirs_ranking">Classement de %1$s</string>
     <string name="community_theirs_ranking_unnamed">Classement de l’auteur</string>
     <string name="community_back_to_yours">Revenir au vôtre</string>

@@ -320,7 +320,7 @@
     <string name="community_replaced_yours_unnamed">Zastąpiono twoją wersję rankingiem autora</string>
     <string name="community_your_version">Twoja wersja</string>
     <string name="community_see_theirs">zobacz ranking: %1$s</string>
-    <string name="community_see_theirs_unnamed">zobacz ranking autora</string>
+    <string name="community_see_theirs_unnamed">Zobacz ranking autora</string>
     <string name="community_theirs_ranking">Ranking: %1$s</string>
     <string name="community_theirs_ranking_unnamed">Ranking autora</string>
     <string name="community_back_to_yours">Wróć do swojej</string>

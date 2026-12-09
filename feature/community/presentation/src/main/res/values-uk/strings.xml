@@ -320,7 +320,7 @@
     <string name="community_replaced_yours_unnamed">Вашу версію замінено рейтингом автора</string>
     <string name="community_your_version">Ваша версія</string>
     <string name="community_see_theirs">переглянути: %1$s</string>
-    <string name="community_see_theirs_unnamed">переглянути рейтинг автора</string>
+    <string name="community_see_theirs_unnamed">Переглянути рейтинг автора</string>
     <string name="community_theirs_ranking">Рейтинг: %1$s</string>
     <string name="community_theirs_ranking_unnamed">Рейтинг автора</string>
     <string name="community_back_to_yours">До своєї версії</string>

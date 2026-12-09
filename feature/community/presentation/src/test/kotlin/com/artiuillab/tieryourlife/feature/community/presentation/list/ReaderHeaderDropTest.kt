@@ -20,6 +20,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -49,7 +50,11 @@ class ReaderHeaderDropTest {
     @Test
     fun anotherParticipantsShortBoardWithNoCopy() = expandedDrop(existingCopy = false, participant = true)
 
-    private fun expandedDrop(existingCopy: Boolean, participant: Boolean) {
+    @Test
+    @Config(qualifiers = "en-w360dp-h800dp-port-xhdpi")
+    fun designWidthKeepsTheHeaderAndDropInPlace() = expandedDrop(existingCopy = false, participant = false, capture = true)
+
+    private fun expandedDrop(existingCopy: Boolean, participant: Boolean, capture: Boolean = false) {
         val sky = Tier(1, "Sky", "#998877", "#998877", listOf(TierItem(1, "One", null), TierItem(2, "Two", null)))
         val sea = Tier(2, "Sea", "#778899", "#778899", listOf(TierItem(3, "Three", null)))
         val land = Tier(3, "Land", "#778877", "#778877", listOf(TierItem(4, "Four", null)))
@@ -63,7 +68,7 @@ class ReaderHeaderDropTest {
             ),
         )
         rule.setContent {
-            TierYourLifeTheme {
+            TierYourLifeTheme(darkTheme = true) {
                 CommunityListScreenContent(
                     state = state.value, onBack = {}, onRetry = {}, onSave = {}, onPlay = {},
                     onMoveItem = { id, to, at ->
@@ -74,6 +79,14 @@ class ReaderHeaderDropTest {
         }
         rule.onNodeWithText("by poster-author").assertIsDisplayed()
         rule.onNodeWithText(if (existingCopy) "Open saved copy" else "Save a copy").assertIsDisplayed()
+        val share = rule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).fetchSemanticsNode().boundsInRoot
+        val title = rule.onNodeWithTag(TierDetailTestTags.HEADER_TITLE).fetchSemanticsNode().boundsInRoot
+        val counts = rule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).fetchSemanticsNode().boundsInRoot
+        val author = rule.onNodeWithText("by poster-author").fetchSemanticsNode().boundsInRoot
+        val play = rule.onNodeWithTag(TierDetailTestTags.PLAY).fetchSemanticsNode().boundsInRoot
+        assertTrue("Title and Share must share a row", title.center.y in share.top..share.bottom && title.right <= share.left)
+        assertTrue("Counts, byline, Play must follow in order", title.bottom <= counts.top && counts.bottom <= author.top && author.bottom <= play.top)
+        if (capture) rule.onRoot().captureRoboImage("src/test/screenshots/reader_header_360_author.png")
         val source = if (participant) 4L else 2L
         fun tile(id: Long) = rule.onNodeWithTag(TierDetailTestTags.tile(id)).fetchSemanticsNode().boundsInRoot
         val start = tile(source).center
@@ -101,6 +114,10 @@ class ReaderHeaderDropTest {
             assertEquals("Settled Sea poster", before, tile(3).top, 2f)
             rule.onNodeWithText(if (existingCopy) "Update saved copy" else "Save my version").assertIsDisplayed()
             rule.onNodeWithText("by poster-author").assertIsDisplayed()
+            rule.onNodeWithText("Your version · not saved").assertIsDisplayed()
+            if (!participant) rule.onNodeWithText("View author’s ranking").assertIsDisplayed()
+            assertEquals(share, rule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).fetchSemanticsNode().boundsInRoot)
+            if (capture) root.captureRoboImage("src/test/screenshots/reader_header_360_trial.png")
         } finally {
             rule.mainClock.autoAdvance = true
         }
