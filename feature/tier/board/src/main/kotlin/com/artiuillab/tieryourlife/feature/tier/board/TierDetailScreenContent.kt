@@ -747,7 +747,10 @@ private fun TierScreenBody(
                         LazyColumn(
                             state = tierListState,
                             modifier = Modifier.fillMaxSize().testTag(TierDetailTestTags.TIER_LIST)
-                                .onGloballyPositioned { coordinates -> tierListBounds = coordinates.boundsInRoot() },
+                                .onGloballyPositioned { coordinates ->
+                                    tierListBounds = coordinates.boundsInRoot()
+                                    dragController.registerBoardViewport(tierListBounds, with(density) { rowDensity.rowGap.toPx() }, pool?.id)
+                                },
                             contentPadding = padding,
                             verticalArrangement = Arrangement.spacedBy(LocalTierRowDensity.current.rowGap),
                         ) {
@@ -758,7 +761,16 @@ private fun TierScreenBody(
                                     displayMode = list.displayMode,
                                     dragController = dragController,
                                     rankedTierIds = tierIds,
-                                    onMoveItem = moveOnBoard,
+                                    onMoveItem = { id, target, at ->
+                                        if (target != tier.id && target != pool?.id) {
+                                            // A wrapped line may disappear above the drop. Anchor the
+                                            // receiving tier at its visible position for the next layout.
+                                            tierListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == target }?.let { row ->
+                                                tierListState.requestScrollToItem(row.index, -row.offset)
+                                            }
+                                        }
+                                        moveOnBoard(id, target, at)
+                                    },
                                     onDeleteItem = deleteAndAnnounce,
                                     onReorderTiers = { order ->
                                         movedTier = tier.id to order.indexOf(tier.id)
