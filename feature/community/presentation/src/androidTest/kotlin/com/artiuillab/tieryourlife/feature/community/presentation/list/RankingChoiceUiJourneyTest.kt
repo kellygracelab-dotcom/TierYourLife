@@ -68,6 +68,13 @@ class RankingChoiceUiJourneyTest {
         compose.onNodeWithTag("ranking_choice_dialog").assertDoesNotExist()
         val more = InstrumentationRegistry.getInstrumentation().targetContext.getString(com.artiuillab.tieryourlife.core.theme.R.string.tier_detail_content_description_more)
         compose.onNodeWithContentDescription(more).performClick()
+        compose.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
+        compose.onNodeWithTag(CommunityTestTags.ACTION_RANKINGS).performClick()
+        compose.onNodeWithTag(CommunityListTestTags.RANKINGS_SHEET).assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(0, signIns)
+            assertEquals(0, publicCalls)
+        }
         compose.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).performClick()
         compose.waitUntil(5_000) { signIns == 1 }
         compose.runOnIdle {
