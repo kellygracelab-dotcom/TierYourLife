@@ -44,17 +44,20 @@ internal fun AuthorLine(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        AuthorFace(photoUrl = photoUrl, name = name, size = 24.dp)
-        Text(
-            text = stringResource(R.string.community_by_author, shownName(name)),
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = onOpenAuthor),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            Modifier.weight(1f).clickable(onClick = onOpenAuthor),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AuthorFace(photoUrl = photoUrl, name = name, size = 24.dp)
+            Text(
+                text = stringResource(R.string.community_by_author, shownName(name)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         // Nothing at all until the server has answered. A chip here before
         // then would offer to undo something nobody has done.
         if (follow != null) {

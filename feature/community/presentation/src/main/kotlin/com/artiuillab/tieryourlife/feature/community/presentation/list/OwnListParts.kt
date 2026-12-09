@@ -146,7 +146,7 @@ internal fun ShareLinkButton(
 /** The author's arrangement with the list's id: the board's own share, from its page. */
 @Composable
 internal fun rememberShareOwnList(state: CommunityListUiState.Success?): () -> Unit {
-    val share = rememberShareLink()
+    val share = rememberShareLink(originalBoard = state?.own == false)
     return { state?.let { share(it.list.copy(publishedId = it.listId)) } }
 }
 

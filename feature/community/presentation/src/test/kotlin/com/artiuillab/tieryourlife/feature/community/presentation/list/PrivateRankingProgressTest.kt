@@ -161,6 +161,32 @@ class PrivateRankingProgressTest {
         assertEquals(Showing.Mine, restored.showing)
     }
 
+    @Test
+    fun signingInFromRankingsKeepsTheGuestTrialWithoutReplacingTheAccountDraft() = runBlocking {
+        val owner = Account.SignedIn(null, null, uid = "returning-reader")
+        val saved = com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft(
+            1, listOf(listOf(0), emptyList()), listOf(1),
+        )
+        var writes = 0
+        val drafts = object : com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts {
+            override suspend fun read(listId: String, owner: String?) = saved.takeIf { owner == "returning-reader" }
+            override suspend fun keep(listId: String, draft: com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft, owner: String?) {
+                writes++
+            }
+        }
+        val accounts = FakeAccountRepository()
+        val vm = viewModel(community = TestCommunity(arrangement = listOf(0, null)), accounts = accounts, drafts = drafts)
+        vm.state.firstWithin { it is CommunityListUiState.Success }
+        vm.moveItem(1, 1, 0)
+        val guest = vm.state.value as CommunityListUiState.Success
+        vm.progress.keepTrialForRankingSignIn()
+        accounts.accounts.value = owner
+        val resumed = vm.state.firstWithin { it is CommunityListUiState.Success && it.signedIn && !it.arriving } as CommunityListUiState.Success
+        assertEquals(guest.mine, resumed.mine)
+        assertTrue(resumed.unsaved)
+        assertEquals(0, writes)
+    }
+
     private fun viewModel(
         community: CommunityRepository = TestCommunity(),
         accounts: FakeAccountRepository = FakeAccountRepository(),

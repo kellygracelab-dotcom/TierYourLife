@@ -1,2 +1,4 @@
-• Move cards, change tier colours or play on a Community list. You can undo your changes and leave without saving.
-• Choose Save to my lists for a private copy or Show in Rankings to share your arrangement.
+• A card lands in the tier where you lift your finger, even near the edge.
+• When you rename a board and scroll up, the compact header shows its new name.
+• Moderators can review new lists in Settings → Moderation. The menu also opens the full moderation site.
+• On a Community board you can save a private copy, share the original link or a picture, and choose whether to show your version in Rankings. The author row folds when you scroll.

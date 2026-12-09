@@ -84,7 +84,7 @@
     <string name="moderation_take_down_title">Yayından kaldır</string>
     <string name="moderation_take_down_with">Kaldır · %1$s</string>
     <string name="moderation_taken_down">Yayından kaldırıldı</string>
-    <string name="moderation_title">Şikayetler</string>
+    <string name="moderation_title">Moderasyon</string>
     <string name="moderation_unblur">Kapakları göster</string>
     <string name="moderation_undo">Geri al</string>
     <string name="report_action_send">Bildir</string>
@@ -343,4 +343,22 @@
     <string name="author_show_again">Yeniden göster</string>
     <string name="community_remove_tier_body">%1$s kopyanızdan kaldırılsın mı? Kartları havuzunuza taşınacak.</string>
     <string name="community_version_unsaved">Sizin sürümünüz · kaydedilmedi</string>
+    <string name="moderation_tab_approvals">Onay bekleyenler</string>
+    <string name="approvals_empty">Onay bekleyen liste yok.</string>
+    <string name="approvals_load_failed">Onay bekleyen listeler yüklenemedi.</string>
+    <string name="approvals_not_approved">Liste onaylanamadı. Tekrar deneyin.</string>
+    <string name="moderation_open_site">Sitedeki tam moderasyon panelini aç</string>
+    <string name="moderation_browser_failed">Tarayıcı açılamadı.</string>
+    <string name="reader_save_copy">Kopyasını kaydet</string>
+    <string name="reader_save_my_version">Sürümümü kaydet</string>
+    <string name="reader_open_copy">Kayıtlı kopyayı aç</string>
+    <string name="reader_update_copy">Kayıtlı kopyayı güncelle</string>
+    <string name="reader_original_link_hint">Alıcı özgün listeyi açar.</string>
+    <string name="reader_original_link">Orijinal panonun bağlantısı</string>
+    <string name="reader_my_image">Sıralamamın görseli</string>
+    <string name="reader_current_image">Bu sıralamanın görseli</string>
+    <string name="reader_public_visibility">Bu panonun sıralamalarını açan herkes sıralamanızı ve profil adınızı görebilir.</string>
+    <string name="reader_remove_public_only">Sıralamanız bu panonun herkese açık sıralamalarından kaldırılacak.</string>
+    <string name="reader_empty_rankings">Katılımcıların sıralamaları burada görünecek.</string>
+    <string name="reader_on_device">Bu cihazda</string>
 </resources>

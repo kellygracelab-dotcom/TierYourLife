@@ -6,7 +6,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -107,6 +109,24 @@ class OwnBarActionsTest {
         assertEquals(2, count(TierDetailTestTags.PLAY))
     }
 
+    private val readerLabel = mutableStateOf("Save my list")
+
+    @Test
+    fun wrappingAReaderActionKeepsTheHeaderClosedUntilTheReaderExpandsIt() {
+        show(publish = null, share = null, reader = true)
+        fold()
+        val initialLimit = state.heightOffsetLimit
+        val bar = composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR)
+        val initialBottom = bar.fetchSemanticsNode().boundsInRoot.bottom
+        composeRule.runOnIdle { readerLabel.value = "Save my current ranking as a private copy on this device" }
+        composeRule.waitForIdle()
+        assertTrue("The changed action must use another line", state.heightOffsetLimit < initialLimit)
+        assertEquals(state.heightOffsetLimit, state.heightOffset, 0f)
+        assertEquals(initialBottom, bar.fetchSemanticsNode().boundsInRoot.bottom, 1f)
+        composeRule.runOnIdle { state.heightOffset = 0f }
+        composeRule.onNodeWithText(readerLabel.value).assertIsDisplayed()
+    }
+
     private fun show(publish: PublishButton?, share: (() -> Unit)?, reader: Boolean = false) {
         composeRule.setContent {
             state = rememberTopAppBarState()
@@ -123,7 +143,7 @@ class OwnBarActionsTest {
                     shareLink = share,
                     readerActions = if (reader) {
                         {
-                            Text("Save my list")
+                            Text(readerLabel.value)
                             Spacer(Modifier.width(8.dp))
                         }
                     } else {

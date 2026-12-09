@@ -1,14 +1,20 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeUp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -48,11 +54,64 @@ class WhoseVersionTest {
     private val theirs = CommunityListUiState.Success(list = board, mine = emptied, authorName = "Olena M.", authorUid = "olena")
     private val yours = theirs.copy(mine = board, arranged = true, showing = Showing.Mine, unsaved = true)
 
+    @Test
+    fun guestSharingAnEditedBoardGetsTheNeutralOriginalLinkAndNoPrivateCopy() {
+        show(yours.copy(listId = "fixture", signedIn = false))
+        composeRule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).performClick()
+        composeRule.onNodeWithText("Image of my ranking").assertExists()
+        composeRule.onNodeWithText("The recipient will open the original list.").assertIsDisplayed()
+        composeRule.onNodeWithText("Link to original board").performClick()
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        val chooser = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
+
+        @Suppress("DEPRECATION")
+        val send = chooser.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
+        assertEquals(android.content.Intent.ACTION_SEND, send.action)
+        assertEquals("Every A24 film\nhttps://tieryourlife.com/l/fixture", send.getStringExtra(android.content.Intent.EXTRA_TEXT))
+        assertEquals(0, saves)
+    }
+
+    @Test
+    fun viewingTheAuthorsBoardOffersItsImageAndKeepsTheTrial() {
+        show(yours.copy(showing = Showing.Theirs))
+        composeRule.onNodeWithTag(CommunityListTestTags.MORE).performClick()
+        composeRule.onNodeWithTag("reader_menu_share").performClick()
+        composeRule.onNodeWithText("Image of this ranking").performClick()
+        composeRule.onNodeWithTag(com.artiuillab.tieryourlife.feature.tier.board.share.ShareTestTags.SHEET).assertExists()
+        assertEquals(0, saves)
+    }
+
     private val shown = mutableListOf<Showing>()
     private var saves = 0
     private var scratch = 0
     private var backToTheirs = 0
     private val undone = mutableListOf<Long>()
+
+    @Test
+    fun aLongBoardFoldsItsAuthorAndKeepsTheProfileInTheMenu() {
+        val rows = (1L..32L).map { id ->
+            Tier(id, "Festival $id", "#998877", "#998877", listOf(TierItem(id, "Film $id", null)))
+        }
+        val longBoard = board.copy(tiers = rows)
+        show(theirs.copy(list = longBoard, theirs = longBoard, follow = com.artiuillab.tieryourlife.feature.community.domain.model.FollowState(false)))
+        val author = composeRule.onNodeWithText("by Olena M.")
+        author.assertIsDisplayed()
+        val list = composeRule.onNodeWithTag(com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags.TIER_LIST)
+        list.performTouchInput { swipeUp() }
+        list.performScrollToIndex(16)
+        list.performTouchInput { swipe(center, center.copy(y = center.y + 45f), durationMillis = 350) }
+        author.assertIsNotDisplayed()
+        composeRule.onNodeWithTag(CommunityListTestTags.MORE).performClick()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_VIEW_AUTHOR).assertIsDisplayed()
+    }
+
+    @Test
+    fun anUpwardSwipeOnAShortBoardKeepsTheAuthor() {
+        show(theirs)
+        val list = composeRule.onNodeWithTag(com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags.TIER_LIST)
+        list.performTouchInput { swipeUp() }
+        composeRule.onNodeWithText("by Olena M.").assertIsDisplayed()
+    }
 
     private fun show(state: CommunityListUiState.Success, notices: Flow<ListNotice> = emptyFlow()) {
         composeRule.setContent {
@@ -86,7 +145,7 @@ class WhoseVersionTest {
     fun yourVersion_linksToTheirs() {
         show(yours)
 
-        composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).onFirst().assertExists()
+        composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).assertCountEquals(1)
         composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(Showing.Theirs), shown) }
@@ -98,14 +157,14 @@ class WhoseVersionTest {
         show(theirs)
 
         composeRule.onNodeWithTag(CommunityListTestTags.SAVE).assertExists()
-        composeRule.onNodeWithText("Save author’s list").assertExists()
+        composeRule.onNodeWithText("Save a copy").assertExists()
     }
 
     @Test
     fun yourVersion_saveKeepsYours() {
         show(yours)
 
-        composeRule.onNodeWithText("Save to my lists").assertExists()
+        composeRule.onNodeWithText("Save my version").assertExists()
     }
 
     // Looking at theirs, the same Save my list keeps the reader's version, not theirs.
@@ -115,8 +174,8 @@ class WhoseVersionTest {
 
         composeRule.onNodeWithTag(CommunityListTestTags.THEIRS_RANKING, useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("Olena M.’s ranking", useUnmergedTree = true).assertExists()
-        composeRule.onNodeWithText("Save author’s list").assertDoesNotExist()
-        composeRule.onNodeWithText("Save to my lists").performClick()
+        composeRule.onNodeWithText("Save a copy").assertDoesNotExist()
+        composeRule.onNodeWithText("Save my version").performClick()
         composeRule.runOnIdle { assertEquals(1, saves) }
         composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).assertDoesNotExist()
         composeRule.onNodeWithText("Back to yours").performClick()

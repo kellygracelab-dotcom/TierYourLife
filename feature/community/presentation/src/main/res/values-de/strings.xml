@@ -84,7 +84,7 @@
     <string name="moderation_take_down_title">Zurückziehen</string>
     <string name="moderation_take_down_with">Zurückziehen · %1$s</string>
     <string name="moderation_taken_down">Veröffentlichung aufgehoben</string>
-    <string name="moderation_title">Meldungen</string>
+    <string name="moderation_title">Moderation</string>
     <string name="moderation_unblur">Titelbilder zeigen</string>
     <string name="moderation_undo">Rückgängig</string>
     <string name="report_action_send">Melden</string>
@@ -343,4 +343,22 @@
     <string name="author_show_again">Wieder anzeigen</string>
     <string name="community_remove_tier_body">%1$s aus deiner Kopie entfernen? Die Karten werden in deinen Pool verschoben.</string>
     <string name="community_version_unsaved">Deine Version · nicht gespeichert</string>
+    <string name="moderation_tab_approvals">Neue Listen</string>
+    <string name="approvals_empty">Keine Listen warten auf Freigabe.</string>
+    <string name="approvals_load_failed">Die wartenden Listen konnten nicht geladen werden.</string>
+    <string name="approvals_not_approved">Die Liste konnte nicht freigegeben werden. Versuche es erneut.</string>
+    <string name="moderation_open_site">Moderationsbereich im Browser öffnen</string>
+    <string name="moderation_browser_failed">Der Browser konnte nicht geöffnet werden.</string>
+    <string name="reader_save_copy">Kopie speichern</string>
+    <string name="reader_save_my_version">Meine Version speichern</string>
+    <string name="reader_open_copy">Kopie öffnen</string>
+    <string name="reader_update_copy">Kopie aktualisieren</string>
+    <string name="reader_original_link_hint">Der Empfänger öffnet die ursprüngliche Liste.</string>
+    <string name="reader_original_link">Link zum Original</string>
+    <string name="reader_my_image">Bild meiner Rangliste</string>
+    <string name="reader_current_image">Bild dieser Rangliste</string>
+    <string name="reader_public_visibility">Wer die Ranglisten dieses Boards öffnet, sieht deine Platzierungen und deinen Profilnamen.</string>
+    <string name="reader_remove_public_only">Deine Platzierungen werden aus den öffentlichen Ranglisten dieses Boards entfernt.</string>
+    <string name="reader_empty_rankings">Hier erscheinen die Ranglisten der Teilnehmer.</string>
+    <string name="reader_on_device">Auf diesem Gerät</string>
 </resources>

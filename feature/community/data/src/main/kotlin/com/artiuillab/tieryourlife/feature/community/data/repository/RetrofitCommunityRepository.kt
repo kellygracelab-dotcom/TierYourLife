@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.repository
 
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.ExpectedUserMismatch
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AppointModeratorRequestDto
@@ -414,6 +415,14 @@ class RetrofitCommunityRepository @Inject constructor(
             }
             api.reportSubject(SubjectReportRequestDto(target, reason.id, note?.takeIf { it.isNotBlank() }))
         }
+
+    override suspend fun pendingLists(staffUid: String): Result<List<PublishedListSummary>> = attempt("Reading lists awaiting approval") {
+        api.pendingLists(ExpectedUser(staffUid)).lists.map { it.toSummary() }
+    }
+
+    override suspend fun approveList(id: String, staffUid: String): Result<Unit> = attempt("Approving a list for the feed") {
+        api.approveList(id, ExpectedUser(staffUid))
+    }
 
     override suspend fun reports(): Result<List<ModerationReport>> = attempt("Reading the report queue") {
         api.reports().reports.map { it.toDomain() }

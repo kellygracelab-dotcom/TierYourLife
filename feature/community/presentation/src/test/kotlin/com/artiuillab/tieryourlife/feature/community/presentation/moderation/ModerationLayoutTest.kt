@@ -18,6 +18,7 @@ import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -90,6 +91,57 @@ class ModerationLayoutTest {
         composeRule.onNodeWithTag(ModerationTestTags.REFRESH).performClick()
 
         composeRule.runOnIdle { assertEquals(1, refreshed) }
+    }
+
+    @Test
+    @Config(qualifiers = "en-w320dp-h640dp-xhdpi")
+    fun fullModerationOpensTheRoleCheckedSiteFromThePhone() {
+        val opened = mutableListOf<String>()
+        val browser = object : androidx.compose.ui.platform.UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        composeRule.setContent {
+            TierYourLifeTheme {
+                CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides browser) {
+                    ModerationScreenContent(state = ModerationUiState.Ready(emptyList()), onBack = {})
+                }
+            }
+        }
+        composeRule.onNodeWithTag(ModerationTestTags.MORE).performClick()
+        composeRule.onNodeWithText("Open full moderation site").performClick()
+        composeRule.runOnIdle { assertEquals(listOf("https://tieryourlife.com/admin"), opened) }
+    }
+
+    @Test
+    @Config(qualifiers = "en-w320dp-h640dp-xhdpi")
+    fun narrowPhoneCanOpenAnAwaitingListAndApproveIt() {
+        val list = PublishedListSummary("pending", "Fixture board", "reader", "Reader", category = "other", itemCount = 2, updatedAtMillis = 1)
+        val approvals = androidx.compose.runtime.mutableStateOf(ListApprovalState.Ready(listOf(list)))
+        val approved = mutableListOf<String>()
+        var opened: String? = null
+        composeRule.setContent {
+            TierYourLifeTheme {
+                ModerationScreenContent(
+                    state = ModerationUiState.Ready(emptyList()),
+                    onBack = {},
+                    approvals = approvals.value,
+                    onOpenList = { opened = it },
+                    onApproveList = {
+                        approved += it
+                        approvals.value = ListApprovalState.Ready(emptyList())
+                    },
+                )
+            }
+        }
+        composeRule.onNodeWithTag(ModerationTestTags.tab(ModerationTab.Approvals)).performClick()
+        composeRule.onNodeWithText("Fixture board").performClick()
+        composeRule.runOnIdle { assertEquals(list.id, opened) }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.onNodeWithText(context.getString(R.string.moderation_approve)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.approvals_empty)).assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(listOf(list.id), approved) }
     }
 
     private val manyReports = (1..8).map { n -> previewReports[n % previewReports.size].copy(listId = "$n", listTitle = "Reported list $n") }
