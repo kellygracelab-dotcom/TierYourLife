@@ -6,6 +6,7 @@ import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,7 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The board's bar (walkthrough 26.11.2026): the same three things always,
  * Publish or Share in one place, Play and the menu; folded, icons, so the
- * title fits; someone else's list has Play, Save and Share under its title.
+ * title fits; someone else's list has Play, Save and Share under its title, and folded keeps them in the menu.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @RunWith(RobolectricTestRunner::class)
@@ -83,7 +84,7 @@ class OwnBarActionsTest {
     }
 
     @Test
-    fun someoneElsesList_hasShareBesideTitleAndPlayBesideCopy() {
+    fun someoneElsesList_hasPlayCopyAndShareUnderTheTitle() {
         show(publish = null, share = null, reader = true)
 
         val row = composeRule.onNodeWithTag(TierDetailTestTags.READER_ACTIONS)
@@ -96,12 +97,17 @@ class OwnBarActionsTest {
         capture("reader_bar_actions")
     }
 
+    // Reader brief 09.12: Share stands beside Play under the title; folded, it is in the menu with the rest.
     @Test
-    fun someoneElsesList_folded_keepsShareBesideTheTitle() {
+    fun someoneElsesList_hasShareBesidePlay_andFoldedLeavesTheRowToTheTitle() {
         show(publish = null, share = null, reader = true)
+        val play = composeRule.onNodeWithTag(TierDetailTestTags.PLAY).fetchSemanticsNode().boundsInRoot
+        val share = composeRule.onNodeWithText("Share").fetchSemanticsNode().boundsInRoot
+        assertTrue("Play and Share must share a row", play.center.y in share.top..share.bottom && play.right <= share.left)
+
         fold()
 
-        composeRule.onNodeWithText("Share").assertIsDisplayed()
+        composeRule.onNodeWithText("Share").assertIsNotDisplayed()
         composeRule.onNodeWithTag(TierDetailTestTags.HEADER_TITLE).assertIsDisplayed()
     }
 

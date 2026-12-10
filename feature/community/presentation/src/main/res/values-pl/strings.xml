@@ -305,11 +305,11 @@
         <item quantity="many">Czeka %1$d z %2$d twoich propozycji.</item>
         <item quantity="other">Czeka %1$d z %2$d twoich propozycji.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">Zaloguj się, aby pokazać swój ranking</string>
+    <string name="community_sign_in_to_show_ranking">Zaloguj się, aby pokazać w Rankingach</string>
     <string name="community_ranking_like">Lubię to</string>
     <string name="community_sign_in_to_like">Zaloguj się, aby polubić ranking</string>
     <string name="community_too_many_likes">Za dużo polubień w tej godzinie. Spróbuj później.</string>
-    <string name="community_ranking_shown">Twój ranking jest wśród rankingów listy</string>
+    <string name="community_ranking_shown">Twój układ jest w Rankingach</string>
     <string name="community_action_sign_in">Zaloguj się</string>
     <string name="community_your_list_badge">Twoja lista</string>
     <string name="community_own_published">Opublikowana</string>
@@ -328,7 +328,7 @@
     <string name="community_see_theirs_unnamed">Zobacz ranking autora</string>
     <string name="community_theirs_ranking">Ranking: %1$s</string>
     <string name="community_theirs_ranking_unnamed">Ranking autora</string>
-    <string name="community_back_to_yours">Wróć do swojej</string>
+    <string name="community_back_to_yours">Wróć do mojej wersji</string>
     <string name="community_back_to_theirs">Wróć do rankingu: %1$s</string>
     <string name="community_back_to_theirs_unnamed">Wróć do rankingu autora</string>
     <string name="community_start_from_scratch">Zacznij od zera</string>
@@ -357,7 +357,7 @@
     <string name="community_update_in_rankings">Zaktualizuj w Rankingach</string>
     <string name="community_remove_from_rankings">Usuń z Rankingów</string>
     <string name="community_remove_ranking_title">Usunąć twój ranking z Rankingów?</string>
-    <string name="community_remove_ranking_body">Zniknie z rankingów tej listy. Twoja kopia zostaje w „Twoich listach”.</string>
+    <string name="community_remove_ranking_body">Układ zniknie z rankingów tej tablicy. Kopia zostaje w „Twoich listach”.</string>
     <string name="community_remove_ranking_confirm">Usuń</string>
     <string name="feed_unverified">Nie udało się sprawdzić aplikacji, więc listy się nie wczytają.</string>
     <string name="community_rankings_link">%1$s — zobacz, jak ułożyli je inni</string>
@@ -378,8 +378,8 @@
     <string name="reader_original_link">Link do oryginalnej tablicy</string>
     <string name="reader_my_image">Obraz mojego rankingu</string>
     <string name="reader_current_image">Obraz tego rankingu</string>
-    <string name="reader_public_visibility">Każdy, kto otworzy rankingi tej tablicy, zobaczy Twój układ i nazwę profilu.</string>
-    <string name="reader_remove_public_only">Twój układ zniknie z publicznych rankingów tej tablicy.</string>
+    <string name="reader_public_visibility">Twój układ i nazwę profilu zobaczy każdy, kto otworzy rankingi tej tablicy.</string>
+    <string name="reader_remove_public_only">Układ zniknie z rankingów tej tablicy.</string>
     <string name="reader_empty_rankings">Tutaj pojawią się rankingi uczestników.</string>
     <string name="reader_on_device">Na tym urządzeniu</string>
 </resources>

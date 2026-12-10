@@ -182,8 +182,8 @@ fun TierDetailScreenContent(
      * would have said.
      */
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)? = null,
-    /** A line under the side or docked pool's title, where [poolAccessories]' sentence goes then. */
-    poolNote: (@Composable () -> Unit)? = null,
+    /** A line under the side or docked pool's title, where [poolAccessories]' sentence goes then; told which bar is above. */
+    poolNote: (@Composable (BoardBar) -> Unit)? = null,
     /** On a tablet held upright, the line under the title that takes [belowTopBar]'s place: who made it, in which section. */
     titleSubline: (@Composable () -> Unit)? = null,
     /** On a phone held upright, a reader's Share action beside the title and private copy action beside Play. */
@@ -255,7 +255,7 @@ private fun TierDetailPane(
     belowTopBar: (@Composable () -> Unit)?,
     poolAccessories: (@Composable (folded: Boolean) -> Unit)?,
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)?,
-    poolNote: (@Composable () -> Unit)?,
+    poolNote: (@Composable (BoardBar) -> Unit)?,
     titleSubline: (@Composable () -> Unit)?,
     readerActions: ReaderHeaderActions?,
     footer: (@Composable () -> Unit)?,
@@ -367,7 +367,7 @@ private fun TierScreenBody(
     belowTopBar: (@Composable () -> Unit)? = null,
     poolAccessories: (@Composable (folded: Boolean) -> Unit)? = null,
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)? = null,
-    poolNote: (@Composable () -> Unit)? = null,
+    poolNote: (@Composable (BoardBar) -> Unit)? = null,
     titleSubline: (@Composable () -> Unit)? = null,
     readerActions: ReaderHeaderActions? = null,
     footer: (@Composable () -> Unit)? = null,
@@ -863,7 +863,7 @@ private fun TierScreenBody(
                                 canAddCards = canAddCards,
                                 accessories = poolAccessories.takeUnless { docked },
                                 docked = docked,
-                                note = poolNote.takeIf { docked },
+                                note = poolNote?.takeIf { docked }?.let { note -> { note(BoardBar.Docked) } },
                                 side = actions.poolSide,
                                 countWhenEmpty = actions.emptyPoolCounted,
                                 savedPoolEmpty = savedPoolEmpty,
@@ -890,7 +890,7 @@ private fun TierScreenBody(
                         canAddCards = canAddCards,
                         roomy = !short,
                         indexBeside = indexBeside,
-                        note = poolNote,
+                        note = poolNote?.let { note -> { note(barMode ?: BoardBar.Beside) } },
                         side = actions.poolSide,
                         oneByOnePanel = oneByOnePanel,
                         modifier = Modifier

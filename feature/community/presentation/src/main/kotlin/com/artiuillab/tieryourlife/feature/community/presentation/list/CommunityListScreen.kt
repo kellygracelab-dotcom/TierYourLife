@@ -61,6 +61,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.components.Rep
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
 import com.artiuillab.tieryourlife.feature.community.presentation.components.file
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.sentenceFor
+import com.artiuillab.tieryourlife.feature.tier.board.BoardBar
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
@@ -378,7 +379,7 @@ fun CommunityListScreenContent(
                                 )
                             },
                             // The strip's sentence, under the side pool's title.
-                            poolNote = { ReaderStatusLine(loaded, lifted, onTurnGame) },
+                            poolNote = { mode -> ReaderStatusLine(loaded, lifted, onTurnGame, saidAbove = mode == BoardBar.Beside) },
                             // The same, in the bar, when the pool sits beside the rows.
                             barExtras = { mode ->
                                 ReaderBarControls(
@@ -392,7 +393,7 @@ fun CommunityListScreenContent(
                                     onShareLink = shareOwn,
                                 )
                             },
-                            // Keep Share beside the title while the private action changes with the visible version.
+                            // Play, the private copy and Share under the title; folded, all three are in the menu (reader brief 09.12).
                             readerActions = loaded.headerActions(onSaveClick, onOpenSaved, shareOwn),
                             // On a tablet held upright the bar grows and says who and where under the title.
                             titleSubline = {
@@ -800,10 +801,9 @@ private fun ReaderStrip(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
-                val statusAboveTiers = state.mineOverTheirs && state.unsaved
                 if (state.foldsToRankIt && !lifted) {
                     RankItYourselfLine()
-                } else if ((!state.nothingToSaveYet || lifted) && !statusAboveTiers) {
+                } else if ((!state.nothingToSaveYet || lifted) && !state.statusAboveTiers) {
                     Text(
                         text = statusText(state, lifted),
                         modifier = Modifier
@@ -934,17 +934,20 @@ private fun statusText(state: CommunityListUiState.Success, lifted: Boolean): St
 
 /** The same sentence, small, under the side pool's title, and a game's Undo under it. */
 @Composable
-private fun ReaderStatusLine(state: CommunityListUiState.Success, lifted: Boolean, onTurnGame: () -> Unit) {
+private fun ReaderStatusLine(state: CommunityListUiState.Success, lifted: Boolean, onTurnGame: () -> Unit, saidAbove: Boolean) {
     if (state.peeking || (state.nothingToSaveYet && !lifted)) return
     Column {
-        Text(
-            text = statusText(state, lifted),
-            modifier = Modifier.testTag(CommunityListTestTags.STATUS),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Beside the rows the line above the tiers already says it is unsaved; said once (reader brief 09.12).
+        if (!(saidAbove && state.statusAboveTiers)) {
+            Text(
+                text = statusText(state, lifted),
+                modifier = Modifier.testTag(CommunityListTestTags.STATUS),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         GameStepButton(state, onTurnGame)
     }
 }

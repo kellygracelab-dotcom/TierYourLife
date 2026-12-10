@@ -1,5 +1,10 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -80,12 +85,49 @@ class ShowMyRankingMenuTest {
     fun aGuest_isOfferedToSignInInstead() {
         openRankings(arranged.copy(signedIn = false))
 
-        composeRule.onNodeWithText("Sign in to show your ranking").performClick()
+        composeRule.onNodeWithText("Sign in to show in Rankings").performClick()
 
         composeRule.runOnIdle {
             assertEquals(1, signIns)
             assertEquals(0, shown)
         }
+    }
+
+    /**
+     * Reader brief 09.12: back from signing in, the guest is where they left,
+     * on the Rankings with their version, and nothing is shown before they tap.
+     */
+    @Test
+    fun aGuestBackFromSigningIn_isBackInRankings_andNothingIsShownUntilTheyTap() {
+        val restoration = StateRestorationTester(composeRule)
+        var state by mutableStateOf(arranged.copy(signedIn = false, showing = Showing.Mine, unsaved = true))
+        restoration.setContent {
+            TierYourLifeTheme {
+                CommunityListScreenContent(
+                    state = state,
+                    onBack = {},
+                    onMoveItem = { _, _, _ -> },
+                    onSave = {},
+                    onRetry = {},
+                    onShowMyRanking = { shown++ },
+                    onSignIn = { signIns++ },
+                    rankingNotices = flowOf(),
+                )
+            }
+        }
+        composeRule.onNodeWithTag(CommunityListTestTags.MORE).performClick()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_RANKINGS).performClick()
+        composeRule.onNodeWithText("Sign in to show in Rankings").performClick()
+        composeRule.runOnIdle { assertEquals(1, signIns) }
+
+        state = state.copy(signedIn = true)
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_SHEET).assertExists()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertTextEquals("Show in Rankings")
+        composeRule.runOnIdle { assertEquals(0, shown) }
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).performClick()
+        composeRule.runOnIdle { assertEquals(1, shown) }
     }
 
     @Test
@@ -95,15 +137,25 @@ class ShowMyRankingMenuTest {
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
     }
 
-    // As on the website: once it is in Rankings, the menu updates it there or takes it out.
+    // Reader brief 09.12: once it is in Rankings it is updated there after a change, or taken out.
     @Test
-    fun alreadyInRankings_updatesIt_insteadOfShowingIt() {
-        openRankings(arranged.copy(showing = Showing.Mine, rankingShown = true))
+    fun alreadyInRankings_andChangedSince_updatesIt_insteadOfShowingIt() {
+        val moved = board.copy(tiers = board.tiers.reversed())
+        openRankings(arranged.copy(showing = Showing.Mine, rankingShown = true, rankingAt = board, mine = moved, unsaved = true))
 
         composeRule.onNodeWithText("Show in Rankings").assertDoesNotExist()
         composeRule.onNodeWithText("Update in Rankings").performClick()
 
         composeRule.runOnIdle { assertEquals(1, shown) }
+    }
+
+    @Test
+    fun alreadyInRankings_andUnchanged_saysSo_withNothingToUpdate() {
+        openRankings(arranged.copy(showing = Showing.Mine, rankingShown = true, rankingAt = board, mine = board))
+
+        composeRule.onNodeWithText("Your ranking is in Rankings").assertExists()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_REMOVE_RANKING).assertExists()
     }
 
     @Test
@@ -130,6 +182,6 @@ class ShowMyRankingMenuTest {
     fun aRankingShown_saysWhereItIs() {
         openRankings(arranged, notice = RankingNotice.Shown)
 
-        composeRule.onNodeWithText("Your ranking is in the list’s rankings").assertExists()
+        composeRule.onNodeWithText("Your ranking is in Rankings").assertExists()
     }
 }

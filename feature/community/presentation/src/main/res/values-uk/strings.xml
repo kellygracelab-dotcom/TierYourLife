@@ -305,11 +305,11 @@
         <item quantity="many">Чекають %1$d з %2$d ваших пропозицій.</item>
         <item quantity="other">Чекають %1$d з %2$d ваших пропозицій.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">Увійдіть, щоб показати свій рейтинг</string>
+    <string name="community_sign_in_to_show_ranking">Увійти, щоб показати в рейтингах</string>
     <string name="community_ranking_like">Подобається</string>
     <string name="community_sign_in_to_like">Увійдіть, щоб ставити вподобайки</string>
     <string name="community_too_many_likes">Забагато вподобайок за годину. Спробуйте пізніше.</string>
-    <string name="community_ranking_shown">Ваш рейтинг тепер серед рейтингів списку</string>
+    <string name="community_ranking_shown">Ваша розстановка в рейтингах</string>
     <string name="community_action_sign_in">Увійти</string>
     <string name="community_your_list_badge">Ваш список</string>
     <string name="community_own_published">Опубліковано</string>
@@ -328,7 +328,7 @@
     <string name="community_see_theirs_unnamed">Переглянути рейтинг автора</string>
     <string name="community_theirs_ranking">Рейтинг: %1$s</string>
     <string name="community_theirs_ranking_unnamed">Рейтинг автора</string>
-    <string name="community_back_to_yours">До своєї версії</string>
+    <string name="community_back_to_yours">Повернутися до моєї версії</string>
     <string name="community_back_to_theirs">Повернути рейтинг: %1$s</string>
     <string name="community_back_to_theirs_unnamed">Повернути рейтинг автора</string>
     <string name="community_start_from_scratch">Почати з нуля</string>
@@ -357,7 +357,7 @@
     <string name="community_update_in_rankings">Оновити в рейтингах</string>
     <string name="community_remove_from_rankings">Прибрати з рейтингів</string>
     <string name="community_remove_ranking_title">Прибрати вашу розстановку з рейтингів?</string>
-    <string name="community_remove_ranking_body">Вона зникне з рейтингів цього списку. У вас вона залишиться у «Ваших списках».</string>
+    <string name="community_remove_ranking_body">Розстановка зникне з рейтингів цієї дошки. Копія залишиться у «Ваших списках».</string>
     <string name="community_remove_ranking_confirm">Прибрати</string>
     <string name="feed_unverified">Не вдалося перевірити застосунок, тому списки не завантажуються.</string>
     <string name="community_rankings_link">%1$s — подивіться, як розклали інші</string>
@@ -378,8 +378,8 @@
     <string name="reader_original_link">Посилання на початкову дошку</string>
     <string name="reader_my_image">Зображення моєї розстановки</string>
     <string name="reader_current_image">Зображення цієї розстановки</string>
-    <string name="reader_public_visibility">Усі, хто відкриє рейтинги цієї дошки, побачать вашу розстановку й ім’я профілю.</string>
-    <string name="reader_remove_public_only">Ваша розстановка зникне з публічних рейтингів цієї дошки.</string>
+    <string name="reader_public_visibility">Вашу розстановку та ім’я профілю побачать усі, хто відкриє рейтинги цієї дошки.</string>
+    <string name="reader_remove_public_only">Розстановка зникне з рейтингів цієї дошки.</string>
     <string name="reader_empty_rankings">Тут з’являться розстановки учасників.</string>
     <string name="reader_on_device">На цьому пристрої</string>
 </resources>

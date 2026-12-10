@@ -284,11 +284,11 @@
     <plurals name="propose_waiting_count">
         <item quantity="other">%2$d件中%1$d件の提案が確認待ちです。</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">ランキングを見せるにはログインしてください</string>
+    <string name="community_sign_in_to_show_ranking">ログインしてランキングに表示</string>
     <string name="community_ranking_like">いいね</string>
     <string name="community_sign_in_to_like">いいねするにはログインしてください</string>
     <string name="community_too_many_likes">この1時間のいいねが多すぎます。後でもう一度お試しください。</string>
-    <string name="community_ranking_shown">あなたのランキングがリストのランキングに加わりました</string>
+    <string name="community_ranking_shown">あなたの順位表はランキングにあります</string>
     <string name="community_action_sign_in">ログイン</string>
     <string name="community_your_list_badge">自分のリスト</string>
     <string name="community_own_published">公開中</string>
@@ -336,7 +336,7 @@
     <string name="community_update_in_rankings">ランキングを更新</string>
     <string name="community_remove_from_rankings">ランキングから外す</string>
     <string name="community_remove_ranking_title">ランキングから外しますか？</string>
-    <string name="community_remove_ranking_body">このリストのランキングから消えます。「あなたのリスト」には残ります。</string>
+    <string name="community_remove_ranking_body">順位表はこのボードのランキングから消えます。コピーは「あなたのリスト」に残ります。</string>
     <string name="community_remove_ranking_confirm">外す</string>
     <string name="feed_unverified">アプリを確認できなかったため、リストを読み込めません。</string>
     <string name="community_rankings_link">%1$s — ほかの人の並べ方を見る</string>
@@ -357,8 +357,8 @@
     <string name="reader_original_link">元のボードへのリンク</string>
     <string name="reader_my_image">自分の順位表の画像</string>
     <string name="reader_current_image">この順位表の画像</string>
-    <string name="reader_public_visibility">このボードのランキングを開いた人には、あなたの順位表とプロフィール名が表示されます。</string>
-    <string name="reader_remove_public_only">このボードの公開ランキングからあなたの順位表を削除します。</string>
+    <string name="reader_public_visibility">あなたの順位表とプロフィール名は、このボードのランキングを開いた全員に表示されます。</string>
+    <string name="reader_remove_public_only">順位表はこのボードのランキングから消えます。</string>
     <string name="reader_empty_rankings">ここに参加者の順位表が表示されます。</string>
     <string name="reader_on_device">この端末に保存</string>
 </resources>

@@ -75,7 +75,7 @@ class TierDetailShapesScreenshotTest {
                         onReaderMoreClick = if (reader) ({}) else null,
                         barExtras = if (reader) ({ mode -> ReaderStandIn(mode) }) else null,
                         titleSubline = if (reader) ({ Text("Artiman · Film & TV ›", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }) else null,
-                        poolNote = if (reader) ({ Text("Someone else's list. Rank it however you like.", style = MaterialTheme.typography.bodySmall) }) else null,
+                        poolNote = if (reader) ({ _ -> Text("Someone else's list. Rank it however you like.", style = MaterialTheme.typography.bodySmall) }) else null,
                     )
                 }
             }

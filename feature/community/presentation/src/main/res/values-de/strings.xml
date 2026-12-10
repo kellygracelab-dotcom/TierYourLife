@@ -291,11 +291,11 @@
         <item quantity="one">%1$d von %2$d Vorschlägen wartet.</item>
         <item quantity="other">%1$d von %2$d Vorschlägen warten.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">Melde dich an, um deine Rangliste zu zeigen</string>
+    <string name="community_sign_in_to_show_ranking">Anmelden, um in Ranglisten zu zeigen</string>
     <string name="community_ranking_like">Gefällt mir</string>
     <string name="community_sign_in_to_like">Melde dich an, um Ranglisten zu liken</string>
     <string name="community_too_many_likes">Zu viele Likes in dieser Stunde. Versuch es später noch einmal.</string>
-    <string name="community_ranking_shown">Deine Rangliste steht jetzt bei den Ranglisten der Liste</string>
+    <string name="community_ranking_shown">Deine Platzierung ist in den Ranglisten</string>
     <string name="community_action_sign_in">Anmelden</string>
     <string name="community_your_list_badge">Deine Liste</string>
     <string name="community_own_published">Veröffentlicht</string>
@@ -314,7 +314,7 @@
     <string name="community_see_theirs_unnamed">Ranking des Autors ansehen</string>
     <string name="community_theirs_ranking">Ranking von %1$s</string>
     <string name="community_theirs_ranking_unnamed">Ranking des Autors</string>
-    <string name="community_back_to_yours">Zurück zu deiner</string>
+    <string name="community_back_to_yours">Zurück zu meiner Version</string>
     <string name="community_back_to_theirs">Zurück zum Ranking von %1$s</string>
     <string name="community_back_to_theirs_unnamed">Zurück zum Ranking des Autors</string>
     <string name="community_start_from_scratch">Von vorn beginnen</string>
@@ -343,7 +343,7 @@
     <string name="community_update_in_rankings">In Ranglisten aktualisieren</string>
     <string name="community_remove_from_rankings">Aus Ranglisten entfernen</string>
     <string name="community_remove_ranking_title">Deine Rangliste aus den Ranglisten entfernen?</string>
-    <string name="community_remove_ranking_body">Sie verschwindet aus den Ranglisten dieser Liste. Du behältst sie in „Deine Listen“.</string>
+    <string name="community_remove_ranking_body">Die Platzierung verschwindet aus den Ranglisten dieses Boards. Die Kopie bleibt in „Deine Listen“.</string>
     <string name="community_remove_ranking_confirm">Entfernen</string>
     <string name="feed_unverified">Diese App konnte nicht geprüft werden, deshalb laden die Listen nicht.</string>
     <string name="community_rankings_link">%1$s — sieh, wie andere sie platziert haben</string>
@@ -364,8 +364,8 @@
     <string name="reader_original_link">Link zum Original</string>
     <string name="reader_my_image">Bild meiner Rangliste</string>
     <string name="reader_current_image">Bild dieser Rangliste</string>
-    <string name="reader_public_visibility">Wer die Ranglisten dieses Boards öffnet, sieht deine Platzierungen und deinen Profilnamen.</string>
-    <string name="reader_remove_public_only">Deine Platzierungen werden aus den öffentlichen Ranglisten dieses Boards entfernt.</string>
+    <string name="reader_public_visibility">Deine Platzierung und deinen Profilnamen sieht jeder, der die Ranglisten dieses Boards öffnet.</string>
+    <string name="reader_remove_public_only">Die Platzierung verschwindet aus den Ranglisten dieses Boards.</string>
     <string name="reader_empty_rankings">Hier erscheinen die Ranglisten der Teilnehmer.</string>
     <string name="reader_on_device">Auf diesem Gerät</string>
 </resources>

@@ -319,11 +319,11 @@
         <item quantity="many">لديك %1$d من %2$d اقتراحات قيد الانتظار.</item>
         <item quantity="other">لديك %1$d من %2$d اقتراحات قيد الانتظار.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">سجّل الدخول لعرض ترتيبك</string>
+    <string name="community_sign_in_to_show_ranking">سجّل الدخول للعرض في التصنيفات</string>
     <string name="community_ranking_like">إعجاب</string>
     <string name="community_sign_in_to_like">سجّل الدخول للإعجاب بالترتيبات</string>
     <string name="community_too_many_likes">إعجابات كثيرة خلال هذه الساعة. حاول لاحقًا.</string>
-    <string name="community_ranking_shown">أصبح ترتيبك ضمن تصنيفات القائمة</string>
+    <string name="community_ranking_shown">ترتيبك في التصنيفات</string>
     <string name="community_action_sign_in">تسجيل الدخول</string>
     <string name="community_your_list_badge">قائمتك</string>
     <string name="community_own_published">منشورة</string>
@@ -342,7 +342,7 @@
     <string name="community_see_theirs_unnamed">عرض ترتيب المؤلف</string>
     <string name="community_theirs_ranking">ترتيب %1$s</string>
     <string name="community_theirs_ranking_unnamed">ترتيب المؤلف</string>
-    <string name="community_back_to_yours">العودة إلى نسختك</string>
+    <string name="community_back_to_yours">العودة إلى نسختي</string>
     <string name="community_back_to_theirs">العودة إلى ترتيب %1$s</string>
     <string name="community_back_to_theirs_unnamed">العودة إلى ترتيب المؤلف</string>
     <string name="community_start_from_scratch">البدء من الصفر</string>
@@ -371,7 +371,7 @@
     <string name="community_update_in_rankings">حدّث في التصنيفات</string>
     <string name="community_remove_from_rankings">أزل من التصنيفات</string>
     <string name="community_remove_ranking_title">هل تزيل ترتيبك من التصنيفات؟</string>
-    <string name="community_remove_ranking_body">سيُزال من ترتيبات هذه القائمة. ويبقى عندك في «قوائمك».</string>
+    <string name="community_remove_ranking_body">سيختفي الترتيب من تصنيفات هذه اللوحة. وتبقى النسخة في «قوائمك».</string>
     <string name="community_remove_ranking_confirm">إزالة</string>
     <string name="feed_unverified">تعذّر التحقق من التطبيق، لذا لا يمكن تحميل القوائم.</string>
     <string name="community_rankings_link">%1$s — شاهد كيف رتّبها الآخرون</string>
@@ -392,8 +392,8 @@
     <string name="reader_original_link">رابط اللوحة الأصلية</string>
     <string name="reader_my_image">صورة ترتيبي</string>
     <string name="reader_current_image">صورة هذا الترتيب</string>
-    <string name="reader_public_visibility">سيتمكن كل من يفتح تصنيفات هذه اللوحة من رؤية ترتيبك واسم ملفك الشخصي.</string>
-    <string name="reader_remove_public_only">ستُزال مشاركتك من التصنيفات العامة لهذه اللوحة.</string>
+    <string name="reader_public_visibility">سيرى ترتيبك واسم ملفك الشخصي كل من يفتح تصنيفات هذه اللوحة.</string>
+    <string name="reader_remove_public_only">سيختفي الترتيب من تصنيفات هذه اللوحة.</string>
     <string name="reader_empty_rankings">ستظهر هنا ترتيبات المشاركين.</string>
     <string name="reader_on_device">على هذا الجهاز</string>
 </resources>

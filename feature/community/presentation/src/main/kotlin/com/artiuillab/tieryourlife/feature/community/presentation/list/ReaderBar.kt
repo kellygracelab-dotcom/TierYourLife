@@ -181,16 +181,17 @@ internal fun ReaderShareAction(onClick: () -> Unit, enabled: Boolean = true) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 8.dp),
-        modifier = Modifier.widthIn(max = 120.dp).heightIn(min = 48.dp).testTag(CommunityListTestTags.SHARE_LINK),
+        // Tight enough to stand beside Play and the copy on a 360 dp phone in English.
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        modifier = Modifier.widthIn(min = 48.dp, max = 120.dp).heightIn(min = 48.dp).testTag(CommunityListTestTags.SHARE_LINK),
     ) {
         ShareIcon(18.dp, LocalContentColor.current)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Text(stringResource(BoardR.string.share_button), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** The first edit changes the label while the user's finger is still over the board. */
+/** The first edit changes the label while the user's finger is still over the board: it keeps the room of both. */
 @Composable
 private fun ReaderCopyLabel(state: CommunityListUiState.Success) {
     val hasCopy = state.savedId != null
@@ -205,8 +206,10 @@ private fun ReaderCopyLabel(state: CommunityListUiState.Success) {
             val first = measurer.measure(original, style, constraints = limits).size
             val second = measurer.measure(edited, style, constraints = limits).size
             val label = measurable.measure(constraints)
+            // Both labels' room, wide and tall: Share beside it must not move to another line at the first edit.
+            val width = maxOf(label.width, first.width, second.width).coerceAtMost(constraints.maxWidth)
             val height = maxOf(label.height, first.height, second.height)
-            layout(label.width, height) { label.placeRelative(0, (height - label.height) / 2) }
+            layout(width, height) { label.placeRelative((width - label.width) / 2, (height - label.height) / 2) }
         },
     )
 }

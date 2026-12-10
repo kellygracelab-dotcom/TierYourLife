@@ -1,11 +1,13 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -145,9 +148,19 @@ class WhoseVersionTest {
         show(yours)
 
         composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).assertCountEquals(1)
-        composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).performClick()
+        // Reader brief 09.12: a 48 dp target.
+        composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).assertHeightIsAtLeast(48.dp).performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(Showing.Theirs), shown) }
+    }
+
+    // Reader brief 09.12: with the pool beside the rows, the line above the tiers says it and the pool's note does not.
+    @Config(qualifiers = "en-w891dp-h411dp")
+    @Test
+    fun yourVersion_withThePoolBeside_isSaidOnce() {
+        show(yours)
+
+        composeRule.onAllNodesWithTag(CommunityListTestTags.STATUS, useUnmergedTree = true).assertCountEquals(1)
     }
 
     // Designer 25.11, as on the web: Save author's list before a version, Save my list after.
@@ -185,7 +198,7 @@ class WhoseVersionTest {
         composeRule.onNodeWithText("Save my version").performClick()
         composeRule.runOnIdle { assertEquals(1, saves) }
         composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).assertDoesNotExist()
-        composeRule.onNodeWithText("Back to yours").performClick()
+        composeRule.onNodeWithText("Back to my version").performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(Showing.Mine), shown) }
     }

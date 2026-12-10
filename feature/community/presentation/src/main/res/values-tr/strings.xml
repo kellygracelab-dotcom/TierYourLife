@@ -291,11 +291,11 @@
         <item quantity="one">%2$d önerinden %1$d tanesi bekliyor.</item>
         <item quantity="other">%2$d önerinden %1$d tanesi bekliyor.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">Sıralamanızı göstermek için oturum açın</string>
+    <string name="community_sign_in_to_show_ranking">Sıralamalarda göstermek için oturum aç</string>
     <string name="community_ranking_like">Beğen</string>
     <string name="community_sign_in_to_like">Sıralamaları beğenmek için oturum açın</string>
     <string name="community_too_many_likes">Bu saat içinde çok fazla beğeni. Daha sonra tekrar deneyin.</string>
-    <string name="community_ranking_shown">Sıralamanız listenin sıralamaları arasında</string>
+    <string name="community_ranking_shown">Sıralamanız Sıralamalar’da</string>
     <string name="community_action_sign_in">Oturum aç</string>
     <string name="community_your_list_badge">Sizin listeniz</string>
     <string name="community_own_published">Yayında</string>
@@ -314,7 +314,7 @@
     <string name="community_see_theirs_unnamed">Yazarın sıralamasını gör</string>
     <string name="community_theirs_ranking">%1$s sıralaması</string>
     <string name="community_theirs_ranking_unnamed">Yazarın sıralaması</string>
-    <string name="community_back_to_yours">Kendi sürümünüze dönün</string>
+    <string name="community_back_to_yours">Kendi sürümüme dön</string>
     <string name="community_back_to_theirs">%1$s sıralamasına dön</string>
     <string name="community_back_to_theirs_unnamed">Yazarın sıralamasına dön</string>
     <string name="community_start_from_scratch">Sıfırdan başla</string>
@@ -343,7 +343,7 @@
     <string name="community_update_in_rankings">Sıralamalarda güncelle</string>
     <string name="community_remove_from_rankings">Sıralamalardan kaldır</string>
     <string name="community_remove_ranking_title">Sıralamanız Sıralamalardan kaldırılsın mı?</string>
-    <string name="community_remove_ranking_body">Bu listenin sıralamalarından kalkar. Listeleriniz’de sizde kalır.</string>
+    <string name="community_remove_ranking_body">Sıralama bu panonun sıralamalarından kalkacak. Kopya Listeleriniz’de kalır.</string>
     <string name="community_remove_ranking_confirm">Kaldır</string>
     <string name="feed_unverified">Uygulama doğrulanamadı, bu yüzden listeler yüklenemiyor.</string>
     <string name="community_rankings_link">%1$s — başkalarının nasıl yerleştirdiğini gör</string>
@@ -364,8 +364,8 @@
     <string name="reader_original_link">Orijinal panonun bağlantısı</string>
     <string name="reader_my_image">Sıralamamın görseli</string>
     <string name="reader_current_image">Bu sıralamanın görseli</string>
-    <string name="reader_public_visibility">Bu panonun sıralamalarını açan herkes sıralamanızı ve profil adınızı görebilir.</string>
-    <string name="reader_remove_public_only">Sıralamanız bu panonun herkese açık sıralamalarından kaldırılacak.</string>
+    <string name="reader_public_visibility">Sıralamanızı ve profil adınızı bu panonun sıralamalarını açan herkes görecek.</string>
+    <string name="reader_remove_public_only">Sıralama bu panonun sıralamalarından kalkacak.</string>
     <string name="reader_empty_rankings">Katılımcıların sıralamaları burada görünecek.</string>
     <string name="reader_on_device">Bu cihazda</string>
 </resources>

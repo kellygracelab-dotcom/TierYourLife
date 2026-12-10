@@ -29,6 +29,7 @@ object TierDetailTestTags {
     const val POOL_COUNT = "tier_detail_pool_count"
     const val OWN_BAR = "tier_detail_own_bar"
     const val OWN_BAR_COUNTS = "tier_detail_own_bar_counts"
+    const val OWN_BAR_RANKINGS = "tier_detail_own_bar_rankings"
     const val ONE_BY_ONE_SKIP = "tier_detail_one_by_one_skip"
     const val ONE_BY_ONE_TO_POOL = "tier_detail_one_by_one_to_pool"
     const val ONE_BY_ONE_UNDO = "tier_detail_one_by_one_undo"

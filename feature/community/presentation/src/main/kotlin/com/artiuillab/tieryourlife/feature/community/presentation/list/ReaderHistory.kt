@@ -17,7 +17,9 @@ internal class ReaderHistory(private val state: MutableStateFlow<CommunityListUi
         if (board.tiers == baseline.tiers) return null
         val id = ++sequence
         undo.addLast(Step(id, current.mine, current.showing, current.arranged, current.unsaved))
-        state.value = current.copy(mine = board, arranged = true, showing = Showing.Mine, unsaved = true, gameStep = game)
+        // What Rankings has, when this is the first change to it seen here.
+        val rankingAt = current.rankingAt ?: current.mine.takeIf { current.rankingShown && !current.unsaved }
+        state.value = current.copy(mine = board, arranged = true, showing = Showing.Mine, unsaved = true, gameStep = game, rankingAt = rankingAt)
         return id
     }
 

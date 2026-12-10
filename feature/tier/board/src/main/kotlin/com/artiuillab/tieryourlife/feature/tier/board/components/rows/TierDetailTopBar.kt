@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -57,6 +60,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -567,10 +571,9 @@ fun OwnBoardTopBar(
                 TopRowTitle(title, reader, folded)
             }
             // With the title up the actions are icons, so it is the title that has the room.
+            // A reader's Share stands beside Play below; folded, it is in the menu (Designer, reader brief 09.12).
             if (readerActions == null) {
                 BarActions(publish, shareLink, play, playWorded = playKeepsItsWord(publish, barWidth, shareLink != null), iconsOnly = titleUp)
-            } else {
-                readerActions.share()
             }
             IconButton(
                 onClick = onMoreClick,
@@ -611,15 +614,18 @@ fun OwnBoardTopBar(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                Text(
-                    text = withLink(counts, countsLink),
-                    modifier = Modifier.padding(top = 2.dp).testTag(TierDetailTestTags.OWN_BAR_COUNTS),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // The link takes a second line rather than being cut.
-                    maxLines = if (countsLink != null) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (countsLink == null) {
+                    Text(
+                        text = counts,
+                        modifier = Modifier.padding(top = 2.dp).testTag(TierDetailTestTags.OWN_BAR_COUNTS),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                } else {
+                    CountsAndLink(counts, countsLink)
+                }
                 readerAuthor?.invoke()
                 if (readerActions != null) {
                     ReaderPlayAndCopy(play, readerActions)
@@ -629,20 +635,50 @@ fun OwnBoardTopBar(
     }
 }
 
+/** The counts, and after them the way to the rankings: a whole 48 dp target, not only its letters (reader brief 09.12). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CountsAndLink(counts: String, link: SubtitleLink) {
+    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = counts + SUBTITLE_SEPARATOR,
+            modifier = Modifier.testTag(TierDetailTestTags.OWN_BAR_COUNTS),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = link.text,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .widthIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = link.onClick)
+                .wrapContentHeight()
+                .testTag(TierDetailTestTags.OWN_BAR_RANKINGS),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReaderPlayAndCopy(play: PlayButton?, actions: ReaderHeaderActions) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp).offset(x = (-4).dp).testTag(TierDetailTestTags.READER_ACTIONS)) {
         val playAction: @Composable () -> Unit = { play?.let { PlayAction(it, worded = true, primary = !actions.emphasizeCopy) } }
-        // Choose the row from available space, not from a label which changes at drop time.
+        // Choose the layout from available space, not from a label which changes at drop time.
         if (maxWidth / LocalDensity.current.fontScale < 128.dp) {
             Column {
                 playAction()
                 actions.copy()
+                actions.share()
             }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Play, the reader's own copy and Share side by side; what does not fit takes the next line.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 playAction()
                 actions.copy()
+                actions.share()
             }
         }
     }
