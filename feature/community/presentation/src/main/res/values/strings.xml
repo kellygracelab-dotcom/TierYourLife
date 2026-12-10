@@ -291,11 +291,11 @@
         <item quantity="one">You have %1$d of %2$d proposals waiting.</item>
         <item quantity="other">You have %1$d of %2$d proposals waiting.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">Sign in to show your ranking</string>
+    <string name="community_sign_in_to_show_ranking">Sign in to show in Rankings</string>
     <string name="community_ranking_like">Like</string>
     <string name="community_sign_in_to_like">Sign in to like rankings</string>
     <string name="community_too_many_likes">Too many likes this hour. Try again later.</string>
-    <string name="community_ranking_shown">Your ranking is in the list’s rankings</string>
+    <string name="community_ranking_shown">Your ranking is in Rankings</string>
     <string name="community_action_sign_in">Sign in</string>
     <string name="community_your_list_badge">Your list</string>
     <string name="community_own_published">Published</string>
@@ -314,7 +314,7 @@
     <string name="community_see_theirs_unnamed">View author’s ranking</string>
     <string name="community_theirs_ranking">%1$s’s ranking</string>
     <string name="community_theirs_ranking_unnamed">Author’s ranking</string>
-    <string name="community_back_to_yours">Back to yours</string>
+    <string name="community_back_to_yours">Back to my version</string>
     <string name="community_back_to_theirs">Back to %1$s’s ranking</string>
     <string name="community_back_to_theirs_unnamed">Back to the author’s ranking</string>
     <string name="community_start_from_scratch">Start from scratch</string>
@@ -343,7 +343,7 @@
     <string name="community_update_in_rankings">Update in Rankings</string>
     <string name="community_remove_from_rankings">Remove from Rankings</string>
     <string name="community_remove_ranking_title">Remove your ranking from Rankings?</string>
-    <string name="community_remove_ranking_body">It leaves this list’s rankings. You keep it in Your lists.</string>
+    <string name="community_remove_ranking_body">The ranking will leave this board’s rankings. Your copy stays in Your lists.</string>
     <string name="community_remove_ranking_confirm">Remove</string>
     <string name="feed_unverified">Couldn’t check this app, so the lists can’t load.</string>
     <string name="community_rankings_link">%1$s — see how others placed them</string>
@@ -364,8 +364,8 @@
     <string name="reader_original_link">Link to original board</string>
     <string name="reader_my_image">Image of my ranking</string>
     <string name="reader_current_image">Image of this ranking</string>
-    <string name="reader_public_visibility">Anyone who opens the rankings for this board can see your arrangement and profile name.</string>
-    <string name="reader_remove_public_only">Your ranking will be removed from this board’s public rankings.</string>
+    <string name="reader_public_visibility">Your ranking and profile name will be seen by anyone who opens this board’s rankings.</string>
+    <string name="reader_remove_public_only">The ranking will leave this board’s rankings.</string>
     <string name="reader_empty_rankings">Participants’ rankings will appear here.</string>
     <string name="reader_on_device">On this device</string>
 </resources>

@@ -84,7 +84,9 @@ class ReaderHeaderDropTest {
         val counts = rule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).fetchSemanticsNode().boundsInRoot
         val author = rule.onNodeWithText("by poster-author").fetchSemanticsNode().boundsInRoot
         val play = rule.onNodeWithTag(TierDetailTestTags.PLAY).fetchSemanticsNode().boundsInRoot
-        assertTrue("Title and Share must share a row", title.center.y in share.top..share.bottom && title.right <= share.left)
+        // Reader brief 09.12: Share with Play and the copy under the title; on 320–360 dp it may take the next line.
+        val actions = rule.onNodeWithTag(TierDetailTestTags.READER_ACTIONS).fetchSemanticsNode().boundsInRoot
+        assertTrue("Share must be among Play and the copy", share.center.y >= play.top && share.bottom <= actions.bottom + 0.5f)
         assertTrue("Counts, byline, Play must follow in order", title.bottom <= counts.top && counts.bottom <= author.top && author.bottom <= play.top)
         if (capture) rule.onRoot().captureRoboImage("src/test/screenshots/reader_header_360_author.png")
         val source = if (participant) 4L else 2L

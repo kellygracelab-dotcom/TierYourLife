@@ -269,6 +269,7 @@ internal class ListRankings(
         return copy(
             sendingRanking = false,
             rankingShown = true,
+            rankingAt = mine,
             rankings = placed,
             rankingCount = rankingCount + if (shown.created) 1 else 0,
             chosenRanking = if (wasShown) ranking else chosenRanking,

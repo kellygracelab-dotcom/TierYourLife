@@ -142,16 +142,17 @@ private fun PublicRankingActions(state: CommunityListUiState.Success, onShowMine
     Column(Modifier.padding(horizontal = 20.dp)) {
         if (state.rankingShown) Text(stringResource(R.string.community_ranking_shown))
         Text(stringResource(R.string.reader_public_visibility), style = MaterialTheme.typography.bodySmall)
-        if (state.canShowRanking) TextButton(
+        // Update only once it changed since it was shown (Designer, reader brief 09.12).
+        val label = when {
+            !state.signedIn -> R.string.community_sign_in_to_show_ranking
+            state.rankingShown -> R.string.community_update_in_rankings.takeIf { state.rankingBehind }
+            else -> ThemeR.string.ranking_offer_show
+        }
+        if (state.canShowRanking && label != null) TextButton(
             onClick = onShowMine,
             enabled = !state.sendingRanking && !state.arriving,
             modifier = Modifier.testTag(CommunityTestTags.ACTION_SHOW_RANKING),
         ) {
-            val label = when {
-                !state.signedIn -> R.string.community_sign_in_to_show_ranking
-                state.rankingShown -> R.string.community_update_in_rankings
-                else -> ThemeR.string.ranking_offer_show
-            }
             Text(stringResource(label))
         }
         if (state.signedIn && state.rankingShown) TextButton(

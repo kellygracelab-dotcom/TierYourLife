@@ -298,11 +298,11 @@
         <item quantity="many">%1$d de vos %2$d propositions sont en attente.</item>
         <item quantity="other">%1$d de vos %2$d propositions sont en attente.</item>
     </plurals>
-    <string name="community_sign_in_to_show_ranking">Connectez-vous pour montrer votre classement</string>
+    <string name="community_sign_in_to_show_ranking">Se connecter pour montrer dans Classements</string>
     <string name="community_ranking_like">J’aime</string>
     <string name="community_sign_in_to_like">Connectez-vous pour aimer des classements</string>
     <string name="community_too_many_likes">Trop de j’aime cette heure-ci. Réessayez plus tard.</string>
-    <string name="community_ranking_shown">Votre classement figure parmi ceux de la liste</string>
+    <string name="community_ranking_shown">Votre classement est dans Classements</string>
     <string name="community_action_sign_in">Se connecter</string>
     <string name="community_your_list_badge">Votre liste</string>
     <string name="community_own_published">Publiée</string>
@@ -321,7 +321,7 @@
     <string name="community_see_theirs_unnamed">Voir le classement de l’auteur</string>
     <string name="community_theirs_ranking">Classement de %1$s</string>
     <string name="community_theirs_ranking_unnamed">Classement de l’auteur</string>
-    <string name="community_back_to_yours">Revenir au vôtre</string>
+    <string name="community_back_to_yours">Revenir à ma version</string>
     <string name="community_back_to_theirs">Revenir au classement de %1$s</string>
     <string name="community_back_to_theirs_unnamed">Revenir au classement de l’auteur</string>
     <string name="community_start_from_scratch">Repartir de zéro</string>
@@ -350,7 +350,7 @@
     <string name="community_update_in_rankings">Mettre à jour dans Classements</string>
     <string name="community_remove_from_rankings">Retirer de Classements</string>
     <string name="community_remove_ranking_title">Retirer votre classement de Classements ?</string>
-    <string name="community_remove_ranking_body">Il disparaîtra des classements de cette liste. Vous le gardez dans Vos listes.</string>
+    <string name="community_remove_ranking_body">Le classement disparaîtra des classements de ce tableau. La copie reste dans Vos listes.</string>
     <string name="community_remove_ranking_confirm">Retirer</string>
     <string name="feed_unverified">Impossible de vérifier l’app, les listes ne peuvent donc pas se charger.</string>
     <string name="community_rankings_link">%1$s — voyez comment d’autres les ont placées</string>
@@ -371,8 +371,8 @@
     <string name="reader_original_link">Lien vers le tableau original</string>
     <string name="reader_my_image">Image de mon classement</string>
     <string name="reader_current_image">Image de ce classement</string>
-    <string name="reader_public_visibility">Toute personne qui ouvre les classements de ce tableau verra votre classement et votre nom de profil.</string>
-    <string name="reader_remove_public_only">Votre classement sera retiré des classements publics de ce tableau.</string>
+    <string name="reader_public_visibility">Votre classement et votre nom de profil seront visibles par toute personne qui ouvre les classements de ce tableau.</string>
+    <string name="reader_remove_public_only">Le classement disparaîtra des classements de ce tableau.</string>
     <string name="reader_empty_rankings">Les classements des participants apparaîtront ici.</string>
     <string name="reader_on_device">Sur cet appareil</string>
 </resources>

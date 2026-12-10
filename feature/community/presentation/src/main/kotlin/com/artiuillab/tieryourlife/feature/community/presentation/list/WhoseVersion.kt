@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +32,10 @@ import com.artiuillab.tieryourlife.feature.community.presentation.R
 internal val CommunityListUiState.Success.mineOverTheirs: Boolean
     get() = twoHalves && arranged && showing == Showing.Mine
 
+/** "Your version · not saved" stands in the line above the tiers; the sentence below need not say it again. */
+internal val CommunityListUiState.Success.statusAboveTiers: Boolean
+    get() = mineOverTheirs && unsaved
+
 /** The displayed ranking and its comparison action keep the same slots through a drop. */
 @Composable
 internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, modifier: Modifier = Modifier) {
@@ -52,7 +58,7 @@ internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: (
     val style = MaterialTheme.typography.bodySmall
     val measurer = rememberTextMeasurer()
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -72,18 +78,21 @@ internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: (
             overflow = TextOverflow.Ellipsis,
         )
         // Measure the comparison label in both states so wrapping cannot shift a drop target.
+        // A 48 dp target in both, for the same reason (Designer, reader brief 09.12).
         val comparison = if (state.chosenRanking != null) seeTheirs(state) else stringResource(R.string.community_see_theirs_unnamed)
         Text(
             text = comparison,
             modifier = Modifier
                 .weight(1f)
+                .heightIn(min = 48.dp)
                 .then(
                     if (state.mineOverTheirs) {
                         Modifier.clickable(onClick = onSeeTheirs).testTag(CommunityListTestTags.SEE_THEIRS)
                     } else {
                         Modifier.clearAndSetSemantics {}.drawWithContent {}
                     },
-                ),
+                )
+                .wrapContentHeight(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.End,

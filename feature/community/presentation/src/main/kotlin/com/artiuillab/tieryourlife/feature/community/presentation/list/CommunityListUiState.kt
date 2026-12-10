@@ -101,6 +101,8 @@ sealed interface CommunityListUiState {
         val gameStep: GameStep? = null,
         /** The reader's own ranking is in this list's Rankings: the menu updates or removes it rather than showing it. */
         val rankingShown: Boolean = false,
+        /** Mine as it stood when it was last shown in Rankings, or before its first change since; null until known. */
+        val rankingAt: TierList? = null,
     ) : CommunityListUiState {
         /** What the board area is drawing right now. */
         val shown: TierList get() = if (showing == Showing.Theirs) theirs else mine
@@ -140,6 +142,9 @@ sealed interface CommunityListUiState {
         val needsPrivateSave: Boolean get() = !saving && (savedId == null || unsaved)
 
         val canShowRanking: Boolean get() = !own && arranged
+
+        /** Shown, and changed since (Designer, reader brief 09.12): only then is there something to update in Rankings. */
+        val rankingBehind: Boolean get() = rankingShown && (rankingAt?.let { it.tiers != mine.tiers } ?: unsaved)
 
         /**
          * Save my list, and the sentence that it is not saved, wait for the first

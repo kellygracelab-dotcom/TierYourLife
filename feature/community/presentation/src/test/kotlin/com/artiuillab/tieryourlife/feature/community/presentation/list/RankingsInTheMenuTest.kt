@@ -4,9 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -16,7 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performFirstLinkClick
+import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
@@ -77,9 +79,10 @@ class RankingsInTheMenuTest {
     fun underTheTitle_theRankingsCount_linksToTheSheet() {
         show(theirs)
 
-        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS)
-            .assertTextEquals("1 card · Rankings")
-            .performFirstLinkClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).assertTextEquals("1 card · ")
+        val link = composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).assertTextEquals("Rankings")
+        // Reader brief 09.12: a whole 48 dp target, not only its letters.
+        link.assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
 
         composeRule.runOnIdle { assertEquals(1, asked) }
         composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_SHEET).assertExists()
@@ -89,7 +92,7 @@ class RankingsInTheMenuTest {
     fun withNoRankings_theLinkOpensTheSheet() {
         show(theirs.copy(rankingCount = 0))
 
-        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).assertTextEquals("1 card · Rankings").performFirstLinkClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).assertTextEquals("Rankings").performClick()
         composeRule.onNodeWithTag(CommunityListTestTags.RANKING_AUTHOR).assertExists()
         composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY).assertTextEquals("Participants’ rankings will appear here.")
     }
