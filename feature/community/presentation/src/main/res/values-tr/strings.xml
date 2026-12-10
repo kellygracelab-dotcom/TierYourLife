@@ -315,6 +315,8 @@
     <string name="community_start_from_scratch">Sıfırdan başla</string>
     <string name="community_started_from_scratch">Tüm kartlar desteye geri döndü</string>
     <string name="community_action_undo">Geri al</string>
+    <string name="community_own_moves_on_board">Listeniz bu sayfada değil, panosunda değişir.</string>
+    <string name="community_open_own_board">Panoyu aç</string>
     <string name="community_picture_credits">Görsel kaynakları</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">Siz kartları yerleştirdikten sonra yazar bu listeyi değiştirdi. Sıralamanızı göstermek için onları yeniden yerleştirin.</string>

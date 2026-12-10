@@ -322,6 +322,8 @@
     <string name="community_start_from_scratch">Empezar de cero</string>
     <string name="community_started_from_scratch">Todas las tarjetas vuelven al mazo</string>
     <string name="community_action_undo">Deshacer</string>
+    <string name="community_own_moves_on_board">Tu lista se cambia en su tablero, no en esta página.</string>
+    <string name="community_open_own_board">Abrir tablero</string>
     <string name="community_picture_credits">Créditos de las imágenes</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">El autor cambió esta lista después de que colocaras sus tarjetas. Colócalas de nuevo para mostrar tu ranking.</string>
