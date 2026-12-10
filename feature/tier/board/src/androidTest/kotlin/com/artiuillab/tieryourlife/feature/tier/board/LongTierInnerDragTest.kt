@@ -38,6 +38,9 @@ class LongTierInnerDragTest : TierDetailScreenTestBase() {
 
     private fun positionOf(id: Long) = state.value.tiers.single { it.id == 1L }.items.indexOfFirst { it.id == id }
 
+    /** Its place on the whole board, top to bottom: holding at an edge may carry it into the next tier. */
+    private fun placeOnBoard(id: Long) = state.value.tiers.flatMap { it.items }.indexOfFirst { it.id == id }
+
     /** Lifts [id], walks the finger to [to] a few pixels a frame, waits there and lets go. */
     private fun carry(id: Long, to: Offset, holdMillis: Long = 0) {
         val from = tileBounds(id).center
@@ -114,7 +117,7 @@ class LongTierInnerDragTest : TierDetailScreenTestBase() {
         bringIntoLowerHalf(lifted)
         val viewport = composeRule.onNodeWithTag(TierDetailTestTags.TIER_LIST).fetchSemanticsNode().boundsInRoot
         carry(lifted, Offset(tileBounds(lifted).center.x, viewport.top + 6f), holdMillis = 1500)
-        val landed = positionOf(lifted)
+        val landed = placeOnBoard(lifted)
         assertTrue("the autoscroll carried it well above where it was lifted: $landed", landed in 0 until CARDS - 40)
     }
 
@@ -124,7 +127,7 @@ class LongTierInnerDragTest : TierDetailScreenTestBase() {
         val lifted = 1001L
         val viewport = composeRule.onNodeWithTag(TierDetailTestTags.TIER_LIST).fetchSemanticsNode().boundsInRoot
         carry(lifted, Offset(tileBounds(lifted).center.x, viewport.bottom - 6f), holdMillis = 1500)
-        val landed = positionOf(lifted)
+        val landed = placeOnBoard(lifted)
         assertTrue("the autoscroll carried it well below where it was lifted: $landed", landed > 40)
     }
 
