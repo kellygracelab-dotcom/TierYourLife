@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.network.AppCheckInterceptor
 import com.artiuillab.tieryourlife.core.network.ErasedAccounts
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.IdTokenInterceptor
 import com.artiuillab.tieryourlife.core.network.ProxyModule
 import com.artiuillab.tieryourlife.core.network.networkJson
@@ -81,6 +82,7 @@ class Phone(requestedIdentity: Identity) : Closeable {
     private val retrofit = ProxyModule.proxyRetrofit(Emulators.functionsUrl, client)
 
     val boardsApi = NetworkModule.provideBoardsApi(retrofit)
+    val expectedUser = ExpectedUser(identity.uid)
     private val images = TierImageStore(context)
     val ownership = BoardOwnership(accounts, database.ownerDao(), database.guestBoardsDao(), preferences)
     private val pictures = PictureSync(database.boardSyncDao(), images, PicturesStayHere, preferences, Metered)
