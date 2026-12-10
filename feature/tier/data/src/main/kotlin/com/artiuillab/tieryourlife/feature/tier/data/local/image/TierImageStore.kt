@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,16 +92,16 @@ class TierImageStore internal constructor(
         val target = File(directory, UUID.randomUUID().toString())
         val input = openSource(sourceUri)
             ?: throw IOException("Cannot open image source: $sourceUri")
-        input.use { source ->
-            target.outputStream().use { sink -> source.copyTo(sink) }
-        }
         try {
+            input.use { source ->
+                target.outputStream().use { sink -> source.copyTo(sink) }
+            }
             shrinkInPlace(target)
         } catch (refused: IOException) {
             target.delete()
             throw refused
         }
-        return target.absolutePath
+        return target.absolutePath.also { CardPicturePreviews.copied(sourceUri, it) }
     }
 
     /**
@@ -120,7 +121,7 @@ class TierImageStore internal constructor(
                 return@withContext null
             }
             shrinkInPlace(target)
-            target.absolutePath
+            target.absolutePath.also { CardPicturePreviews.copied(url, it) }
         } catch (exception: IOException) {
             Timber.i(exception, "Could not keep a copy of a web picture")
             target.delete()

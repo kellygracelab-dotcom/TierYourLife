@@ -45,7 +45,7 @@
     <string name="community_list_gone_back">Назад</string>
     <string name="community_rank_it_your_way">Розкладіть його як забажаєте.</string>
     <string name="community_save_authors_list">Зберегти список автора</string>
-    <string name="community_save_my_list">Зберегти мій список</string>
+    <string name="community_save_my_list">Зберегти в мої списки</string>
     <string name="community_saved">Збережено</string>
     <string name="community_saved_to_your_lists">Збережено у ваші списки.</string>
     <string name="community_someone_elses">Чужий список. Розкладіть його як забажаєте.</string>
@@ -88,7 +88,7 @@
     <string name="moderation_take_down_title">Зняти з публікації</string>
     <string name="moderation_take_down_with">Зняти · %1$s</string>
     <string name="moderation_taken_down">Знято з публікації</string>
-    <string name="moderation_title">Скарги</string>
+    <string name="moderation_title">Модерація</string>
     <string name="moderation_unblur">Показати обкладинки</string>
     <string name="moderation_undo">Скасувати</string>
     <string name="report_action_send">Поскаржитися</string>
@@ -320,7 +320,7 @@
     <string name="community_replaced_yours_unnamed">Вашу версію замінено рейтингом автора</string>
     <string name="community_your_version">Ваша версія</string>
     <string name="community_see_theirs">переглянути: %1$s</string>
-    <string name="community_see_theirs_unnamed">переглянути рейтинг автора</string>
+    <string name="community_see_theirs_unnamed">Переглянути рейтинг автора</string>
     <string name="community_theirs_ranking">Рейтинг: %1$s</string>
     <string name="community_theirs_ranking_unnamed">Рейтинг автора</string>
     <string name="community_back_to_yours">До своєї версії</string>
@@ -354,4 +354,25 @@
     <string name="community_remove_ranking_confirm">Прибрати</string>
     <string name="feed_unverified">Не вдалося перевірити застосунок, тому списки не завантажуються.</string>
     <string name="community_rankings_link">%1$s — подивіться, як розклали інші</string>
+    <string name="author_show_again">Показати знову</string>
+    <string name="community_remove_tier_body">Видалити тир «%1$s» з вашої копії? Його картки перемістяться до вашого пулу.</string>
+    <string name="community_version_unsaved">Ваша версія · не збережено</string>
+    <string name="moderation_tab_approvals">Нові списки</string>
+    <string name="approvals_empty">Немає списків на схвалення.</string>
+    <string name="approvals_load_failed">Не вдалося завантажити списки на схвалення.</string>
+    <string name="approvals_not_approved">Не вдалося схвалити список. Спробуйте ще раз.</string>
+    <string name="moderation_open_site">Відкрити повну модерацію на сайті</string>
+    <string name="moderation_browser_failed">Не вдалося відкрити браузер.</string>
+    <string name="reader_save_copy">Зберегти копію</string>
+    <string name="reader_save_my_version">Зберегти мою версію</string>
+    <string name="reader_open_copy">Відкрити копію</string>
+    <string name="reader_update_copy">Оновити копію</string>
+    <string name="reader_original_link_hint">Одержувач відкриє початковий список.</string>
+    <string name="reader_original_link">Посилання на початкову дошку</string>
+    <string name="reader_my_image">Зображення моєї розстановки</string>
+    <string name="reader_current_image">Зображення цієї розстановки</string>
+    <string name="reader_public_visibility">Усі, хто відкриє рейтинги цієї дошки, побачать вашу розстановку й ім’я профілю.</string>
+    <string name="reader_remove_public_only">Ваша розстановка зникне з публічних рейтингів цієї дошки.</string>
+    <string name="reader_empty_rankings">Тут з’являться розстановки учасників.</string>
+    <string name="reader_on_device">На цьому пристрої</string>
 </resources>

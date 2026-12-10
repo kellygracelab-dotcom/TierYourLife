@@ -25,18 +25,11 @@ interface TierDao {
         if (roomOn(tierListId) <= 0) return NO_ROOM
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
 
-        val position = if (source == "GENERATED") {
-            shiftTierPositionsFrom(poolTier.id, 0)
-            0
-        } else {
-            val lastPosition = getAllTierItemsByTierId(poolTier.id).maxOfOrNull { it.position }
-            (lastPosition ?: -1) + 1
-        }
-
+        shiftTierPositionsFrom(poolTier.id, 0)
         return insertTierItem(
             tierItem = TierItemEntity(
                 tierId = poolTier.id,
-                position = position,
+                position = 0,
                 title = title,
                 imageUrl = imageUrl,
                 source = source,
@@ -44,19 +37,20 @@ interface TierDao {
         )
     }
 
-    /** As many of [items] as the board has room for, from the first; how many went in. */
+    /** IDs of the cards actually inserted by this transaction, in display order. */
     @Transaction
-    suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>): Int {
-        if (getTierListById(tierListId) == null) return 0
+    suspend fun addItemsToPool(tierListId: Long, items: List<NewPoolItem>): List<Long> {
+        if (getTierListById(tierListId) == null) return emptyList()
         val poolTier = getAllTiersByTierListId(tierListId).first { it.isPool }
-        var nextPosition = (getAllTierItemsByTierId(poolTier.id).maxOfOrNull { it.position } ?: -1) + 1
         val fitting = items.take(roomOn(tierListId).coerceAtLeast(0))
 
-        fitting.forEach { item ->
+        if (fitting.isEmpty()) return emptyList()
+        shiftTierPositionsFrom(poolTier.id, 0, fitting.size)
+        return fitting.mapIndexed { index, item ->
             insertTierItem(
                 TierItemEntity(
                     tierId = poolTier.id,
-                    position = nextPosition++,
+                    position = index,
                     title = item.title,
                     imageUrl = item.imageUrl,
                     source = sourceOf(item),
@@ -65,7 +59,6 @@ interface TierDao {
                 ),
             )
         }
-        return fitting.size
     }
 
     /** Cards the board can still take: a larger one from before keeps all of its own, and takes none. */
@@ -83,7 +76,15 @@ interface TierDao {
         takenFrom: String?,
         owner: String?,
         metadata: TierListEntity? = null,
+        reuseRankingCopy: Boolean = false,
+        requireNew: Boolean = false,
     ): Long {
+        if (reuseRankingCopy && takenFrom != null) {
+            activeCopyId(takenFrom, owner)?.let {
+                check(!requireNew) { "Another reader visit saved this list" }
+                return it
+            }
+        }
         val tierListId = insertTierList(
             metadata?.copy(id = 0, title = title, authorName = authorName, takenFrom = takenFrom, ownerUid = owner)
                 ?: TierListEntity(title = title, authorName = authorName, takenFrom = takenFrom, ownerUid = owner),
@@ -118,6 +119,10 @@ interface TierDao {
 
         return tierListId
     }
+
+    @Transaction
+    suspend fun reviseReaderCopy(previous: TierList, board: TierList, owner: String?) =
+        reconcileReaderCopy(previous, board, owner)
 
     private fun templateItem(tierId: Long, position: Int, item: NewPoolItem) = TierItemEntity(
         tierId = tierId,
@@ -296,6 +301,9 @@ interface TierDao {
     @Query("SELECT * FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0 AND takenFrom = :publishedId ORDER BY id ASC")
     suspend fun getCopiesWithTiers(publishedId: String, owner: String?): List<TierListWithTiers>
 
+    @Query("SELECT id FROM active_tier_lists WHERE ownerUid IS :owner AND draft = 0 AND takenFrom = :source ORDER BY editedAt DESC, id DESC LIMIT 1")
+    suspend fun activeCopyId(source: String, owner: String?): Long?
+
     /** Only one New list is ever open; a draft left by a closed app is nothing anyone made. */
     @Query("DELETE FROM tier_lists WHERE draft = 1")
     suspend fun dropDrafts()
@@ -458,6 +466,9 @@ interface TierDao {
     @Insert
     suspend fun insertTier(tier: TierEntity): Long
 
+    @Query("UPDATE tiers SET label = :label, caption = :caption, colorLight = :colorLight, colorDark = :colorDark WHERE id = :id")
+    suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String)
+
     @Query("UPDATE tiers SET label = :label, caption = :caption WHERE id = :id")
     suspend fun renameTier(id: Long, label: String, caption: String?)
 
@@ -491,11 +502,11 @@ interface TierDao {
     suspend fun reassignTierItem(id: Long, toTierId: Long, position: Int)
 
     @Transaction
-    suspend fun deleteTierToPool(tierId: Long) {
-        val tier = getTierById(tierId) ?: return
-        if (tier.isPool) return
+    suspend fun deleteTierToPool(tierId: Long): Boolean {
+        val tier = getTierById(tierId) ?: return false
+        if (tier.isPool) return false
         val pool = getAllTiersByTierListId(tier.tierListId).firstOrNull { it.isPool }
-            ?: return
+            ?: return false
 
         var nextPosition = (getAllTierItemsByTierId(pool.id).maxOfOrNull { it.position } ?: -1) + 1
         getAllTierItemsByTierId(tierId).forEach { item ->
@@ -505,7 +516,7 @@ interface TierDao {
             reassignTierItem(id = item.id, toTierId = pool.id, position = nextPosition++)
         }
 
-        deleteTierById(tierId)
+        return deleteTierById(tierId) == 1
     }
 
     @Query("UPDATE tiers SET position = position + 1 WHERE tierListId = :tierListId AND position >= :fromPosition")
@@ -654,8 +665,8 @@ interface TierDao {
     @Query("UPDATE tier_items SET position = position - 1 WHERE tierId = :tierId AND position > :afterPosition")
     suspend fun compactTierPositionsAfter(tierId: Long, afterPosition: Int)
 
-    @Query("UPDATE tier_items SET position = position + 1 WHERE tierId = :tierId AND position >= :fromPosition")
-    suspend fun shiftTierPositionsFrom(tierId: Long, fromPosition: Int)
+    @Query("UPDATE tier_items SET position = position + :count WHERE tierId = :tierId AND position >= :fromPosition")
+    suspend fun shiftTierPositionsFrom(tierId: Long, fromPosition: Int, count: Int = 1)
 
     @Transaction
     suspend fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) {

@@ -135,7 +135,7 @@ private fun Thumbnail(thumbUrl: String?, imageUrl: String?, title: String) {
     if (picture == null) {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
     } else {
-        SearchPicture(model = picture, contentDescription = title, modifier = modifier)
+        SearchPicture(model = picture, original = imageUrl ?: picture, contentDescription = title, modifier = modifier)
     }
 }
 

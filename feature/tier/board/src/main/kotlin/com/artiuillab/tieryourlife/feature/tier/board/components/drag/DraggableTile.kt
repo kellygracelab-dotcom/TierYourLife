@@ -86,6 +86,8 @@ fun DraggableTile(
     val picking = LocalCardPicking.current
     // Read when tapped: a pick redraws the board, and a gesture restarted then would lose the double tap's second tap.
     val currentPicking by rememberUpdatedState(picking)
+    val moveItem by rememberUpdatedState(onMoveItem)
+    val deleteItem by rememberUpdatedState(onDeleteItem)
     val isDragging = dragController.draggedPayload?.itemId == item.id ||
         dragController.returning?.payload?.itemId == item.id
     val haptic = LocalHapticFeedback.current
@@ -163,6 +165,7 @@ fun DraggableTile(
                                     width = width,
                                     height = height,
                                     textRoom = textRoom,
+                                    focus = item.focus,
                                 ),
                                 rootPosition = rootPosition + offsetInTile,
                                 homeCentre = rootPosition + sizePx / 2f,
@@ -174,8 +177,8 @@ fun DraggableTile(
                         },
                         onDragEnd = {
                             when (val outcome = dragController.endDrag()) {
-                                is DropOutcome.MoveTo -> onMoveItem(outcome.itemId, outcome.toTierId, outcome.toPosition)
-                                is DropOutcome.Delete -> onDeleteItem(outcome.itemId)
+                                is DropOutcome.MoveTo -> moveItem(outcome.itemId, outcome.toTierId, outcome.toPosition)
+                                is DropOutcome.Delete -> deleteItem(outcome.itemId)
                                 null -> Unit
                             }
                         },
@@ -254,7 +257,7 @@ fun FloatingDragTile(dragController: TierDragController) {
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides readingDirection, LocalTextCardRoom provides payload.textRoom) {
                 ItemTile(
-                    item = TierItem(id = payload.itemId, title = payload.title, imageUrl = payload.imageUrl),
+                    item = TierItem(id = payload.itemId, title = payload.title, imageUrl = payload.imageUrl, focus = payload.focus),
                     width = payload.width,
                     height = payload.height,
                 )

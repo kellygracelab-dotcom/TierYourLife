@@ -314,4 +314,5 @@
     <string name="board_waiting_for_connection">في انتظار الاتصال</string>
     <string name="board_still_updating">لا يزال التحديث جاريًا — يمكنك المتابعة</string>
     <string name="board_could_not_update">تعذّر التحديث. تغييراتك محفوظة هنا.</string>
+    <string name="board_scroll_row">%1$s · الصف %2$d من %3$d</string>
 </resources>

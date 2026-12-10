@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -119,6 +120,7 @@ fun PoolSheet(
     onDeleteItem: (itemId: Long) -> Unit,
     onDoubleTap: (itemId: Long) -> Unit = {},
     readOnly: Boolean = false,
+    canAddCards: Boolean = !readOnly,
     /** What the screen around the board puts in the strip, folded or open: a reader's switch and save. */
     accessories: (@Composable (folded: Boolean) -> Unit)? = null,
     /**
@@ -138,9 +140,14 @@ fun PoolSheet(
     countsCardsLeft: Boolean = false,
     /** Whether any card sits in a tier: a board with none has nothing placed, however empty its pool. */
     anyPlaced: Boolean = true,
+    openAtStart: Boolean = false,
+    savedPoolEmpty: Boolean = pool.items.isEmpty(),
 ) {
-    var expanded by rememberSaveable(pool.id, side) { mutableStateOf(poolOpensOnItsOwn(side, readOnly, pool.items.size)) }
+    var expanded by rememberSheetExpanded(pool, side, readOnly, openAtStart, anyPlaced, savedPoolEmpty, dragController.isDragging)
+    val returnCard = LocalReturnToPool.current
+    val returnHint = returnCard?.let { stringResource(R.string.tier_detail_move_sheet_pool_title) }
     val memory = LocalBoardLayoutMemory.current
+    OpenPoolAfterAdd { expanded = true }
     val dockRows = memory.poolDockRows.takeIf { it in BoardLayoutMemory.DockRowChoices } ?: BoardLayoutMemory.DEFAULT_DOCK_ROWS
     val lifting = docked && dragController.draggedPayload != null && !readOnly
     val toggle = oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)
@@ -169,6 +176,7 @@ fun PoolSheet(
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .onGloballyPositioned { coordinates -> dragController.registerRowBounds(pool.id, coordinates.boundsInRoot()) }
             .testTag(TierDetailTestTags.POOL_PANEL)
+            .poolReturnTarget(returnCard)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .then(
                 if (isHovered) {
@@ -190,11 +198,11 @@ fun PoolSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {
-                    contentDescription = description
+                    contentDescription = returnHint ?: description
                     role = Role.Button
                 }
                 .testTag(TierDetailTestTags.POOL_TOGGLE)
-                .clickable { expanded = !expanded }
+                .clickable(onClick = returnCard ?: { expanded = !expanded })
                 .draggable(
                     orientation = Orientation.Vertical,
                     state = rememberDraggableState { delta -> pulled += delta },
@@ -220,7 +228,7 @@ fun PoolSheet(
             if (docked) {
                 DockedHead(
                     count = count,
-                    readOnly = readOnly,
+                    readOnly = !canAddCards,
                     lifting = lifting,
                     dragController = dragController,
                     note = note,
@@ -232,7 +240,7 @@ fun PoolSheet(
                 return@Column
             }
             accessories?.invoke(!expanded)
-            TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, anyPlaced)
+            TrayHead(pool, expanded, !canAddCards, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, anyPlaced)
         }
         SheetCards(
             pool = pool,
@@ -247,6 +255,31 @@ fun PoolSheet(
             onDoubleTap = onDoubleTap,
         )
     }
+}
+
+/** React to a change in the saved pool once, so opening an empty tray by hand sticks. */
+@Composable
+private fun rememberSheetExpanded(
+    pool: Tier,
+    side: Any?,
+    readOnly: Boolean,
+    openAtStart: Boolean,
+    anyPlaced: Boolean,
+    savedEmpty: Boolean,
+    dragging: Boolean,
+): MutableState<Boolean> {
+    val expanded = rememberSaveable(pool.id, side) {
+        mutableStateOf(poolOpensOnItsOwn(side, readOnly, pool.items.size, openAtStart && !anyPlaced))
+    }
+    if (readOnly || side != null) return expanded
+    var wasEmpty by rememberSaveable(pool.id) { mutableStateOf(savedEmpty) }
+    LaunchedEffect(pool.id, savedEmpty, dragging, anyPlaced) {
+        if (!dragging && wasEmpty != savedEmpty) {
+            if (!savedEmpty || anyPlaced) expanded.value = !savedEmpty
+            wasEmpty = savedEmpty
+        }
+    }
+    return expanded
 }
 
 /** On a phone's open tray the one-at-a-time panel stands in for the cards. */
@@ -283,7 +316,7 @@ private fun TrayHead(
         toggle = toggle.takeUnless { panelInTray || nothingToPlace },
         title = when {
             panelInTray -> null
-            allPlaced -> stringResource(R.string.one_by_one_done)
+            allPlaced && expanded -> stringResource(R.string.one_by_one_done)
             else -> poolTitle(count, countsCardsLeft)
         },
         countsCardsLeft = countsCardsLeft,
@@ -307,7 +340,7 @@ private fun SheetCards(
     onDoubleTap: (itemId: Long) -> Unit,
 ) {
     val oneByOne = panel != null
-    LaunchedEffect(oneByOne) { if (oneByOne) onOpen() }
+    LaunchedEffect(oneByOne) { if (oneByOne && pool.items.isNotEmpty()) onOpen() }
     when {
         !expanded -> Unit
         panel != null -> panel(true)
@@ -330,7 +363,10 @@ private fun SheetCards(
 }
 
 /** Open where there are cards to rank: on someone's own board, or on whichever side of a screen with sides is shown. */
-internal fun poolOpensOnItsOwn(side: Any?, readOnly: Boolean, cards: Int): Boolean = (side != null || !readOnly) && cards > 0
+internal fun poolOpensOnItsOwn(side: Any?, readOnly: Boolean, cards: Int, firstBoard: Boolean = false): Boolean =
+    (side != null || !readOnly) && poolInitiallyExpanded(cards, firstBoard)
+
+internal fun poolInitiallyExpanded(cards: Int, firstBoard: Boolean): Boolean = cards > 0 || firstBoard
 
 /** A count of none with nothing to add beside it says nothing the accessories cannot say better. */
 private fun stripCounts(countWhenEmpty: Boolean, cards: Int, readOnly: Boolean): Boolean = countWhenEmpty || cards > 0 || !readOnly
@@ -338,6 +374,7 @@ private fun stripCounts(countWhenEmpty: Boolean, cards: Int, readOnly: Boolean):
 /** The pool's name and count, or, on a reader's pool, how many cards are left to place. */
 @Composable
 internal fun poolTitle(count: Int, countsCardsLeft: Boolean): String = when {
+    LocalReturnToPool.current != null -> stringResource(R.string.tier_detail_move_sheet_pool_title)
     LocalTierPlacing.current != null -> stringResource(R.string.pool_tap_a_tier)
     countsCardsLeft -> pluralStringResource(R.plurals.pool_cards_left, count, count)
     else -> pluralStringResource(R.plurals.tier_detail_pool_unranked_count, count, count)
@@ -346,7 +383,11 @@ internal fun poolTitle(count: Int, countsCardsLeft: Boolean): String = when {
 /** The pool's head while a card picked by a tap waits for its tier; else [counts]. */
 @Composable
 internal fun tapATierOr(counts: String): String =
-    if (LocalTierPlacing.current != null) stringResource(R.string.pool_tap_a_tier) else counts
+    when {
+        LocalReturnToPool.current != null -> stringResource(R.string.tier_detail_move_sheet_pool_title)
+        LocalTierPlacing.current != null -> stringResource(R.string.pool_tap_a_tier)
+        else -> counts
+    }
 
 /** The first few pictures, small, so a folded pool still says what is in it: as many as the line has room for. */
 @Composable
@@ -368,6 +409,7 @@ private fun PoolCards(
     onDoubleTap: (itemId: Long) -> Unit,
 ) {
     val listState = rememberLazyListState()
+    ScrollToAddedPoolCard { listState.scrollToItem(it) }
     val slot = if (dragController.isDragging && dragController.hoveredTierId == pool.id) dragController.hoverIndex else null
     val liftedId = dragController.draggedPayload?.itemId
     val entries = poolEntries(pool.items, slot, liftedId, last = false)
@@ -494,7 +536,7 @@ private fun StripHead(
     // chips keep their words on the next: the switch's picture alone said nothing.
     // The choice holds for any count, so the strip does not jump as cards leave it.
     // Every count is measured beside the switch and the last word beside its mark, so the strip keeps its lines down to none.
-    val titles = title?.let { poolTitles(pool.items.size, countsCardsLeft) }
+    val titles = title?.let { poolTitles(pool.items.size, countsCardsLeft) + it }
     if (!headFitsOneLine(titles, stringResource(R.string.one_by_one_done).takeIf { adds }, adds, maxWidth)) {
         StripHeadInTwoLines(title, onAddClick.takeIf { adds }, onGenerateClick, toggle, allPlaced, addLeads)
         return@BoxWithConstraints
@@ -658,6 +700,7 @@ private fun PoolCardsWrapped(
     onDoubleTap: (itemId: Long) -> Unit,
 ) {
     val gridState = rememberLazyGridState()
+    ScrollToAddedPoolCard { gridState.scrollToItem(it) }
     val slot = if (dragController.isDragging && dragController.hoveredTierId == pool.id) dragController.hoverIndex else null
     val entries = poolEntries(pool.items, slot, dragController.draggedPayload?.itemId)
     SideEffect { dragController.unregisterItemsRow(pool.id) }

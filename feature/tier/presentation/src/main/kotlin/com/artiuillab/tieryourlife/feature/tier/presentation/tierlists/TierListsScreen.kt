@@ -118,7 +118,7 @@ fun TierListsScreen(
     onTierListClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
     onSignInClick: () -> Unit,
-    onNewListCreated: (Long) -> Unit,
+    onNewListCreated: (Long, Boolean) -> Unit,
     tabs: @Composable () -> Unit = {},
     /** Someone else's list begun here, opened where it was left, with its game when [resumeGame]. */
     onContinueStarted: (listId: String, resumeGame: Boolean) -> Unit = { _, _ -> },
@@ -129,6 +129,7 @@ fun TierListsScreen(
     viewModel: TierListsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val openCreated: (Long) -> Unit = { id -> onNewListCreated(id, viewModel.isFirstBoard(id)) }
     val defaultListTitle = stringResource(R.string.default_tier_list_title)
     // Letters alone: a caption says what the tier means for this board, and a
     // new board does not know yet.
@@ -142,7 +143,7 @@ fun TierListsScreen(
     LaunchedEffect(Unit) {
         if (makeBoard && !boardMade) {
             boardMade = true
-            viewModel.createTierList(defaultListTitle, defaultTierCaptions, onNewListCreated, draft = true)
+            viewModel.createTierList(defaultListTitle, defaultTierCaptions, openCreated, draft = true)
         }
     }
 
@@ -161,8 +162,8 @@ fun TierListsScreen(
         onCloseSelection = viewModel::exitSelection,
         onDeleteLists = viewModel::deleteTierLists,
         onUndoDelete = viewModel::restoreTierLists,
-        onCreateList = { viewModel.createTierList(defaultListTitle, defaultTierCaptions, onNewListCreated, draft = true) },
-        onCreateNamedList = { title -> viewModel.createTierList(title, defaultTierCaptions, onNewListCreated) },
+        onCreateList = { viewModel.createTierList(defaultListTitle, defaultTierCaptions, openCreated, draft = true) },
+        onCreateNamedList = { title -> viewModel.createTierList(title, defaultTierCaptions, openCreated) },
         onToggleView = viewModel::toggleBoardsAsPictures,
         onSelectBoardSort = viewModel::selectBoardSort,
         onApplyBoardFilters = viewModel::applyBoardFilters,

@@ -39,6 +39,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
+import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.fits
@@ -263,6 +264,7 @@ class TierDetailViewModel @Inject constructor(
                 observed = account
                 _screen.update { it.copy(signedIn = account is Account.SignedIn, ownName = (account as? Account.SignedIn)?.authorName) }
                 if (changedOwner) {
+                    _screen.update { it.copy(addedPoolCard = null) }
                     publication.accountChanged()
                     board = TierDetailUiState.Loading
                     reloadTierList()
@@ -386,7 +388,7 @@ class TierDetailViewModel @Inject constructor(
     fun addItemToPool(title: String, imageUrl: String?) {
         mutate("Adding item to pool") {
             withinTheBoard {
-                repository.addItemToPool(tierListId, title, imageUrl)
+                revealAdded(repository.addItemToPool(tierListId, title, imageUrl))
                 usage.step(UsageStep.FirstCard)
             }
         }
@@ -395,8 +397,10 @@ class TierDetailViewModel @Inject constructor(
     fun addItemsToPool(items: List<PoolItemDraft>) {
         mutate("Adding items to pool") {
             withinTheBoard {
-                repository.addItemsToPool(tierListId, items)
-                if (items.isNotEmpty()) usage.step(UsageStep.FirstCard)
+                repository.addItemsToPool(tierListId, items).firstOrNull()?.let {
+                    revealAdded(it)
+                    usage.step(UsageStep.FirstCard)
+                }
             }
         }
     }
@@ -404,21 +408,15 @@ class TierDetailViewModel @Inject constructor(
     fun addManualItem(title: String, photoUris: List<String>) {
         mutate("Adding a manual item") {
             withinTheBoard {
-                if (photoUris.isEmpty()) {
-                    repository.addItemToPool(tierListId, title, imageUrl = null)
-                } else {
-                    val itemTitle = if (photoUris.size == 1) title else ""
-                    photoUris.forEachIndexed { index, photoUri ->
-                        val newItemId = try {
-                            repository.addItemToPool(tierListId, itemTitle, imageUrl = null)
-                        } catch (full: BoardFull) {
-                            throw BoardFull(added = index).initCause(full)
-                        }
-                        repository.attachImageToItem(newItemId, photoUri)
-                        usage.count(UsageFeature.PictureOwn)
-                    }
+                val ids = try {
+                    repository.addItemsToPool(tierListId, manualPoolItems(title, photoUris))
+                } catch (full: BoardFull) {
+                    if (photoUris.isNotEmpty()) repeat(full.added) { usage.count(UsageFeature.PictureOwn) }
+                    throw full
                 }
-                usage.step(UsageStep.FirstCard)
+                ids.firstOrNull()?.let(::revealAdded)
+                if (photoUris.isNotEmpty()) repeat(ids.size) { usage.count(UsageFeature.PictureOwn) }
+                if (ids.isNotEmpty()) usage.step(UsageStep.FirstCard)
             }
         }
         if (photoUris.isNotEmpty()) sayWhenTheyWait(photoUris.size)
@@ -429,6 +427,7 @@ class TierDetailViewModel @Inject constructor(
         try {
             add()
         } catch (full: BoardFull) {
+            full.firstAddedId?.let(::revealAdded)
             messages.send(UserMessage.BoardFull(most = TierList.MAX_CARDS, someWentIn = full.added > 0))
         }
     }
@@ -441,11 +440,17 @@ class TierDetailViewModel @Inject constructor(
         }
     }
 
+    private fun revealAdded(id: Long) = _screen.update { it.copy(addedPoolCard = id) }
+
+    fun poolCardShown(id: Long) = _screen.update {
+        if (it.addedPoolCard == id) it.copy(addedPoolCard = null) else it
+    }
+
     fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) {
         val current = board
         if (current is TierDetailUiState.Success) {
             val moved = current.list.withItemMoved(itemId, toTierId, toPosition)
-            board = TierDetailUiState.Success(moved)
+            board = current.copy(list = moved)
             if (moved.finishedFrom(current.list)) {
                 viewModelScope.launch {
                     delay(ReviewMoments.FINISHED_PAUSE_MS)
@@ -505,16 +510,17 @@ class TierDetailViewModel @Inject constructor(
             val reorderedTiers = current.list.tiers.map { tier ->
                 if (tier.id in orderedSet) queue.removeFirst() else tier
             }
-            board = TierDetailUiState.Success(current.list.copy(tiers = reorderedTiers))
+            board = current.copy(list = current.list.copy(tiers = reorderedTiers))
         }
         mutate("Reordering tiers") {
             repository.reorderTiers(orderedTierIds)
         }
     }
 
-    fun deleteTierToPool(tierId: Long) {
+    fun deleteTierToPool(tierId: Long, onDeleted: () -> Unit) {
         mutate("Deleting a tier") {
-            repository.deleteTierToPool(tierId)
+            check(repository.deleteTierToPool(tierId))
+            onDeleted()
         }
     }
 
@@ -568,8 +574,7 @@ class TierDetailViewModel @Inject constructor(
 
     fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) {
         mutate("Editing a tier") {
-            repository.renameTier(id, label, caption)
-            repository.updateTierColors(id, colorLight, colorDark)
+            repository.editTier(id, label, caption, colorLight, colorDark)
         }
     }
 
@@ -632,8 +637,8 @@ class TierDetailViewModel @Inject constructor(
                 rankingOf = published?.takeIf { it.ranking }?.id,
             )
             val topicId = published?.topicId
-            board = TierDetailUiState.Success(
-                when {
+            board = current.copy(
+                list = when {
                     topicId != null -> out.copy(
                         topicId = topicId,
                         topicName = list.topicName ?: list.newTopicName ?: published.topicName,
@@ -653,7 +658,7 @@ class TierDetailViewModel @Inject constructor(
             val recorded = messages.guard("Forgetting a list that is gone") { repository.setPublished(tierListId, null, null) }
             val current = board
             if (recorded && current is TierDetailUiState.Success) {
-                board = TierDetailUiState.Success(current.list.copy(publishedId = null, publishedFingerprint = null))
+                board = current.copy(list = current.list.copy(publishedId = null, publishedFingerprint = null))
             }
         }
     }
@@ -664,7 +669,7 @@ class TierDetailViewModel @Inject constructor(
             val recorded = messages.guard("Forgetting a refused topic") { repository.setTopic(tierListId, null, null, null) }
             val current = board
             if (recorded && current is TierDetailUiState.Success) {
-                board = TierDetailUiState.Success(current.list.copy(topicId = null, topicName = null, newTopicName = null))
+                board = current.copy(list = current.list.copy(topicId = null, topicName = null, newTopicName = null))
             }
         }
     }

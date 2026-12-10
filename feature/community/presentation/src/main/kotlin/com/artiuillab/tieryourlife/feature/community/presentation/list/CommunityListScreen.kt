@@ -50,7 +50,6 @@ import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
-import com.artiuillab.tieryourlife.core.theme.ui.RankingChoiceDialog
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -93,6 +92,8 @@ fun CommunityListScreen(
     onOpenList: (String) -> Unit = {},
     play: BoardPlay = NoPlay,
     onSignIn: () -> Unit = {},
+    cardPicker: ReaderCardPicker? = null,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     viewModel: CommunityListViewModel = hiltViewModel(),
 ) {
     val written by viewModel.state.collectAsStateWithLifecycle()
@@ -103,7 +104,7 @@ fun CommunityListScreen(
     // Their own list is played on their own board, not here; blank cards are not played at all.
     val playRequest = (state as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }?.let { loaded ->
         remember(loaded.shown, loaded.mine, loaded.version) {
-            PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.mine)
+            PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.shown)
         }
     }
 
@@ -120,9 +121,12 @@ fun CommunityListScreen(
         onBack = onBack,
         onMoveItem = viewModel::moveItem,
         onSave = { viewModel.saveToMyLists(languageTag) },
+        cardPicker = cardPicker,
+        onPersonalEdit = viewModel.personalBoard::edit,
         onRetry = viewModel::load,
         preview = viewModel.preview,
         onOpenSaved = onOpenSaved,
+        onOpenBoard = onOpenBoard,
         onShow = viewModel::show,
         onAuthorClick = onAuthorClick,
         onHide = {
@@ -146,7 +150,11 @@ fun CommunityListScreen(
         onBackToTheirs = viewModel.theirsStart::backToTheirs,
         onPlay = { playOpen = true },
         playSaved = playRequest?.let { play.isSaved(it.key) } == true,
-        onShowMyRanking = { viewModel.showMyRanking(languageTag) },
+        onShowMyRanking = viewModel::showMyRanking,
+        onRankingSignIn = {
+            viewModel.progress.keepTrialForRankingSignIn()
+            onSignIn()
+        },
         onSignIn = onSignIn,
         userMessages = viewModel.userMessages,
         rankingNotices = viewModel.rankingNotices,
@@ -161,23 +169,13 @@ fun CommunityListScreen(
         onTurnGame = viewModel.game::turn,
     )
     val loaded = state as? CommunityListUiState.Success
-    // While Play is up, its window at the game's end among it, the question waits until it is closed.
-    val offer = loaded?.rankingOffer?.takeUnless { playOpen }
-    if (offer != null) {
-        RankingChoiceDialog(
-            signedIn = loaded.signedIn,
-            busy = loaded.saving,
-            onShow = { viewModel.choices.choose(public = true, languageTag) },
-            onNotNow = viewModel.choices::dismiss,
-        )
-    }
     if (playRequest != null) {
         play.Layer(
             request = playRequest,
             open = playOpen,
             onArranged = viewModel::putInMine,
             onClose = { playOpen = false },
-            rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = { viewModel.choices.choose(public = true, languageTag) }),
+            rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = viewModel::showMyRanking),
         )
     }
 }
@@ -215,6 +213,7 @@ fun CommunityListScreenContent(
     playSaved: Boolean = false,
     onShowMyRanking: () -> Unit = {},
     onSignIn: () -> Unit = {},
+    onRankingSignIn: () -> Unit = onSignIn,
     userMessages: Flow<UserMessage> = emptyFlow(),
     rankingNotices: Flow<RankingNotice> = emptyFlow(),
     own: OwnListCallbacks = OwnListCallbacks(),
@@ -223,6 +222,9 @@ fun CommunityListScreenContent(
     listNotices: Flow<ListNotice> = emptyFlow(),
     /** The board before the last game, or its result again. */
     onTurnGame: () -> Unit = {},
+    cardPicker: ReaderCardPicker? = null,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
+    onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
 ) {
     var actionsVisible by remember { mutableStateOf(false) }
     // A card in the air on Theirs: the strip says what dropping it will do.
@@ -230,7 +232,8 @@ fun CommunityListScreenContent(
     val snackbars = remember { SnackbarHostState() }
     val sheetSnackbars = remember { SnackbarHostState() }
     val loadedNow = state as? CommunityListUiState.Success
-    val shareOwn = rememberShareOwnList(loadedNow)
+    val editor = readerEditActions(loadedNow, onPersonalEdit, cardPicker, onSignIn)
+    val shareOwn = rememberReaderShare(loadedNow)
     val onOwnBoard: () -> Unit = {
         when (loadedNow?.ownBoardAction) {
             OwnBoardAction.Restore -> own.onRestore()
@@ -241,7 +244,7 @@ fun CommunityListScreenContent(
     var reportVisible by remember { mutableStateOf(false) }
     var coverVisible by remember { mutableStateOf(false) }
     var reportRankingFor by remember { mutableStateOf<Ranking?>(null) }
-    var rankingsVisible by remember { mutableStateOf(false) }
+    var rankingsVisible by rememberSaveable { mutableStateOf(false) }
     var removeRankingVisible by remember { mutableStateOf(false) }
     val openRankings = {
         onOpenRankings()
@@ -326,12 +329,14 @@ fun CommunityListScreenContent(
                             actions = TierDetailActions(
                                 onBack = onBack,
                                 onMoveItem = onMoveItem,
-                                // As on the website: one's own cards go on one's own copy, after Save.
-                                onAddClick = null,
+                                onAddClick = editor.addCards,
+                                onEditTier = editor.editTier,
+                                readerTierEditable = editor.askToRemove != null,
+                                onAskToRemoveReaderTier = editor.askToRemove,
                                 onPlay = onPlay.takeUnless { loaded.own || loaded.arriving },
                                 playSaved = playSaved,
                                 onCardLifted = { lifted = it },
-                                poolSide = loaded.showing,
+                                poolSide = loaded.listId,
                                 emptyPoolCounted = false,
                                 poolCountsCardsLeft = !loaded.own,
                             ),
@@ -341,11 +346,20 @@ fun CommunityListScreenContent(
                             subtitle = sectionAndCards(loaded),
                             subtitleLink = rankingsLink(loaded, openRankings),
                             onReaderMoreClick = { actionsVisible = true },
+                            readerAuthor = loaded.namedAuthor?.takeUnless { loaded.own }?.let { name ->
+                                {
+                                    AuthorLine(
+                                        name = name,
+                                        photoUrl = loaded.authorPhotoUrl,
+                                        follow = loaded.follow,
+                                        onOpenAuthor = { onAuthorClick(loaded.authorUid, name, loaded.authorPhotoUrl) },
+                                        onToggleFollow = onToggleFollow,
+                                    )
+                                }
+                            },
                             belowTopBar = {
                                 UnderTheTitle(
                                     loaded = loaded,
-                                    onAuthorClick = onAuthorClick,
-                                    onToggleFollow = onToggleFollow,
                                     onOpenList = onOpenList,
                                     onSeeTheirs = { onShow(Showing.Theirs) },
                                 )
@@ -376,12 +390,8 @@ fun CommunityListScreenContent(
                                     onShareLink = shareOwn,
                                 )
                             },
-                            // A phone's bar: Save and Share under the title, after Play.
-                            readerActions = if (loaded.own) {
-                                null
-                            } else {
-                                { ReaderActions(loaded, onSaveClick = onSaveClick, onOpenSaved = onOpenSaved, onShareLink = shareOwn) }
-                            },
+                            // Keep Share beside the title while the private action changes with the visible version.
+                            readerActions = loaded.headerActions(onSaveClick, onOpenSaved, shareOwn),
                             // On a tablet held upright the bar grows and says who and where under the title.
                             titleSubline = {
                                 AuthorAndSection(
@@ -409,6 +419,7 @@ fun CommunityListScreenContent(
                     },
                     onLoadMore = onLoadMoreRankings,
                     onWithdraw = { removeRankingVisible = true },
+                    onShowMine = { if (loaded.signedIn) onShowMyRanking() else onRankingSignIn() },
                     onLike = onLikeRanking,
                     onReport = { reportRankingFor = it },
                     snackbars = sheetSnackbars,
@@ -420,22 +431,25 @@ fun CommunityListScreenContent(
             if (actionsVisible) {
                 ListMenu(
                     loaded = loaded,
+                    onAddCards = editor.addCards,
+                    onAddTier = editor.addTier,
                     onDismiss = { actionsVisible = false },
                     onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
                     onHide = onHide,
                     onReport = { reportVisible = true },
-                    onShowMyRanking = { if (loaded.signedIn) onShowMyRanking() else onSignIn() },
+                    onSaveCopy = { loaded.savedId?.takeUnless { loaded.unsaved }?.let(onOpenSaved) ?: onSaveClick() },
+                    onShare = shareOwn,
                     onOpenRankings = openRankings,
                     onStartFromScratch = onStartFromScratch,
                     onBackToTheirs = onBackToTheirs,
                     onAboutCover = { coverVisible = true },
-                    onRemoveRanking = { removeRankingVisible = true },
                     own = own,
                 )
             }
 
             RemoveRankingDialog(
                 visible = removeRankingVisible,
+                hasCopy = loaded.savedId != null,
                 onDismiss = { removeRankingVisible = false },
                 onRemove = {
                     removeRankingVisible = false
@@ -464,20 +478,20 @@ fun CommunityListScreenContent(
             onUndoStartFromTheirs = onUndoStartFromTheirs,
             onFinishStartFromTheirs = onFinishStartFromTheirs,
             onTakenDown = onBack,
-            onOpenBoard = onOpenSaved,
+            onOpenBoard = onOpenBoard,
         )
     }
 }
 
 /** Taking one's own ranking out of the list's Rankings, asked first: the board on this phone stays. */
 @Composable
-private fun RemoveRankingDialog(visible: Boolean, onDismiss: () -> Unit, onRemove: () -> Unit) {
+private fun RemoveRankingDialog(visible: Boolean, hasCopy: Boolean, onDismiss: () -> Unit, onRemove: () -> Unit) {
     if (!visible) return
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(CommunityListTestTags.REMOVE_RANKING_DIALOG),
         title = { Text(stringResource(R.string.community_remove_ranking_title)) },
-        text = { Text(stringResource(R.string.community_remove_ranking_body)) },
+        text = { Text(stringResource(if (hasCopy) R.string.community_remove_ranking_body else R.string.reader_remove_public_only)) },
         confirmButton = {
             TextButton(onClick = onRemove, modifier = Modifier.testTag(CommunityListTestTags.REMOVE_RANKING_CONFIRM)) {
                 Text(stringResource(R.string.community_remove_ranking_confirm))
@@ -505,17 +519,19 @@ private fun CoverSheet(title: String, cover: CoverCredit?, onDismiss: () -> Unit
  */
 @Composable
 private fun ListMenu(
+    onAddCards: (() -> Unit)?,
+    onAddTier: (() -> Unit)?,
     loaded: CommunityListUiState.Success,
     onDismiss: () -> Unit,
     onOpenAuthor: () -> Unit,
     onHide: () -> Unit,
     onReport: () -> Unit,
-    onShowMyRanking: () -> Unit,
+    onSaveCopy: () -> Unit,
+    onShare: () -> Unit,
     onOpenRankings: () -> Unit,
     onStartFromScratch: () -> Unit,
     onBackToTheirs: () -> Unit,
     onAboutCover: () -> Unit,
-    onRemoveRanking: () -> Unit,
     own: OwnListCallbacks,
 ) {
     fun closing(action: () -> Unit): () -> Unit = {
@@ -525,16 +541,17 @@ private fun ListMenu(
     val mine = loaded.own
     ListActionsSheet(
         title = loaded.list.title,
-        authorName = loaded.authorName.takeUnless { loaded.editorial },
+        onAddCards = onAddCards?.let(::closing),
+        onAddTier = onAddTier?.let(::closing),
+        authorName = loaded.namedAuthor,
         authorPhotoUrl = loaded.authorPhotoUrl,
         onDismiss = onDismiss,
-        onOpenAuthor = closing(onOpenAuthor).takeUnless { loaded.editorial || mine },
+        onOpenAuthor = closing(onOpenAuthor).takeUnless { loaded.namedAuthor == null || mine },
         onHide = closing(onHide).takeUnless { mine },
         onReport = closing(onReport).takeUnless { mine },
-        onShowMyRanking = closing(onShowMyRanking).takeIf { loaded.canShowRanking },
-        signInToShowRanking = !loaded.signedIn,
-        rankingShown = loaded.rankingShown,
-        onRemoveRanking = closing(onRemoveRanking).takeIf { loaded.rankingShown && loaded.signedIn && !mine },
+        readerSave = closing(onSaveCopy).takeUnless { mine || loaded.saving || loaded.arriving },
+        saveLabel = loaded.saveLabel,
+        readerShare = closing(onShare).takeUnless { mine || loaded.arriving },
         // The board's own Public switch does it there, and keeps the board in step.
         onTakeDown = closing(own.onTakeDown).takeIf { mine && !loaded.fromBoard },
         onOpenRankings = closing(onOpenRankings),
@@ -564,7 +581,7 @@ private fun ListSnackbar(
     onUndoStartFromTheirs: (Long) -> Unit,
     onFinishStartFromTheirs: (Long) -> Unit,
     onTakenDown: () -> Unit,
-    onOpenBoard: (Long) -> Unit,
+    onOpenBoard: (ListNotice.OpenBoard) -> Unit,
 ) {
     val resources = LocalResources.current
     val signIn by rememberUpdatedState(onSignIn)
@@ -576,6 +593,11 @@ private fun ListSnackbar(
     LaunchedEffect(userMessages) {
         userMessages.collect {
             val text = when (it) {
+                is UserMessage.BoardFull -> {
+                    val message = if (it.someWentIn) ThemeR.string.snack_board_full_some else ThemeR.string.snack_board_full
+                    (onTop() ?: host).showSnackbar(resources.getString(message, it.most))
+                    return@collect
+                }
                 UserMessage.TargetIsStaff -> ThemeR.string.snack_target_is_staff
                 UserMessage.ReportsToday -> ThemeR.string.snack_reports_today
                 else -> ThemeR.string.snack_action_failed
@@ -618,14 +640,14 @@ private fun ListSnackbar(
     }
     LaunchedEffect(listNotices) {
         var shownUndo: Long? = null
-        listNotices.filter { notice ->
+        listNotices.filter { it.needsSnackbar(finishUndo) }.filter { notice ->
             val current = notice !is ListNotice.TheirsUndoDismissed || notice.undoId == shownUndo
             if (current) shownUndo = (notice as? ListNotice.Undoable)?.undoId
             current
         }.collectLatest { notice ->
             when (notice) {
                 ListNotice.TakenDown -> leave()
-                is ListNotice.OpenBoard -> openBoard(notice.boardId)
+                is ListNotice.OpenBoard -> openBoard(notice)
                 ListNotice.SignInToFollow -> signIn()
                 is ListNotice.FollowRefused -> host.showSnackbar(resources.sentenceFor(notice.refusal))
                 is ListNotice.TheirsUndoDismissed -> Unit
@@ -646,6 +668,13 @@ private fun ListSnackbar(
         }
     }
     SnackbarHost(host, Modifier.fillMaxSize().wrapContentHeight(Alignment.Bottom).navigationBarsPadding())
+}
+
+/** A first move is already identified above the tiers and has a persistent Undo. */
+private fun ListNotice.needsSnackbar(finishUndo: (Long) -> Unit): Boolean {
+    if (this !is ListNotice.StartedFromTheirs || replaced) return true
+    finishUndo(undoId)
+    return false
 }
 
 private fun Resources.replaced(notice: ListNotice.Undoable): String {
@@ -672,32 +701,19 @@ private fun sectionAndCards(loaded: CommunityListUiState.Success): String {
 /** "4 rankings — see how others placed them" after the section and cards, on someone else's list that others have ranked. */
 @Composable
 private fun rankingsLink(loaded: CommunityListUiState.Success, onOpen: () -> Unit): SubtitleLink? {
-    val count = loaded.rankingCount
-    if (count <= 0 || loaded.own) return null
-    val rankings = pluralStringResource(ThemeR.plurals.tier_lists_rankings_count, count, count)
-    return SubtitleLink(stringResource(R.string.community_rankings_link, rankings), onOpen)
+    return if (loaded.own) null else SubtitleLink(stringResource(R.string.community_rankings_title), onOpen)
 }
 
 /** Under the title: the author and the list this one was changed from. */
 @Composable
 private fun UnderTheTitle(
     loaded: CommunityListUiState.Success,
-    onAuthorClick: (uid: String, name: String, photoUrl: String?) -> Unit,
-    onToggleFollow: () -> Unit,
     onOpenList: (String) -> Unit,
     onSeeTheirs: () -> Unit,
 ) {
     // One of the app's own lists has no line to pin here; somebody's anonymous one has a line that leads nowhere.
     if (loaded.own) {
         OwnListLine(loaded)
-    } else if (loaded.namedAuthor != null) {
-        AuthorLine(
-            name = loaded.authorName,
-            photoUrl = loaded.authorPhotoUrl,
-            follow = loaded.follow,
-            onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
-            onToggleFollow = onToggleFollow,
-        )
     }
     val basedOn = loaded.basedOn
     if (basedOn != null) {
@@ -737,21 +753,20 @@ private fun ReaderStrip(
                 OwnBoardButton(state = state, onClick = onOwnBoard)
             }
         }
-        // Their placing looked at over the reader's own: whose it is and the way back.
+        // The caption above the tiers identifies this view. Keep the way back within reach.
         if (state.peeking) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TheirsRankingLabel(state, Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
                 BackToYoursButton(onClick = { onShow(Showing.Mine) })
             }
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
+                val statusAboveTiers = state.mineOverTheirs && state.unsaved
                 if (state.foldsToRankIt && !lifted) {
                     RankItYourselfLine()
-                } else if (state.nothingToSaveYet && !lifted) {
-                    Unit
-                } else {
+                } else if ((!state.nothingToSaveYet || lifted) && !statusAboveTiers) {
                     Text(
                         text = statusText(state, lifted),
                         modifier = Modifier
@@ -776,7 +791,7 @@ private fun ReaderStrip(
  */
 @Composable
 private fun GameStepButton(state: CommunityListUiState.Success, onTurnGame: () -> Unit) {
-    val step = state.gameStep?.takeUnless { state.own } ?: return
+    val step = state.gameStep ?: GameStep.Undo.takeIf { state.unsaved } ?: return
     TextButton(
         onClick = onTurnGame,
         contentPadding = PaddingValues(horizontal = 12.dp),
@@ -856,6 +871,7 @@ private fun CommunityListArrangedDarkPreview() = TierYourLifeTheme(true) {
 private val CommunityListUiState.Success.statusRes: Int
     get() = when {
         own -> R.string.community_own_list_line
+        unsaved -> R.string.community_version_unsaved
         savedId != null -> R.string.community_saved_to_your_lists
         arranged -> R.string.community_not_saved_yet
         // "Someone else's" would name an owner a list without an author does not have.

@@ -69,21 +69,7 @@ private suspend fun List<TierItem>.sent(images: OwnPictures): List<PublishedItem
  * keep the places Mine gives them.
  */
 internal suspend fun ShowRankingRequestDto.keepingAdded(board: TierList?, mine: suspend () -> RankingDto?, images: OwnPictures): ShowRankingRequestDto =
-    if (board != null) withAddedFrom(board, images) else withAddedOf(mine())
-
-private suspend fun ShowRankingRequestDto.withAddedFrom(board: TierList, images: OwnPictures): ShowRankingRequestDto {
-    val listCards = arrangement.size
-    fun TierItem.added() = sourceIndex?.takeIf { it in 0 until listCards } == null
-    val placed = board.tiers.filterNot { it.isPool }.withIndex().flatMap { (at, tier) -> tier.items.filter { it.added() }.map { it to at } }
-    val waiting = board.tiers.filter { it.isPool }.flatMap { it.items }.filter { it.added() }.map { it to null }
-    val added = (placed + waiting).take(MAX_ADDED_CARDS)
-    val tierOf = added.withIndex().groupBy({ it.value.second }, { listCards + it.index })
-    return if (added.isEmpty()) {
-        this
-    } else {
-        copy(rows = rows.mapIndexed { at, row -> row + tierOf[at].orEmpty() }, addedCards = added.map { it.first }.sent(images))
-    }
-}
+    if (board != null) board.rankingRequest(arrangement.size, tierLabels.size, version, images) else withAddedOf(mine())
 
 private fun ShowRankingRequestDto.withAddedOf(ranking: RankingDto?): ShowRankingRequestDto {
     val kept = ranking?.takeIf { it.addedCards.isNotEmpty() } ?: return this

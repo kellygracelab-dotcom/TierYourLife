@@ -29,6 +29,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.PublishedStand
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.PublishFingerprint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -65,12 +66,65 @@ class RoomTierRepository internal constructor(
     }
 
     override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
+        return insertRankingCopy(board, sourceId, sourceVersion, choice, requireNew = false, account = owner())
+    }
+
+    override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+        val account = owner()
+        return withReaderPictures(board, keepWebCopies = true) { prepared ->
+            check(account == owner())
+            if (previous == null) {
+                insertRankingCopy(prepared, source, version, choice, requireNew = true, account = account)
+            } else {
+                check(previous.takenFrom == source && (previous.originVersion == null || previous.originVersion == version))
+                dao.reviseReaderCopy(previous, prepared, account)
+                previous.id
+            }
+        }
+    }
+
+    override suspend fun <T> withReaderPictures(board: TierList, keepWebCopies: Boolean, action: suspend (TierList) -> T): T {
+        val copies = mutableSetOf<String>()
+        try {
+            val prepared = withContext(Dispatchers.IO) {
+                board.copy(
+                    tiers = board.tiers.map { row ->
+                        row.copy(
+                            items = row.items.map { item ->
+                            val uri = item.imageUrl
+                            val local = when {
+                                uri == null -> null
+                                uri.startsWith("content://") -> imageStore.copyToInternalStorage(uri)
+                                keepWebCopies && item.keepWebCopyOnSave -> imageStore.downloadToInternalStorage(uri)
+                                else -> null
+                            }
+                            if (local != null) copies += local
+                            item.copy(imageUrl = local ?: uri, keepWebCopyOnSave = false)
+                        },
+                        )
+                    },
+                )
+            }
+            return action(prepared)
+        } finally {
+            if (copies.isNotEmpty()) withContext(NonCancellable + Dispatchers.IO) {
+                val used = picturesInUse().toSet()
+                copies.filterNot(used::contains).forEach(imageStore::deleteCopy)
+            }
+        }
+    }
+
+    private suspend fun insertRankingCopy(
+        board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?, requireNew: Boolean, account: String?,
+    ): Long {
         require(sourceId.isNotBlank() && sourceVersion >= 0)
         return dao.createTierListFromTemplate(
             title = board.title,
             authorName = board.authorName.orEmpty(),
             takenFrom = sourceId,
-            owner = owner(),
+            owner = account,
+            reuseRankingCopy = true,
+            requireNew = requireNew,
             metadata = TierListEntity(
                 title = board.title, category = board.category, displayMode = board.displayMode.name,
                 anonymous = board.anonymous, coverImageUrl = board.coverImageUrl,
@@ -231,16 +285,35 @@ class RoomTierRepository internal constructor(
         return id
     }
 
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) {
-        // No picture fetched for a card that will not fit.
-        val kept = items.take(dao.roomOn(tierListId).coerceAtLeast(0)).map { draft ->
-            val url = draft.imageUrl
-            // A copy that could not be made leaves the address: a picture that may go is better than none.
-            val imageUrl = if (draft.keepCopy && url != null) imageStore.downloadToInternalStorage(url) ?: url else url
-            NewPoolItem(title = draft.title, imageUrl = imageUrl, credit = draft.credit, attribution = draft.attribution)
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long> {
+        val fitting = items.take(dao.roomOn(tierListId).coerceAtLeast(0))
+        val copies = mutableSetOf<String>()
+        try {
+            val kept = withContext(Dispatchers.IO) {
+                fitting.map { draft ->
+                    val uri = draft.galleryUri
+                    val url = draft.imageUrl
+                    val copy = when {
+                        uri != null -> imageStore.copyToInternalStorage(uri)
+                        draft.keepCopy && url != null -> imageStore.downloadToInternalStorage(url)
+                        else -> null
+                    }
+                    if (copy != null) copies += copy
+                    NewPoolItem(title = draft.title, imageUrl = copy ?: url, credit = draft.credit, attribution = draft.attribution)
+                }
+            }
+            val added = dao.addItemsToPool(tierListId, kept)
+            for (index in added.indices) kept[index].imageUrl?.let(copies::remove)
+            if (added.size < items.size) throw BoardFull(added.size, added.firstOrNull())
+            return added
+        } finally {
+            // A competing add may have taken the last place while photos were being copied.
+            // If cancellation raced the commit, Room is the authority on which files to keep.
+            if (copies.isNotEmpty()) withContext(NonCancellable + Dispatchers.IO) {
+                val referenced = picturesInUse().toSet()
+                copies.filterNot(referenced::contains).forEach(imageStore::deleteCopy)
+            }
         }
-        val added = dao.addItemsToPool(tierListId, kept)
-        if (added < items.size) throw BoardFull(added)
     }
 
     override suspend fun keepPicture(sourceUri: String): String = withContext(Dispatchers.IO) {
@@ -286,6 +359,9 @@ class RoomTierRepository internal constructor(
         return dao.addTier(tierListId, label, caption, colorLight, colorDark)
     }
 
+    override suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) =
+        dao.editTier(id, label, caption, colorLight, colorDark)
+
     override suspend fun renameTier(id: Long, label: String, caption: String?) {
         dao.renameTier(id, label, caption)
     }
@@ -294,9 +370,7 @@ class RoomTierRepository internal constructor(
         dao.updateTierColors(id, colorLight, colorDark)
     }
 
-    override suspend fun deleteTierToPool(id: Long) {
-        dao.deleteTierToPool(id)
-    }
+    override suspend fun deleteTierToPool(id: Long): Boolean = dao.deleteTierToPool(id)
 
     override suspend fun restoreTier(
         tierListId: Long,

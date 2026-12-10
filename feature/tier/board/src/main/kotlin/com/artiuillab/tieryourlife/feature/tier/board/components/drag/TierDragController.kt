@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TextCardRoom
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 
 val TIER_LIST_ITEM_SPACING = 8.dp
 
@@ -24,6 +25,7 @@ data class DragPayload(
     val height: Dp,
     /** A picture-less card is drawn lifted as it was in its row. */
     val textRoom: TextCardRoom = TextCardRoom(),
+    val focus: CoverFocus? = null,
 )
 
 sealed interface DragTarget {
@@ -75,6 +77,8 @@ class TierDragController {
         private set
     var draggedTierOffsetYPx by mutableFloatStateOf(0f)
         private set
+    internal var tierPickupY: Float = 0f
+        private set
     private var tierSlotHeightPx: Float = 0f
     private var rankedTierIdsAtDragStart: List<Long> = emptyList()
 
@@ -96,6 +100,15 @@ class TierDragController {
     val isHoveringTrash: Boolean get() = hoveredTarget is DragTarget.Trash
 
     private val rowBounds = mutableStateMapOf<DragTarget, Rect>()
+    private var boardViewport = Rect.Zero
+    private var halfGap = 0f
+    private var poolId: Long? = null
+
+    internal fun registerBoardViewport(bounds: Rect, rowGap: Float, pool: Long?) {
+        boardViewport = bounds
+        halfGap = rowGap / 2f
+        poolId = pool
+    }
 
     private val itemsRowInfo = mutableStateMapOf<Long, ItemsRowInfo>()
 
@@ -220,11 +233,27 @@ class TierDragController {
         } else {
             rowBounds.entries.firstOrNull { (target, rect) ->
                 target is DragTarget.Tier && target.tierId in validTierIds && rect.contains(position)
-            }?.key
+            }?.key ?: tierBesideGap(position)
         }
         val payload = draggedPayload
         val tierId = hoveredTierId
         hoverIndex = if (payload != null && tierId != null) computeMove(payload, tierId)?.toPosition else null
+    }
+
+    /** The space between two ranked rows belongs to the nearest row on that board. */
+    private fun tierBesideGap(position: Offset): DragTarget.Tier? {
+        if (!boardViewport.contains(position)) return null
+        var nearest: DragTarget.Tier? = null
+        var distance = halfGap
+        for ((target, rect) in rowBounds) {
+            if (target !is DragTarget.Tier || target.tierId == poolId || target.tierId !in validTierIds) continue
+            val gap = maxOf(rect.top - position.y, position.y - rect.bottom)
+            if (!rect.isEmpty && position.x in rect.left..rect.right && gap <= distance) {
+                distance = gap
+                nearest = target
+            }
+        }
+        return nearest
     }
 
     fun beginTierDrag(tierId: Long, rankedTierIds: List<Long>, rootPosition: Offset, bandWidthPx: Float, slotHeightPx: Float) {
@@ -232,6 +261,7 @@ class TierDragController {
         draggedTierId = tierId
         rankedTierIdsAtDragStart = rankedTierIds
         tierPointerPositionInRoot = rootPosition
+        tierPickupY = rootPosition.y
         draggedTierBandWidthPx = bandWidthPx
         tierSlotHeightPx = slotHeightPx
         visualTierOrder = rankedTierIds
@@ -240,9 +270,15 @@ class TierDragController {
     }
 
     fun updateTierDrag(delta: Offset) {
-        val tierId = draggedTierId ?: return
+        if (!isDraggingTier) return
         tierPointerPositionInRoot += delta
-        draggedTierOffsetYPx += delta.y
+        shiftTierOrder(delta.y)
+        recomputeTierHover()
+    }
+
+    internal fun shiftTierOrder(distance: Float) {
+        val tierId = draggedTierId ?: return
+        draggedTierOffsetYPx += distance
         val halfSlot = tierSlotHeightPx / 2f
         var order = visualTierOrder
         var index = order.indexOf(tierId)
@@ -257,7 +293,6 @@ class TierDragController {
             index -= 1
         }
         visualTierOrder = order
-        recomputeTierHover()
     }
 
     fun endTierDrag(): TierDropOutcome? {

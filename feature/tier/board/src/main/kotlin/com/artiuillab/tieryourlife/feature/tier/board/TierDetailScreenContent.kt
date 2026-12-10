@@ -4,8 +4,6 @@ package com.artiuillab.tieryourlife.feature.tier.board
 
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +15,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,7 +23,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +49,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.boundsInRoot
@@ -67,7 +65,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.CenteredContent
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
@@ -90,8 +87,12 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDr
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.BoardFastScroll
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalReturnToPool
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.OWN_BAR_BESIDE_PUBLISH
@@ -104,12 +105,15 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PoolSheet
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedPoolSection
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierReorderOverlay
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.boardCounts
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.poolMoves
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.publishingOf
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberOneByOne
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberTapPlacing
@@ -165,6 +169,7 @@ fun TierDetailScreenContent(
     /** Tapped at the end of [subtitle]: how many others ranked the list, which opens their rankings. */
     subtitleLink: SubtitleLink? = null,
     onReaderMoreClick: (() -> Unit)? = null,
+    readerAuthor: (@Composable () -> Unit)? = null,
     belowTopBar: (@Composable () -> Unit)? = null,
     poolAccessories: (@Composable (folded: Boolean) -> Unit)? = null,
     /**
@@ -178,8 +183,8 @@ fun TierDetailScreenContent(
     poolNote: (@Composable () -> Unit)? = null,
     /** On a tablet held upright, the line under the title that takes [belowTopBar]'s place: who made it, in which section. */
     titleSubline: (@Composable () -> Unit)? = null,
-    /** On a phone held upright, a reader's row under the title after Play: Save and Share. */
-    readerActions: (@Composable RowScope.() -> Unit)? = null,
+    /** On a phone held upright, a reader's Share action beside the title and private copy action beside Play. */
+    readerActions: ReaderHeaderActions? = null,
     /** Under the last row, scrolling with them. */
     footer: (@Composable () -> Unit)? = null,
     /** The first cards' pictures, known before the list's own cards are: fetched at their tiles' size meanwhile. */
@@ -212,6 +217,7 @@ fun TierDetailScreenContent(
                 subtitle = subtitle,
                 subtitleLink = subtitleLink,
                 onReaderMoreClick = onReaderMoreClick,
+                readerAuthor = readerAuthor,
                 belowTopBar = belowTopBar,
                 poolAccessories = poolAccessories,
                 barExtras = barExtras,
@@ -239,12 +245,13 @@ private fun TierDetailPane(
     subtitle: String?,
     subtitleLink: SubtitleLink?,
     onReaderMoreClick: (() -> Unit)?,
+    readerAuthor: (@Composable () -> Unit)?,
     belowTopBar: (@Composable () -> Unit)?,
     poolAccessories: (@Composable (folded: Boolean) -> Unit)?,
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)?,
     poolNote: (@Composable () -> Unit)?,
     titleSubline: (@Composable () -> Unit)?,
-    readerActions: (@Composable RowScope.() -> Unit)?,
+    readerActions: ReaderHeaderActions?,
     footer: (@Composable () -> Unit)?,
     indexBeside: Boolean,
     picturesAhead: List<String>,
@@ -275,6 +282,7 @@ private fun TierDetailPane(
             is TierDetailUiState.Success -> BoardTips(state.list, actions, readOnly) { heard ->
                 TierScreenBody(
                     list = state.list,
+                    savedPoolEmpty = state.savedPoolEmpty,
                     actions = heard,
                     addedItemIds = addedItemIds,
                     userMessages = userMessages,
@@ -282,6 +290,7 @@ private fun TierDetailPane(
                     subtitle = subtitle,
                     subtitleLink = subtitleLink,
                     onReaderMoreClick = onReaderMoreClick,
+                    readerAuthor = readerAuthor,
                     belowTopBar = belowTopBar,
                     poolAccessories = poolAccessories,
                     barExtras = barExtras,
@@ -325,6 +334,7 @@ private fun UserMessage.Published.text(resources: Resources): String = when {
 @Composable
 private fun TierScreenBody(
     list: TierList,
+    savedPoolEmpty: Boolean,
     actions: TierDetailActions,
     addedItemIds: List<Long> = emptyList(),
     userMessages: Flow<UserMessage> = emptyFlow(),
@@ -332,12 +342,13 @@ private fun TierScreenBody(
     subtitle: String? = null,
     subtitleLink: SubtitleLink? = null,
     onReaderMoreClick: (() -> Unit)? = null,
+    readerAuthor: (@Composable () -> Unit)? = null,
     belowTopBar: (@Composable () -> Unit)? = null,
     poolAccessories: (@Composable (folded: Boolean) -> Unit)? = null,
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)? = null,
     poolNote: (@Composable () -> Unit)? = null,
     titleSubline: (@Composable () -> Unit)? = null,
-    readerActions: (@Composable RowScope.() -> Unit)? = null,
+    readerActions: ReaderHeaderActions? = null,
     footer: (@Composable () -> Unit)? = null,
     indexBeside: Boolean = false,
     picturesAhead: List<String> = emptyList(),
@@ -349,6 +360,7 @@ private fun TierScreenBody(
     val onRestoreItem = actions.onRestoreItem
     val onForgetDeletedItem = actions.onForgetDeletedItem
     val onReorderTiers = actions.onReorderTiers
+    val canAddCards = !readOnly || actions.readerTierEditable
     val onDeleteTierToPool = actions.onDeleteTierToPool
     val onRestoreTier = actions.onRestoreTier
     val onAddTier = actions.onAddTier
@@ -473,6 +485,10 @@ private fun TierScreenBody(
 
     val rankedTiers = list.tiers.filterNot { it.isPool }
     val pool = list.tiers.firstOrNull { it.isPool }
+    val added = actions.addedPoolCard?.let { id ->
+        val index = pool?.items?.indexOfFirst { it.id == id } ?: -1
+        if (index >= 0) AddedPoolCard(id, index, actions.onPoolCardShown) else null
+    }
     val layoutDirection = LocalLayoutDirection.current
     val dragController = remember { TierDragController() }
     var chooserItemId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -511,16 +527,27 @@ private fun TierScreenBody(
 
     val tierDeletedMessageTemplate = stringResource(R.string.tier_detail_tier_removed)
 
+    LaunchedEffect(actions.removedTier) {
+        val removed = actions.removedTier ?: return@LaunchedEffect
+        snackbar.show(String.format(tierDeletedMessageTemplate, removed.label), undoLabel) { result ->
+            if (result == SnackbarResult.ActionPerformed) {
+                onRestoreTier(removed.label, removed.caption, removed.colorLight, removed.colorDark, removed.position, removed.itemIds)
+            }
+            actions.onRemovedTierConsumed()
+        }
+    }
+
     val deleteTierAndAnnounce: (Long) -> Unit = { tierId ->
         val tier = rankedTiers.firstOrNull { it.id == tierId }
         val poolId = pool?.id
-        if (tier != null && poolId != null) {
+        if (onReaderMoreClick != null) {
+            actions.onAskToRemoveReaderTier?.invoke(tierId)
+        } else if (tier != null && poolId != null) {
             val position = rankedTiers.indexOfFirst { it.id == tierId }
             val itemIds = tier.items.map { it.id }
-            onDeleteTierToPool(tierId)
-            snackbar.show(String.format(tierDeletedMessageTemplate, tier.label), undoLabel) { result ->
-                if (result == SnackbarResult.ActionPerformed) {
-                    onRestoreTier(tier.label, tier.caption, tier.colorLight, tier.colorDark, position, itemIds)
+            onDeleteTierToPool(tierId) {
+                snackbar.show(String.format(tierDeletedMessageTemplate, tier.label), undoLabel) { result ->
+                    if (result == SnackbarResult.ActionPerformed) onRestoreTier(tier.label, tier.caption, tier.colorLight, tier.colorDark, position, itemIds)
                 }
             }
         }
@@ -530,15 +557,17 @@ private fun TierScreenBody(
 
     val tierListState = rememberLazyListState()
     ScrollToTierOnce(tierListState, rankedTiers, actions.focusTierId)
+    LaunchedEffect(dragController.settlingTierId) { if (dragController.isSettlingTier) dragController.finishSettling() }
     var tierListBounds by remember { mutableStateOf(Rect.Zero) }
 
     val autoscrollEdgePx = with(density) { TIER_LIST_AUTOSCROLL_EDGE.toPx() }
     val autoscrollMaxSpeedPx = with(density) { TIER_LIST_AUTOSCROLL_MAX_SPEED_DP_PER_SEC.dp.toPx() }
 
     fun autoscrollSpeedNow(): Float {
-        if (tierListBounds == Rect.Zero) return 0f
+        val pointer = dragController.pointerPositionInRoot
+        if (!tierListBounds.contains(pointer)) return 0f
         val raw = autoScrollSpeedPx(
-            pointerY = dragController.pointerPositionInRoot.y,
+            pointerY = pointer.y,
             top = tierListBounds.top,
             bottom = tierListBounds.bottom,
             edgePx = autoscrollEdgePx,
@@ -594,7 +623,8 @@ private fun TierScreenBody(
         val oneByOneOffered = pool != null && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
         val oneByOneOn = oneByOneOffered && layoutMemory.oneCardAtATime
         // Off one at a time, a card is still picked by a tap and placed by a tap on a tier ("Start here").
-        val tapPlacing = rememberTapPlacing(onMoveItem)
+        val moveOnBoard = poolMoves(list, pool?.id, snackbar, onMoveItem)
+        val tapPlacing = rememberTapPlacing(moveOnBoard)
         val tapOffered = !oneByOneOn && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
         val tapPicked = if (tapOffered) tapPlacing.picked(list) else null
         val picking = remember(oneByOneOn, oneByOne.selectedId, tapOffered, tapPicked) {
@@ -629,7 +659,13 @@ private fun TierScreenBody(
 
         // A board on a phone held upright, one's own or a reader's: the bar in two storeys, the lower folding as the rows scroll.
         val ownTwoStorey = barMode == null && !glanceable && (onReaderMoreClick != null || !readOnly)
-        val ownBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        val readerBar = ownTwoStorey && onReaderMoreClick != null
+        val headerState = androidx.compose.material3.rememberTopAppBarState()
+        val ownBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = headerState, canScroll = {
+            !dragController.isDragging && (!readerBar || tierListState.canScrollForward || tierListState.canScrollBackward || headerState.heightOffset < 0f)
+        })
+        val tierRoom = if (readerBar && density.fontScale > 1f && rankedTiers.isNotEmpty()) rowDensity.tileHeight + 8.dp else 0.dp
+        val scrollReaderBar = if (readerBar) Modifier.nestedScroll(ownBarScroll.nestedScrollConnection) else Modifier
         val playButton = actions.onPlay?.takeUnless { glanceable }?.let { onPlay ->
             PlayButton(cards = list.tiers.sumOf { it.items.size }, saved = actions.playSaved, onClick = onPlay)
         }
@@ -652,6 +688,8 @@ private fun TierScreenBody(
                     moreTag = TierDetailTestTags.MORE.takeIf { reader != null },
                     shareLink = ownShare.takeIf { reader == null },
                     readerActions = readerActions.takeIf { reader != null },
+                    readerAuthor = readerAuthor,
+                    expandedContentMaxHeight = if (reader != null) maxHeight / 3 else Dp.Infinity,
                 )
             }
         } else {
@@ -690,136 +728,126 @@ private fun TierScreenBody(
 
                     RankedList(
                         rankedTiers = rankedTiers,
+                        listState = tierListState,
                         onSelect = { itemId -> chooserItemId = itemId },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(scrollReaderBar),
                         footer = footer,
                     )
 
                     if (pool != null && !glanceable) {
 
-                        RankedPoolSection(
-                            pool = pool,
-                            onAddClick = onAddClick,
-                            onGenerateClick = onGenerateClick,
-                            onSelect = { itemId -> chooserItemId = itemId },
-                            readOnly = readOnly,
-                        )
+                        ReaderPoolViewport(tierRoom) {
+                            RankedPoolSection(
+                                pool = pool,
+                                openAtStart = actions.openPoolAtStart,
+                                onAddClick = onAddClick,
+                                onGenerateClick = onGenerateClick,
+                                onSelect = { itemId -> chooserItemId = itemId },
+                                readOnly = readOnly,
+                                canAddCards = canAddCards,
+                            )
+                        }
                     }
                 } else {
 
-                    val visualTierOrder = dragController.visualTierOrder
-
-                    val displayedTiers = if ((dragController.isDraggingTier || dragController.isSettlingTier) && visualTierOrder.isNotEmpty()) {
-
-                        val indexById = visualTierOrder.withIndex().associate { (index, id) -> id to index }
-
-                        rankedTiers.sortedBy { indexById[it.id] ?: Int.MAX_VALUE }
+                    val padding = if (pool != null && !poolBeside && !glanceable) {
+                        PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                     } else {
-
-                        rankedTiers
+                        systemBarsContentPadding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)
                     }
-
-                    LazyColumn(
-                        state = tierListState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .testTag(TierDetailTestTags.TIER_LIST)
-                            .onGloballyPositioned { coordinates -> tierListBounds = coordinates.boundsInRoot() },
-                        // The last tier clears the navigation bar unless the pool lies under the rows and does.
-                        contentPadding = if (pool != null && !poolBeside && !glanceable) {
-                            PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                        } else {
-                            systemBarsContentPadding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 4.dp)
-                        },
-                        verticalArrangement = Arrangement.spacedBy(LocalTierRowDensity.current.rowGap),
-                    ) {
-
-                        itemsIndexed(displayedTiers, key = { _, tier -> tier.id }) { index, tier ->
-
-                            val itemModifier = when (tier.id) {
-
-                                dragController.draggedTierId -> {
-
-                                    Modifier
-                                        .zIndex(1f)
-                                        .graphicsLayer {
-
-                                            translationY = dragController.draggedTierOffsetYPx
-
-                                            scaleX = 1.02f
-
-                                            scaleY = 1.02f
-                                        }
-                                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
-                                }
-
-                                dragController.settlingTierId -> {
-
-                                    val settleOffset = remember(dragController.settlingTierId) {
-
-                                        Animatable(dragController.draggedTierOffsetYPx)
-                                    }
-
-                                    LaunchedEffect(dragController.settlingTierId) {
-
-                                        settleOffset.animateTo(0f, tween(durationMillis = 150))
-
-                                        dragController.finishSettling()
-                                    }
-
-                                    Modifier
-                                        .zIndex(1f)
-                                        .graphicsLayer { translationY = settleOffset.value }
-                                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
-                                }
-
-                                else -> Modifier.animateItem()
+                    val tierIds = remember(rankedTiers) { rankedTiers.map { it.id } }
+                    var landing by remember(list.id) { mutableStateOf<CardLanding?>(null) }
+                    landing?.takeIf { it.before != rankedTiers }?.let { drop ->
+                        val index = rankedTiers.indexOfFirst { it.id == drop.tierId }
+                        SideEffect {
+                            if (index >= 0 && rankedTiers[index].items.any { it.id == drop.itemId } && !dragController.isDragging) {
+                                tierListState.requestScrollToItem(index, -drop.rowOffset)
                             }
-
-                            TierRow(
-                                tier = tier,
-                                modifier = itemModifier,
-                                displayMode = list.displayMode,
-                                dragController = dragController,
-                                rankedTierIds = rankedTiers.map { it.id },
-                                onMoveItem = onMoveItem,
-                                onDeleteItem = deleteAndAnnounce,
-                                onReorderTiers = onReorderTiers,
-                                onDeleteTier = deleteTierAndAnnounce,
-                                onDoubleTap = { itemId -> chooserItemId = itemId },
-                                onEditTier = { tierId -> editingTierId = tierId },
-                                poolHasCards = pool?.items?.isNotEmpty() == true,
-                                listState = tierListState,
-                                itemIndex = index,
-                            )
+                            landing = null
                         }
-
-                        if (footer != null) {
-                            item { footer() }
+                    }
+                    var movedTier by remember(list.id) { mutableStateOf<Pair<Long, Int>?>(null) }
+                    LaunchedEffect(tierIds) {
+                        movedTier?.let { (id, index) ->
+                            if (tierIds.getOrNull(index) == id) tierListState.scrollToItem(index)
+                            movedTier = null
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        LazyColumn(
+                            state = tierListState,
+                            modifier = Modifier.fillMaxSize().then(scrollReaderBar).testTag(TierDetailTestTags.TIER_LIST)
+                                .onGloballyPositioned { coordinates ->
+                                    tierListBounds = coordinates.boundsInRoot()
+                                    dragController.registerBoardViewport(tierListBounds, with(density) { rowDensity.rowGap.toPx() }, pool?.id)
+                                },
+                            contentPadding = padding,
+                            verticalArrangement = Arrangement.spacedBy(LocalTierRowDensity.current.rowGap),
+                        ) {
+                            itemsIndexed(rankedTiers, key = { _, tier -> tier.id }) { index, tier ->
+                                TierRow(
+                                    tier = tier,
+                                    modifier = Modifier.animateItem(),
+                                    displayMode = list.displayMode,
+                                    dragController = dragController,
+                                    rankedTierIds = tierIds,
+                                    onMoveItem = { id, target, at ->
+                                        if (target != tier.id && target != pool?.id) {
+                                            // The first drop on a Community board changes its controls too.
+                                            // Anchor against the layout that actually contains the moved card.
+                                            landing = tierListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == target }?.let { row ->
+                                                CardLanding(id, target, row.offset, rankedTiers)
+                                            }
+                                        }
+                                        moveOnBoard(id, target, at)
+                                    },
+                                    onDeleteItem = deleteAndAnnounce,
+                                    onReorderTiers = { order ->
+                                        movedTier = tier.id to order.indexOf(tier.id)
+                                        onReorderTiers(order)
+                                    },
+                                    onDeleteTier = deleteTierAndAnnounce,
+                                    onDoubleTap = { itemId -> chooserItemId = itemId },
+                                    onEditTier = { tierId -> if (onReaderMoreClick == null || actions.readerTierEditable) editingTierId = tierId },
+                                    poolHasCards = pool?.items?.isNotEmpty() == true,
+                                    listState = tierListState,
+                                    itemIndex = index,
+                                )
+                            }
+                            if (footer != null) item { footer() }
+                        }
+                        if (dragController.isDraggingTier) {
+                            TierReorderOverlay(rankedTiers, dragController, tierListBounds.top)
+                        } else if (!dragController.isDragging && !glanceable) {
+                            BoardFastScroll(tierListState, rankedTiers, list.displayMode, padding)
                         }
                     }
 
                     if (pool != null && !poolBeside && !glanceable) {
 
-                        PoolSheet(
-                            pool = pool,
-                            onAddClick = onAddClick,
-                            onGenerateClick = onGenerateClick,
-                            dragController = dragController,
-                            onMoveItem = onMoveItem,
-                            onDeleteItem = deleteAndAnnounce,
-                            onDoubleTap = { itemId -> chooserItemId = itemId },
-                            readOnly = readOnly,
-                            accessories = poolAccessories.takeUnless { docked },
-                            docked = docked,
-                            note = poolNote.takeIf { docked },
-                            side = actions.poolSide,
-                            countWhenEmpty = actions.emptyPoolCounted,
-                            oneByOnePanel = oneByOnePanel,
-                            countsCardsLeft = actions.poolCountsCardsLeft,
-                            anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
-                        )
+                        ReaderPoolViewport(tierRoom) {
+                            PoolSheet(
+                                pool = pool,
+                                openAtStart = actions.openPoolAtStart,
+                                onAddClick = onAddClick,
+                                onGenerateClick = onGenerateClick,
+                                dragController = dragController,
+                                onMoveItem = moveOnBoard,
+                                onDeleteItem = deleteAndAnnounce,
+                                onDoubleTap = { itemId -> chooserItemId = itemId },
+                                readOnly = readOnly,
+                                canAddCards = canAddCards,
+                                accessories = poolAccessories.takeUnless { docked },
+                                docked = docked,
+                                note = poolNote.takeIf { docked },
+                                side = actions.poolSide,
+                                countWhenEmpty = actions.emptyPoolCounted,
+                                savedPoolEmpty = savedPoolEmpty,
+                                oneByOnePanel = oneByOnePanel,
+                                countsCardsLeft = actions.poolCountsCardsLeft,
+                                anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
+                            )
+                        }
                     }
                 }
             }
@@ -827,13 +855,15 @@ private fun TierScreenBody(
                 if (pool != null && poolBeside && list.displayMode != TierListDisplayMode.FLAT_RANKED) {
                     PoolColumn(
                         pool = pool,
+                        openAtStart = actions.openPoolAtStart,
                         onAddClick = onAddClick,
                         onGenerateClick = onGenerateClick,
                         dragController = dragController,
-                        onMoveItem = onMoveItem,
+                        onMoveItem = moveOnBoard,
                         onDeleteItem = deleteAndAnnounce,
                         onDoubleTap = { itemId -> chooserItemId = itemId },
                         readOnly = readOnly,
+                        canAddCards = canAddCards,
                         roomy = !short,
                         indexBeside = indexBeside,
                         note = poolNote,
@@ -849,8 +879,14 @@ private fun TierScreenBody(
 
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
+            LocalAddedPoolCard provides added,
             LocalCardPicking provides picking,
             LocalTierPlacing provides placing,
+            LocalReturnToPool provides if (tapPicked != null && pool != null && pool.items.none { it.id == tapPicked }) {
+                { tapPlacing.place(list, pool.id) }
+            } else {
+                null
+            },
         ) {
             if (short) {
                 // The inset stays with the screen; the bar slides under it and back.
@@ -858,11 +894,12 @@ private fun TierScreenBody(
                     board(Modifier.fillMaxSize())
                 }
             } else {
-                Column(Modifier.fillMaxSize().then(if (ownTwoStorey) Modifier.nestedScroll(ownBarScroll.nestedScrollConnection) else Modifier)) {
+                Column(Modifier.fillMaxSize().then(if (ownTwoStorey && !readerBar) Modifier.nestedScroll(ownBarScroll.nestedScrollConnection) else Modifier)) {
                     bar()
                     // Under the bar, never over it: the bar carries the status-bar
                     // inset, so anything placed above it sits beneath the clock.
                     // A tablet's taller bar has already said it.
+                    if (!ownTwoStorey && readerSubline == null) readerAuthor?.invoke()
                     if (readerSubline == null) belowTopBar?.invoke()
                     board(Modifier.weight(1f))
                 }
@@ -967,15 +1004,24 @@ private fun TierScreenBody(
                 onEditTier(editingTier.id, label, caption, colorLight, colorDark)
                 editingTierId = null
             },
-            actions = tierEditorActions(
-                rankedTierIds = rankedTiers.map { it.id },
-                tierId = editingTier.id,
-                onReorderTiers = onReorderTiers,
-                onRemove = {
-                    editingTierId = null
-                    deleteTierAndAnnounce(editingTier.id)
-                },
-            ),
+            actions = if (onReaderMoreClick != null) {
+                actions.onAskToRemoveReaderTier?.let { ask ->
+                    TierEditorActions(null, null, onRemove = {
+                        editingTierId = null
+                        ask(editingTier.id)
+                    })
+                }
+            } else {
+                tierEditorActions(
+                    rankedTierIds = rankedTiers.map { it.id },
+                    tierId = editingTier.id,
+                    onReorderTiers = onReorderTiers,
+                    onRemove = {
+                        editingTierId = null
+                        deleteTierAndAnnounce(editingTier.id)
+                    },
+                )
+            },
         )
     }
 }
@@ -1028,6 +1074,21 @@ fun TierScreenErrorPreview() {
 
 private val DOCKED_BAR_HEIGHT = 64.dp
 private val DOCKED_READER_BAR_HEIGHT = 72.dp
+
+/** An enlarged pool can scroll while leaving at least one poster visible on a small phone. */
+@Composable
+private fun ReaderPoolViewport(tierRoom: Dp, content: @Composable () -> Unit) {
+    if (tierRoom == 0.dp) {
+        content()
+        return
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val poolHeight = (maxHeight - tierRoom).coerceAtLeast(maxHeight / 2)
+        Box(Modifier.heightIn(max = poolHeight).verticalScroll(rememberScrollState())) { content() }
+    }
+}
+
+private data class CardLanding(val itemId: Long, val tierId: Long, val rowOffset: Int, val before: List<Tier>)
 
 /** Brings [focusTierId]'s row into view the first time the board has it, and never again: after that the person scrolls. */
 @Composable

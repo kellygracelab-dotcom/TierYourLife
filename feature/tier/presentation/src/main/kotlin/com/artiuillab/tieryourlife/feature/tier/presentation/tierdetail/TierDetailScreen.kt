@@ -1,7 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -10,24 +9,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalPictureLost
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
-import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.ManualEntryDialog
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
-import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.AddItemsSheet
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationDialogs
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheet
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheetCalls
@@ -50,8 +45,12 @@ fun TierDetailScreen(
     /** This board's own published list, as others see it. */
     onSeeInCommunity: ((String) -> Unit)? = null,
     addedItemIds: List<Long> = emptyList(),
+    openPoolAtStart: Boolean = false,
     onAddedItemConsumed: () -> Unit = {},
     focusTierId: Long? = null,
+    focusPoolCardId: Long? = null,
+    removedTier: RemovedTier? = null,
+    onRemovedTierConsumed: () -> Unit = {},
     /** Play over this board; navigation hands in the real one. */
     play: BoardPlay = NoPlay,
     /** The proposal form, from the end of the category picker. */
@@ -66,8 +65,8 @@ fun TierDetailScreen(
     BackHandler(enabled = screen.untouchedDraft, onBack = back)
     val state = screen.board
     val publish = screen.publish
+    var incomingPoolCard by rememberSaveable(focusPoolCardId) { mutableStateOf(focusPoolCardId) }
     var addSheetVisible by rememberSaveable { mutableStateOf(false) }
-    var manualEntryVisible by rememberSaveable { mutableStateOf(false) }
     var playOpen by rememberSaveable { mutableStateOf(false) }
     val playRequest = (state as? TierDetailUiState.Success)?.list?.let { remember(it) { PlayRequest.ownBoard(it) } }
 
@@ -121,6 +120,14 @@ fun TierDetailScreen(
                 onAdjustPicture = onAdjustPicture,
                 onChooseTopic = onChooseTopic,
                 onAddClick = { addSheetVisible = true },
+                openPoolAtStart = openPoolAtStart,
+                removedTier = removedTier,
+                onRemovedTierConsumed = onRemovedTierConsumed,
+                addedPoolCard = screen.addedPoolCard ?: incomingPoolCard,
+                onPoolCardShown = { id ->
+                    if (id == incomingPoolCard) incomingPoolCard = null
+                    viewModel.poolCardShown(id)
+                },
                 onMoveItem = viewModel::moveItem,
                 onReturnAllToPool = viewModel::returnAllToPool,
                 onDeleteList = { viewModel.deleteList(onGone = back) },
@@ -176,39 +183,8 @@ fun TierDetailScreen(
         )
     }
 
-    // A board in columns (a short window, or one wide enough for the pool beside it) adds from the side, in view of the pool.
-    val windowSize = LocalWindowInfo.current.containerSize
-    val columnLayout = with(LocalDensity.current) {
-        WindowShape.isShort(windowSize.height.toDp()) || windowSize.width.toDp() >= WindowShape.WideFrom
-    }
-    if (addSheetVisible) {
-        AddItemsSheet(
-            side = columnLayout,
-            listTitle = (state as? TierDetailUiState.Success)?.list?.title.orEmpty(),
-            category = (state as? TierDetailUiState.Success)?.list?.category,
-            topic = (state as? TierDetailUiState.Success)?.list?.topicId,
-            onDismiss = { addSheetVisible = false },
-            onItemsConfirmed = { items ->
-                viewModel.addItemsToPool(items)
-                addSheetVisible = false
-            },
-            onUploadInstead = {
-                addSheetVisible = false
-                manualEntryVisible = true
-            },
-            onSignIn = onSignIn,
-        )
-    }
-
-    if (manualEntryVisible) {
-        ManualEntryDialog(
-            pickFirst = true,
-            onDismiss = { manualEntryVisible = false },
-            onSave = { title, photoUris ->
-                viewModel.addManualItem(title, photoUris)
-                manualEntryVisible = false
-            },
-        )
+    if (addSheetVisible && loadedList != null) {
+        BoardCardPicker(loadedList, { addSheetVisible = false }, viewModel::addItemsToPool, viewModel::addManualItem, onSignIn)
     }
 }
 

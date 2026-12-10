@@ -37,6 +37,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.HideIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PersonIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.R
+import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 /**
  * Mild to sharp, in that order. Hiding sits next to reporting on purpose: most
@@ -69,6 +70,9 @@ fun ListActionsSheet(
     /** On a list's page, first: the readers' placings of it, and how many there are. */
     onOpenRankings: (() -> Unit)? = null,
     rankingCount: Int = 0,
+    readerSave: (() -> Unit)? = null,
+    saveLabel: Int = R.string.reader_save_copy,
+    readerShare: (() -> Unit)? = null,
     /** On somebody else's list the reader has a version of: theirs in its place again, by [theirsName]. */
     onBackToTheirs: (() -> Unit)? = null,
     theirsName: String? = null,
@@ -76,6 +80,8 @@ fun ListActionsSheet(
     onStartFromScratch: (() -> Unit)? = null,
     /** A house list whose cover the editor credited: who made it. */
     onAboutCover: (() -> Unit)? = null,
+    onAddCards: (() -> Unit)? = null,
+    onAddTier: (() -> Unit)? = null,
 ) {
     AdaptiveSheet(
         onDismiss = onDismiss,
@@ -99,6 +105,7 @@ fun ListActionsSheet(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
 
+            ReaderCopyAndShareRows(readerSave, saveLabel, readerShare)
             if (onOpenRankings != null) {
                 ActionRow(
                     text = stringResource(R.string.community_action_rankings, rankingCount),
@@ -107,6 +114,7 @@ fun ListActionsSheet(
                     icon = { size, tint -> LeaderboardIcon(size, tint) },
                 )
             }
+            PersonalBoardActions(onAddCards, onAddTier)
             if (onOpenAuthor != null && authorName != null) {
                 ActionRow(
                     text = stringResource(R.string.community_action_view_author, shownName(authorName)),
@@ -186,6 +194,16 @@ fun ListActionsSheet(
 }
 
 /** The list's title over the sheet, with its author's face and name when it has an author. */
+@Composable
+private fun ReaderCopyAndShareRows(readerSave: (() -> Unit)?, saveLabel: Int, readerShare: (() -> Unit)?) {
+    if (readerSave != null) {
+        ActionRow(stringResource(saveLabel), "reader_menu_save", readerSave, { size, tint -> com.artiuillab.tieryourlife.core.theme.ui.BookmarkAddIcon(size, tint) })
+    }
+    if (readerShare != null) {
+        ActionRow(stringResource(BoardR.string.share_button), "reader_menu_share", readerShare, { size, tint -> com.artiuillab.tieryourlife.core.theme.ui.ShareIcon(size, tint) })
+    }
+}
+
 @Composable
 private fun SheetHead(title: String, authorName: String?, authorPhotoUrl: String?) {
     Row(
@@ -271,5 +289,15 @@ private fun ActionRow(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+@Composable
+private fun PersonalBoardActions(onAddCards: (() -> Unit)?, onAddTier: (() -> Unit)?) {
+    if (onAddCards != null) {
+        ActionRow(stringResource(BoardR.string.tier_detail_add_card), "community_add_card", onAddCards, icon = { size, tint -> GridViewIcon(size, tint) })
+    }
+    if (onAddTier != null) {
+        ActionRow(stringResource(BoardR.string.tier_editor_add_title), "community_add_tier", onAddTier, icon = { size, tint -> FormatListNumberedIcon(size, tint) })
     }
 }

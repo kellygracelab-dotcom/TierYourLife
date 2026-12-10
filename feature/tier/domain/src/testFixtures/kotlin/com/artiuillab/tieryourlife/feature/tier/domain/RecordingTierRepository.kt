@@ -138,7 +138,7 @@ class RecordingTierRepository(
         imageUrl: String?,
         source: TierItemSource,
     ): Long = 0
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) = Unit
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long> = emptyList()
     override suspend fun attachImageToItem(itemId: Long, sourceUri: String) = Unit
     override suspend fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) = Unit
     override suspend fun addTier(
@@ -150,7 +150,7 @@ class RecordingTierRepository(
     ): Long = 0
     override suspend fun renameTier(id: Long, label: String, caption: String?) = Unit
     override suspend fun updateTierColors(id: Long, colorLight: String, colorDark: String) = Unit
-    override suspend fun deleteTierToPool(id: Long) = Unit
+    override suspend fun deleteTierToPool(id: Long) = false
     override suspend fun restoreTier(
         tierListId: Long,
         label: String,

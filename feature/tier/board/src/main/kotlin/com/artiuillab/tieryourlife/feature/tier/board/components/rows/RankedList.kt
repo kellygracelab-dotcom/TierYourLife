@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +66,7 @@ fun RankedList(
     onSelect: (itemId: Long) -> Unit,
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null,
+    listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
 ) {
     val entries = remember(rankedTiers) { buildRankedEntries(rankedTiers) }
 
@@ -85,6 +88,7 @@ fun RankedList(
         )
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -179,8 +183,11 @@ fun RankedPoolSection(
     onSelect: (itemId: Long) -> Unit,
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
+    canAddCards: Boolean = !readOnly,
+    openAtStart: Boolean = false,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable(pool.id) { mutableStateOf(openAtStart) }
+    OpenPoolAfterAdd { expanded = true }
     val description = pluralStringResource(
         if (expanded) {
             R.plurals.tier_detail_ranked_pool_expanded_description
@@ -241,7 +248,7 @@ fun RankedPoolSection(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (!readOnly && onAddClick != null) {
+                if (canAddCards && onAddClick != null) {
                     CollapsedPoolAddChip(onClick = onAddClick)
                     if (Features.GENERATION_OFFERED) {
                         GenerateChip(onClick = onGenerateClick, compact = true)
@@ -251,7 +258,10 @@ fun RankedPoolSection(
         }
 
         if (expanded) {
+            val state = rememberLazyListState()
+            ScrollToAddedPoolCard { state.scrollToItem(it) }
             LazyColumn(
+                state = state,
                 modifier = Modifier
                     .heightIn(max = 320.dp)
                     .testTag(TierDetailTestTags.RANKED_POOL_ITEMS),

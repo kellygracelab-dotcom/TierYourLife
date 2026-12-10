@@ -131,7 +131,7 @@ abstract class TierDetailScreenTestBase {
         onDeleteItem: (itemId: Long) -> Unit = {},
         onRestoreItem: (itemId: Long) -> Unit = {},
         onReorderTiers: (orderedTierIds: List<Long>) -> Unit = {},
-        onDeleteTierToPool: (tierId: Long) -> Unit = {},
+        onDeleteTierToPool: (Long, () -> Unit) -> Unit = { _, _ -> },
         onRestoreTier: (
             label: String,
             caption: String?,

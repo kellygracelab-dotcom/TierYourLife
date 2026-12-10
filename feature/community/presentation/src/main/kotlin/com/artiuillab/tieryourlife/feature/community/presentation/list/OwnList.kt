@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TrashEntry
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,7 @@ sealed interface ListNotice {
     data class TheirsUndoDismissed(val undoId: Long) : ListNotice
 
     /** Their own list with its board on this phone: the board is where it changes, so the page gives way to it. */
-    data class OpenBoard(val boardId: Long) : ListNotice
+    data class OpenBoard(val boardId: Long, val focusTierId: Long? = null, val focusPoolCardId: Long? = null, val removedTier: RemovedTier? = null) : ListNotice
 
     /** A guest tapped Follow: the sign-in opens, and the follow waits for it. */
     data object SignInToFollow : ListNotice

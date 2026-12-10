@@ -72,6 +72,7 @@ fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardL
                 contentDescription = item.spokenName(),
                 modifier = Modifier.fillMaxSize(),
                 crossfadeMillis = POSTER_FADE_MILLIS,
+                cardPicture = picture,
                 onError = {
                     broken = true
                     lost(item)

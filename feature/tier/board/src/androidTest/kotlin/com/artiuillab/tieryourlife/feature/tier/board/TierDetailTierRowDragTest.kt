@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -37,21 +38,12 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
 
         beginDrag(TierDetailTestTags.tierBand(1))
 
-        val liftedHeight = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(1)).fetchSemanticsNode().boundsInRoot.height
-        val otherHeight1 = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(2)).fetchSemanticsNode().boundsInRoot.height
-        val otherHeight2 = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(3)).fetchSemanticsNode().boundsInRoot.height
-        assertEquals(
-            "every ranked row not being lifted collapses to the same height",
-            otherHeight1,
-            otherHeight2,
-            0.5f,
-        )
-        assertEquals(
-            "the lifted row keeps its pickup scale on top of the shared collapsed height",
-            otherHeight1 * 1.02f,
-            liftedHeight,
-            0.5f,
-        )
+        val overlayHeights = (1L..3L).map {
+            composeRule.onNodeWithTag("compact_tier_$it").fetchSemanticsNode().boundsInRoot.height
+        }
+        assertEquals(overlayHeights[0], overlayHeights[1], 0.5f)
+        assertEquals(overlayHeights[1], overlayHeights[2], 0.5f)
+        assertEquals(before1, composeRule.onNodeWithTag(TierDetailTestTags.tierRow(1)).fetchSemanticsNode().boundsInRoot.height, 0.5f)
 
         cancelDrag(TierDetailTestTags.tierBand(1))
     }
@@ -115,6 +107,7 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
             assertEquals(1, callCount)
             assertEquals(listOf(2L, 3L, 1L), reorderedIds)
         }
+        composeRule.onNodeWithText("Undo").assertDoesNotExist()
     }
 
     @Test
@@ -130,10 +123,12 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
             onReorderTiers = { ids -> reorderedIds = ids },
         )
 
+        val originalPool = composeRule.onNodeWithTag(TierDetailTestTags.POOL_PANEL).fetchSemanticsNode().boundsInRoot
         beginDrag(TierDetailTestTags.tierBand(1))
 
         composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS).assertIsDisplayed()
-        val rankedBottom = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(2)).fetchSemanticsNode().boundsInRoot.bottom
+        assertEquals(originalPool, composeRule.onNodeWithTag(TierDetailTestTags.POOL_PANEL).fetchSemanticsNode().boundsInRoot)
+        val rankedBottom = composeRule.onNodeWithTag("compact_tier_2").fetchSemanticsNode().boundsInRoot.bottom
         val poolTop = composeRule.onNodeWithTag(TierDetailTestTags.POOL_PANEL).fetchSemanticsNode().boundsInRoot.top
         assertTrue("pool must stay below every ranked row", poolTop >= rankedBottom)
 
@@ -155,13 +150,40 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
         ).asTierList()
         setScreen(
             TierDetailUiState.Success(list),
-            onDeleteTierToPool = { tierId -> deletedTierId = tierId },
+            onDeleteTierToPool = { tierId, _ -> deletedTierId = tierId },
         )
 
         dragTileIntoTrash(TierDetailTestTags.tierBand(1))
 
         composeRule.runOnIdle {
             assertEquals(1L, deletedTierId)
+        }
+    }
+
+    @Test
+    fun undoOnThePersonalBoardRestoresTheTierRemovedInCommunity() {
+        val removed = RemovedTier("A", "Great", "#111111", "#222222", 1, listOf(7L))
+        val list = listOf(tier(id = 6, label = "Pool", items = listOf(tierItem(7)), isPool = true)).asTierList()
+        var restored: RemovedTier? = null
+        var consumed = false
+        composeRule.setContent {
+            BoardTestTheme {
+                TierDetailScreenContent(
+                    state = TierDetailUiState.Success(list),
+                    actions = TierDetailActions(
+                        removedTier = removed,
+                        onRemovedTierConsumed = { consumed = true },
+                        onRestoreTier = { label, caption, light, dark, position, ids ->
+                            restored = RemovedTier(label, caption, light, dark, position, ids)
+                        },
+                    ),
+                )
+            }
+        }
+        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.runOnIdle {
+            assertEquals(removed, restored)
+            assertTrue(consumed)
         }
     }
 
@@ -188,6 +210,7 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
         ).asTierList()
         setScreen(
             TierDetailUiState.Success(list),
+            onDeleteTierToPool = { _, completed -> completed() },
             onRestoreTier = { label, caption, colorLight, colorDark, position, itemIds ->
                 restoredLabel = label
                 restoredCaption = caption
@@ -230,7 +253,7 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
                     state = TierDetailUiState.Success(list),
                     actions = TierDetailActions(
                         onMoveItem = { itemId, toTierId, _ -> moved = itemId to toTierId },
-                        onDeleteTierToPool = { tierId ->
+                        onDeleteTierToPool = { tierId, completed ->
                             val removedTier = list.tiers.first { it.id == tierId }
                             val poolId = list.tiers.first { it.isPool }.id
                             list = list.copy(
@@ -238,6 +261,7 @@ class TierDetailTierRowDragTest : TierDetailScreenTestBase() {
                                     .filterNot { it.id == tierId }
                                     .map { t -> if (t.id == poolId) t.copy(items = t.items + removedTier.items) else t },
                             )
+                            completed()
                         },
                     ),
                 )

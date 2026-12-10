@@ -71,6 +71,15 @@ interface TierRepository {
         return id
     }
 
+    /** Gallery permissions belong to this visit. Materialize photos for the duration of an explicit save or upload. */
+    suspend fun <T> withReaderPictures(board: TierList, keepWebCopies: Boolean, action: suspend (TierList) -> T): T = action(board)
+
+    /** Commit an explicit Community save against the copy seen on opening the page. */
+    suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+        check(previous == null) { "Updating an existing reader copy is unsupported" }
+        return createRankingCopy(board, source, version, choice)
+    }
+
     suspend fun setRankingChoice(id: Long, choice: RankingChoice) = Unit
 
     /** The published list's revision, kept for its next Update; only on a board that is out as a list. */
@@ -124,7 +133,7 @@ interface TierRepository {
 
     suspend fun renameTierList(id: Long, title: String)
 
-    /** Throws [BoardFull] when the board already holds [TierList.MAX_CARDS] cards. */
+    /** Prepends one new card. Throws [BoardFull] when the board already holds [TierList.MAX_CARDS] cards. */
     suspend fun addItemToPool(
         tierListId: Long,
         title: String,
@@ -132,8 +141,8 @@ interface TierRepository {
         source: TierItemSource = TierItemSource.MANUAL,
     ): Long
 
-    /** As many as fit; [BoardFull] after them, naming how many went in, when not all did. */
-    suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>)
+    /** Prepends the fitting prefix as one block in selection order. [BoardFull] reports a partial insertion. */
+    suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long>
 
     suspend fun attachImageToItem(itemId: Long, sourceUri: String)
 
@@ -174,11 +183,16 @@ interface TierRepository {
         colorDark: String,
     ): Long
 
+    suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) {
+        renameTier(id, label, caption)
+        updateTierColors(id, colorLight, colorDark)
+    }
+
     suspend fun renameTier(id: Long, label: String, caption: String?)
 
     suspend fun updateTierColors(id: Long, colorLight: String, colorDark: String)
 
-    suspend fun deleteTierToPool(id: Long)
+    suspend fun deleteTierToPool(id: Long): Boolean
 
     suspend fun restoreTier(
         tierListId: Long,

@@ -284,4 +284,5 @@
     <string name="board_waiting_for_connection">Czekam na połączenie</string>
     <string name="board_still_updating">Wciąż aktualizuję — możesz działać dalej</string>
     <string name="board_could_not_update">Nie udało się zaktualizować. Twoje zmiany są tu bezpieczne.</string>
+    <string name="board_scroll_row">%1$s · Rząd %2$d z %3$d</string>
 </resources>

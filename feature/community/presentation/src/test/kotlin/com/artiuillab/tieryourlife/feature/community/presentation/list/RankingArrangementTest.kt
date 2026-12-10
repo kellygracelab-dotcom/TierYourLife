@@ -117,6 +117,19 @@ class RankingArrangementTest {
         assertEquals(listOf("Film 0", "Film 3"), board.tiers.single { it.isPool }.items.map { it.title })
     }
 
+    @Test
+    fun explicitRankingShowsTheReadersAddedAndRemovedTiers() {
+        val four = ranking.copy(tierLabels = listOf("S", "A", "B", "Later"), rows = listOf(emptyList(), emptyList(), emptyList(), listOf(3)))
+        val expanded = placedBy(answer, four)
+        assertEquals(listOf("Film 3"), expanded.tiers.single { it.label == "Later" }.items.map { it.title })
+        assertEquals(expanded.tiers.size, expanded.tiers.distinctBy { it.id }.size)
+
+        val two = ranking.copy(tierLabels = listOf("Yes", "No"), rows = listOf(listOf(3), emptyList()))
+        val reduced = placedBy(answer, two)
+        assertEquals(two.tierLabels, reduced.tiers.filterNot { it.isPool }.map { it.label })
+        assertEquals(3, reduced.tiers.single { it.isPool }.items.size)
+    }
+
     // SPEC list-flow п. 5 / К3: an opened ranking shows the cards its reader added, where they put them.
     @Test
     fun cardsTheReaderAdded_showWhereTheyPutThem_andTheUnplacedOneInThePool() {

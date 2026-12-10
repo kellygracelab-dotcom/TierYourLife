@@ -1,5 +1,2 @@
-• Pictures come faster: a list's first cards, the next duel's cards, no grey on a slow connection
-• Sharper card pictures on every screen, including duels and list covers
-• Community opens with its new lists in place, without flicker
-• Play: the four games as tiles, with your saved game first
-• Game modes are named the same as on the website
+• On Community boards, Share is next to the title.
+• Play is highlighted when you open a board. After you move a card or finish a game, you can save your version or view the author’s ranking.

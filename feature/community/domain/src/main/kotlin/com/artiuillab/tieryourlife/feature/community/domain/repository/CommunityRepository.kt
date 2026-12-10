@@ -222,6 +222,10 @@ interface CommunityRepository {
      */
     suspend fun reports(): Result<List<ModerationReport>>
 
+    suspend fun pendingLists(staffUid: String): Result<List<PublishedListSummary>>
+
+    suspend fun approveList(id: String, staffUid: String): Result<Unit>
+
     /** One request, not two: no moment in which the list is gone and the author not yet answered for. */
     suspend fun takeDown(publishedId: String, ban: BanLength? = null): Result<Unit>
 

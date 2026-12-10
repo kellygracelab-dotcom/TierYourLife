@@ -96,7 +96,7 @@ internal class FakeTierRepository(
     ): Long = 0
 
     private var nextItemId = 1L
-    var lastAddedImageUrl: String? = "not yet called"
+    var lastPoolBatch = emptyList<PoolItemDraft>()
         private set
     val attachedSources = mutableListOf<String>()
     val permanentlyDeletedIds = mutableListOf<Long>()
@@ -127,11 +127,10 @@ internal class FakeTierRepository(
         imageUrl: String?,
         source: TierItemSource,
     ): Long {
-        lastAddedImageUrl = imageUrl
         val id = nextItemId++
         val pool = list.tiers.single { it.isPool }
         val newItem = TierItem(id = id, title = title, imageUrl = imageUrl, source = source)
-        val updatedPool = pool.copy(items = pool.items + newItem)
+        val updatedPool = pool.copy(items = listOf(newItem) + pool.items)
         list = list.copy(tiers = list.tiers.map { if (it.id == pool.id) updatedPool else it })
         return id
     }
@@ -164,7 +163,12 @@ internal class FakeTierRepository(
     override suspend fun discardDraft(id: Long) {
         drafts += "discarded $id"
     }
-    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>) = unsupported()
+    override suspend fun addItemsToPool(tierListId: Long, items: List<PoolItemDraft>): List<Long> {
+        lastPoolBatch = items
+        val added = items.map { TierItem(nextItemId++, it.title, it.imageUrl) }
+        list = list.copy(tiers = list.tiers.map { if (it.isPool) it.copy(items = added + it.items) else it })
+        return added.map { it.id }
+    }
     private val movesGate = CompletableDeferred<Unit>()
 
     fun releaseMoves() {

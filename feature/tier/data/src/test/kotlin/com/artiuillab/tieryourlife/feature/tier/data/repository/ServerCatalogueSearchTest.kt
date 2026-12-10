@@ -94,6 +94,17 @@ class ServerCatalogueSearchTest {
     }
 
     @Test
+    fun ratatouilleAsksFoodThenAllWithWebKeepingTheBoardContext() = runBlocking {
+        val api = FakePicturesApi(PicturesDto())
+        val repository = search(api)
+        val kind = ListKind(section = "food", topic = "dishes")
+        repository.search("Ratatouille", "en", 1, PictureScope.Food, quick = true, kind = kind)
+        repository.search("Ratatouille", "en", 1, PictureScope.Food, everywhere = true, kind = kind)
+        assertEquals(listOf(Asked("Ratatouille", "food", "en", 1, null), Asked("Ratatouille", "all", "en", 1, "1")), api.asked)
+        assertEquals(listOf("food" to "dishes", "food" to "dishes"), api.kinds)
+    }
+
+    @Test
     fun everywhere_asksAllWithTheWeb_whateverTheScope() = runBlocking {
         val api = FakePicturesApi(PicturesDto())
 

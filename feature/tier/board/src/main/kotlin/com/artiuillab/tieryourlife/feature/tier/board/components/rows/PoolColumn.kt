@@ -118,6 +118,7 @@ fun PoolColumn(
     modifier: Modifier = Modifier,
     onDoubleTap: (itemId: Long) -> Unit = {},
     readOnly: Boolean = false,
+    canAddCards: Boolean = !readOnly,
     /** A tablet's column: wider, four cards abreast, a larger head. */
     roomy: Boolean = false,
     indexBeside: Boolean = false,
@@ -131,6 +132,7 @@ fun PoolColumn(
     side: Any? = null,
     /** The pool ranked one card at a time, offered by a switch in the head; null where the board is not one's own. */
     oneByOnePanel: (@Composable (beside: Boolean) -> Unit)? = null,
+    openAtStart: Boolean = false,
 ) {
     val memory = LocalBoardLayoutMemory.current
     val count = pool.items.size
@@ -146,8 +148,9 @@ fun PoolColumn(
         }
     }
     val choice = if (side != null) sideChoice else memory.poolColumnCollapsed
-    val collapsed = choice ?: (count == 0)
+    val collapsed = choice ?: !poolInitiallyExpanded(count, openAtStart)
     val choose: (Boolean) -> Unit = { fold -> if (side != null) sideChoice = fold else memory.poolColumnCollapsed = fold }
+    OpenPoolAfterAdd { choose(false) }
     val panel = oneByOnePanel.takeIf { memory.oneCardAtATime }
     // In a short window the panel brings its own count and switch; the head keeps only the way to fold.
     val panelOwnsHead = panelOwnsHead(panel != null, roomy)
@@ -169,6 +172,7 @@ fun PoolColumn(
             .clip(RoundedCornerShape(POOL_CORNER))
             .onGloballyPositioned { coordinates -> dragController.registerRowBounds(pool.id, coordinates.boundsInRoot()) }
             .testTag(TierDetailTestTags.POOL_COLUMN)
+            .poolReturnTarget(LocalReturnToPool.current)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .hoverOutline(isHovered),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -176,7 +180,7 @@ fun PoolColumn(
         if (collapsed) {
             FoldedStrip(
                 count = count,
-                readOnly = readOnly,
+                readOnly = !canAddCards,
                 lifting = lifting,
                 dragController = dragController,
                 onOpen = { choose(false) },
@@ -187,7 +191,7 @@ fun PoolColumn(
         OpenColumnHead(
             count = count,
             roomy = roomy,
-            readOnly = readOnly,
+            readOnly = !canAddCards,
             lifting = lifting,
             dragController = dragController,
             note = note,
@@ -231,6 +235,7 @@ private fun PoolColumnCards(
 ) {
     val gap = if (roomy) 10.dp else 8.dp
     val gridState = rememberLazyGridState()
+    ScrollToAddedPoolCard { gridState.scrollToItem(it) }
     val entries = poolEntries(pool.items, slot, dragController.draggedPayload?.itemId)
     HoldPlaceWhileReordering(entries) {
         gridState.requestScrollToItem(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset)
@@ -392,7 +397,12 @@ private fun FoldedStrip(
     onOpen: () -> Unit,
     onAddClick: (() -> Unit)?,
 ) {
-    val openDescription = pluralStringResource(R.plurals.tier_detail_ranked_pool_collapsed_description, count, count)
+    val returnCard = LocalReturnToPool.current
+    val openDescription = if (returnCard == null) {
+        pluralStringResource(R.plurals.tier_detail_ranked_pool_collapsed_description, count, count)
+    } else {
+        stringResource(R.string.tier_detail_move_sheet_pool_title)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -404,7 +414,7 @@ private fun FoldedStrip(
             PoolStripTrash(dragController = dragController)
         }
         IconButton(
-            onClick = onOpen,
+            onClick = returnCard ?: onOpen,
             modifier = Modifier
                 .semantics { contentDescription = openDescription }
                 .testTag(TierDetailTestTags.POOL_TOGGLE),

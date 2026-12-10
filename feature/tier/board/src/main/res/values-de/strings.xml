@@ -254,4 +254,5 @@
     <string name="board_waiting_for_connection">Warte auf Verbindung</string>
     <string name="board_still_updating">Wird noch aktualisiert – du kannst weitermachen</string>
     <string name="board_could_not_update">Aktualisieren hat nicht geklappt. Deine Änderungen sind hier sicher.</string>
+    <string name="board_scroll_row">%1$s · Reihe %2$d von %3$d</string>
 </resources>

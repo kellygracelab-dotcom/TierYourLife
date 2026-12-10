@@ -113,7 +113,7 @@
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Сейчас здесь</string>
     <string name="tier_detail_move_sheet_pool_subtitle">Не разложена, остаётся в списке</string>
-    <string name="tier_detail_move_sheet_pool_title">Вернуть в колоду</string>
+    <string name="tier_detail_move_sheet_pool_title">Вернуть в пул</string>
     <string name="tier_detail_move_sheet_remove_subtitle">Сразу после можно отменить</string>
     <string name="tier_detail_move_sheet_adjust_title">Настроить картинку</string>
     <string name="tier_detail_move_sheet_adjust_subtitle">Выбрать, какая часть видна</string>
@@ -284,4 +284,5 @@
     <string name="board_waiting_for_connection">Ждём подключения</string>
     <string name="board_still_updating">Ещё обновляем — можно продолжать</string>
     <string name="board_could_not_update">Не удалось обновить. Ваши изменения сохранены здесь.</string>
+    <string name="board_scroll_row">%1$s · %2$d из %3$d</string>
 </resources>

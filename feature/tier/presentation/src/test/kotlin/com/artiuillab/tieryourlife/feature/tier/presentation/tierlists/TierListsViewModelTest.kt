@@ -647,6 +647,21 @@ class TierListsViewModelTest {
         withTimeout(5_000) { told.await() }
     }
 
+    @Test
+    fun freshSignedInBoard_thenSecondBoard() = runBlocking<Unit> {
+        val accounts = FakeAccountRepository(Account.SignedIn(email = "qa@example.test", photoUrl = null, uid = "qa-fresh"))
+        val viewModel = TierListsViewModel(FakeTierRepository(initial = emptyList()), TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange)
+        viewModel.loadTierLists()
+        viewModel.state.firstWithin { it is TierListsUiState.Success }
+        suspend fun create(title: String): Boolean {
+            val opened = CompletableDeferred<Boolean>()
+            viewModel.createTierList(title, emptyList(), { id -> opened.complete(viewModel.isFirstBoard(id)) })
+            return withTimeout(5_000) { opened.await() }
+        }
+        assertTrue(create("First"))
+        assertEquals(false, create("Second"))
+    }
+
     private fun savedGame() = SavedGame(spec = GameSpec(GameKind.Hill, count = 2, seed = 1), ids = listOf(1L, 2L), history = emptyList(), round = 0, startedAt = 0)
 
     private fun fakeList(id: Long, title: String, publishedId: String? = null, editedAt: Long? = null): TierList =

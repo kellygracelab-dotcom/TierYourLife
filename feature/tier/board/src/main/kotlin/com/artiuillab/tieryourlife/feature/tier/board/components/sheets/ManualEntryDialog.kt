@@ -49,6 +49,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.PhotoLibraryIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.dashedBorder
+import com.artiuillab.tieryourlife.feature.tier.board.components.recordCardPreview
 
 /** As long as the account keeps a card's name; longer is cut there, and then on every phone. */
 const val CARD_TITLE_MAX_LENGTH = 80
@@ -84,7 +85,7 @@ fun ManualEntryDialog(
         LaunchedEffect(Unit) {
             if (!galleryOpened) {
                 galleryOpened = true
-                pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly, isOrderedSelection = true))
             }
         }
         return
@@ -95,7 +96,7 @@ fun ManualEntryDialog(
         onTitleChange = { title = it.takeWhole(CARD_TITLE_MAX_LENGTH) },
         photoUris = photoUris,
         onChoosePhotoClick = {
-            pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly, isOrderedSelection = true))
         },
         onRemovePhotos = { photoUris = emptyList() },
         onDismiss = onDismiss,
@@ -244,6 +245,7 @@ private fun PhotoFrame(photoUri: String?, onRemove: () -> Unit) {
         if (photoUri != null) {
             AsyncImage(
                 model = photoUri,
+                onSuccess = { recordCardPreview(photoUri, it.result) },
                 contentDescription = null,
                 modifier = Modifier
                     .size(width = 52.dp, height = 76.dp)

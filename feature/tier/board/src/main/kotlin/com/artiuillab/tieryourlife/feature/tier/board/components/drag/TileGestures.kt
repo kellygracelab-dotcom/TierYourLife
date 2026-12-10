@@ -1,11 +1,13 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.drag
 
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitDragOrCancellation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.positionChange
@@ -66,10 +68,12 @@ suspend fun PointerInputScope.detectTileDrag(
     val down = awaitFirstDown(requireUnconsumed = false)
     val slop = viewConfiguration.touchSlop
     var travelled = Offset.Zero
+    var lastPosition = down.position
     val decided = withTimeoutOrNull(holdMillis) {
         while (true) {
             val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull Press.NotOurs
             if (!change.pressed || change.isConsumed) return@withTimeoutOrNull Press.NotOurs
+            lastPosition = change.position
             travelled += change.positionChange()
             if (travelled.getDistance() > slop) {
                 if (!travelled.leansTowards(liftAxis)) return@withTimeoutOrNull Press.NotOurs
@@ -79,15 +83,29 @@ suspend fun PointerInputScope.detectTileDrag(
         }
         @Suppress("UNREACHABLE_CODE")
         Press.NotOurs
-    } ?: Press.Lift(down.position)
+    } ?: Press.Lift(lastPosition)
     val start = (decided as? Press.Lift)?.at ?: return@awaitEachGesture
 
     onDragStart(start)
-    val finished = drag(down.id) { change ->
-        onDrag(change, change.positionChange())
-        change.consume()
-    }
-    if (finished) onDragEnd() else onDragCancel()
+    if (trackUntilRelease(down.id, onDrag)) onDragEnd() else onDragCancel()
+}
+
+private suspend fun AwaitPointerEventScope.trackUntilRelease(
+    start: PointerId,
+    onDrag: (PointerInputChange, Offset) -> Unit,
+): Boolean {
+    var pointer = start
+    do {
+        val change = awaitDragOrCancellation(pointer) ?: return false
+        // The lift-off itself can cross a tier boundary after the last MOVE.
+        val delta = change.positionChange()
+        if (delta != Offset.Zero) {
+            onDrag(change, delta)
+            change.consume()
+        }
+        pointer = change.id
+    } while (change.pressed)
+    return true
 }
 
 private fun Offset.leansTowards(axis: Orientation?): Boolean = when (axis) {

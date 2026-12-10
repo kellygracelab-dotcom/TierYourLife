@@ -43,7 +43,7 @@
     <string name="community_list_gone_back">Go back</string>
     <string name="community_rank_it_your_way">Rank it however you like.</string>
     <string name="community_save_authors_list">Save author’s list</string>
-    <string name="community_save_my_list">Save my list</string>
+    <string name="community_save_my_list">Save to my lists</string>
     <string name="community_saved">Saved</string>
     <string name="community_saved_to_your_lists">Saved to your lists.</string>
     <string name="community_someone_elses">Someone else’s list. Rank it however you like.</string>
@@ -84,7 +84,7 @@
     <string name="moderation_take_down_title">Take it down</string>
     <string name="moderation_take_down_with">Take down · %1$s</string>
     <string name="moderation_taken_down">Taken down</string>
-    <string name="moderation_title">Reports</string>
+    <string name="moderation_title">Moderation</string>
     <string name="moderation_unblur">Show covers</string>
     <string name="moderation_undo">Undo</string>
     <string name="report_action_send">Report</string>
@@ -306,9 +306,9 @@
     <string name="community_replaced_yours_unnamed">Replaced your version with the author’s ranking</string>
     <string name="community_your_version">Your version</string>
     <string name="community_see_theirs">see %1$s’s</string>
-    <string name="community_see_theirs_unnamed">see the author’s</string>
+    <string name="community_see_theirs_unnamed">View author’s ranking</string>
     <string name="community_theirs_ranking">%1$s’s ranking</string>
-    <string name="community_theirs_ranking_unnamed">The author’s ranking</string>
+    <string name="community_theirs_ranking_unnamed">Author’s ranking</string>
     <string name="community_back_to_yours">Back to yours</string>
     <string name="community_back_to_theirs">Back to %1$s’s ranking</string>
     <string name="community_back_to_theirs_unnamed">Back to the author’s ranking</string>
@@ -340,4 +340,25 @@
     <string name="community_remove_ranking_confirm">Remove</string>
     <string name="feed_unverified">Couldn’t check this app, so the lists can’t load.</string>
     <string name="community_rankings_link">%1$s — see how others placed them</string>
+    <string name="author_show_again">Show again</string>
+    <string name="community_remove_tier_body">Remove %1$s from your copy? Its cards will move to your pool.</string>
+    <string name="community_version_unsaved">Your version · not saved</string>
+    <string name="moderation_tab_approvals">List approvals</string>
+    <string name="approvals_empty">No lists are waiting for approval.</string>
+    <string name="approvals_load_failed">Could not load the lists awaiting approval.</string>
+    <string name="approvals_not_approved">This list could not be approved. Try again.</string>
+    <string name="moderation_open_site">Open full moderation site</string>
+    <string name="moderation_browser_failed">Could not open the browser.</string>
+    <string name="reader_save_copy">Save a copy</string>
+    <string name="reader_save_my_version">Save my version</string>
+    <string name="reader_open_copy">Open saved copy</string>
+    <string name="reader_update_copy">Update saved copy</string>
+    <string name="reader_original_link_hint">The recipient will open the original list.</string>
+    <string name="reader_original_link">Link to original board</string>
+    <string name="reader_my_image">Image of my ranking</string>
+    <string name="reader_current_image">Image of this ranking</string>
+    <string name="reader_public_visibility">Anyone who opens the rankings for this board can see your arrangement and profile name.</string>
+    <string name="reader_remove_public_only">Your ranking will be removed from this board’s public rankings.</string>
+    <string name="reader_empty_rankings">Participants’ rankings will appear here.</string>
+    <string name="reader_on_device">On this device</string>
 </resources>

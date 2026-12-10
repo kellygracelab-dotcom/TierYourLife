@@ -78,7 +78,7 @@ class RankingsInTheMenuTest {
         show(theirs)
 
         composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS)
-            .assertTextEquals("1 card · 13 rankings — see how others placed them")
+            .assertTextEquals("1 card · Rankings")
             .performFirstLinkClick()
 
         composeRule.runOnIdle { assertEquals(1, asked) }
@@ -86,10 +86,12 @@ class RankingsInTheMenuTest {
     }
 
     @Test
-    fun withNoRankings_theLineHasNoLink() {
+    fun withNoRankings_theLinkOpensTheSheet() {
         show(theirs.copy(rankingCount = 0))
 
-        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).assertTextEquals("1 card")
+        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).assertTextEquals("1 card · Rankings").performFirstLinkClick()
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKING_AUTHOR).assertExists()
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY).assertTextEquals("Participants’ rankings will appear here.")
     }
 
     // Artboard 36: the check is on the placing the board shows.

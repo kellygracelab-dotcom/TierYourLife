@@ -11,6 +11,7 @@ android {
 dependencies {
     implementation(projects.core.settings)
     implementation(projects.core.theme)
+    implementation(projects.feature.tier.domain)
     implementation(projects.feature.tier.presentation)
     implementation(projects.feature.community.presentation)
     implementation(projects.feature.settings.presentation)
@@ -23,7 +24,6 @@ dependencies {
     // The tablet pictures in the README are drawn here, because the rail is
     // here, and they are drawn from fixtures of the domain's own types.
     androidTestImplementation(projects.feature.tier.board)
-    androidTestImplementation(projects.feature.tier.domain)
     androidTestImplementation(projects.feature.community.domain)
     androidTestImplementation(projects.feature.account.domain)
     androidTestImplementation(projects.feature.play.domain)

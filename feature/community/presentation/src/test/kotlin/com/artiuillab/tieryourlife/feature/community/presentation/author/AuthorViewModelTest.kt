@@ -23,6 +23,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
@@ -133,14 +134,32 @@ class AuthorViewModelTest {
         assertEquals(UserMessage.ReportsToday, withTimeout(WAIT_MILLIS) { viewModel.userMessages.first() })
     }
 
+    @Test
+    fun hidingAndShowingUsesTheSameEntriesAsSettingsAndSurvivesReopening() {
+        val preferences = FakeAppPreferences()
+        val first = authorFor(OwnerMemory(), preferences = preferences)
+        assertFalse(first.hidden.value)
+        first.hideAuthor()
+        assertTrue(first.hidden.value)
+        assertEquals(setOf("u1"), preferences.hiddenAuthorUids())
+        val reopened = authorFor(OwnerMemory(), preferences = preferences)
+        assertTrue(reopened.hidden.value)
+        reopened.showAuthorAgain()
+        assertFalse(reopened.hidden.value)
+        assertTrue(preferences.hiddenAuthors().isEmpty())
+        first.refreshHidden()
+        assertFalse(first.hidden.value)
+    }
+
     private fun authorFor(
         owner: OwnerMemory,
         uid: String = "u1",
         community: FakeCommunityRepository = FakeCommunityRepository(),
         afterSignIn: FollowAfterSignIn = signedInFollows(),
+        preferences: FakeAppPreferences = FakeAppPreferences(),
     ) = AuthorViewModel(
         community = community,
-        preferences = FakeAppPreferences(),
+        preferences = preferences,
         owner = owner,
         afterSignIn = afterSignIn,
         savedStateHandle = SavedStateHandle(mapOf("authorUid" to uid, "authorName" to "Ann")),

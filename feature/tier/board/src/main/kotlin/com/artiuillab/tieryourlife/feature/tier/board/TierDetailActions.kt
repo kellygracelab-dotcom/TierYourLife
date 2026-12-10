@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.board
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 
 /** Public because [TierDetailScreenContent] is, and this is its default. */
@@ -50,7 +51,10 @@ data class TierDetailActions(
     /** The Undo for a removed card has gone without being used. */
     val onForgetDeletedItem: (itemId: Long) -> Unit = {},
     val onReorderTiers: (orderedTierIds: List<Long>) -> Unit = {},
-    val onDeleteTierToPool: (tierId: Long) -> Unit = {},
+    val onDeleteTierToPool: (tierId: Long, onDeleted: () -> Unit) -> Unit = { _, _ -> },
+    val onAskToRemoveReaderTier: ((Long) -> Unit)? = null,
+    val removedTier: RemovedTier? = null,
+    val onRemovedTierConsumed: () -> Unit = {},
     val onRestoreTier: (
         label: String,
         caption: String?,
@@ -60,11 +64,15 @@ data class TierDetailActions(
         itemIds: List<Long>,
     ) -> Unit = { _, _, _, _, _, _ -> },
     val onAddTier: (label: String, caption: String?, colorLight: String, colorDark: String) -> Unit = { _, _, _, _ -> },
+    val readerTierEditable: Boolean = false,
     val onEditTier: (id: Long, label: String, caption: String?, colorLight: String, colorDark: String) -> Unit =
         { _, _, _, _, _ -> },
     val onSetDisplayMode: (displayMode: TierListDisplayMode) -> Unit = {},
     val onRenameList: (title: String) -> Unit = {},
     val onOpenAiStudio: (listTitle: String) -> Unit = {},
+    val openPoolAtStart: Boolean = false,
+    val addedPoolCard: Long? = null,
+    val onPoolCardShown: (Long) -> Unit = {},
     val onConsumeAddedItem: () -> Unit = {},
     val onUndoAddedItem: (itemIds: List<Long>) -> Unit = {},
     /** The tier the board opens on, once: the one the cover was showing when the phone was opened. */

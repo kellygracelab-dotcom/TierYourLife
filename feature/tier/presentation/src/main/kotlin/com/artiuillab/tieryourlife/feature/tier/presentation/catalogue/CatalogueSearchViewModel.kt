@@ -58,10 +58,11 @@ class CatalogueSearchViewModel @Inject constructor(
 
     val state: StateFlow<CatalogueSearchUiState> = _state.asStateFlow()
 
-    private val _scope = MutableStateFlow(PictureScope.All)
+    private val _scope = MutableStateFlow<PictureScope?>(null)
 
     /** Which catalogues are asked; the board's own section until the person picks another. */
-    val scope: StateFlow<PictureScope> = _scope.asStateFlow()
+    val scope = _scope.asStateFlow()
+    private val requestScope get() = _scope.value ?: PictureScope.All
 
     private val _link = MutableStateFlow<LinkUiState?>(null)
 
@@ -83,13 +84,11 @@ class CatalogueSearchViewModel @Inject constructor(
     private var plannedQuery: String? = null
     private var everywhere = false
     private var loadedPage = FIRST_PAGE
-    private var started = false
     private var kind = ListKind()
 
     /** Once per sheet: a rotation keeps whatever scope the person chose since. */
     fun start(category: String?, topic: String? = null) {
-        if (started) return
-        started = true
+        if (_scope.value != null) return
         _scope.value = PictureScope.forCategory(category)
         forList(category, topic)
     }
@@ -99,9 +98,17 @@ class CatalogueSearchViewModel @Inject constructor(
         _chosen.update { it.toggled(item, place) }
     }
 
-    /** The sheet closed, with its results added or not: the next one starts with none ticked. */
-    fun clearChosen() {
+    /** End this picker session. Rotation retains it, an explicit close or confirm starts the next one fresh. */
+    fun closePicker() {
+        cancelInFlight()
+        linkJob?.cancel()
+        _link.value = null
         _chosen.value = ChosenResults()
+        _state.value = CatalogueSearchUiState.Initial
+        _scope.value = null
+        typedQuery = ""
+        searchedQuery = ""
+        everywhere = false
     }
 
     /** What the list holds, sent with every search so its kind of picture comes first, whatever the scope. */
@@ -210,7 +217,7 @@ class CatalogueSearchViewModel @Inject constructor(
         val nextPage = loadedPage + 1
         _state.value = shown.copy(loadingMore = true)
         moreJob = viewModelScope.launch {
-            repository.search(searchedQuery, appPreferences.languageTag(), nextPage, _scope.value, everywhere, kind = kind)
+            repository.search(searchedQuery, appPreferences.languageTag(), nextPage, requestScope, everywhere, kind = kind)
                 .fold(
                     onSuccess = { page -> append(nextPage, page) },
                     // A page that never arrived is no reason to take away the
@@ -250,7 +257,7 @@ class CatalogueSearchViewModel @Inject constructor(
      */
     private suspend fun searchOnce(query: String, tries: Int): SearchRefusal.Busy? {
         val language = appPreferences.languageTag()
-        val quick = repository.search(query, language, FIRST_PAGE, _scope.value, everywhere, quick = true, kind = kind)
+        val quick = repository.search(query, language, FIRST_PAGE, requestScope, everywhere, quick = true, kind = kind)
         val first = quick.getOrElse { failure ->
             if (failure is SearchRefusal) return held(failure)
             // A quick answer that would not come: the whole search, as before it was split.
@@ -267,7 +274,7 @@ class CatalogueSearchViewModel @Inject constructor(
 
     /** The whole search, below what the quick one showed; [quick]'s answer stands when it fails with nothing shown. */
     private suspend fun whole(query: String, language: String?, tries: Int, quick: Result<CatalogueSearchPage>): SearchRefusal.Busy? {
-        val whole = repository.search(query, language, FIRST_PAGE, _scope.value, everywhere, kind = kind)
+        val whole = repository.search(query, language, FIRST_PAGE, requestScope, everywhere, kind = kind)
         val page = whole.getOrElse { failure ->
             when {
                 _state.value is CatalogueSearchUiState.Success -> stopWaiting()
@@ -298,7 +305,7 @@ class CatalogueSearchViewModel @Inject constructor(
         if (!page.busy) return
         val until = busyWaitUntil(page.retryAt, tries, System.currentTimeMillis()) ?: return
         delay((until - System.currentTimeMillis()).coerceAtLeast(0))
-        val again = repository.search(query, language, FIRST_PAGE, _scope.value, everywhere, kind = kind).getOrNull() ?: return
+        val again = repository.search(query, language, FIRST_PAGE, requestScope, everywhere, kind = kind).getOrNull() ?: return
         when {
             _state.value is CatalogueSearchUiState.Success -> append(FIRST_PAGE, again)
             again.items.isNotEmpty() -> show(query, Result.success(again))

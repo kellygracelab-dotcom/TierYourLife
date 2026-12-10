@@ -45,7 +45,7 @@
     <string name="community_list_gone_back">Wróć</string>
     <string name="community_rank_it_your_way">Ułóż ją po swojemu.</string>
     <string name="community_save_authors_list">Zapisz listę autora</string>
-    <string name="community_save_my_list">Zapisz moją listę</string>
+    <string name="community_save_my_list">Zapisz w moich listach</string>
     <string name="community_saved">Zapisano</string>
     <string name="community_saved_to_your_lists">Zapisano na twoich listach.</string>
     <string name="community_someone_elses">Cudza lista. Ułóż ją po swojemu.</string>
@@ -88,7 +88,7 @@
     <string name="moderation_take_down_title">Usuń z publikacji</string>
     <string name="moderation_take_down_with">Usuń · %1$s</string>
     <string name="moderation_taken_down">Cofnięto publikację</string>
-    <string name="moderation_title">Zgłoszenia</string>
+    <string name="moderation_title">Moderacja</string>
     <string name="moderation_unblur">Pokaż okładki</string>
     <string name="moderation_undo">Cofnij</string>
     <string name="report_action_send">Zgłoś</string>
@@ -320,7 +320,7 @@
     <string name="community_replaced_yours_unnamed">Zastąpiono twoją wersję rankingiem autora</string>
     <string name="community_your_version">Twoja wersja</string>
     <string name="community_see_theirs">zobacz ranking: %1$s</string>
-    <string name="community_see_theirs_unnamed">zobacz ranking autora</string>
+    <string name="community_see_theirs_unnamed">Zobacz ranking autora</string>
     <string name="community_theirs_ranking">Ranking: %1$s</string>
     <string name="community_theirs_ranking_unnamed">Ranking autora</string>
     <string name="community_back_to_yours">Wróć do swojej</string>
@@ -354,4 +354,25 @@
     <string name="community_remove_ranking_confirm">Usuń</string>
     <string name="feed_unverified">Nie udało się sprawdzić aplikacji, więc listy się nie wczytają.</string>
     <string name="community_rankings_link">%1$s — zobacz, jak ułożyli je inni</string>
+    <string name="author_show_again">Pokaż ponownie</string>
+    <string name="community_remove_tier_body">Usunąć poziom „%1$s” ze swojej kopii? Jego karty trafią do twojej puli.</string>
+    <string name="community_version_unsaved">Twoja wersja · niezapisana</string>
+    <string name="moderation_tab_approvals">Nowe listy</string>
+    <string name="approvals_empty">Żadne listy nie czekają na zatwierdzenie.</string>
+    <string name="approvals_load_failed">Nie udało się wczytać oczekujących list.</string>
+    <string name="approvals_not_approved">Nie udało się zatwierdzić listy. Spróbuj ponownie.</string>
+    <string name="moderation_open_site">Otwórz pełny panel moderacji w witrynie</string>
+    <string name="moderation_browser_failed">Nie udało się otworzyć przeglądarki.</string>
+    <string name="reader_save_copy">Zapisz kopię</string>
+    <string name="reader_save_my_version">Zapisz moją wersję</string>
+    <string name="reader_open_copy">Otwórz kopię</string>
+    <string name="reader_update_copy">Zaktualizuj kopię</string>
+    <string name="reader_original_link_hint">Odbiorca otworzy oryginalną listę.</string>
+    <string name="reader_original_link">Link do oryginalnej tablicy</string>
+    <string name="reader_my_image">Obraz mojego rankingu</string>
+    <string name="reader_current_image">Obraz tego rankingu</string>
+    <string name="reader_public_visibility">Każdy, kto otworzy rankingi tej tablicy, zobaczy Twój układ i nazwę profilu.</string>
+    <string name="reader_remove_public_only">Twój układ zniknie z publicznych rankingów tej tablicy.</string>
+    <string name="reader_empty_rankings">Tutaj pojawią się rankingi uczestników.</string>
+    <string name="reader_on_device">Na tym urządzeniu</string>
 </resources>
