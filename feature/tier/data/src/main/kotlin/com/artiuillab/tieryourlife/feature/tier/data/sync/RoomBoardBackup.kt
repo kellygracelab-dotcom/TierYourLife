@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import android.database.sqlite.SQLiteException
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
@@ -68,12 +69,12 @@ class RoomBoardBackup @Inject constructor(
         try {
             // "Your lists stay here" holds only for what is here: a list another
             // device sent, or a newer version of one, waits for the next run.
-            val live = liveInAccount()
+            val live = liveInAccount(account)
             if (!allHere(account, live)) return@ahead BackupStop.NotAllHere
             // Each record goes with its board, so one left halfway is sent
             // back up by the next run rather than read as a delete.
             live.forEach { board ->
-                api.forget(board.uid, BoardRemoval.CLOUD)
+                api.forget(board.uid, BoardRemoval.CLOUD, ExpectedUser(account))
                 dao.forget(account, board.uid)
             }
             dao.syncRecordsOf(account).forEach { record -> dao.forget(account, record.listUid) }
@@ -94,11 +95,11 @@ class RoomBoardBackup @Inject constructor(
         }
     }
 
-    private suspend fun liveInAccount(): List<KeptBoardSummaryDto> {
+    private suspend fun liveInAccount(account: String): List<KeptBoardSummaryDto> {
         val live = mutableListOf<KeptBoardSummaryDto>()
         var after: String? = null
         do {
-            val page = api.index(after)
+            val page = api.index(ExpectedUser(account), after)
             page.boards.filterNot { it.deleted }.forEach { live += it }
             after = page.next
         } while (after != null)

@@ -469,6 +469,20 @@ class BoardSyncEngineTest : SyncEngineBench() {
         assertEquals(listOf(2, 2), boards.kept.drop(2).map { it.second.basedOn })
     }
 
+    // QA N-A1: read under a guest's token, the index was the guest's, and Stop and delete found nothing to delete.
+    @Test
+    fun theIndexAndEveryRemoval_nameTheAccountTheyAreFor() = runBlocking {
+        givenLocalBoard("Films", owner = "ann")
+        val preferences = FakeAppPreferences()
+        val accounts = FakeAccountRepository(initial = ann)
+        engine(preferences = preferences, accounts = accounts).sync()
+
+        assertEquals(BackupStop.Stopped, RoomBoardBackup(preferences, dao, images, boards, accounts, lock).stopAndDelete())
+
+        assertTrue(boards.removals.isNotEmpty())
+        assertEquals(setOf("ann"), boards.askedAs.toSet())
+    }
+
     @Test
     fun aBoardThrownAwayElsewhere_goesToTheTrashHere_andTheRecordMovesOnToTheMarker() = runBlocking {
         val uid = givenLocalBoard("Films")
