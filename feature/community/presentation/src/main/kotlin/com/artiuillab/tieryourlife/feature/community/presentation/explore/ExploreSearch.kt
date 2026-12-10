@@ -20,14 +20,16 @@ data class SearchResults(
     val topics: List<Topic> = emptyList(),
     val loading: Boolean = false,
     val failed: Boolean = false,
+    /** One half could not be read while the other answered (Codex BU02): what came shows, with a way to ask again. */
+    val partFailed: Boolean = false,
     /** Where the next page of lists starts; null when the server has no more. */
     val cursor: String? = null,
     val loadingMore: Boolean = false,
 ) {
     val canLoadMore: Boolean get() = cursor != null && !loading && !failed
 
-    /** An answer, and an empty one: not a search still asked or one that failed. */
-    val foundNothing: Boolean get() = !loading && !failed && lists.isEmpty() && topics.isEmpty()
+    /** An answer, and an empty one: not a search still asked, or one that failed in whole or in part. */
+    val foundNothing: Boolean get() = !loading && !failed && !partFailed && lists.isEmpty() && topics.isEmpty()
 }
 
 private const val SEARCH_DELAY_MILLIS = 300L
@@ -104,16 +106,24 @@ class ExploreSearch(
         job = scope.launch {
             delay(SEARCH_DELAY_MILLIS)
             val topics = async {
-                if (within is SearchScope.Topic) return@async emptyList()
-                community.topics(query = typed, section = within.section).getOrDefault(emptyList()).filter { it.status == TopicStatus.Approved }
+                if (within is SearchScope.Topic) return@async Result.success(emptyList())
+                community.topics(query = typed, section = within.section).map { all -> all.filter { it.status == TopicStatus.Approved } }
             }
             val lists = community.feed(category = within.section, topic = within.topic, query = typed)
             val found = topics.await()
-            _results.value = lists.fold(
-                onSuccess = { page -> SearchResults(lists = page.lists.filter(visible), topics = found, cursor = page.nextCursor) },
-                // Topics found are still an answer when the lists could not be read.
-                onFailure = { if (found.isEmpty()) SearchResults(failed = true) else SearchResults(topics = found) },
-            )
+            _results.value = when {
+                lists.isFailure && found.getOrNull().isNullOrEmpty() -> SearchResults(failed = true)
+                // Topics found are still an answer when the lists could not be read, and the other way round.
+                lists.isFailure -> SearchResults(topics = found.getOrThrow(), partFailed = true)
+                else -> lists.getOrThrow().let { page ->
+                    SearchResults(
+                        lists = page.lists.filter(visible),
+                        topics = found.getOrDefault(emptyList()),
+                        cursor = page.nextCursor,
+                        partFailed = found.isFailure,
+                    )
+                }
+            }
             if (within == null && _results.value.foundNothing && !sectionMatches(typed)) community.reportSearchMiss(typed)
         }
     }

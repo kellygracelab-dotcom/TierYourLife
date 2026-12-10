@@ -185,6 +185,10 @@
     <string name="explore_refresh_failed">تعذّر التحديث. تُعرض قوائم من %1$s.</string>
     <string name="explore_failed_title">تعذّر تحميل قوائم المجتمع</string>
     <string name="explore_failed_body">تحقّق من اتصالك. قوائمك موجودة على هذا الجهاز.</string>
+    <string name="explore_unavailable_title">قوائم المجتمع لا تستجيب</string>
+    <string name="explore_unavailable_body">المشكلة من جهتنا وليست في اتصالك. حاول مرة أخرى بعد دقيقة.</string>
+    <string name="explore_refresh_failed_strip">تعذّر التحديث · تُعرض قوائم من %1$s</string>
+    <string name="search_part_failed">تعذّر تحميل بعض النتائج.</string>
     <string name="explore_try_again">حاول مرة أخرى</string>
     <string name="explore_follow">متابعة</string>
     <string name="explore_following">تتابعه</string>

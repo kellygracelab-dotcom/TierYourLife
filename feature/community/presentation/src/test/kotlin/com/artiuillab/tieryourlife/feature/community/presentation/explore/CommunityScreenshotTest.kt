@@ -214,6 +214,21 @@ class CommunityScreenshotTest {
         )
     }
 
+    // Codex BU02: the lists came, the topics could not be read; what came stays, and the part that failed says so.
+    @Test
+    fun search_partFailed() = capture("search_part_failed") {
+        CommunityHomeContent(
+            explore.copy(query = "game", results = SearchResults(lists = Popular.take(2), partFailed = true)),
+            following,
+        )
+    }
+
+    // Codex BU07: the service answered with a failure; the words do not send the person to their connection.
+    @Test
+    fun explore_serverDown() = capture("explore_server_down") {
+        CommunityHomeContent(explore.copy(feed = FeedPane(phase = FeedPhase.Failed, serverDown = true)), FollowingFeedUiState())
+    }
+
     private val browsing = explore.copy(
         query = "",
         popularTopics = listOf(

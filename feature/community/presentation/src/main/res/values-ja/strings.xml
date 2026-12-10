@@ -175,6 +175,10 @@
     <string name="explore_refresh_failed">更新できませんでした。%1$sのリストを表示中です。</string>
     <string name="explore_failed_title">コミュニティのリストを読み込めませんでした</string>
     <string name="explore_failed_body">接続を確認してください。自分のリストはこの端末にあります。</string>
+    <string name="explore_unavailable_title">コミュニティのリストが応答していません</string>
+    <string name="explore_unavailable_body">接続ではなく、こちら側の問題です。1分ほどしてからもう一度お試しください。</string>
+    <string name="explore_refresh_failed_strip">更新できませんでした · %1$sのリストを表示中</string>
+    <string name="search_part_failed">一部の結果を読み込めませんでした。</string>
     <string name="explore_try_again">もう一度試す</string>
     <string name="explore_follow">フォロー</string>
     <string name="explore_following">フォロー中</string>

@@ -177,6 +177,10 @@
     <string name="explore_refresh_failed">Aktualisieren fehlgeschlagen. Listen von %1$s.</string>
     <string name="explore_failed_title">Community-Listen konnten nicht geladen werden</string>
     <string name="explore_failed_body">Prüfe deine Verbindung. Deine eigenen Listen sind auf diesem Gerät.</string>
+    <string name="explore_unavailable_title">Die Community-Listen antworten gerade nicht</string>
+    <string name="explore_unavailable_body">Der Fehler liegt bei uns, nicht an deiner Verbindung. Versuch es in einer Minute erneut.</string>
+    <string name="explore_refresh_failed_strip">Aktualisieren fehlgeschlagen · Listen von %1$s</string>
+    <string name="search_part_failed">Einige Ergebnisse konnten nicht geladen werden.</string>
     <string name="explore_try_again">Erneut versuchen</string>
     <string name="explore_follow">Folgen</string>
     <string name="explore_following">Gefolgt</string>

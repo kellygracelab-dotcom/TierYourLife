@@ -181,6 +181,10 @@
     <string name="explore_refresh_failed">Nie udało się odświeżyć. Listy z %1$s.</string>
     <string name="explore_failed_title">Nie udało się wczytać list społeczności</string>
     <string name="explore_failed_body">Sprawdź połączenie. Twoje listy są na tym urządzeniu.</string>
+    <string name="explore_unavailable_title">Listy społeczności nie odpowiadają</string>
+    <string name="explore_unavailable_body">Błąd leży po naszej stronie, nie w Twoim połączeniu. Spróbuj ponownie za minutę.</string>
+    <string name="explore_refresh_failed_strip">Nie udało się odświeżyć · listy z %1$s</string>
+    <string name="search_part_failed">Nie udało się wczytać części wyników.</string>
     <string name="explore_try_again">Spróbuj ponownie</string>
     <string name="explore_follow">Obserwuj</string>
     <string name="explore_following">Obserwujesz</string>

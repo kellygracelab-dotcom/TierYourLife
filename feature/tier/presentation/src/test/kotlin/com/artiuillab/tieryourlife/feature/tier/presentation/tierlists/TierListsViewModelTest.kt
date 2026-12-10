@@ -85,6 +85,20 @@ class TierListsViewModelTest {
         assertEquals(0, repository.getByIdCalls)
     }
 
+    /** Codex AD22: a starter files its board in its section before the board opens, as the site's does. */
+    @Test
+    fun suggestedBoardKeepsCategory() = runBlocking {
+        val repository = FakeTierRepository(initial = emptyList())
+        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val opened = kotlinx.coroutines.CompletableDeferred<Long>()
+
+        viewModel.createTierList("Игры", emptyList(), { opened.complete(it) }, section = "games")
+
+        val board = repository.getTierListById(kotlinx.coroutines.withTimeout(5_000) { opened.await() })
+        assertEquals("Игры", board?.title)
+        assertEquals("games", board?.category)
+    }
+
     @Test
     fun loadTierLists_onAnEmptyRepository_staysEmpty_andCreatesNothing() = runBlocking {
         val repository = FakeTierRepository(initial = emptyList())
@@ -717,7 +731,9 @@ internal class FakeTierRepository(initial: List<TierList>) : TierRepository {
         lists[id]?.let { lists[id] = it.copy(favouritedAt = at) }
     }
 
-    override suspend fun setCategory(id: Long, category: String?) = Unit
+    override suspend fun setCategory(id: Long, category: String?) {
+        lists[id]?.let { lists[id] = it.copy(category = category) }
+    }
 
     override suspend fun setAnonymous(id: Long, anonymous: Boolean) = Unit
     override suspend fun setPlay(id: Long, play: String?) = Unit

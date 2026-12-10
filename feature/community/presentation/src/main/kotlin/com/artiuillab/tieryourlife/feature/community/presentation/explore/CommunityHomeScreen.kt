@@ -425,6 +425,7 @@ private fun HomeBody(
                         if (chip == HomeChip.Following) following.nowMillis else explore.nowMillis,
                         currentPane.retrying,
                         currentFeed.onRetry,
+                        serverDown = currentPane.serverDown,
                     )
                     Box(Modifier.fillMaxSize()) {
                         key(chip) {
@@ -596,27 +597,43 @@ internal fun SearchResultsGrid(
             }
 
             query.isNotBlank() && results.lists.isEmpty() && results.topics.isEmpty() ->
-                if (found.isEmpty()) item(span = full) { SearchNothing() }
+                if (results.partFailed) {
+                    item(span = full) { SearchPartFailed(onRetry) }
+                } else if (found.isEmpty()) {
+                    item(span = full) { SearchNothing() }
+                }
 
-            else -> {
-                if (results.topics.isNotEmpty()) {
-                    item(key = "topics-heading", span = full) { SearchHeading(stringResource(R.string.section_topics)) }
-                    item(key = "topics", span = full) { FoundTopicTiles(results.topics, onOpenTopic) }
-                }
-                if (results.lists.isNotEmpty()) {
-                    item(key = "lists-heading", span = full) { SearchHeading(stringResource(R.string.search_lists)) }
-                }
-                items(results.lists, key = { it.id }) { summary ->
-                    FeedCard(
-                        summary = summary,
-                        onClick = { cards.onOpen(summary) },
-                        onLongClick = { cards.onLongPress(summary) },
-                    )
-                }
-                if (results.loadingMore) items(2) { SkeletonCard(alpha) }
-            }
+            else -> answerItems(results, alpha, cards, onRetry, onOpenTopic)
         }
     }
+}
+
+/** What the server found: topics, then lists, and a word where part of it could not be read. */
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.answerItems(
+    results: SearchResults,
+    alpha: () -> Float,
+    cards: CardActions,
+    onRetry: () -> Unit,
+    onOpenTopic: (Topic) -> Unit,
+) {
+    val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
+        { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
+    if (results.topics.isNotEmpty()) {
+        item(key = "topics-heading", span = full) { SearchHeading(stringResource(R.string.section_topics)) }
+        item(key = "topics", span = full) { FoundTopicTiles(results.topics, onOpenTopic) }
+    }
+    if (results.lists.isNotEmpty()) {
+        item(key = "lists-heading", span = full) { SearchHeading(stringResource(R.string.search_lists)) }
+    }
+    items(results.lists, key = { it.id }) { summary ->
+        FeedCard(
+            summary = summary,
+            onClick = { cards.onOpen(summary) },
+            onLongClick = { cards.onLongPress(summary) },
+        )
+    }
+    if (results.loadingMore) items(2) { SkeletonCard(alpha) }
+    if (results.partFailed) item(key = "part-failed", span = full) { SearchPartFailed(onRetry) }
 }
 
 private const val SEARCH_NEAR_END = 4

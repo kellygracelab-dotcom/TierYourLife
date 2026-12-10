@@ -149,7 +149,7 @@ private fun PageFeed(head: PageHead, body: PageBody, layout: HomeLayout, headerS
     ScrolledDownWatcher(grid, body.callbacks.onScrolledDown)
     NearEndWatcher(grid, feed.lists.size, body.callbacks.onLoadMore)
     Column(Modifier.fillMaxSize()) {
-        OfflineStrip(feed.offlineSinceMillis, body.nowMillis, feed.retrying, body.callbacks.onRetry)
+        OfflineStrip(feed.offlineSinceMillis, body.nowMillis, feed.retrying, body.callbacks.onRetry, serverDown = feed.serverDown)
         Box(Modifier.fillMaxSize()) {
             PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = body.callbacks.onRefresh, modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {

@@ -43,7 +43,8 @@ internal class CopiedPictures(
             while (waiting.isNotEmpty()) {
                 val cards = waiting.values.toList()
                 waiting.clear()
-                val source = originalOf(sourceId) ?: return@launch
+                // Not read, offline most likely: the next loss of these cards asks again (Codex AD34).
+                val source = originalOf(sourceId) ?: return@launch cards.forEach { asked.remove(it.id to requireNotNull(it.imageUrl)) }
                 val mended = cards.mapNotNull { card -> pictureNow(card, source)?.let { card to it } }
                 mended.forEach { (card, picture) -> repository.replaceLostPicture(card.id, requireNotNull(card.imageUrl), picture) }
                 if (mended.isNotEmpty()) reload()

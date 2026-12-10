@@ -75,7 +75,7 @@ internal fun CoverSection(
         }
         when {
             rows.isNotEmpty() -> items(rows, key = { it.id }) { summary -> CoverRow(summary) { onOpenList(summary) } }
-            feed.phase == FeedPhase.Failed -> item(key = "failed") { CoverFailed(feed.unverified, onRetry) }
+            feed.phase == FeedPhase.Failed -> item(key = "failed") { CoverFailed(feed.unverified, feed.serverDown, onRetry) }
             else -> items(SKELETON_ROWS) { CoverSkeletonRow(alpha) }
         }
     }
@@ -135,7 +135,7 @@ private fun CoverSkeletonRow(alpha: () -> Float) {
 
 /** Nothing kept and nothing loaded: say so, and offer the one thing that can help. */
 @Composable
-private fun CoverFailed(unverified: Boolean, onRetry: () -> Unit) {
+private fun CoverFailed(unverified: Boolean, serverDown: Boolean, onRetry: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -145,7 +145,13 @@ private fun CoverFailed(unverified: Boolean, onRetry: () -> Unit) {
     ) {
         CloudOffIcon(28.dp, MaterialTheme.colorScheme.outline)
         Text(
-            stringResource(if (unverified) R.string.feed_unverified else R.string.explore_failed_title),
+            stringResource(
+                when {
+                    unverified -> R.string.feed_unverified
+                    serverDown -> R.string.explore_unavailable_title
+                    else -> R.string.explore_failed_title
+                },
+            ),
             style = CoverType.SectionRowTitle,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,

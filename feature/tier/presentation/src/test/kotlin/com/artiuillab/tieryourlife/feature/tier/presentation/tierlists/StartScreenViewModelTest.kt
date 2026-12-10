@@ -21,6 +21,7 @@ class StartScreenViewModelTest {
 
     private fun lists(answer: suspend () -> List<TierListSummary>): TierRepository = object : TierRepository by FakeTierRepository(board) {
         override suspend fun getTierListSummaries(): List<TierListSummary> = answer()
+        override suspend fun hasTierLists(): Boolean = answer().isNotEmpty()
     }
 
     private fun startsOnCommunity(repository: TierRepository): Boolean = runBlocking {
@@ -35,6 +36,16 @@ class StartScreenViewModelTest {
     @Test
     fun withAListOfTheirOwn_itOpensOnYourLists() {
         assertEquals(false, startsOnCommunity(FakeTierRepository(board)))
+    }
+
+    // Codex AD28: the tab is chosen from whether there is a board, not from every board's tile.
+    @Test
+    fun theTabIsChosenWithoutReadingTheBoards() {
+        val repository = object : TierRepository by FakeTierRepository(board) {
+            override suspend fun getTierListSummaries(): List<TierListSummary> = error("every tile read for the start tab")
+            override suspend fun hasTierLists(): Boolean = true
+        }
+        assertEquals(false, startsOnCommunity(repository))
     }
 
     @Test
