@@ -102,11 +102,13 @@ class TierDragController {
     private val rowBounds = mutableStateMapOf<DragTarget, Rect>()
     private var boardViewport = Rect.Zero
     private var halfGap = 0f
+    private var edgeBand = 0f
     private var poolId: Long? = null
 
-    internal fun registerBoardViewport(bounds: Rect, rowGap: Float, pool: Long?) {
+    internal fun registerBoardViewport(bounds: Rect, rowGap: Float, pool: Long?, autoscrollEdge: Float = 0f) {
         boardViewport = bounds
         halfGap = rowGap / 2f
+        edgeBand = autoscrollEdge
         poolId = pool
     }
 
@@ -240,20 +242,30 @@ class TierDragController {
         hoverIndex = if (payload != null && tierId != null) computeMove(payload, tierId)?.toPosition else null
     }
 
-    /** The space between two ranked rows belongs to the nearest row on that board. */
+    /**
+     * The space between two ranked rows belongs to the nearest row on that board. So does the board's
+     * own margin over its first row and under its last, where a finger rests to scroll (CT-006): the
+     * scroll that carried the card to the end leaves the finger there, past the last row.
+     */
     private fun tierBesideGap(position: Offset): DragTarget.Tier? {
         if (!boardViewport.contains(position)) return null
-        var nearest: DragTarget.Tier? = null
-        var distance = halfGap
-        for ((target, rect) in rowBounds) {
-            if (target !is DragTarget.Tier || target.tierId == poolId || target.tierId !in validTierIds) continue
-            val gap = maxOf(rect.top - position.y, position.y - rect.bottom)
-            if (!rect.isEmpty && position.x in rect.left..rect.right && gap <= distance) {
-                distance = gap
-                nearest = target
-            }
+        val rows = rowBounds.entries.filter { (target, rect) -> isRankedRow(target) && !rect.isEmpty && position.x in rect.left..rect.right }
+        val gaps = rows.map { (target, rect) -> target to maxOf(rect.top - position.y, position.y - rect.bottom) }
+        val closest = gaps.minOfOrNull { (_, gap) -> gap }
+        val nearest = gaps.lastOrNull { (_, gap) -> gap == closest && gap <= halfGap }
+        return (nearest?.first ?: edgeRow(rows, position)) as DragTarget.Tier?
+    }
+
+    private fun isRankedRow(target: DragTarget): Boolean = target is DragTarget.Tier && target.tierId != poolId && target.tierId in validTierIds
+
+    private fun edgeRow(rows: List<Map.Entry<DragTarget, Rect>>, position: Offset): DragTarget? {
+        val highest = rows.minByOrNull { it.value.top }
+        val lowest = rows.maxByOrNull { it.value.bottom }
+        return when {
+            highest != null && position.y < highest.value.top && position.y <= boardViewport.top + edgeBand -> highest.key
+            lowest != null && position.y > lowest.value.bottom && position.y >= boardViewport.bottom - edgeBand -> lowest.key
+            else -> null
         }
-        return nearest
     }
 
     fun beginTierDrag(tierId: Long, rankedTierIds: List<Long>, rootPosition: Offset, bandWidthPx: Float, slotHeightPx: Float) {
