@@ -58,6 +58,11 @@
     <string name="item_search_notice_web_daily">今日のウェブ検索は上限に達しました。カタログから検索します。明日はまたすべてで検索できます。</string>
     <string name="item_search_notice_web_off">ウェブ検索は現在休止中です。カタログから検索します。</string>
     <string name="item_search_limit">画像検索が多すぎます。%1$s から再び検索できます。</string>
+    <string name="item_search_limit_tomorrow">画像検索が多すぎます。明日 %1$s から再び検索できます。</string>
+    <string name="item_search_limit_on">画像検索が多すぎます。%1$s %2$s から再び検索できます。</string>
+    <string name="item_search_more_failed">これ以上の画像を読み込めませんでした。</string>
+    <string name="item_search_down_title">画像カタログが応答していません</string>
+    <string name="item_search_down_body">接続ではなく、カタログ側の問題です。1分ほどしてから再試行するか、名前だけでカードを追加してください。</string>
     <string name="item_search_busy">画像のサイトが混み合っています。%1$s にもう一度お試しください。</string>
     <string name="item_search_busy_soon">画像のサイトが混み合っています。少し待ってからもう一度お試しください。</string>
     <string name="item_search_waiting">%1$s まで取得元を待っています…</string>

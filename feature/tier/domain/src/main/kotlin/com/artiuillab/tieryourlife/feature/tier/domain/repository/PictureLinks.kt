@@ -17,6 +17,9 @@ sealed interface LinkPicture {
     /** No more pictures from links until [until], in milliseconds since the epoch. */
     data class Limited(val until: Long) : LinkPicture
 
+    /** The picture's site is busy for now (Codex BU13): the same address is worth asking again at [until], not before. */
+    data class Busy(val until: Long) : LinkPicture
+
     data object SignInNeeded : LinkPicture
 }
 

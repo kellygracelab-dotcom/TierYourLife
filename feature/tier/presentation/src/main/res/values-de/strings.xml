@@ -63,6 +63,11 @@
     <string name="item_search_notice_web_daily">Die Websuche ist für heute aufgebraucht. Wir suchen in den Katalogen – morgen wieder überall.</string>
     <string name="item_search_notice_web_off">Die Websuche pausiert gerade. Wir suchen in den Katalogen.</string>
     <string name="item_search_limit">Zu viele Bildsuchen. Wieder möglich um %1$s.</string>
+    <string name="item_search_limit_tomorrow">Zu viele Bildsuchen. Wieder möglich morgen um %1$s.</string>
+    <string name="item_search_limit_on">Zu viele Bildsuchen. Wieder möglich am %1$s um %2$s.</string>
+    <string name="item_search_more_failed">Weitere Bilder konnten nicht geladen werden.</string>
+    <string name="item_search_down_title">Die Bildkataloge antworten nicht</string>
+    <string name="item_search_down_body">Der Fehler liegt bei ihnen, nicht an deiner Verbindung. Versuch es in einer Minute erneut oder füge die Karte mit ihrem Namen hinzu.</string>
     <string name="item_search_busy">Die Seite des Bildes ist ausgelastet. Versuch es um %1$s noch einmal.</string>
     <string name="item_search_busy_soon">Die Seite des Bildes ist ausgelastet. Versuch es gleich noch einmal.</string>
     <string name="item_search_waiting">Warten auf die Quelle bis %1$s…</string>

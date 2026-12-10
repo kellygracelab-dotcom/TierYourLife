@@ -63,9 +63,10 @@ class ServerPictureLinks internal constructor(
         return when {
             refusal.code() == HTTP_FORBIDDEN && body?.code == NOT_SIGNED_IN -> LinkPicture.SignInNeeded
             refusal.code() == HTTP_TOO_MANY -> {
-                val retryAfter = response?.headers()?.get("Retry-After")?.trim()?.toLongOrNull()?.let { now() + it * MILLIS_PER_SECOND }
-                LinkPicture.Limited(body?.retryAt ?: retryAfter ?: body?.quota?.resetsAt ?: (now() + FALLBACK_PAUSE_MILLIS))
+                LinkPicture.Limited(body?.retryAt ?: retryAfter(refusal) ?: body?.quota?.resetsAt ?: (now() + FALLBACK_PAUSE_MILLIS))
             }
+            refusal.code() == HTTP_UNAVAILABLE && body?.code == SOURCE_BUSY ->
+                LinkPicture.Busy(body.retryAt ?: retryAfter(refusal) ?: (now() + BUSY_PAUSE_MILLIS))
             else -> LinkPicture.Refused(
                 when (body?.code) {
                     "NOT_A_PICTURE" -> LinkRefusal.NotAPicture
@@ -78,11 +79,17 @@ class ServerPictureLinks internal constructor(
         }
     }
 
+    private fun retryAfter(refusal: HttpException): Long? =
+        refusal.response()?.headers()?.get("Retry-After")?.trim()?.toLongOrNull()?.let { now() + it * MILLIS_PER_SECOND }
+
     private companion object {
         val PICTURE_ID = Regex("[A-Za-z0-9_-]{1,100}")
         const val NOT_SIGNED_IN = "NOT_SIGNED_IN"
         const val HTTP_FORBIDDEN = 403
         const val HTTP_TOO_MANY = 429
+        const val HTTP_UNAVAILABLE = 503
+        const val SOURCE_BUSY = "SOURCE_BUSY"
+        const val BUSY_PAUSE_MILLIS = 60 * 1_000L
         const val MILLIS_PER_SECOND = 1_000L
         const val FALLBACK_PAUSE_MILLIS = 60 * 60 * 1_000L
     }

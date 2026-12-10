@@ -74,6 +74,10 @@ class RankingsSheetScreenshotTest {
     @Test
     fun nobodyYet() = capture("rankings_sheet_empty_dark", dark = true, state = house.copy(knowsTheirs = false))
 
+    // Codex BU05: the rankings that did not load say so in the sheet, with Try again.
+    @Test
+    fun readFailed() = capture("rankings_sheet_read_failed", dark = false, state = olenas.copy(rankings = emptyList(), rankingsReadFailed = true))
+
     private companion object {
         val OPTIONS = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01F))
     }

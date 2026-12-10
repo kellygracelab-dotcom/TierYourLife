@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -40,6 +41,7 @@ import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.MoreHeld
 
 private const val LOAD_MORE_CELLS_AHEAD = 9
 
@@ -51,6 +53,8 @@ internal fun ResultsGrid(
     onToggle: (CatalogueItem) -> Unit,
     loadingMore: Boolean = false,
     onNearEnd: () -> Unit = {},
+    moreHeld: MoreHeld? = null,
+    onRetryMore: () -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
     // A picture that would not load takes its tile with it, as on the site: no grey square stays.
@@ -66,7 +70,9 @@ internal fun ResultsGrid(
 
     BoxWithConstraints {
         val cellPx = with(LocalDensity.current) { cellWidth(maxWidth).roundToPx() }
-        ResultCells(gridState, shown, selectedIds, cellPx, loadingMore, onToggle, onBroken = { broken += it })
+        ResultCells(gridState, shown, selectedIds, cellPx, loadingMore, onToggle, onBroken = { broken += it }) {
+            moreHeld?.let { held -> item(key = CatalogueSearchTestTags.ITEM_SEARCH_MORE_HELD, span = { GridItemSpan(maxLineSpan) }) { MoreHeldLine(held, onRetryMore) } }
+        }
     }
 }
 
@@ -86,6 +92,7 @@ private fun ResultCells(
     loadingMore: Boolean,
     onToggle: (CatalogueItem) -> Unit,
     onBroken: (String) -> Unit,
+    footer: LazyGridScope.() -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = CELL_MIN_WIDTH),
@@ -117,6 +124,7 @@ private fun ResultCells(
                 }
             }
         }
+        footer()
     }
 }
 

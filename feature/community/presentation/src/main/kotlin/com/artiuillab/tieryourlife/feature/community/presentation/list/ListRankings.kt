@@ -142,13 +142,20 @@ internal class ListRankings(
     fun loadMore() {
         val current = state.value as? CommunityListUiState.Success ?: return
         val after = cursor ?: return
-        if (current.rankingsLoading) return
+        if (current.rankingsLoading || current.rankingsReadFailed) return
         fetch(after)
+    }
+
+    /** Try again in the sheet: the page that could not be read, the first or the next. */
+    fun retry() {
+        val current = state.value as? CommunityListUiState.Success ?: return
+        if (current.rankingsLoading || !current.rankingsReadFailed) return
+        fetch(after = cursor.takeIf { firstPageRead })
     }
 
     private fun fetch(after: String?, quietly: Boolean = false) {
         state.update { current ->
-            if (current is CommunityListUiState.Success) current.copy(rankingsLoading = true) else current
+            if (current is CommunityListUiState.Success) current.copy(rankingsLoading = true, rankingsReadFailed = false) else current
         }
         scope.launch {
             community.rankings(listId, after).fold(
@@ -180,10 +187,10 @@ internal class ListRankings(
                         fetch(after = null)
                         return@fold
                     }
+                    // Only read, nothing was saved: the sheet says the rankings did not load, with Try again (Codex BU05).
                     state.update { current ->
-                        if (current is CommunityListUiState.Success) current.copy(rankingsLoading = false) else current
+                        if (current is CommunityListUiState.Success) current.copy(rankingsLoading = false, rankingsReadFailed = !quietly) else current
                     }
-                    if (!quietly) messages.send(UserMessage.ActionFailed)
                 },
             )
         }

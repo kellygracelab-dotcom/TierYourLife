@@ -68,6 +68,11 @@
     <string name="item_search_notice_web_daily">La recherche web est épuisée pour aujourd’hui. On cherche dans les catalogues — demain, partout à nouveau.</string>
     <string name="item_search_notice_web_off">La recherche web fait une pause. On cherche dans les catalogues.</string>
     <string name="item_search_limit">Trop de recherches d’images. Réessayez à %1$s.</string>
+    <string name="item_search_limit_tomorrow">Trop de recherches d’images. Réessayez demain à %1$s.</string>
+    <string name="item_search_limit_on">Trop de recherches d’images. Réessayez le %1$s à %2$s.</string>
+    <string name="item_search_more_failed">Impossible de charger plus d’images.</string>
+    <string name="item_search_down_title">Les catalogues d’images ne répondent pas</string>
+    <string name="item_search_down_body">Le problème vient de leur côté, pas de votre connexion. Réessayez dans une minute ou ajoutez la carte par son nom.</string>
     <string name="item_search_busy">Le site de l’image est occupé. Réessayez à %1$s.</string>
     <string name="item_search_busy_soon">Le site de l’image est occupé. Réessayez dans un instant.</string>
     <string name="item_search_waiting">En attente de la source jusqu’à %1$s…</string>

@@ -291,6 +291,12 @@ class PictureSearchScreenshotTest {
         LinkCard(LinkPicture.Limited(threeAtNight.timeInMillis))
     }
 
+    // Codex BU13: the picture's site is busy; Try again waits for its time, the card can go without the picture.
+    @Test
+    fun thePicturesSiteIsBusy_saysUntilWhen() = capture("picture_link_busy") {
+        LinkCard(LinkPicture.Busy(tomorrowAt(3)))
+    }
+
     @Test
     fun eachResult_saysWhatItIs_andTheResultsSayWhoseTheyAre() = capture("picture_search_kinds") {
         CatalogueSearchScreenContent(
@@ -354,6 +360,46 @@ class PictureSearchScreenshotTest {
             scopes = ScopeChoice(first = PictureScope.FilmTv, selected = PictureScope.FilmTv, onSelect = {}),
         )
     }
+
+    // Codex BU14: the daily limit ends after midnight, and says it is tomorrow.
+    @Test
+    fun tooManySearches_untilTomorrow_saysTomorrow() = capture("picture_search_limit_tomorrow") {
+        Dune(CatalogueSearchUiState.Limited(tomorrowAt(3)))
+    }
+
+    // Codex BU09: the catalogues' fault, not the connection's; Add still takes the typed name.
+    @Test
+    fun theCataloguesAreDown_saysWhose() = capture("picture_search_catalogues_down") {
+        Dune(CatalogueSearchUiState.CataloguesDown)
+    }
+
+    // Codex BU06, BU11: what came stays, and the line under it says why more did not.
+    @Test
+    fun morePicturesFailed_keepWhatCame() = capture("picture_search_more_failed") {
+        Dune(CatalogueSearchUiState.Success(items = naruto().take(3), canLoadMore = true, moreHeld = MoreHeld.Failed))
+    }
+
+    @Test
+    fun morePicturesOverTheLimit_waitForTheirTime_dark() = capture("picture_search_more_limited_dark", dark = true) {
+        Dune(CatalogueSearchUiState.Success(items = naruto().take(3), canLoadMore = true, moreHeld = MoreHeld.Limited(tomorrowAt(3))))
+    }
+
+    @Composable
+    private fun Dune(state: CatalogueSearchUiState) = CatalogueSearchScreenContent(
+        state = state,
+        query = "dune",
+        onQueryChange = {},
+        onSearchClick = {},
+        listTitle = "Sci-fi films",
+        scopes = ScopeChoice(first = PictureScope.FilmTv, selected = PictureScope.FilmTv, onSelect = {}),
+        onAddName = {},
+    )
+
+    private fun tomorrowAt(hour: Int): Long = Calendar.getInstance().apply {
+        add(Calendar.DAY_OF_YEAR, 1)
+        set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, 0)
+    }.timeInMillis
 
     private fun at(hour: Int, minute: Int): Long = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, hour)

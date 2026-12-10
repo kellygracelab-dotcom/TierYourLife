@@ -25,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,6 +69,8 @@ internal fun RankingsSheet(
     onWithdraw: () -> Unit,
     onShowMine: () -> Unit = {},
     onLike: (Ranking) -> Unit = {},
+    /** Reads the rankings again after a read that failed. */
+    onRetry: () -> Unit = {},
     /** Somebody else's placing reported on a long press; null where nothing can be reported. */
     onReport: ((Ranking) -> Unit)? = null,
     /** What the page has to say while the sheet covers it, a guest's Like answered first of all. */
@@ -94,21 +98,9 @@ internal fun RankingsSheet(
                 }
             }
             items(state.rankings, key = { it.uid }) { ranking ->
-                RankingRow(
-                    name = if (ranking.mine) stringResource(R.string.community_ranking_you) else shownName(ranking.authorName),
-                    photoUrl = ranking.authorPhotoUrl,
-                    note = whenPlaced(ranking.updatedAtMillis),
-                    selected = onBoard(state, ranking),
-                    onClick = { onChoose(ranking) },
-                    onLongClick = onReport?.takeUnless { ranking.mine }?.let { report -> { report(ranking) } },
-                    modifier = Modifier.testTag(CommunityListTestTags.ranking(ranking.uid)),
-                    trailing = if (ranking.mine) {
-                        null
-                    } else {
-                        { LikeButton(liked = ranking.likedByMe, onToggle = { onLike(ranking) }, tag = CommunityListTestTags.like(ranking.uid)) }
-                    },
-                )
+                ReaderRankingRow(state, ranking, onChoose = { onChoose(ranking) }, onLike = { onLike(ranking) }, onReport = onReport)
             }
+            if (state.rankingsReadFailed) item(key = "read-failed") { ReadFailed(onRetry) }
             if (state.rankingsLoading) {
                 item(key = "loading") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
@@ -119,6 +111,30 @@ internal fun RankingsSheet(
         }
         snackbars?.let { SnackbarHost(it) }
     }
+}
+
+@Composable
+private fun ReaderRankingRow(
+    state: CommunityListUiState.Success,
+    ranking: Ranking,
+    onChoose: () -> Unit,
+    onLike: () -> Unit,
+    onReport: ((Ranking) -> Unit)?,
+) {
+    RankingRow(
+        name = if (ranking.mine) stringResource(R.string.community_ranking_you) else shownName(ranking.authorName),
+        photoUrl = ranking.authorPhotoUrl,
+        note = whenPlaced(ranking.updatedAtMillis),
+        selected = onBoard(state, ranking),
+        onClick = onChoose,
+        onLongClick = onReport?.takeUnless { ranking.mine }?.let { report -> { report(ranking) } },
+        modifier = Modifier.testTag(CommunityListTestTags.ranking(ranking.uid)),
+        trailing = if (ranking.mine) {
+            null
+        } else {
+            { LikeButton(liked = ranking.likedByMe, onToggle = onLike, tag = CommunityListTestTags.like(ranking.uid)) }
+        },
+    )
 }
 
 @Composable
@@ -161,9 +177,31 @@ private fun LikeButton(liked: Boolean, onToggle: () -> Unit, tag: String) {
     }
 }
 
+/** The rankings did not load: said where they would be, read out as it comes, with a way to read them again. */
+@Composable
+private fun ReadFailed(onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .testTag(CommunityListTestTags.RANKINGS_READ_FAILED)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.community_rankings_read_failed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onRetry, modifier = Modifier.testTag(CommunityListTestTags.RANKINGS_RETRY)) {
+            Text(stringResource(R.string.explore_try_again))
+        }
+    }
+}
+
 /** The author's pinned arrangement is separate from the participant count. */
 private val CommunityListUiState.Success.nobodyRankedYet: Boolean
-    get() = rankingCount == 0 && rankings.isEmpty() && !rankingsLoading
+    get() = rankingCount == 0 && rankings.isEmpty() && !rankingsLoading && !rankingsReadFailed
 
 @Composable
 private fun RankingsHeading(nobodyYet: Boolean) {

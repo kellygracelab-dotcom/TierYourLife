@@ -89,6 +89,19 @@ class ServerPictureLinksTest {
         }
     }
 
+    // Codex BU13: the picture's site busy for now is not a failure to retry at once.
+    @Test
+    fun busyPictureLinkRespectsRetryTime() = runBlocking {
+        val withTime = FakeLinksApi { throw refusal(503, """{"code":"SOURCE_BUSY","retryAt":90000}""", retryAfter = "30") }
+        assertEquals(LinkPicture.Busy(90_000L), links(withTime).fetch("https://x.org/a.jpg"))
+
+        val withHeader = FakeLinksApi { throw refusal(503, """{"code":"SOURCE_BUSY"}""", retryAfter = "30") }
+        assertEquals(LinkPicture.Busy(1_000L + 30_000L), links(withHeader, now = 1_000L).fetch("https://x.org/a.jpg"))
+
+        val otherwise = FakeLinksApi { throw refusal(503, """{"error":"Unavailable"}""") }
+        assertEquals(LinkPicture.Refused(LinkRefusal.Failed), links(otherwise).fetch("https://x.org/a.jpg"))
+    }
+
     @Test
     fun theDaysLimit_namesWhenMoreCome_fromTheServersTimeOrItsHeader() = runBlocking {
         val withTime = FakeLinksApi { throw refusal(429, """{"code":"LINK_LIMIT","retryAt":7200000}""", retryAfter = "60") }

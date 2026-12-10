@@ -127,6 +127,7 @@ fun CoverPickerScreen(
         },
         onSearchClick = { searchViewModel.search(query) },
         onLoadMore = searchViewModel::loadMore,
+        onRetryMore = searchViewModel::retryMore,
         userMessages = viewModel.userMessages,
     )
 }
@@ -145,6 +146,7 @@ fun CoverPickerScreenContent(
     onQueryChange: (String) -> Unit = {},
     onSearchClick: () -> Unit = {},
     onLoadMore: () -> Unit = {},
+    onRetryMore: () -> Unit = {},
     userMessages: Flow<UserMessage> = emptyFlow(),
 ) {
     // Solid: during the push nothing behind it shows through.
@@ -186,6 +188,7 @@ fun CoverPickerScreenContent(
                     onQueryChange = onQueryChange,
                     onSearchClick = onSearchClick,
                     onLoadMore = onLoadMore,
+                    onRetryMore = onRetryMore,
                     onToggle = onToggle,
                     onCloseSearch = { onShowTab(CoverPickerTab.Cards) },
                     modifier = Modifier.weight(1f),
@@ -392,6 +395,7 @@ private fun SearchTab(
     onQueryChange: (String) -> Unit,
     onSearchClick: () -> Unit,
     onLoadMore: () -> Unit,
+    onRetryMore: () -> Unit,
     onToggle: (String) -> Unit,
     onCloseSearch: () -> Unit,
     modifier: Modifier = Modifier,
@@ -434,6 +438,8 @@ private fun SearchTab(
                     onToggle = { item -> item.imageUrl?.let(onToggle) },
                     loadingMore = searchState.loadingMore,
                     onNearEnd = onLoadMore,
+                    moreHeld = searchState.moreHeld,
+                    onRetryMore = onRetryMore,
                 )
 
                 is CatalogueSearchUiState.Held -> HeldMessage(searchState, onRetry = onSearchClick)

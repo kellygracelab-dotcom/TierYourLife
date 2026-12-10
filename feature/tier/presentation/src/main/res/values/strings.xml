@@ -63,6 +63,11 @@
     <string name="item_search_notice_web_daily">Web search is done for today. Searching the catalogues — tomorrow everywhere again.</string>
     <string name="item_search_notice_web_off">Web search is resting for now. Searching the catalogues.</string>
     <string name="item_search_limit">Too many picture searches. Search again at %1$s.</string>
+    <string name="item_search_limit_tomorrow">Too many picture searches. Search again tomorrow at %1$s.</string>
+    <string name="item_search_limit_on">Too many picture searches. Search again on %1$s at %2$s.</string>
+    <string name="item_search_more_failed">More pictures couldn’t load.</string>
+    <string name="item_search_down_title">The picture catalogues aren’t answering</string>
+    <string name="item_search_down_body">The fault is on their side, not your connection. Try again in a minute, or add the card by its name.</string>
     <string name="item_search_busy">The picture’s site is busy. Try again at %1$s.</string>
     <string name="item_search_busy_soon">The picture’s site is busy. Try again in a moment.</string>
     <string name="item_search_waiting">Waiting for the source until %1$s…</string>

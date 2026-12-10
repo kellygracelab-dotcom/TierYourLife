@@ -73,6 +73,11 @@
     <string name="item_search_notice_web_daily">Пошук в інтернеті на сьогодні закінчився. Шукаємо в каталогах — завтра знову всюди.</string>
     <string name="item_search_notice_web_off">Пошук в інтернеті поки відпочиває. Шукаємо в каталогах.</string>
     <string name="item_search_limit">Забагато пошуків картинок. Знову можна о %1$s.</string>
+    <string name="item_search_limit_tomorrow">Забагато пошуків картинок. Знову можна завтра о %1$s.</string>
+    <string name="item_search_limit_on">Забагато пошуків картинок. Знову можна %1$s о %2$s.</string>
+    <string name="item_search_more_failed">Більше картинок завантажити не вдалося.</string>
+    <string name="item_search_down_title">Каталоги картинок не відповідають</string>
+    <string name="item_search_down_body">Збій на їхньому боці, а не у вашому зʼєднанні. Спробуйте за хвилину або додайте картку за назвою.</string>
     <string name="item_search_busy">Сайт картинки зайнятий. Спробуйте знову о %1$s.</string>
     <string name="item_search_busy_soon">Сайт картинки зайнятий. Спробуйте трохи згодом.</string>
     <string name="item_search_waiting">Чекаємо на джерело до %1$s…</string>
