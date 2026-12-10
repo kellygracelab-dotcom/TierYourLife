@@ -87,7 +87,7 @@ class OwnedPublicationTest {
         assertEquals(1, networkCalls)
         assertEquals("/lists", path)
         assertEquals(ExpectedUser("A"), tag)
-        assertTrue(body.contains("\"pictureId\":\"photo\""))
+        assertTrue(body.contains(""""pictureId":"photo""""))
         assertTrue(body.contains("\"sourceVersion\":123"))
         assertFalse(body.contains("expectedOwnerUid"))
         assertFalse(body.contains("ExpectedUser"))
@@ -124,14 +124,14 @@ class OwnedPublicationTest {
 
         val sent = ownedPublication(own, "A", { owner }, pictures, api())
 
-        assertFalse(body.contains("\"pictureId\":\"photo\""))
+        assertFalse(body.contains(""""pictureId":"photo""""))
         assertFalse(sent.everyPictureSent)
         assertFalse(PublishFingerprint.holds(sent.fingerprintOf(own, pictures::pictureIdOf), own, pictures::pictureIdOf))
 
         uploaded = setOf("photo")
         val again = ownedPublication(own.copy(publishedId = "public"), "A", { owner }, pictures, api())
 
-        assertTrue(body.contains("\"pictureId\":\"photo\""))
+        assertTrue(body.contains(""""pictureId":"photo""""))
         assertTrue(again.everyPictureSent)
         assertTrue(PublishFingerprint.holds(again.fingerprintOf(own, pictures::pictureIdOf), own, pictures::pictureIdOf))
     }
