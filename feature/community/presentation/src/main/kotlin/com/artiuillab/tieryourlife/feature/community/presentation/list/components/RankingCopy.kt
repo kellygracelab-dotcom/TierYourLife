@@ -34,6 +34,27 @@ internal fun TierList.sourceDraft(source: PublishedList) = RankingDraft(
     savedBoardUid = uid,
 )
 
+/** Display the full saved copy with source ids suitable for drags, games and Rankings. */
+internal fun TierList.screenVersion(source: PublishedList): TierList? {
+    if (originVersion != source.summary.updatedAtMillis) return null
+    val ranked = tiers.filterNot { it.isPool }
+    val rows = ranked.mapIndexed { index, tier ->
+        val id = source.tiers.getOrNull(index)?.id ?: (-2 - tier.id)
+        tier.copy(id = id)
+    } + tiers.filter { it.isPool }.map { it.copy(id = -1) }
+    return copy(
+        id = 0,
+        tiers = rows.map { row ->
+        row.copy(
+            items = row.items.map { card ->
+            val original = card.sourceIndex?.let(source.items::getOrNull)
+            card.copy(id = original?.id ?: (-2 - card.id))
+        },
+        )
+    },
+    )
+}
+
 /** Map the private editor's source ids onto the saved copy's actual Room ids. */
 internal fun TierList.layoutOf(source: PublishedList, mine: TierList): Map<Long, List<Long>> {
     val bySource = tiers.flatMap { it.items }.associate { it.sourceIndex to it.id }

@@ -524,9 +524,9 @@ private fun ModerationRow(waiting: Int, onClick: () -> Unit) {
         icon = { FlagIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
         title = stringResource(R.string.settings_moderation),
         subtitle = if (waiting == 0) {
-            stringResource(R.string.settings_moderation_none)
+            stringResource(R.string.settings_moderation_queues)
         } else {
-            pluralStringResource(R.plurals.moderation_waiting, waiting, waiting)
+            stringResource(R.string.settings_open_reports, waiting)
         },
         onClick = onClick,
         testTag = SettingsTestTags.MODERATION_ROW,

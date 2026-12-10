@@ -70,6 +70,9 @@ fun ListActionsSheet(
     /** On a list's page, first: the readers' placings of it, and how many there are. */
     onOpenRankings: (() -> Unit)? = null,
     rankingCount: Int = 0,
+    readerSave: (() -> Unit)? = null,
+    saveLabel: Int = R.string.reader_save_copy,
+    readerShare: (() -> Unit)? = null,
     /** On somebody else's list the reader has a version of: theirs in its place again, by [theirsName]. */
     onBackToTheirs: (() -> Unit)? = null,
     theirsName: String? = null,
@@ -102,6 +105,7 @@ fun ListActionsSheet(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
 
+            ReaderCopyAndShareRows(readerSave, saveLabel, readerShare)
             if (onOpenRankings != null) {
                 ActionRow(
                     text = stringResource(R.string.community_action_rankings, rankingCount),
@@ -190,6 +194,16 @@ fun ListActionsSheet(
 }
 
 /** The list's title over the sheet, with its author's face and name when it has an author. */
+@Composable
+private fun ReaderCopyAndShareRows(readerSave: (() -> Unit)?, saveLabel: Int, readerShare: (() -> Unit)?) {
+    if (readerSave != null) {
+        ActionRow(stringResource(saveLabel), "reader_menu_save", readerSave, { size, tint -> com.artiuillab.tieryourlife.core.theme.ui.BookmarkAddIcon(size, tint) })
+    }
+    if (readerShare != null) {
+        ActionRow(stringResource(BoardR.string.share_button), "reader_menu_share", readerShare, { size, tint -> com.artiuillab.tieryourlife.core.theme.ui.ShareIcon(size, tint) })
+    }
+}
+
 @Composable
 private fun SheetHead(title: String, authorName: String?, authorPhotoUrl: String?) {
     Row(

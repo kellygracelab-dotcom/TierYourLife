@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -88,18 +89,18 @@ class GameStepTest {
     }
 
     @Test
-    fun theNextMove_endsTheGamesUndo() = onMain {
+    fun movesAfterAGameCanBeUndoneBeforeUndoingTheGame() = onMain {
         val viewModel = viewModel()
         val played = played(viewModel.loaded())
         viewModel.putInMine(played)
 
         val card = played.tiers.first { !it.isPool }.items.first()
         viewModel.moveItem(card.id, toTierId = played.tiers.first { it.isPool }.id, toPosition = 0)
-        val moved = viewModel.now.mine
-
         assertNull(viewModel.now.gameStep)
         viewModel.game.turn()
-        assertEquals(moved, viewModel.now.mine)
+        assertEquals(played.tiers, viewModel.now.mine.tiers)
+        viewModel.game.turn()
+        assertFalse(viewModel.now.unsaved)
     }
 
     @Test

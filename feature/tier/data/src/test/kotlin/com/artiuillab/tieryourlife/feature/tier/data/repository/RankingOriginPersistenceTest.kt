@@ -108,4 +108,27 @@ class RankingOriginPersistenceTest {
             assertEquals(0, cursor.getInt(0))
         }
     }
+
+    @Test fun explicitReaderSaveUpdatesOneCopyAndRejectsAStaleVisitWithoutTouchingItsCards() = runBlocking {
+        val id = repository.saveReaderVersion(null, source(), "original", 123, RankingChoice.Private)
+        val before = requireNotNull(repository.getTierListById(id))
+        val row = before.tiers.first()
+        val pool = before.tiers.single { it.isPool }
+        val changed = before.copy(
+            tiers = listOf(
+            row.copy(colorDark = "#123456", items = row.items + pool.items),
+            pool.copy(items = listOf(TierItem(-2, "Reader added", null))),
+        ),
+        )
+        assertEquals(id, repository.saveReaderVersion(before, changed, "original", 123, RankingChoice.Private))
+        assertTrue(runCatching { repository.saveReaderVersion(before, before, "original", 123, null) }.isFailure)
+        assertTrue(runCatching { repository.saveReaderVersion(null, source(), "original", 123, null) }.isFailure)
+        database.close()
+        open()
+        val result = repository.getCopiesOf("original").single()
+        assertEquals(before.uid, result.uid)
+        assertEquals("#123456", result.tiers.first().colorDark)
+        assertEquals((row.items + pool.items).map { it.uid }, result.tiers.first().items.map { it.uid })
+        assertEquals("Reader added", result.tiers.single { it.isPool }.items.single().title)
+    }
 }

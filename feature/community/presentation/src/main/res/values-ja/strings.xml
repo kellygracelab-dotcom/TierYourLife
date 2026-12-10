@@ -42,7 +42,7 @@
     <string name="community_list_gone_back">戻る</string>
     <string name="community_rank_it_your_way">好きなように並べてください。</string>
     <string name="community_save_authors_list">作者のリストを保存</string>
-    <string name="community_save_my_list">自分のリストを保存</string>
+    <string name="community_save_my_list">マイリストに保存</string>
     <string name="community_saved">保存済み</string>
     <string name="community_saved_to_your_lists">あなたのリストに保存しました。</string>
     <string name="community_someone_elses">ほかの人のリストです。好きなように並べてください。</string>
@@ -82,7 +82,7 @@
     <string name="moderation_take_down_title">公開を取り下げる</string>
     <string name="moderation_take_down_with">取り下げ · %1$s</string>
     <string name="moderation_taken_down">公開を取り消しました</string>
-    <string name="moderation_title">通報</string>
+    <string name="moderation_title">モデレーション</string>
     <string name="moderation_unblur">表紙を表示</string>
     <string name="moderation_undo">元に戻す</string>
     <string name="report_action_send">通報する</string>
@@ -308,6 +308,8 @@
     <string name="community_start_from_scratch">最初からやり直す</string>
     <string name="community_started_from_scratch">すべてのカードを山札に戻しました</string>
     <string name="community_action_undo">元に戻す</string>
+    <string name="community_own_moves_on_board">あなたのリストはこのページではなく、ボードで変更します。</string>
+    <string name="community_open_own_board">ボードを開く</string>
     <string name="community_picture_credits">画像クレジット</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">カードを並べた後で、作者がこのリストを変更しました。ランキングを見せるには、もう一度並べてください。</string>
@@ -335,4 +337,23 @@
     <string name="community_rankings_link">%1$s — ほかの人の並べ方を見る</string>
     <string name="author_show_again">再表示</string>
     <string name="community_remove_tier_body">自分のコピーから「%1$s」を削除しますか？このランクのカードはプールに移動します。</string>
+    <string name="community_version_unsaved">あなたのバージョン · 未保存</string>
+    <string name="moderation_tab_approvals">リストの承認</string>
+    <string name="approvals_empty">承認待ちのリストはありません。</string>
+    <string name="approvals_load_failed">承認待ちのリストを読み込めませんでした。</string>
+    <string name="approvals_not_approved">リストを承認できませんでした。もう一度お試しください。</string>
+    <string name="moderation_open_site">ウェブの管理画面を開く</string>
+    <string name="moderation_browser_failed">ブラウザを開けませんでした。</string>
+    <string name="reader_save_copy">コピーを保存</string>
+    <string name="reader_save_my_version">自分の版を保存</string>
+    <string name="reader_open_copy">保存したコピーを開く</string>
+    <string name="reader_update_copy">保存したコピーを更新</string>
+    <string name="reader_original_link_hint">受け取った人には元のリストが開きます。</string>
+    <string name="reader_original_link">元のボードへのリンク</string>
+    <string name="reader_my_image">自分の順位表の画像</string>
+    <string name="reader_current_image">この順位表の画像</string>
+    <string name="reader_public_visibility">このボードのランキングを開いた人には、あなたの順位表とプロフィール名が表示されます。</string>
+    <string name="reader_remove_public_only">このボードの公開ランキングからあなたの順位表を削除します。</string>
+    <string name="reader_empty_rankings">ここに参加者の順位表が表示されます。</string>
+    <string name="reader_on_device">この端末に保存</string>
 </resources>

@@ -47,7 +47,7 @@
     <string name="community_list_gone_back">رجوع</string>
     <string name="community_rank_it_your_way">رتّبها كما يحلو لك.</string>
     <string name="community_save_authors_list">حفظ قائمة المؤلف</string>
-    <string name="community_save_my_list">حفظ قائمتي</string>
+    <string name="community_save_my_list">حفظ في قوائمي</string>
     <string name="community_saved">تم الحفظ</string>
     <string name="community_saved_to_your_lists">تم الحفظ في قوائمك.</string>
     <string name="community_someone_elses">قائمة شخص آخر. رتّبها كما يحلو لك.</string>
@@ -92,7 +92,7 @@
     <string name="moderation_take_down_title">إزالتها</string>
     <string name="moderation_take_down_with">إزالة · %1$s</string>
     <string name="moderation_taken_down">أُلغي النشر</string>
-    <string name="moderation_title">البلاغات</string>
+    <string name="moderation_title">الإشراف</string>
     <string name="moderation_unblur">إظهار الأغلفة</string>
     <string name="moderation_undo">تراجع</string>
     <string name="report_action_send">إبلاغ</string>
@@ -343,6 +343,8 @@
     <string name="community_start_from_scratch">البدء من الصفر</string>
     <string name="community_started_from_scratch">عادت جميع البطاقات إلى الرزمة</string>
     <string name="community_action_undo">تراجع</string>
+    <string name="community_own_moves_on_board">تتغيّر قائمتك على لوحتها، لا في هذه الصفحة.</string>
+    <string name="community_open_own_board">فتح اللوحة</string>
     <string name="community_picture_credits">حقوق الصور</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">غيّر المؤلف هذه القائمة بعد أن رتّبت بطاقاتها. رتّبها من جديد لعرض ترتيبك.</string>
@@ -370,4 +372,23 @@
     <string name="community_rankings_link">%1$s — شاهد كيف رتّبها الآخرون</string>
     <string name="author_show_again">إظهار مجددًا</string>
     <string name="community_remove_tier_body">هل تريد إزالة الفئة «%1$s» من نسختك؟ ستُنقل بطاقاتها إلى مجموعتك.</string>
+    <string name="community_version_unsaved">نسختك · غير محفوظة</string>
+    <string name="moderation_tab_approvals">اعتماد القوائم</string>
+    <string name="approvals_empty">لا توجد قوائم بانتظار الموافقة.</string>
+    <string name="approvals_load_failed">تعذّر تحميل القوائم التي تنتظر الموافقة.</string>
+    <string name="approvals_not_approved">تعذّرت الموافقة على القائمة. حاوِل مجددًا.</string>
+    <string name="moderation_open_site">فتح لوحة الإشراف الكاملة على الموقع</string>
+    <string name="moderation_browser_failed">تعذّر فتح المتصفح.</string>
+    <string name="reader_save_copy">حفظ نسخة</string>
+    <string name="reader_save_my_version">حفظ نسختي</string>
+    <string name="reader_open_copy">فتح النسخة المحفوظة</string>
+    <string name="reader_update_copy">تحديث النسخة المحفوظة</string>
+    <string name="reader_original_link_hint">سيفتح المستلم القائمة الأصلية.</string>
+    <string name="reader_original_link">رابط اللوحة الأصلية</string>
+    <string name="reader_my_image">صورة ترتيبي</string>
+    <string name="reader_current_image">صورة هذا الترتيب</string>
+    <string name="reader_public_visibility">سيتمكن كل من يفتح تصنيفات هذه اللوحة من رؤية ترتيبك واسم ملفك الشخصي.</string>
+    <string name="reader_remove_public_only">ستُزال مشاركتك من التصنيفات العامة لهذه اللوحة.</string>
+    <string name="reader_empty_rankings">ستظهر هنا ترتيبات المشاركين.</string>
+    <string name="reader_on_device">على هذا الجهاز</string>
 </resources>

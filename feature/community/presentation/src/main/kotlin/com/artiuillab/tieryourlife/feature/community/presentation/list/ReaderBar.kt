@@ -1,31 +1,33 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.BookmarkAddIcon
@@ -34,6 +36,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorPill
 import com.artiuillab.tieryourlife.feature.tier.board.BoardBar
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 private val BAR_BUTTON_HEIGHT = 36.dp
@@ -99,7 +102,7 @@ internal fun RowScope.ReaderBarControls(
 /** Save, or Open once the copy exists; a tablet's bar has a tonal one with its icon. */
 @Composable
 private fun SaveInBar(state: CommunityListUiState.Success, mode: BoardBar, onSaveClick: () -> Unit, onOpenSaved: (Long) -> Unit) {
-    val savedId = state.savedId
+    val savedId = state.savedId.takeUnless { state.unsaved }
     val onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() }
     val tag = if (savedId != null) CommunityListTestTags.OPEN_SAVED else CommunityListTestTags.SAVE
     if (mode == BoardBar.Docked && savedId == null) {
@@ -115,7 +118,7 @@ private fun SaveInBar(state: CommunityListUiState.Success, mode: BoardBar, onSav
         ) {
             BookmarkAddIcon(18.dp, MaterialTheme.colorScheme.onSecondaryContainer)
             Spacer(Modifier.width(8.dp))
-            Text(text = stringResource(R.string.community_save_short), maxLines = 1)
+            Text(text = stringResource(state.saveLabel), maxLines = 1)
         }
     } else {
         Button(
@@ -128,7 +131,7 @@ private fun SaveInBar(state: CommunityListUiState.Success, mode: BoardBar, onSav
                 .testTag(tag),
         ) {
             Text(
-                text = stringResource(if (savedId != null) R.string.community_saved else state.saveLabel),
+                text = stringResource(state.saveLabel),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -136,49 +139,76 @@ private fun SaveInBar(state: CommunityListUiState.Success, mode: BoardBar, onSav
     }
 }
 
-/**
- * Someone else's list on a phone, in the row under its title after Play: Save
- * my list (Saved, which opens the copy, once there is one) and the list's link,
- * as on the site.
- */
+internal fun CommunityListUiState.Success.headerActions(onSave: () -> Unit, onOpen: (Long) -> Unit, onShare: () -> Unit): ReaderHeaderActions? {
+    if (own) return null
+    return ReaderHeaderActions(
+        share = { ReaderShareAction(onShare) },
+        copy = { ReaderCopyAction(this, onSave, onOpen) },
+        emphasizeCopy = unsaved && showing == Showing.Mine,
+    )
+}
+
 @Composable
-internal fun RowScope.ReaderActions(
+internal fun ReaderCopyAction(
     state: CommunityListUiState.Success,
     onSaveClick: () -> Unit,
     onOpenSaved: (Long) -> Unit,
-    onShareLink: () -> Unit,
 ) {
-    val savedId = state.savedId
-    OutlinedButton(
+    val savedId = state.savedId.takeUnless { state.unsaved }
+    val primary = state.unsaved && state.showing == Showing.Mine
+    Button(
+        colors = if (primary) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
+        border = if (primary) null else ButtonDefaults.outlinedButtonBorder(savedId != null || !state.saving),
         onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() },
         enabled = savedId != null || !state.saving,
         contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
         modifier = Modifier
-            .weight(1f, fill = false)
-            .heightIn(min = 40.dp)
             .testTag(if (savedId != null) CommunityListTestTags.OPEN_SAVED else CommunityListTestTags.SAVE),
     ) {
-        if (savedId == null) {
+        if (state.savedId == null) {
             BookmarkAddIcon(18.dp, LocalContentColor.current)
             Spacer(Modifier.width(8.dp))
         }
-        Text(
-            text = stringResource(if (savedId != null) R.string.community_saved else state.saveLabel),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column {
+            ReaderCopyLabel(state)
+            if (!state.signedIn) Text(stringResource(R.string.reader_on_device), style = MaterialTheme.typography.labelSmall)
+        }
     }
-    Spacer(Modifier.width(8.dp))
-    val shareDescription = stringResource(BoardR.string.share_link)
-    OutlinedIconButton(
-        onClick = onShareLink,
-        // The same line as Save's beside it.
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .size(40.dp)
-            .semantics { contentDescription = shareDescription }
-            .testTag(CommunityListTestTags.SHARE_LINK),
-    ) { ShareIcon(18.dp, MaterialTheme.colorScheme.primary) }
+}
+
+@Composable
+internal fun ReaderShareAction(onClick: () -> Unit, enabled: Boolean = true) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+        modifier = Modifier.widthIn(max = 120.dp).heightIn(min = 48.dp).testTag(CommunityListTestTags.SHARE_LINK),
+    ) {
+        ShareIcon(18.dp, LocalContentColor.current)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(BoardR.string.share_button), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The first edit changes the label while the user's finger is still over the board. */
+@Composable
+private fun ReaderCopyLabel(state: CommunityListUiState.Success) {
+    val hasCopy = state.savedId != null
+    val original = stringResource(if (hasCopy) R.string.reader_open_copy else R.string.reader_save_copy)
+    val edited = stringResource(if (hasCopy) R.string.reader_update_copy else R.string.reader_save_my_version)
+    val style = LocalTextStyle.current
+    val measurer = rememberTextMeasurer()
+    Text(
+        text = if (state.unsaved) edited else original,
+        modifier = Modifier.layout { measurable, constraints ->
+            val limits = constraints.copy(minWidth = 0, minHeight = 0)
+            val first = measurer.measure(original, style, constraints = limits).size
+            val second = measurer.measure(edited, style, constraints = limits).size
+            val label = measurable.measure(constraints)
+            val height = maxOf(label.height, first.height, second.height)
+            layout(label.width, height) { label.placeRelative(0, (height - label.height) / 2) }
+        },
+    )
 }
 
 /** A tablet's line under the title: who made the list and in which section, a tap away from their profile. */
@@ -208,4 +238,9 @@ internal fun AuthorAndSection(state: CommunityListUiState.Success, onOpenAuthor:
 }
 
 internal val CommunityListUiState.Success.saveLabel: Int
-    get() = if (savesTheAuthors) R.string.community_save_authors_list else R.string.community_save_my_list
+    get() = when {
+        savedId != null && unsaved -> R.string.reader_update_copy
+        savedId != null -> R.string.reader_open_copy
+        unsaved -> R.string.reader_save_my_version
+        else -> R.string.reader_save_copy
+    }

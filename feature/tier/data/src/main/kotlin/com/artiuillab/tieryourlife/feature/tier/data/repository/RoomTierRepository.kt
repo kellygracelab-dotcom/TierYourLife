@@ -66,13 +66,65 @@ class RoomTierRepository internal constructor(
     }
 
     override suspend fun createRankingCopy(board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?): Long {
+        return insertRankingCopy(board, sourceId, sourceVersion, choice, requireNew = false, account = owner())
+    }
+
+    override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+        val account = owner()
+        return withReaderPictures(board, keepWebCopies = true) { prepared ->
+            check(account == owner())
+            if (previous == null) {
+                insertRankingCopy(prepared, source, version, choice, requireNew = true, account = account)
+            } else {
+                check(previous.takenFrom == source && (previous.originVersion == null || previous.originVersion == version))
+                dao.reviseReaderCopy(previous, prepared, account)
+                previous.id
+            }
+        }
+    }
+
+    override suspend fun <T> withReaderPictures(board: TierList, keepWebCopies: Boolean, action: suspend (TierList) -> T): T {
+        val copies = mutableSetOf<String>()
+        try {
+            val prepared = withContext(Dispatchers.IO) {
+                board.copy(
+                    tiers = board.tiers.map { row ->
+                        row.copy(
+                            items = row.items.map { item ->
+                            val uri = item.imageUrl
+                            val local = when {
+                                uri == null -> null
+                                uri.startsWith("content://") -> imageStore.copyToInternalStorage(uri)
+                                keepWebCopies && item.keepWebCopyOnSave -> imageStore.downloadToInternalStorage(uri)
+                                else -> null
+                            }
+                            if (local != null) copies += local
+                            item.copy(imageUrl = local ?: uri, keepWebCopyOnSave = false)
+                        },
+                        )
+                    },
+                )
+            }
+            return action(prepared)
+        } finally {
+            if (copies.isNotEmpty()) withContext(NonCancellable + Dispatchers.IO) {
+                val used = picturesInUse().toSet()
+                copies.filterNot(used::contains).forEach(imageStore::deleteCopy)
+            }
+        }
+    }
+
+    private suspend fun insertRankingCopy(
+        board: TierList, sourceId: String, sourceVersion: Long, choice: RankingChoice?, requireNew: Boolean, account: String?,
+    ): Long {
         require(sourceId.isNotBlank() && sourceVersion >= 0)
         return dao.createTierListFromTemplate(
             title = board.title,
             authorName = board.authorName.orEmpty(),
             takenFrom = sourceId,
-            owner = owner(),
+            owner = account,
             reuseRankingCopy = true,
+            requireNew = requireNew,
             metadata = TierListEntity(
                 title = board.title, category = board.category, displayMode = board.displayMode.name,
                 anonymous = board.anonymous, coverImageUrl = board.coverImageUrl,

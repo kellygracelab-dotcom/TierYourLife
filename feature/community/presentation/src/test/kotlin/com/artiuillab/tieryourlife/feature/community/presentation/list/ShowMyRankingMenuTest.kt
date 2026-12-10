@@ -39,7 +39,7 @@ class ShowMyRankingMenuTest {
     private var signIns = 0
     private var withdrawn = 0
 
-    private fun openMenu(state: CommunityListUiState.Success, notice: RankingNotice? = null) {
+    private fun openRankings(state: CommunityListUiState.Success, notice: RankingNotice? = null) {
         composeRule.setContent {
             TierYourLifeTheme {
                 CommunityListScreenContent(
@@ -56,11 +56,13 @@ class ShowMyRankingMenuTest {
             }
         }
         composeRule.onNodeWithTag(CommunityListTestTags.MORE).performClick()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_RANKINGS).performClick()
     }
 
     @Test
     fun arrangedMine_offersToShowIt_andTappingSendsIt() {
-        openMenu(arranged.copy(showing = Showing.Mine))
+        openRankings(arranged.copy(showing = Showing.Mine))
 
         composeRule.onNodeWithText("Show in Rankings").performClick()
 
@@ -69,14 +71,14 @@ class ShowMyRankingMenuTest {
 
     @Test
     fun nothingArranged_offersNothing() {
-        openMenu(arranged.copy(arranged = false))
+        openRankings(arranged.copy(arranged = false))
 
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
     }
 
     @Test
     fun aGuest_isOfferedToSignInInstead() {
-        openMenu(arranged.copy(signedIn = false))
+        openRankings(arranged.copy(signedIn = false))
 
         composeRule.onNodeWithText("Sign in to show your ranking").performClick()
 
@@ -88,7 +90,7 @@ class ShowMyRankingMenuTest {
 
     @Test
     fun theirOwnList_isNotOfferedIt() {
-        openMenu(arranged.copy(authorUid = "me", own = true))
+        openRankings(arranged.copy(authorUid = "me", own = true))
 
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
     }
@@ -96,7 +98,7 @@ class ShowMyRankingMenuTest {
     // As on the website: once it is in Rankings, the menu updates it there or takes it out.
     @Test
     fun alreadyInRankings_updatesIt_insteadOfShowingIt() {
-        openMenu(arranged.copy(showing = Showing.Mine, rankingShown = true))
+        openRankings(arranged.copy(showing = Showing.Mine, rankingShown = true))
 
         composeRule.onNodeWithText("Show in Rankings").assertDoesNotExist()
         composeRule.onNodeWithText("Update in Rankings").performClick()
@@ -106,7 +108,7 @@ class ShowMyRankingMenuTest {
 
     @Test
     fun removingFromRankings_asksFirst() {
-        openMenu(arranged.copy(rankingShown = true))
+        openRankings(arranged.copy(rankingShown = true))
 
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_REMOVE_RANKING).performClick()
         composeRule.onNodeWithText("Remove your ranking from Rankings?").assertExists()
@@ -119,14 +121,14 @@ class ShowMyRankingMenuTest {
 
     @Test
     fun notInRankings_offersNoRemove() {
-        openMenu(arranged)
+        openRankings(arranged)
 
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_REMOVE_RANKING).assertDoesNotExist()
     }
 
     @Test
     fun aRankingShown_saysWhereItIs() {
-        openMenu(arranged, notice = RankingNotice.Shown)
+        openRankings(arranged, notice = RankingNotice.Shown)
 
         composeRule.onNodeWithText("Your ranking is in the list’s rankings").assertExists()
     }

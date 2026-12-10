@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ThePerson
 import com.artiuillab.tieryourlife.core.settings.takeWhole
@@ -60,7 +61,8 @@ class RoomBoardMerge internal constructor(
 
     /** Under the lock, as holding a lost session's boards is: neither may land between the other's read and write. */
     override suspend fun moveIn(fromThisPhone: String?) = lock.withLock {
-        if (fromThisPhone != null) renameClashes(fromThisPhone, ownership.guestBoardsInUse())
+        val owner = ownership.current()
+        if (fromThisPhone != null && owner != null) renameClashes(owner, fromThisPhone, ownership.guestBoardsInUse())
         ownership.release(moveGuestBoardsIn = true)
     }
 
@@ -73,7 +75,7 @@ class RoomBoardMerge internal constructor(
         val owner = ownership.current() ?: return@withLock
         val boards = ownership.heldForOthersInUse()
         if (boards.isEmpty()) return@withLock
-        val theirs = if (fromThisPhone != null) accountTitles() else emptySet()
+        val theirs = if (fromThisPhone != null) accountTitles(owner) else emptySet()
         val uids = boards.map { it.uid }
         if (!ownership.markCopied(owner, uids)) {
             Timber.w("Could not write down what was copied; nothing is")
@@ -233,19 +235,19 @@ class RoomBoardMerge internal constructor(
      * seen, so the next run creates them beside what is there. Only the two
      * sets have to be made tellable apart first.
      */
-    private suspend fun renameClashes(fromThisPhone: String, boards: List<TierListEntity>) {
-        val theirs = accountTitles()
+    private suspend fun renameClashes(owner: String, fromThisPhone: String, boards: List<TierListEntity>) {
+        val theirs = accountTitles(owner)
         boards
             .filter { board -> board.title in theirs }
             .forEach { board -> dao.renameBoard(board.uid, withSuffix(board.title, fromThisPhone)) }
     }
 
     /** None when they cannot be read: both sets are still kept, only the renaming that tells them apart is lost. */
-    private suspend fun accountTitles(): Set<String> = try {
+    private suspend fun accountTitles(owner: String): Set<String> = try {
         val titles = mutableSetOf<String>()
         var after: String? = null
         do {
-            val page = api.index(after)
+            val page = api.index(ExpectedUser(owner), after)
             page.boards.filterNot { it.deleted }.mapTo(titles) { it.title }
             after = page.next
         } while (after != null)

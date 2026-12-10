@@ -2,11 +2,13 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
@@ -17,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -40,12 +43,11 @@ class RankingChoiceUiJourneyTest {
         if (::vm.isInitialized) vm.viewModelScope.cancel()
     }
 
-    @Test fun notNowClosesTheOfferWithoutSavingOrPublishing() {
+    @Test fun completingTheBoardLeavesItVisibleAndOnlyTheSaveButtonMakesACopy() {
         val boards = show(signedIn = true)
         placeAll()
-        compose.onNodeWithTag("ranking_choice_dialog").assertIsDisplayed()
-        compose.onNodeWithTag("ranking_choice_not_now").performClick()
         compose.onNodeWithTag("ranking_choice_dialog").assertDoesNotExist()
+        compose.onNodeWithTag(CommunityListTestTags.SAVE).assertIsDisplayed()
         compose.runOnIdle {
             assertEquals(null, (vm.state.value as CommunityListUiState.Success).savedId)
             assertTrue(boards.templates.isEmpty())
@@ -53,17 +55,30 @@ class RankingChoiceUiJourneyTest {
             assertTrue(boards.rankings.isEmpty())
             assertEquals(0, publicCalls)
         }
+        compose.onNodeWithTag(CommunityListTestTags.SAVE).performClick()
+        compose.waitUntil(5_000) { (vm.state.value as? CommunityListUiState.Success)?.savedId != null }
+        assertEquals(1, boards.templates.size)
+        assertEquals(0, publicCalls)
     }
 
-    @Test fun guestPublicButtonKeepsPrivateProgressAndUsesSignInWithoutAnAutomaticPublicAction() {
+    @Test fun onlyTheExplicitRankingsActionAsksTheGuestToSignIn() {
         var signIns = 0
         val boards = show(signedIn = false, onSignIn = { signIns++ })
         placeAll()
-        compose.onNodeWithTag("ranking_choice_dialog").assertIsDisplayed()
-        compose.onNodeWithTag("ranking_choice_public").performClick()
+        compose.onNodeWithTag("ranking_choice_dialog").assertDoesNotExist()
+        val more = InstrumentationRegistry.getInstrumentation().targetContext.getString(com.artiuillab.tieryourlife.core.theme.R.string.tier_detail_content_description_more)
+        compose.onNodeWithContentDescription(more).performClick()
+        compose.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
+        compose.onNodeWithTag(CommunityTestTags.ACTION_RANKINGS).performClick()
+        compose.onNodeWithTag(CommunityListTestTags.RANKINGS_SHEET).assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(0, signIns)
+            assertEquals(0, publicCalls)
+        }
+        compose.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).performClick()
         compose.waitUntil(5_000) { signIns == 1 }
         compose.runOnIdle {
-            assertEquals(20, boards.templates.last().tiers.sumOf { it.items.size })
+            assertTrue(boards.templates.isEmpty())
             assertTrue(boards.publishedIds.isEmpty())
             assertTrue(boards.rankings.isEmpty())
             assertEquals(0, publicCalls)

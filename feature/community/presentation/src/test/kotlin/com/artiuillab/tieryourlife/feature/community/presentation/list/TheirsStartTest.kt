@@ -97,7 +97,7 @@ class TheirsStartTest {
         val viewModel = viewModel(community = TestCommunity(arrangement = listOf(0, null)))
         val mine = arranged(viewModel).mine
         viewModel.show(Showing.Theirs)
-        val looking = viewModel.state.value as CommunityListUiState.Success
+        val looking = viewModel.state.firstWithin { it is CommunityListUiState.Success && it.showing == Showing.Theirs && it.follow != null } as CommunityListUiState.Success
         assertTrue(looking.peeking)
         assertTrue(looking.readOnly)
 

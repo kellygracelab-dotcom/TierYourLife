@@ -14,21 +14,25 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 internal fun placedBy(answer: PublishedList, ranking: Ranking): TierList {
     val firstAdded = (answer.items.maxOfOrNull { it.id } ?: -1L) + 1
     val cards = answer.items + ranking.addedCards.mapIndexed { k, card -> card.copy(id = firstAdded + k) }
-    val rows = rowsPlaced(answer, cards, ranking.allRows.ifEmpty { ranking.rows }) ?: answer.tiers.indices.map { index ->
+    val rankedRows = ranking.allRows.ifEmpty { ranking.rows }
+    val tierCount = if (ranking.tierLabels.isNotEmpty() && rankedRows.size == ranking.tierLabels.size) rankedRows.size else answer.tiers.size
+    val rows = rowsPlaced(tierCount, cards, rankedRows) ?: (0 until tierCount).map { index ->
         answer.items.filterIndexed { at, _ -> ranking.arrangement.getOrNull(at) == index }
     }
     val placed = rows.flatten().mapTo(mutableSetOf()) { it.id }
-    val ranked = answer.tiers.mapIndexed { index, tier ->
+    val nextId = maxOf(0L, answer.tiers.maxOfOrNull { it.id } ?: 0L) + 1
+    val ranked = (0 until tierCount).map { index ->
+        val tier = answer.tiers.getOrNull(index) ?: pool(emptyList()).copy(id = nextId + index, isPool = false)
         tier.copy(label = ranking.tierLabels.getOrNull(index) ?: tier.label, items = rows.getOrNull(index).orEmpty())
     }
     return TierList(id = 0, title = answer.summary.title, tiers = ranked + pool(cards.filterNot { it.id in placed }), authorName = ranking.authorName)
 }
 
 /** Each tier's cards from [rows], each card once; null when there are none to go by. */
-private fun rowsPlaced(answer: PublishedList, cards: List<TierItem>, rows: List<List<Int>>): List<List<TierItem>>? {
+private fun rowsPlaced(tierCount: Int, cards: List<TierItem>, rows: List<List<Int>>): List<List<TierItem>>? {
     if (rows.isEmpty()) return null
     val seen = mutableSetOf<Int>()
-    return answer.tiers.indices.map { index ->
+    return (0 until tierCount).map { index ->
         rows.getOrNull(index).orEmpty().filter { seen.add(it) }.mapNotNull(cards::getOrNull)
     }
 }
