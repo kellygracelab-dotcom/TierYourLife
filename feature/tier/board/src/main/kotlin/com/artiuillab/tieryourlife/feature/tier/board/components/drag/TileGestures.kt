@@ -1,7 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.drag
 
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.awaitDragOrCancellation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -90,22 +89,29 @@ suspend fun PointerInputScope.detectTileDrag(
     if (trackUntilRelease(down.id, onDrag)) onDragEnd() else onDragCancel()
 }
 
+/**
+ * Every event of the carrying finger is the card's, a still one too (CT-006): the board's scroll
+ * reads its slop from where the finger came down, and one still event left to it at the top edge
+ * scrolled the whole way travelled and took the card from the finger.
+ */
 private suspend fun AwaitPointerEventScope.trackUntilRelease(
     start: PointerId,
     onDrag: (PointerInputChange, Offset) -> Unit,
 ): Boolean {
     var pointer = start
-    do {
-        val change = awaitDragOrCancellation(pointer) ?: return false
+    while (true) {
+        val event = awaitPointerEvent()
+        val change = event.changes.firstOrNull { it.id == pointer } ?: return false
+        if (change.isConsumed) return false
         // The lift-off itself can cross a tier boundary after the last MOVE.
         val delta = change.positionChange()
-        if (delta != Offset.Zero) {
-            onDrag(change, delta)
-            change.consume()
+        if (delta != Offset.Zero) onDrag(change, delta)
+        change.consume()
+        if (!change.pressed) {
+            // Another finger still down carries the card on, as a drag does.
+            pointer = event.changes.firstOrNull { it.pressed }?.id ?: return true
         }
-        pointer = change.id
-    } while (change.pressed)
-    return true
+    }
 }
 
 private fun Offset.leansTowards(axis: Orientation?): Boolean = when (axis) {
