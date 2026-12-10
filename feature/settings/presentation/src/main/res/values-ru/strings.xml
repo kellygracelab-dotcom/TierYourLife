@@ -75,8 +75,9 @@
     <string name="settings_hidden_sub">Списки и люди, которых вы перестали видеть</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_caption">Меняет только текст приложения. Введённые вами названия остаются как есть.</string>
-    <string name="settings_moderation">Жалобы</string>
-    <string name="settings_moderation_none">Ничего не ждёт</string>
+    <string name="settings_moderation">Модерация</string>
+    <string name="settings_moderation_queues">Проверка жалоб и новых списков</string>
+    <string name="settings_open_reports">Открытые жалобы · %1$d</string>
     <string name="settings_privacy">Политика конфиденциальности</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_sub">«Системная» использует настройку Android.</string>

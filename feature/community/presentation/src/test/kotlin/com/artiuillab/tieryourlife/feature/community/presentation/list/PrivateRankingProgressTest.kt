@@ -58,8 +58,10 @@ class PrivateRankingProgressTest {
         release.complete(Unit)
         vm.state.firstWithin { (it as? CommunityListUiState.Success)?.let { state -> !state.arriving && !state.signedIn } == true }
         vm.moveItem(0, 0, 1)
-        assertEquals(listOf(1, 0), storage[null]?.rows?.first())
-        assertEquals(emptyList<Int>(), storage[null]?.pool)
+        val resumed = vm.state.value as CommunityListUiState.Success
+        assertEquals(listOf(1L, 0L), resumed.mine.tiers.first().items.map { it.id })
+        assertTrue(resumed.unsaved)
+        assertTrue(storage.isEmpty())
     }
 
     @Test
@@ -80,7 +82,7 @@ class PrivateRankingProgressTest {
         )
         storage[owner.recordKey to "abc"] = bsDraft
         vm.moveItem(1, 1, 0)
-        val guest = (vm.state.value as CommunityListUiState.Success).mine
+        assertTrue((vm.state.value as CommunityListUiState.Success).unsaved)
         accounts.accounts.value = owner
         val signedIn = vm.state.firstWithin {
             val state = it as? CommunityListUiState.Success
@@ -89,15 +91,15 @@ class PrivateRankingProgressTest {
         vm.theirsStart.undo()
         assertEquals(signedIn.mine, (vm.state.value as CommunityListUiState.Success).mine)
         vm.theirsStart.startFromScratch()
-        assertEquals(emptyList<Int>(), storage[null to "abc"]!!.pool)
-        assertEquals(listOf(0, 1), storage[owner.recordKey to "abc"]!!.pool)
+        assertTrue(null to "abc" !in storage)
+        assertEquals(bsDraft, storage[owner.recordKey to "abc"])
         accounts.accounts.value = Account.Guest
         val guestAgain = vm.state.firstWithin { (it as? CommunityListUiState.Success)?.signedIn == false && !(it as CommunityListUiState.Success).arriving }
-        assertEquals(guest, (guestAgain as CommunityListUiState.Success).mine)
+        assertEquals(first.mine, (guestAgain as CommunityListUiState.Success).mine)
     }
 
     @Test
-    fun aConfirmedResetFinishesAfterBack_andReopeningWaitsForThePendingWrite() = runBlocking {
+    fun leavingAfterResetKeepsTheOriginalAndNeverStartsADraftWrite() = runBlocking {
         var saved: com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft? = null
         val lock = kotlinx.coroutines.sync.Mutex()
         val drafts = object : com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts {
@@ -127,12 +129,13 @@ class PrivateRankingProgressTest {
         vm.viewModelScope.cancel()
         val reopened = viewModel(drafts = drafts)
         val state = reopened.state.firstWithin { it is CommunityListUiState.Success } as CommunityListUiState.Success
-        assertEquals(listOf(1L, 0L), state.mine.tiers.first { it.isPool }.items.map { it.id })
+        assertEquals(null, saved)
+        assertEquals(listOf(0L, 1L), state.mine.tiers.first { it.isPool }.items.map { it.id })
         assertTrue(state.mine.tiers.filterNot { it.isPool }.all { it.items.isEmpty() })
     }
 
     @Test
-    fun returningMineToPoolPreservesPoolFirstAndSurvivesReopeningWithoutChangingTheAuthor() = runBlocking {
+    fun returningMineToPoolPreservesPoolFirstOnlyForThisVisit() = runBlocking {
         val kept = mutableMapOf<String, com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft>()
         val drafts = object : com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts {
             override suspend fun read(listId: String, owner: String?) = kept[listId]
@@ -151,11 +154,37 @@ class PrivateRankingProgressTest {
         assertEquals(original.list, reset.list)
         assertTrue(reset.mine.tiers.filterNot { it.isPool }.all { it.items.isEmpty() })
         assertEquals(listOf(1L, 0L), reset.mine.tiers.first { it.isPool }.items.map { it.id })
-        withTimeout(5_000) { while (kept["abc"]?.pool != listOf(1, 0)) kotlinx.coroutines.delay(10) }
+        assertTrue(kept.isEmpty())
         val reopened = viewModel(drafts = drafts)
         val restored = reopened.state.firstWithin { it is CommunityListUiState.Success } as CommunityListUiState.Success
-        assertEquals(reset.mine, restored.mine)
+        assertEquals(original.mine, restored.mine)
         assertEquals(Showing.Mine, restored.showing)
+    }
+
+    @Test
+    fun signingInFromRankingsKeepsTheGuestTrialWithoutReplacingTheAccountDraft() = runBlocking {
+        val owner = Account.SignedIn(null, null, uid = "returning-reader")
+        val saved = com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft(
+            1, listOf(listOf(0), emptyList()), listOf(1),
+        )
+        var writes = 0
+        val drafts = object : com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts {
+            override suspend fun read(listId: String, owner: String?) = saved.takeIf { owner == "returning-reader" }
+            override suspend fun keep(listId: String, draft: com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft, owner: String?) {
+                writes++
+            }
+        }
+        val accounts = FakeAccountRepository()
+        val vm = viewModel(community = TestCommunity(arrangement = listOf(0, null)), accounts = accounts, drafts = drafts)
+        vm.state.firstWithin { it is CommunityListUiState.Success }
+        vm.moveItem(1, 1, 0)
+        val guest = vm.state.value as CommunityListUiState.Success
+        vm.progress.keepTrialForRankingSignIn()
+        accounts.accounts.value = owner
+        val resumed = vm.state.firstWithin { it is CommunityListUiState.Success && it.signedIn && !it.arriving } as CommunityListUiState.Success
+        assertEquals(guest.mine, resumed.mine)
+        assertTrue(resumed.unsaved)
+        assertEquals(0, writes)
     }
 
     private fun viewModel(

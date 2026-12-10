@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
+import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
@@ -138,7 +139,7 @@ class BoardSyncEngine @Inject constructor(
         var library = dao.libraryOf(account)
         var local = library.boards
         var fingerprints = fingerprintsOf(library)
-        val (remote, stars) = readIndex()
+        val (remote, stars) = readIndex(account)
         claimUnclaimed(account, fingerprints, remote)
         if (!preferences.coverIdsLearned(account)) {
             runSuspendCatching { learnCoverIds(account, remote, fingerprints) }
@@ -354,12 +355,12 @@ class BoardSyncEngine @Inject constructor(
 
     private data class Index(val boards: Map<String, RemoteBoard>, val stars: Map<String, BoardStar>)
 
-    private suspend fun readIndex(): Index {
+    private suspend fun readIndex(account: String): Index {
         val found = mutableMapOf<String, RemoteBoard>()
         val stars = mutableMapOf<String, BoardStar>()
         var after: String? = null
         do {
-            val page = api.index(after)
+            val page = api.index(ExpectedUser(account), after)
             page.boards.forEach { summary ->
                 found[summary.uid] = RemoteBoard(
                     uid = summary.uid,
@@ -425,7 +426,7 @@ class BoardSyncEngine @Inject constructor(
             is SyncStep.TrashLocal -> trashHere(account, step.uid, step.revision, planned = fingerprints[step.uid])
             is SyncStep.DeleteLocal -> deleteHere(account, step.uid, planned = fingerprints[step.uid])
             is SyncStep.Forget -> {
-                api.forget(step.uid, BoardRemoval.FOREVER)
+                api.forget(step.uid, BoardRemoval.FOREVER, ExpectedUser(account))
                 dao.forget(account, step.uid)
             }
             is SyncStep.DropRecord -> dao.forget(account, step.uid)

@@ -10,7 +10,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,7 +66,7 @@ class PlayMishapsTest {
     }
 
     @Test
-    fun quittingWhenNothingTookTheGame_saysItWasNotSaved() = runBlocking {
+    fun quittingAForeignGameWithDiskWritesDisabledKeepsOnlyTheVisit() = runBlocking {
         val games = FakeSavedGames().apply { writes = false }
         val viewModel = viewModel(games, MovingTierRepository(unranked), PlayRequest.someoneElses("abc", 7, theirs, mine))
         viewModel.open()
@@ -76,9 +75,8 @@ class PlayMishapsTest {
 
         viewModel.duel.quit()
 
-        val said = viewModel.events.firstWithin { it is PlayEvent.Said } as PlayEvent.Said
-        assertEquals(PlayNotice.NotSaved, said.notice)
-        assertFalse("list:abc@7" in viewModel.state.value.saved)
+        viewModel.state.firstWithin { "list:abc@7" in it.saved }
+        assertTrue(games.games.isEmpty())
     }
 
     @Test

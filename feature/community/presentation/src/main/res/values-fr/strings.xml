@@ -44,7 +44,7 @@
     <string name="community_list_gone_back">Retour</string>
     <string name="community_rank_it_your_way">Classez-la librement.</string>
     <string name="community_save_authors_list">Enregistrer la liste de l’auteur</string>
-    <string name="community_save_my_list">Enregistrer ma liste</string>
+    <string name="community_save_my_list">Enregistrer dans mes listes</string>
     <string name="community_saved">Enregistrée</string>
     <string name="community_saved_to_your_lists">Enregistré dans vos listes.</string>
     <string name="community_someone_elses">Liste de quelqu’un d’autre. Classez-la librement.</string>
@@ -86,7 +86,7 @@
     <string name="moderation_take_down_title">La retirer</string>
     <string name="moderation_take_down_with">Retirer · %1$s</string>
     <string name="moderation_taken_down">Retirée</string>
-    <string name="moderation_title">Signalements</string>
+    <string name="moderation_title">Modération</string>
     <string name="moderation_unblur">Afficher les couvertures</string>
     <string name="moderation_undo">Annuler</string>
     <string name="report_action_send">Signaler</string>
@@ -313,7 +313,7 @@
     <string name="community_replaced_yours_unnamed">Votre version remplacée par le classement de l’auteur</string>
     <string name="community_your_version">Votre version</string>
     <string name="community_see_theirs">voir celui de %1$s</string>
-    <string name="community_see_theirs_unnamed">voir celui de l’auteur</string>
+    <string name="community_see_theirs_unnamed">Voir le classement de l’auteur</string>
     <string name="community_theirs_ranking">Classement de %1$s</string>
     <string name="community_theirs_ranking_unnamed">Classement de l’auteur</string>
     <string name="community_back_to_yours">Revenir au vôtre</string>
@@ -322,6 +322,8 @@
     <string name="community_start_from_scratch">Repartir de zéro</string>
     <string name="community_started_from_scratch">Toutes les cartes sont de retour dans la pioche</string>
     <string name="community_action_undo">Annuler</string>
+    <string name="community_own_moves_on_board">Votre liste se modifie sur son tableau, pas sur cette page.</string>
+    <string name="community_open_own_board">Ouvrir le tableau</string>
     <string name="community_picture_credits">Crédits photo</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">L’auteur a modifié cette liste depuis que vous avez placé ses cartes. Placez-les à nouveau pour montrer votre classement.</string>
@@ -349,4 +351,23 @@
     <string name="community_rankings_link">%1$s — voyez comment d’autres les ont placées</string>
     <string name="author_show_again">Réafficher</string>
     <string name="community_remove_tier_body">Supprimer le rang « %1$s » de votre copie ? Ses cartes seront déplacées dans votre réserve.</string>
+    <string name="community_version_unsaved">Votre version · non enregistrée</string>
+    <string name="moderation_tab_approvals">Listes à valider</string>
+    <string name="approvals_empty">Aucune liste en attente de validation.</string>
+    <string name="approvals_load_failed">Impossible de charger les listes en attente.</string>
+    <string name="approvals_not_approved">Impossible de valider cette liste. Réessayez.</string>
+    <string name="moderation_open_site">Ouvrir la modération complète sur le site</string>
+    <string name="moderation_browser_failed">Impossible d’ouvrir le navigateur.</string>
+    <string name="reader_save_copy">Enregistrer une copie</string>
+    <string name="reader_save_my_version">Enregistrer ma version</string>
+    <string name="reader_open_copy">Ouvrir la copie</string>
+    <string name="reader_update_copy">Mettre à jour la copie</string>
+    <string name="reader_original_link_hint">Le destinataire ouvrira la liste d’origine.</string>
+    <string name="reader_original_link">Lien vers le tableau original</string>
+    <string name="reader_my_image">Image de mon classement</string>
+    <string name="reader_current_image">Image de ce classement</string>
+    <string name="reader_public_visibility">Toute personne qui ouvre les classements de ce tableau verra votre classement et votre nom de profil.</string>
+    <string name="reader_remove_public_only">Votre classement sera retiré des classements publics de ce tableau.</string>
+    <string name="reader_empty_rankings">Les classements des participants apparaîtront ici.</string>
+    <string name="reader_on_device">Sur cet appareil</string>
 </resources>

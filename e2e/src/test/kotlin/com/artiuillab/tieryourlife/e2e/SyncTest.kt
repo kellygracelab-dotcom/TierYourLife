@@ -278,7 +278,7 @@ class SyncTest {
         assertEquals(listOf(204), first.answersTo("DELETE", "/boards/$uid").map { it.status })
         assertNull(second.boardByUid(uid))
         assertTrue(second.boards.getTrashEntries().isEmpty())
-        val marker = second.boardsApi.index().boards.single { it.uid == uid }
+        val marker = second.boardsApi.index(second.expectedUser).boards.single { it.uid == uid }
         assertTrue(marker.deleted)
         assertEquals(BoardRemoval.FOREVER, marker.removal)
     }
@@ -295,7 +295,7 @@ class SyncTest {
         second.sync.sync()
         first.boards.moveItem(first.board(id).tiers.single { it.label == "S" }.items.single().id, first.board(id).tiers.single { it.label == "A" }.id, 0)
         first.sync.sync()
-        assertTrue(first.boardsApi.index().boards.single { it.uid == uid }.deleted)
+        assertTrue(first.boardsApi.index(first.expectedUser).boards.single { it.uid == uid }.deleted)
         val trashed = first.boards.getTrashEntries().filterIsInstance<TrashEntry.DeletedList>().single { it.title == "Pixar" }
 
         first.boards.restoreTierLists(listOf(trashed.id))
@@ -303,7 +303,7 @@ class SyncTest {
         second.sync.sync()
         first.sync.sync()
 
-        assertFalse(first.boardsApi.index().boards.single { it.uid == uid }.deleted)
+        assertFalse(first.boardsApi.index(first.expectedUser).boards.single { it.uid == uid }.deleted)
         assertNull(first.boardsApi.board(uid).deletedAt)
         assertEquals(listOf("Up"), second.cardsIn(second.boardByUid(uid)!!, "A"))
         assertNotNull(first.boardByUid(uid))

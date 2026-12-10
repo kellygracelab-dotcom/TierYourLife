@@ -1,2 +1,2 @@
-• New cards now go to the front of the pool. When you add several photos or search results together, they stay in the order you picked them.
-• Food lists start picture search in Food. Choose Search everywhere to include other results.
+• On Community boards, Share is next to the title.
+• Play is highlighted when you open a board. After you move a card or finish a game, you can save your version or view the author’s ranking.

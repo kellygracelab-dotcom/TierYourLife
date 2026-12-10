@@ -73,8 +73,9 @@
     <string name="settings_hidden_sub">Listes et personnes que vous ne voyez plus</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_caption">Modifie uniquement le texte de l’application. Les noms que vous avez saisis restent inchangés.</string>
-    <string name="settings_moderation">Signalements</string>
-    <string name="settings_moderation_none">Rien en attente</string>
+    <string name="settings_moderation">Modération</string>
+    <string name="settings_moderation_queues">Examiner les signalements et les nouvelles listes</string>
+    <string name="settings_open_reports">Signalements ouverts · %1$d</string>
     <string name="settings_privacy">Politique de confidentialité</string>
     <string name="settings_theme">Thème</string>
     <string name="settings_theme_sub">« Système » utilise le réglage de votre Android.</string>

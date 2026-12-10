@@ -41,6 +41,9 @@ sealed interface ListNotice {
     /** A guest tapped Follow: the sign-in opens, and the follow waits for it. */
     data object SignInToFollow : ListNotice
 
+    /** A card let go on their own list: it moves on the board behind it, which the snackbar offers. */
+    data object MovesOnItsBoard : ListNotice
+
     data class FollowRefused(val refusal: FollowRefusal) : ListNotice
 }
 

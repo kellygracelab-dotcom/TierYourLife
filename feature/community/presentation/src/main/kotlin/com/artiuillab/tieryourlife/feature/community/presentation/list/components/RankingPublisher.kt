@@ -11,9 +11,6 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListUiState
 import com.artiuillab.tieryourlife.feature.community.presentation.list.RankingNotice
-import com.artiuillab.tieryourlife.feature.community.presentation.list.arrangementOf
-import com.artiuillab.tieryourlife.feature.community.presentation.list.rowsOf
-import com.artiuillab.tieryourlife.feature.community.presentation.list.tierLabelsOf
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -21,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicLong
+
+internal typealias ReaderRankingBoard = suspend (suspend (TierList) -> ShownRanking) -> Result<ShownRanking>
 
 /** Consent names one account and one private arrangement, including across the refresh before PUT. */
 internal class RankingPublisher(
@@ -35,7 +34,7 @@ internal class RankingPublisher(
     private val visibilityChanged: suspend (Boolean) -> Unit,
     private val shown: (ShownRanking, PublishedList) -> Unit,
     private val tell: suspend (RankingNotice) -> Unit,
-    private val savedBoard: suspend () -> TierList? = { null },
+    private val withBoard: ReaderRankingBoard,
 ) {
     private val epoch = AtomicLong()
     private var identity = identityOf(accounts.current())
@@ -85,10 +84,17 @@ internal class RankingPublisher(
             messages.send(UserMessage.ActionFailed)
             return
         }
-        val result = community.showMyRankingVersioned(
-            listId, arrangementOf(answer, lease.mine), rowsOf(answer, lease.mine), tierLabelsOf(answer, lease.mine),
-            answer.summary.updatedAtMillis, expectedOwnerUid = lease.uid, board = savedBoard(),
-        )
+        val result = withBoard { board ->
+            check(sameSnapshot(lease))
+            val ranked = board.tiers.filterNot { it.isPool }
+            val rows = ranked.map { tier -> tier.items.mapNotNull { it.sourceIndex } }
+            val arrangement = MutableList<Int?>(answer.items.size) { null }
+            rows.forEachIndexed { index, row -> row.forEach { arrangement[it] = index } }
+            community.showMyRankingVersioned(
+                listId, arrangement, rows, ranked.map { it.label },
+                answer.summary.updatedAtMillis, expectedOwnerUid = lease.uid, board = board,
+            ).getOrThrow()
+        }
         if (!sameSnapshot(lease)) return
         result.fold(
             onSuccess = { publication ->

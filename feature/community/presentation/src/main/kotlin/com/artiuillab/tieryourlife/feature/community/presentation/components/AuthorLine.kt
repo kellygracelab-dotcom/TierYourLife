@@ -6,16 +6,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
@@ -39,47 +41,43 @@ internal fun AuthorLine(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(AUTHOR_LINE_HEIGHT)
-            .padding(horizontal = 16.dp),
+            .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        AuthorFace(photoUrl = photoUrl, name = name, size = 24.dp)
-        Text(
-            text = stringResource(R.string.community_by_author, shownName(name)),
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = onOpenAuthor),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            Modifier.weight(1f).clickable(onClick = onOpenAuthor),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AuthorFace(photoUrl = photoUrl, name = name, size = 24.dp)
+            Text(
+                text = run {
+                    val author = shownName(name)
+                    val byline = stringResource(R.string.community_by_author, author)
+                    buildAnnotatedString {
+                        append(byline)
+                        val start = byline.lastIndexOf(author)
+                        if (start >= 0) addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), start, start + author.length)
+                    }
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         // Nothing at all until the server has answered. A chip here before
         // then would offer to undo something nobody has done.
         if (follow != null) {
-            AssistChip(
+            TextButton(
                 onClick = onToggleFollow,
-                label = {
-                    Text(
-                        stringResource(
-                            if (follow.following) R.string.action_unfollow else R.string.action_follow,
-                        ),
-                    )
-                },
-                colors = if (follow.following) {
-                    AssistChipDefaults.assistChipColors()
-                } else {
-                    AssistChipDefaults.assistChipColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                },
                 modifier = Modifier.testTag(CommunityListTestTags.FOLLOW),
-            )
+            ) {
+                Text(stringResource(if (follow.following) R.string.action_unfollow else R.string.action_follow))
+            }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /** Where the author would be, for a list out without its author's name: nobody to open, nothing to follow. */

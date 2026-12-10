@@ -86,6 +86,8 @@ fun DraggableTile(
     val picking = LocalCardPicking.current
     // Read when tapped: a pick redraws the board, and a gesture restarted then would lose the double tap's second tap.
     val currentPicking by rememberUpdatedState(picking)
+    val moveItem by rememberUpdatedState(onMoveItem)
+    val deleteItem by rememberUpdatedState(onDeleteItem)
     val isDragging = dragController.draggedPayload?.itemId == item.id ||
         dragController.returning?.payload?.itemId == item.id
     val haptic = LocalHapticFeedback.current
@@ -175,8 +177,8 @@ fun DraggableTile(
                         },
                         onDragEnd = {
                             when (val outcome = dragController.endDrag()) {
-                                is DropOutcome.MoveTo -> onMoveItem(outcome.itemId, outcome.toTierId, outcome.toPosition)
-                                is DropOutcome.Delete -> onDeleteItem(outcome.itemId)
+                                is DropOutcome.MoveTo -> moveItem(outcome.itemId, outcome.toTierId, outcome.toPosition)
+                                is DropOutcome.Delete -> deleteItem(outcome.itemId)
                                 null -> Unit
                             }
                         },

@@ -66,6 +66,7 @@ fun RankedList(
     onSelect: (itemId: Long) -> Unit,
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null,
+    listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
 ) {
     val entries = remember(rankedTiers) { buildRankedEntries(rankedTiers) }
 
@@ -87,6 +88,7 @@ fun RankedList(
         )
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()

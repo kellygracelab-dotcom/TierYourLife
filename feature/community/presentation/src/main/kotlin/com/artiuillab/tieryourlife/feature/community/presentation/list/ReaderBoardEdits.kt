@@ -3,11 +3,10 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 import androidx.compose.runtime.Composable
 import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
-import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
-import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 
 typealias ReaderCardPicker = @Composable (
     board: TierList,
@@ -47,51 +46,39 @@ internal fun ReaderBoardEdit.checkCapacity(board: TierList) {
     }
 }
 
-internal suspend fun ReaderBoardEdit.applyTo(repository: TierRepository, board: TierList, reference: TierList): ListNotice.OpenBoard =
-    when (this) {
+/** Source ids are stable on the screen. Negative ids below the pool id belong to this visit. */
+internal fun ReaderBoardEdit.preview(board: TierList): TierList {
+    checkCapacity(board)
+    val rows = board.tiers
+    val pool = rows.single { it.isPool }
+    val result = when (this) {
         is ReaderBoardEdit.TierDetails -> if (initial == null) {
-            check(board.hasRoomForATier)
-            ListNotice.OpenBoard(board.id, focusTierId = repository.addTier(board.id, label, caption, light, dark))
+            val id = minOf(-1L, rows.minOf { it.id }) - 1
+            rows.filterNot { it.isPool } + Tier(id, label, light, dark, emptyList(), caption = caption) + pool
         } else {
-            val target = correspondingTier(board, reference, initial)
-            repository.editTier(
-                target.id,
-                if (label == initial.label) target.label else label,
-                if (caption == initial.caption) target.caption else caption,
-                if (light.equals(initial.colorLight, true)) target.colorLight else light,
-                if (dark.equals(initial.colorDark, true)) target.colorDark else dark,
-            )
-            ListNotice.OpenBoard(board.id, focusTierId = target.id)
+            rows.map { row ->
+                if (row.id != initial.id) row else row.copy(
+                    label = if (initial.label == label) row.label else label,
+                    caption = if (initial.caption == caption) row.caption else caption,
+                    colorLight = light, colorDark = dark,
+                )
+            }
         }
         is ReaderBoardEdit.RemoveTier -> {
-            val target = correspondingTier(board, reference, initial)
-            check(repository.deleteTierToPool(target.id))
-            val removed = RemovedTier(
-                target.label, target.caption, target.colorLight, target.colorDark,
-                board.tiers.filterNot { it.isPool }.indexOf(target), target.items.map { it.id },
-            )
-            ListNotice.OpenBoard(board.id, focusPoolCardId = removed.itemIds.firstOrNull(), removedTier = removed)
+            val removed = rows.single { it.id == initial.id && !it.isPool }
+            rows.filterNot { it.id == removed.id }.map { if (it.isPool) it.copy(items = it.items + removed.items) else it }
         }
-        is ReaderBoardEdit.Catalogue -> ListNotice.OpenBoard(board.id, focusPoolCardId = repository.addItemsToPool(board.id, items).firstOrNull())
-        is ReaderBoardEdit.Manual -> {
-            val ids = repository.addItemsToPool(board.id, manualPoolItems(title, photos))
-            ListNotice.OpenBoard(board.id, focusPoolCardId = ids.firstOrNull())
-        }
+        is ReaderBoardEdit.Catalogue -> board.withAdded(items)
+        is ReaderBoardEdit.Manual -> board.withAdded(manualPoolItems(title, photos))
     }
+    return board.copy(tiers = result)
+}
 
-/** Source tier ids belong to the published snapshot. Local tiers have their own Room ids. */
-private fun correspondingTier(board: TierList, reference: TierList, initial: Tier): Tier {
-    val rows = board.tiers.filterNot { it.isPool }
-    val sources = reference.tiers.filterNot { it.isPool }
-    val index = sources.indexOfFirst { it.id == initial.id }
-    require(index >= 0)
-    val source = sources[index]
-    val named = rows.filter { it.label == source.label || it.label == initial.label }
-    if (sources.count { it.label == source.label } == 1) named.singleOrNull()?.let { return it }
-    if (rows.size == sources.size) {
-        val at = rows[index]
-        if (at in named || rows.indices.all { it == index || rows[it].label == sources[it].label }) return at
+private fun TierList.withAdded(drafts: List<PoolItemDraft>): List<Tier> {
+    val cards = tiers.flatMap { it.items }
+    val firstId = minOf(-1L, cards.minOfOrNull { it.id } ?: 0L) - 1
+    val new = drafts.take((TierList.MAX_CARDS - cards.size).coerceAtLeast(0)).mapIndexed { index, item ->
+        TierItem(firstId - index, item.title, item.galleryUri ?: item.imageUrl, credit = item.credit, attribution = item.attribution, keepWebCopyOnSave = item.keepCopy)
     }
-    // A heavily edited copy may no longer have that tier. Never overwrite an unrelated row.
-    error("Cannot identify this tier on the saved copy")
+    return tiers.map { if (it.isPool) it.copy(items = new + it.items) else it }
 }

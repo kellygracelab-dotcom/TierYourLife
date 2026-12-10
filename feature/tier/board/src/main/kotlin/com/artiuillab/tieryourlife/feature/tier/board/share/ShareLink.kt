@@ -58,7 +58,7 @@ fun shareLinkText(resources: Resources, list: TierList, link: String): String {
  * happens for a board that is not published.
  */
 @Composable
-fun rememberShareLink(): (TierList) -> Unit {
+fun rememberShareLink(originalBoard: Boolean = false): (TierList) -> Unit {
     val context = LocalContext.current
     val resources = LocalResources.current
     val usage = LocalUsage.current
@@ -66,7 +66,8 @@ fun rememberShareLink(): (TierList) -> Unit {
         val id = list.publishedId ?: return@share
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareLinkText(resources, list, publishedListLink(id)))
+            val url = publishedListLink(id)
+            putExtra(Intent.EXTRA_TEXT, if (originalBoard) "${list.title}\n$url" else shareLinkText(resources, list, url))
         }
         runCatching { context.startActivity(Intent.createChooser(send, null)) }
             .onSuccess { usage.shared(UsageFeature.ShareLink) }
