@@ -322,6 +322,8 @@
     <string name="community_start_from_scratch">Começar do zero</string>
     <string name="community_started_from_scratch">Todos os cartões voltaram ao monte</string>
     <string name="community_action_undo">Desfazer</string>
+    <string name="community_own_moves_on_board">Sua lista muda no quadro dela, não nesta página.</string>
+    <string name="community_open_own_board">Abrir quadro</string>
     <string name="community_picture_credits">Créditos das imagens</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">O autor mudou esta lista depois que você posicionou os cartões. Posicione de novo para mostrar seu ranking.</string>

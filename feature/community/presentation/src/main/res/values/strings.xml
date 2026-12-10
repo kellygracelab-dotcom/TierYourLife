@@ -315,6 +315,8 @@
     <string name="community_start_from_scratch">Start from scratch</string>
     <string name="community_started_from_scratch">All cards are back in Cards left</string>
     <string name="community_action_undo">Undo</string>
+    <string name="community_own_moves_on_board">Your list changes on its board, not on this page.</string>
+    <string name="community_open_own_board">Open board</string>
     <string name="community_picture_credits">Picture credits</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">The author changed this list since you placed its cards. Place them again to show your ranking.</string>

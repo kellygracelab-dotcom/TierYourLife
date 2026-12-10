@@ -308,6 +308,8 @@
     <string name="community_start_from_scratch">最初からやり直す</string>
     <string name="community_started_from_scratch">すべてのカードを山札に戻しました</string>
     <string name="community_action_undo">元に戻す</string>
+    <string name="community_own_moves_on_board">あなたのリストはこのページではなく、ボードで変更します。</string>
+    <string name="community_open_own_board">ボードを開く</string>
     <string name="community_picture_credits">画像クレジット</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">カードを並べた後で、作者がこのリストを変更しました。ランキングを見せるには、もう一度並べてください。</string>

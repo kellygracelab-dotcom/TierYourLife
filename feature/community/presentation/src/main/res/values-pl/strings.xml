@@ -329,6 +329,8 @@
     <string name="community_start_from_scratch">Zacznij od zera</string>
     <string name="community_started_from_scratch">Wszystkie karty wróciły do talii</string>
     <string name="community_action_undo">Cofnij</string>
+    <string name="community_own_moves_on_board">Twoją listę zmieniasz na jej tablicy, nie na tej stronie.</string>
+    <string name="community_open_own_board">Otwórz tablicę</string>
     <string name="community_picture_credits">Autorzy zdjęć</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">Autor zmienił tę listę, odkąd rozmieściłeś jej karty. Rozmieść je ponownie, aby pokazać swój ranking.</string>

@@ -329,6 +329,8 @@
     <string name="community_start_from_scratch">Почати з нуля</string>
     <string name="community_started_from_scratch">Усі картки знову в колоді</string>
     <string name="community_action_undo">Скасувати</string>
+    <string name="community_own_moves_on_board">Ваш список змінюється на його дошці, а не на цій сторінці.</string>
+    <string name="community_open_own_board">Відкрити дошку</string>
     <string name="community_picture_credits">Автори зображень</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">Автор змінив цей список, поки ви розставляли картки. Розставте їх заново, щоб показати свій рейтинг.</string>
