@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** Designer, approved by Danylo 26.11.2026: Update goes on in the background; the board stays open, and says how it went. */
 class BackgroundUpdateTest {
@@ -102,6 +104,20 @@ class BackgroundUpdateTest {
         assertEquals(listOf(BOARD), h.carrier.stopped)
     }
 
+    /**
+     * The trip is over before the board heard it start: the carrier's going
+     * goes back to what the board last saw, and nothing more comes from it.
+     */
+    @Test
+    fun aTripOverBeforeTheBoardSawIt_stillFreesTheSlot() = runBlocking<Unit> {
+        val h = harness(Carrier(endsAtOnce = true))
+
+        h.viewModel.updatePublished()
+
+        h.viewModel.screen.firstWithin { !it.publish.publishing }
+        assertEquals(1, h.carrier.sent.size)
+    }
+
     @Test
     fun aSecondTap_whileOneIsOnItsWay_sendsNothingMore() = runBlocking<Unit> {
         val h = harness()
@@ -125,8 +141,7 @@ class BackgroundUpdateTest {
         }
     }
 
-    private suspend fun harness(): Harness {
-        val carrier = Carrier()
+    private suspend fun harness(carrier: Carrier = Carrier()): Harness {
         val viewModel = TierDetailViewModel(
             FakeTierRepository(films(), publishedId = "p-1"),
             FakeCommunityRepositoryForDetail(),
@@ -138,8 +153,8 @@ class BackgroundUpdateTest {
         return Harness(viewModel, carrier)
     }
 
-    /** Holds each trip until the test ends it. */
-    private class Carrier : PublishCarrier {
+    /** Holds each trip until the test ends it; [endsAtOnce], over before the board's next turn on Main. */
+    private class Carrier(private val endsAtOnce: Boolean = false) : PublishCarrier {
         override val going = MutableStateFlow(emptyMap<Long, Carrying>())
         override val ended = MutableSharedFlow<Carried>(extraBufferCapacity = 8)
         val sent = mutableListOf<CarryRequest>()
@@ -148,6 +163,8 @@ class BackgroundUpdateTest {
         override fun send(request: CarryRequest) {
             if (request.board.id in going.value) return
             sent += request
+            // Queued on Main ahead of the board's collector, which then finds going as it last saw it.
+            if (endsAtOnce) Dispatchers.Main.dispatch(EmptyCoroutineContext, Runnable { going.update { it - request.board.id } })
             going.update { it + (request.board.id to Carrying(update = request.board.publishedId != null)) }
         }
 

@@ -62,6 +62,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -154,6 +155,7 @@ class TierDetailViewModel @Inject constructor(
     private var checking = false
     private var checkingPending: Boolean? = null
     private var carrying: Carrying? = null
+    private var tripEnd: Job? = null
 
     private fun showSending() {
         // Read now, not as last collected: the checks hand on and stop being busy in one step.
@@ -161,6 +163,13 @@ class TierDetailViewModel @Inject constructor(
         publishing = checking || going != null
         publicPending = checkingPending ?: true.takeIf { going != null }
         updatePublish { it.copy(waitingForConnection = going?.offline == true) }
+        // A trip can end before the collector below saw it start, and then it hears nothing: Updating would stay.
+        if (going != null && tripEnd?.isActive != true) {
+            tripEnd = viewModelScope.launch {
+                carrier.going.first { tierListId !in it }
+                showSending()
+            }
+        }
     }
 
     /** On its way: the sheet's work is done; past a minute, said once. */
