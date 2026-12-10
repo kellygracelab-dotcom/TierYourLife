@@ -177,6 +177,10 @@
     <string name="explore_refresh_failed">Yenilenemedi. %1$s tarihli listeler gösteriliyor.</string>
     <string name="explore_failed_title">Topluluk listeleri yüklenemedi</string>
     <string name="explore_failed_body">Bağlantınızı kontrol edin. Kendi listeleriniz bu cihazda.</string>
+    <string name="explore_unavailable_title">Topluluk listeleri yanıt vermiyor</string>
+    <string name="explore_unavailable_body">Sorun bağlantınızda değil, bizde. Bir dakika sonra tekrar deneyin.</string>
+    <string name="explore_refresh_failed_strip">Yenilenemedi · %1$s tarihli listeler</string>
+    <string name="search_part_failed">Bazı sonuçlar yüklenemedi.</string>
     <string name="explore_try_again">Tekrar dene</string>
     <string name="explore_follow">Takip et</string>
     <string name="explore_following">Takip ediliyor</string>

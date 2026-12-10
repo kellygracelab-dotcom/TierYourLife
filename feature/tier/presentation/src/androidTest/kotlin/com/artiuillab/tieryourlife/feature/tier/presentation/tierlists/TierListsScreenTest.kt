@@ -357,12 +357,12 @@ class TierListsScreenTest {
 
     @Test
     fun emptyState_aSuggestionCreatesTheBoardUnderItsOwnName() {
-        var created: String? = null
-        setScreen(TierListsUiState.Success(emptyList(), 0, 0), onCreateNamedList = { created = it })
+        var created: Pair<String, String>? = null
+        setScreen(TierListsUiState.Success(emptyList(), 0, 0), onCreateNamedList = { title, section -> created = title to section })
 
         composeRule.onNodeWithTag(TierListsTestTags.suggestion(0)).performScrollTo().performClick()
 
-        composeRule.runOnIdle { assertEquals(string(R.string.home_suggestion_films), created) }
+        composeRule.runOnIdle { assertEquals(string(R.string.home_suggestion_films) to "film_tv", created) }
     }
 
     @Test
@@ -603,7 +603,7 @@ class TierListsScreenTest {
         state: TierListsUiState,
         onTierListClick: (Long) -> Unit = {},
         onSettingsClick: () -> Unit = {},
-        onCreateNamedList: (String) -> Unit = {},
+        onCreateNamedList: (String, String) -> Unit = { _, _ -> },
         onToggleFavourite: (Long) -> Unit = {},
     ) {
         composeRule.setContent {

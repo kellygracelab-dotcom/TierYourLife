@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.io.IOException
 
 /** Whether there is anything to show: skeletons, lists, or the block that says why not. */
 enum class FeedPhase { Loading, Ready, Failed }
@@ -42,6 +43,8 @@ data class FeedPane(
     val justHidden: Map<String, Boolean> = emptyMap(),
     /** The proxy would not vouch for this installation: not the connection, so the block says so. */
     val unverified: Boolean = false,
+    /** The last failure was the service's, not the connection's (Codex BU07): the words do not send the person to their Wi-Fi. */
+    val serverDown: Boolean = false,
 )
 
 sealed interface FeedNotice {
@@ -227,14 +230,18 @@ class FeedLoader(
         Timber.w(error, "Loading %s failed", key)
         lastAttemptFailed = true
         val keptAt = fetchedAt
+        val serverDown = error !is AppUnverified && !error.isConnectionLost()
         if (keptAt == null) {
-            _pane.update { it.copy(phase = FeedPhase.Failed, refreshing = false, retrying = false, unverified = error is AppUnverified) }
+            _pane.update {
+                it.copy(phase = FeedPhase.Failed, refreshing = false, retrying = false, unverified = error is AppUnverified, serverDown = serverDown)
+            }
             return
         }
         _pane.update {
             it.copy(
                 refreshing = false,
                 retrying = false,
+                serverDown = serverDown,
                 offlineSinceMillis = if (pulled) it.offlineSinceMillis else keptAt.takeIf { at -> FeedFreshness.showsOfflineStrip(true, at, now) },
             )
         }
@@ -253,6 +260,7 @@ class FeedLoader(
                 lists = shown.filter(visible),
                 phase = FeedPhase.Ready,
                 unverified = false,
+                serverDown = false,
                 canLoadMore = cursor != null,
                 loadingMore = false,
                 refreshing = false,
@@ -265,3 +273,6 @@ class FeedLoader(
         }
     }
 }
+
+/** No answer came: the request never reached the service, or its reply never came back. */
+internal fun Throwable.isConnectionLost(): Boolean = this is IOException

@@ -11,11 +11,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 /** A section's search and a topic's: the same search, asked of one place until its chip widens it. */
 class ScopedSearchTest {
@@ -29,7 +33,7 @@ class ScopedSearchTest {
     private open class Community : FakeCommunityRepository() {
         val feeds = mutableListOf<Asked>()
         val topicSearches = mutableListOf<Pair<String?, String?>>()
-        val misses = mutableListOf<String>()
+        val misses: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
 
         override suspend fun feed(
             category: String?,
@@ -92,6 +96,65 @@ class ScopedSearchTest {
         search.results.firstWithin { !it.loadingMore && it.cursor == null }
         assertEquals("naruto", community.feeds.last().topic)
         assertEquals("next", community.feeds.last().after)
+    }
+
+    // Codex BU02: a failed topic lookup read as no topic, and an empty list answer then counted as a miss.
+    @Test
+    fun partialSearchDoesNotRecordMiss() = runBlocking {
+        var topicsFail = true
+        val community = object : Community() {
+            override suspend fun feed(
+                category: String?,
+                query: String?,
+                author: String?,
+                after: String?,
+                sort: FeedSort,
+                following: Boolean,
+                topic: String?,
+            ): Result<CommunityPage> = Result.success(CommunityPage(lists = emptyList(), nextCursor = null))
+
+            override suspend fun topics(query: String?, section: String?): Result<List<Topic>> =
+                if (topicsFail) Result.failure(IOException("topics down")) else Result.success(emptyList())
+        }
+        val search = ExploreSearch(community, scope, visible = { true }) { false }
+        search.enter()
+
+        search.update("zzz")
+        val partly = search.results.firstWithin { !it.loading }
+        assertTrue(partly.partFailed)
+        assertFalse(partly.failed)
+        assertFalse(partly.foundNothing)
+        assertTrue(community.misses.isEmpty())
+
+        topicsFail = false
+        search.retry()
+        val empty = search.results.firstWithin { !it.loading && !it.partFailed }
+        assertTrue(empty.foundNothing)
+        withTimeout(5_000) { while (community.misses.isEmpty()) delay(10) }
+        assertEquals(listOf("zzz"), community.misses)
+    }
+
+    @Test
+    fun topicsFound_stayWhenTheListsCannotBeRead_andSaySoThePartFailed() = runBlocking {
+        val community = object : Community() {
+            override suspend fun feed(
+                category: String?,
+                query: String?,
+                author: String?,
+                after: String?,
+                sort: FeedSort,
+                following: Boolean,
+                topic: String?,
+            ): Result<CommunityPage> = Result.failure(IOException("lists down"))
+        }
+        val search = ExploreSearch(community, scope, visible = { true }) { false }
+        search.enter()
+
+        search.update("naruto")
+        val found = search.results.firstWithin { !it.loading }
+        assertEquals(listOf("t-all"), found.topics.map { it.id })
+        assertTrue(found.partFailed)
+        assertFalse(found.failed)
     }
 
     @Test

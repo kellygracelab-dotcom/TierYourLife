@@ -42,7 +42,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.R
 
 /** Under the tabs, when the last fetch failed and what shows is over an hour old (§2.6). */
 @Composable
-internal fun OfflineStrip(sinceMillis: Long?, nowMillis: Long, retrying: Boolean, onRetry: () -> Unit) {
+internal fun OfflineStrip(sinceMillis: Long?, nowMillis: Long, retrying: Boolean, onRetry: () -> Unit, serverDown: Boolean = false) {
     AnimatedVisibility(
         visible = sinceMillis != null,
         enter = slideInVertically(tween(200)) { -it } + fadeIn(tween(200)),
@@ -62,7 +62,7 @@ internal fun OfflineStrip(sinceMillis: Long?, nowMillis: Long, retrying: Boolean
             Spacer(Modifier.width(10.dp))
             val ago = DateUtils.getRelativeTimeSpanString(since, nowMillis, DateUtils.MINUTE_IN_MILLIS).toString()
             Text(
-                text = stringResource(R.string.explore_offline, ago),
+                text = stringResource(if (serverDown) R.string.explore_refresh_failed_strip else R.string.explore_offline, ago),
                 modifier = Modifier.weight(1f),
                 style = Body13Style,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -76,7 +76,13 @@ internal fun OfflineStrip(sinceMillis: Long?, nowMillis: Long, retrying: Boolean
 
 /** No list kept and none arrived (§2.7): what happened, and the one thing to do. Tiles above still work. */
 @Composable
-internal fun FeedFailedBlock(retrying: Boolean, onRetry: () -> Unit, modifier: Modifier = Modifier, unverified: Boolean = false) {
+internal fun FeedFailedBlock(
+    retrying: Boolean,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    unverified: Boolean = false,
+    serverDown: Boolean = false,
+) {
     Column(
         modifier
             .fillMaxWidth()
@@ -87,14 +93,26 @@ internal fun FeedFailedBlock(retrying: Boolean, onRetry: () -> Unit, modifier: M
             CloudOffIcon(20.dp, MaterialTheme.colorScheme.outline)
             Spacer(Modifier.width(10.dp))
             Text(
-                stringResource(if (unverified) R.string.feed_unverified else R.string.explore_failed_title),
+                stringResource(
+                    when {
+                        unverified -> R.string.feed_unverified
+                        serverDown -> R.string.explore_unavailable_title
+                        else -> R.string.explore_failed_title
+                    },
+                ),
                 modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
         Text(
-            stringResource(if (unverified) R.string.home_community_unverified_body else R.string.explore_failed_body),
+            stringResource(
+                when {
+                    unverified -> R.string.home_community_unverified_body
+                    serverDown -> R.string.explore_unavailable_body
+                    else -> R.string.explore_failed_body
+                },
+            ),
             modifier = Modifier.padding(top = 6.dp),
             style = Body13Style,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -188,5 +206,27 @@ internal fun FollowToggle(
         ) {
             Text(stringResource(R.string.explore_follow), style = label, maxLines = 1)
         }
+    }
+}
+
+/** Part of a search could not be read; what did come stays above. */
+@Composable
+internal fun SearchPartFailed(onRetry: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .testTag(ExploreTestTags.SEARCH_PART_FAILED),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CloudOffIcon(18.dp, MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(R.string.search_part_failed),
+            modifier = Modifier.weight(1f),
+            style = Body13Style,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.explore_try_again)) }
     }
 }

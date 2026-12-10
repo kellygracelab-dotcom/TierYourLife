@@ -39,6 +39,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
+import com.artiuillab.tieryourlife.feature.tier.board.components.LocalNetworkReturns
+import com.artiuillab.tieryourlife.feature.tier.board.components.isOffline
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 
 /** Told of a card whose picture failed to load, so the board can look for the one its original shows now. */
@@ -48,9 +50,11 @@ val LocalPictureLost = staticCompositionLocalOf<(TierItem) -> Unit> { {} }
 @Composable
 fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardLayoutMemory.current.namesOnCards) {
     // A picture its source took away (404/403) leaves the card's name, as on the website, not an empty tile.
-    var broken by remember(item.imageUrl) { mutableStateOf(false) }
+    // One that failed offline shows the name too, until the network comes back.
+    var failed by remember(item.imageUrl) { mutableStateOf<Failed?>(null) }
+    val returns = LocalNetworkReturns.current
     val lost = LocalPictureLost.current
-    val picture = item.imageUrl.takeUnless { broken }
+    val picture = item.imageUrl.takeUnless { failed?.let { it.gone || it.returns == returns } == true }
     if (picture == null && width >= TEXT_CARD_MIN_WIDTH) {
         TextCard(title = item.title, width = width, height = height, bordered = width == COMPACT_TILE_WIDTH || width == ROOMY_TILE_WIDTH)
         return
@@ -73,9 +77,10 @@ fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardL
                 modifier = Modifier.fillMaxSize(),
                 crossfadeMillis = POSTER_FADE_MILLIS,
                 cardPicture = picture,
-                onError = {
-                    broken = true
-                    lost(item)
+                onFailure = { cause ->
+                    val gone = !cause.isOffline()
+                    failed = Failed(gone, returns)
+                    if (gone) lost(item)
                 },
             )
             if (named && item.title.isNotBlank()) NameStrip(item.title, width, small = width < ROOMY_TILE_WIDTH)
@@ -90,6 +95,8 @@ fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardL
         }
     }
 }
+
+private class Failed(val gone: Boolean, val returns: Int)
 
 /** What a screen reader says for a card: its name, or the word for a card that shows only its picture. */
 @Composable

@@ -515,12 +515,17 @@ class TierListsViewModel @Inject constructor(
     /** Checked after creation and the shelf reload. A fresh draft is not listed until its first edit. */
     fun isFirstBoard(id: Long): Boolean = loaded && lastLoadedLists.none { it.id != id }
 
-    /** A [draft] stays out of every list and the account until something is done on it. */
-    fun createTierList(title: String, captions: List<String>, onCreated: (Long) -> Unit, draft: Boolean = false) {
+    /**
+     * A [draft] stays out of every list and the account until something is done on it.
+     * [section]: a starter's, written before the board opens, so its first search already looks there.
+     */
+    fun createTierList(title: String, captions: List<String>, onCreated: (Long) -> Unit, draft: Boolean = false, section: String? = null) {
         viewModelScope.launch {
             var createdId: Long? = null
             messages.guard("Creating a list") {
-                createdId = if (draft) repository.createDraft(title, captions) else repository.createTierList(title, captions)
+                val id = if (draft) repository.createDraft(title, captions) else repository.createTierList(title, captions)
+                if (section != null) repository.setCategory(id, section)
+                createdId = id
             }
             loadTierListsInternal()
             createdId?.let(onCreated)

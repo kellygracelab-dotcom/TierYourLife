@@ -16,6 +16,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.components.LocalNetworkReturns
+import com.artiuillab.tieryourlife.feature.tier.board.components.rememberNetworkReturns
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalPictureLost
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
@@ -87,7 +89,7 @@ fun TierDetailScreen(
     val loadedList = (state as? TierDetailUiState.Success)?.list
     val originalLink = originalLinkOf(loadedList, originalLinks, onOpenPublishedList)
 
-    CompositionLocalProvider(LocalPictureLost provides viewModel::pictureLost) {
+    CompositionLocalProvider(LocalPictureLost provides viewModel::pictureLost, LocalNetworkReturns provides rememberNetworkReturns()) {
         TierDetailScreenContent(
             state = state,
             allLists = screen.allLists,

@@ -386,6 +386,7 @@ private class RecordingTierDao : TierDao {
     override suspend fun activeCopyId(source: String, owner: String?): Long? = lists.values
         .filter { it.ownerUid == owner && it.takenFrom == source && !it.draft && it.deletedAt == null }
         .maxWithOrNull(compareBy<TierListEntity> { it.editedAt }.thenBy { it.id })?.id
+    override suspend fun hasTierLists(owner: String?): Boolean = false
     override suspend fun getCopiesWithTiers(publishedId: String, owner: String?): List<TierListWithTiers> = emptyList()
     override suspend fun getTierListWithTiers(id: Long, owner: String?): TierListWithTiers? = null
     override suspend fun getPublishedTierListsWithTiers(owner: String?): List<TierListWithTiers> = emptyList()

@@ -163,7 +163,7 @@ fun TierListsScreen(
         onDeleteLists = viewModel::deleteTierLists,
         onUndoDelete = viewModel::restoreTierLists,
         onCreateList = { viewModel.createTierList(defaultListTitle, defaultTierCaptions, openCreated, draft = true) },
-        onCreateNamedList = { title -> viewModel.createTierList(title, defaultTierCaptions, openCreated) },
+        onCreateNamedList = { title, section -> viewModel.createTierList(title, defaultTierCaptions, openCreated, section = section) },
         onToggleView = viewModel::toggleBoardsAsPictures,
         onSelectBoardSort = viewModel::selectBoardSort,
         onApplyBoardFilters = viewModel::applyBoardFilters,
@@ -198,7 +198,7 @@ fun TierListsScreenContent(
     onDeleteLists: (List<Long>) -> Unit = {},
     onUndoDelete: (List<Long>) -> Unit = {},
     onCreateList: () -> Unit = {},
-    onCreateNamedList: (String) -> Unit = {},
+    onCreateNamedList: (title: String, category: String) -> Unit = { _, _ -> },
     onToggleView: () -> Unit = {},
     onSelectBoardSort: (BoardSort) -> Unit = {},
     onApplyBoardFilters: (BoardFilters) -> Unit = {},
@@ -415,7 +415,7 @@ fun TierListsScreenContent(
 
                         totalListCount == 0 && continuing != null -> Column {
                             Box(Modifier.padding(horizontal = 16.dp).widthIn(max = ContentWidth.Reading)) { continuing() }
-                            HomeEmptyState(onCreateNamedList = onCreateNamedList, modifier = Modifier.weight(1f))
+                            HomeEmptyState(onCreateNamedList = onCreateNamedList, modifier = Modifier.weight(1f), readyListMayCome = false)
                         }
 
                         totalListCount == 0 -> HomeEmptyState(

@@ -5,6 +5,7 @@ internal object ExploreTestTags {
     const val FOLLOWING_FEED = "following_feed"
     const val SKELETON = "explore_skeleton"
     const val FAILED = "explore_failed"
+    const val SEARCH_PART_FAILED = "explore_search_part_failed"
     const val OFFLINE_STRIP = "explore_offline_strip"
     const val NEW_LISTS_PILL = "explore_new_lists_pill"
     const val TILE_MENU_FOLLOW = "explore_tile_menu_follow"
