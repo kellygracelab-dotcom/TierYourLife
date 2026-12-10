@@ -18,7 +18,7 @@ internal object KeptText {
     const val UNTITLED_CARD = "Untitled card"
 
     // JavaScript's \s, which the proxy collapses; Java's leaves out the Unicode spaces.
-    private val whitespace = Regex("[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+")
+    private val whitespace = Regex("""[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+""")
 
     /** Runs of whitespace as one space, trimmed, cut to [maxLength]; null when nothing is left. */
     fun clean(value: String, maxLength: Int): String? =

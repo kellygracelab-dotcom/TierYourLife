@@ -17,7 +17,7 @@ class PublicationQuotaRefusalTest {
     }
 
     @Test fun legacyAndMalformedDatesKeepTheExistingLimitBehavior() {
-        for (field in listOf("", ",\"retryAt\":null", ",\"retryAt\":-1", ",\"retryAt\":\"later\"", ",\"retryAt\":{}")) {
+        for (field in listOf("", ""","retryAt":null""", ""","retryAt":-1""", ""","retryAt":"later"""", ""","retryAt":{}""")) {
             assertEquals(PublishError.TooManyLists, refused("""{"code":"TOO_MANY_LISTS"$field}""").asPublishError())
         }
     }
