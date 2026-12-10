@@ -256,4 +256,8 @@
     <string name="board_still_updating">Still updating — you can keep going</string>
     <string name="board_could_not_update">Couldn’t update. Your changes are safe here.</string>
     <string name="board_scroll_row">%1$s · Row %2$d of %3$d</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="one">Play from %d card</item>
+        <item quantity="other">Play from %d cards</item>
+    </plurals>
 </resources>

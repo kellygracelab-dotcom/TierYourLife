@@ -255,4 +255,8 @@
     <string name="board_still_updating">Wird noch aktualisiert – du kannst weitermachen</string>
     <string name="board_could_not_update">Aktualisieren hat nicht geklappt. Deine Änderungen sind hier sicher.</string>
     <string name="board_scroll_row">%1$s · Reihe %2$d von %3$d</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="one">Spielen ab %d Karte</item>
+        <item quantity="other">Spielen ab %d Karten</item>
+    </plurals>
 </resources>

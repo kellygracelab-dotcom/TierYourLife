@@ -83,7 +83,7 @@ class TierDetailLayoutTest : TierDetailScreenTestBase() {
 
     @Test
     fun errorState_stillOffersAWayBack() {
-        setScreen(TierDetailUiState.Error)
+        setScreen(TierDetailUiState.NotFound)
 
         composeRule.onNodeWithContentDescription(
             string(ThemeR.string.tier_detail_content_description_back),
@@ -92,7 +92,7 @@ class TierDetailLayoutTest : TierDetailScreenTestBase() {
 
     @Test
     fun errorState_displaysErrorMessage() {
-        setScreen(TierDetailUiState.Error)
+        setScreen(TierDetailUiState.NotFound)
 
         composeRule.onNodeWithText(string(R.string.tier_detail_not_found)).assertIsDisplayed()
     }

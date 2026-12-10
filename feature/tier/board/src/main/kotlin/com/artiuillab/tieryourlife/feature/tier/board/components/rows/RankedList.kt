@@ -48,6 +48,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.ExpandLessIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -155,7 +156,7 @@ private val TIER_BADGE_MAX_WIDTH = 96.dp
 
 @Composable
 private fun TierBadge(tier: Tier) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark)
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     Box(
         modifier = Modifier
             .height(24.dp)

@@ -7,7 +7,7 @@
         <item quantity="other">%1$d cartões de %2$s</item>
     </plurals>
     <string name="play_how_it_works">Escolha o melhor de dois cartões. Os níveis se preenchem sozinhos.</string>
-    <string name="play_game_kept">Saia quando quiser: o jogo fica guardado.</string>
+    <string name="play_game_kept">Depois da primeira escolha, saia quando quiser: o jogo fica salvo.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="many">%1$d min</item>
@@ -94,7 +94,7 @@
         <item quantity="other">e mais %1$d níveis</item>
     </plurals>
     <string name="play_game_smart_short">Melhores níveis, menos duelos</string>
-    <string name="play_game_swiss_short">Todos jogam todas as rodadas</string>
+    <string name="play_game_swiss_short">Rodada após rodada · níveis precisos</string>
     <string name="play_game_hill_short">O vencedor fica · níveis aproximados</string>
     <string name="play_game_bracket_short">Eliminatório · níveis aproximados</string>
     <string name="play_or_new_game">Ou um jogo novo</string>

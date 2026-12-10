@@ -36,9 +36,9 @@ class CountSaidOnceTest {
         )
     }
 
-    private fun countsOf(list: TierList): String {
+    private fun countsOf(list: TierList, play: PlayButton? = null): String {
         var counts = ""
-        composeRule.setContent { counts = boardCounts(list) }
+        composeRule.setContent { counts = boardCounts(list, play) }
         composeRule.waitForIdle()
         return counts
     }
@@ -51,6 +51,18 @@ class CountSaidOnceTest {
     @Test
     fun somePlaced_theCardsAndHowManyArePlaced() {
         assertEquals("159 cards · 120 placed", countsOf(board(placed = 120, left = 39)))
+    }
+
+    /** Codex AD23: Play's minimum is on screen before Play is tapped, and gone once there are enough. */
+    @Test
+    fun playThresholdIsVisible() {
+        val play = { cards: Int -> PlayButton(cards = cards, saved = false, onClick = {}) }
+        assertEquals("2 cards · Play from 3 cards", countsOf(board(placed = 0, left = 2), play(2)))
+    }
+
+    @Test
+    fun enoughCardsToPlay_noThreshold() {
+        assertEquals("3 cards · nothing placed yet", countsOf(board(placed = 0, left = 3), PlayButton(cards = 3, saved = false, onClick = {})))
     }
 
     @Test

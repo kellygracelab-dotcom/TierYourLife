@@ -270,4 +270,9 @@
     <string name="board_still_updating">Mise à jour en cours — vous pouvez continuer</string>
     <string name="board_could_not_update">Mise à jour impossible. Vos modifications sont en sécurité ici.</string>
     <string name="board_scroll_row">%1$s · Rangée %2$d sur %3$d</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="one">Jouer dès %d carte</item>
+        <item quantity="many">Jouer dès %d cartes</item>
+        <item quantity="other">Jouer dès %d cartes</item>
+    </plurals>
 </resources>

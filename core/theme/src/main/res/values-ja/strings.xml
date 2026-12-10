@@ -9,6 +9,7 @@
     <string name="tier_lists_content_description_settings">設定</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_try_again">もう一度試す</string>
+    <string name="list_read_failed">このリストを今は開けませんでした。</string>
     <plurals name="list_items_count">
         <item quantity="other">カード %1$d 枚</item>
     </plurals>

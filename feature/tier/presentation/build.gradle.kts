@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.coil.compose)
     testImplementation(testFixtures(projects.core.usage))
+    testImplementation(testFixtures(projects.core.theme))
     testImplementation(testFixtures(projects.core.settings))
     testImplementation(testFixtures(projects.feature.community.domain))
     testImplementation(testFixtures(projects.feature.play.domain))

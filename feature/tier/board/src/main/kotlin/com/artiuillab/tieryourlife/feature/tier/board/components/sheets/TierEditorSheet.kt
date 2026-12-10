@@ -43,6 +43,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.BAND_CAPTION_PADDING
@@ -304,7 +305,7 @@ private fun LivePreviewCard(
     colorDark: String,
     modifier: Modifier = Modifier,
 ) {
-    val colors = tierRowColors(colorLight, colorDark)
+    val colors = tierRowColors(colorLight, colorDark).let { if (caption.isNullOrBlank()) it else it.forSmallText() }
     Column(modifier) {
         Text(
             text = themeLabel,

@@ -315,4 +315,12 @@
     <string name="board_still_updating">لا يزال التحديث جاريًا — يمكنك المتابعة</string>
     <string name="board_could_not_update">تعذّر التحديث. تغييراتك محفوظة هنا.</string>
     <string name="board_scroll_row">%1$s · الصف %2$d من %3$d</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="zero">اللعب من %d بطاقة</item>
+        <item quantity="one">اللعب من %d بطاقة</item>
+        <item quantity="two">اللعب من %d بطاقتين</item>
+        <item quantity="few">اللعب من %d بطاقات</item>
+        <item quantity="many">اللعب من %d بطاقة</item>
+        <item quantity="other">اللعب من %d بطاقة</item>
+    </plurals>
 </resources>

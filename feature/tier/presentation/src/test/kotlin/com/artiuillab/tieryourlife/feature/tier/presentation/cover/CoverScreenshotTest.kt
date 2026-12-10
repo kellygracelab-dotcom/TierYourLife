@@ -151,6 +151,12 @@ class CoverScreenshotTest {
     }
 
     @Test
+    fun aListThatCouldNotBeRead_light() {
+        show(dark = false) { CoverReadFailed(title = a24.title, onBack = {}, onRetry = {}) }
+        capture("cover_list_read_failed_light")
+    }
+
+    @Test
     fun aRowOpened_light() {
         aList(dark = false)
         composeRule.onNodeWithTag(CoverTestTags.more(11)).performClick()

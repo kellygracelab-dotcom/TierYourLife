@@ -62,6 +62,25 @@ fun tierRowColors(colorLight: String, colorDark: String): TierRowColors {
 }
 
 /**
+ * Small words on a band, a caption or a badge, need 4.5 to 1 (Codex AU13).
+ * Where the theme's letter falls short, as white does on A's orange and B's
+ * gold, the band's words take the other letter, the dark theme's near-black
+ * or white, if that reads better. The band keeps the author's colour; a lone
+ * letter, large, keeps the theme's.
+ */
+fun TierRowColors.forSmallText(): TierRowColors {
+    val now = contrastRatio(onBand, band)
+    val other = if (onBand.luminance() >= WHITE_LETTER) DARK_LETTER else Color.White
+    return if (now >= SMALL_TEXT_FROM || contrastRatio(other, band) <= now) this else copy(onBand = other)
+}
+
+/** The dark theme's letter on a band; the light theme's near-black text reaches only 4.35 to 1 on A. */
+private val DARK_LETTER = Color(0xFF121318)
+
+/** WCAG AA for text below the large sizes. */
+internal const val SMALL_TEXT_FROM = 4.5
+
+/**
  * A tier's colour as a button under a white letter (artboard 18): A's orange and
  * B's ochre left the letter near 3.9 and 3.3 to 1. The colour is darkened, its
  * hue kept, until the letter reaches 5 to 1. A dark letter, the dark theme's,

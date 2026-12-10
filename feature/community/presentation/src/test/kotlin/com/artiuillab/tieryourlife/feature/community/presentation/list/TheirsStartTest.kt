@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -103,12 +104,7 @@ class TheirsStartTest {
 
         viewModel.moveItem(itemId = 0, toTierId = 1, toPosition = 0)
 
-        // Only the boards: the readers' rankings may still be arriving on their own.
-        val after = viewModel.state.value as CommunityListUiState.Success
-        assertEquals(Showing.Theirs, after.showing)
-        assertEquals(looking.list, after.list)
-        assertEquals(looking.mine, after.mine)
-        assertEquals(looking.arranged to looking.unsaved, after.arranged to after.unsaved)
+        assertEquals(looking.boards(), viewModel.state.value.boards())
         viewModel.show(Showing.Mine)
         assertEquals(mine, (viewModel.state.value as CommunityListUiState.Success).mine)
     }
@@ -207,7 +203,7 @@ class TheirsStartTest {
 
         viewModel.theirsStart.startFromScratch()
 
-        assertEquals(loaded, viewModel.state.value)
+        assertEquals(loaded.boards(), viewModel.state.value.boards())
     }
 
     // Theirs is whoever's placing is on screen: a chosen reader's is the one copied, under their words.
@@ -267,17 +263,22 @@ class TheirsStartTest {
         val firstMine = (vm.state.value as CommunityListUiState.Success).mine
         vm.theirsStart.startFromScratch()
         val next = vm.listNotices.firstWithin { it is ListNotice.StartedFromScratch } as ListNotice.StartedFromScratch
-        val newer = vm.state.value
+        val newer = vm.state.value.boards()
 
         vm.theirsStart.forget(old.undoId)
         vm.theirsStart.undo(old.undoId)
-        assertEquals(newer, vm.state.value)
+        assertEquals(newer, vm.state.value.boards())
         vm.theirsStart.undo(next.undoId)
         assertEquals(firstMine, (vm.state.value as CommunityListUiState.Success).mine)
-        val undone = vm.state.value
+        val undone = vm.state.value.boards()
         vm.theirsStart.undo(next.undoId)
-        assertEquals(undone, vm.state.value)
+        assertEquals(undone, vm.state.value.boards())
     }
+
+    private data class Boards(val showing: Showing, val list: TierList, val mine: TierList, val arranged: Boolean, val unsaved: Boolean)
+
+    /** What a move or an undo may change; the readers' rankings beside it arrive on their own time. */
+    private fun CommunityListUiState.boards() = (this as CommunityListUiState.Success).let { Boards(it.showing, it.list, it.mine, it.arranged, it.unsaved) }
 
     private fun viewModel(community: CommunityRepository, tiers: RecordingTierRepository = RecordingTierRepository()) = CommunityListViewModel(
         community, tiers, FakeAppPreferences(), SavedStateHandle(mapOf("publishedId" to "abc")),

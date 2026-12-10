@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -303,7 +304,7 @@ private fun TierDetailPane(
                 )
             }
 
-            TierDetailUiState.Error -> {
+            TierDetailUiState.NotFound -> {
                 Column {
                     TierScreenTopBar(title = "", onBack = actions.onBack)
                     Text(
@@ -311,6 +312,21 @@ private fun TierDetailPane(
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                }
+            }
+
+            TierDetailUiState.ReadFailed -> {
+                Column {
+                    TierScreenTopBar(title = "", onBack = actions.onBack)
+                    Text(
+                        text = stringResource(ThemeR.string.list_read_failed),
+                        modifier = Modifier.padding(16.dp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    OutlinedButton(
+                        onClick = actions.onRetryRead,
+                        modifier = Modifier.padding(horizontal = 16.dp).testTag(TierDetailTestTags.RETRY_READ),
+                    ) { Text(stringResource(ThemeR.string.action_try_again)) }
                 }
             }
         }
@@ -676,7 +692,7 @@ private fun TierScreenBody(
                 val reader = onReaderMoreClick
                 OwnBoardTopBar(
                     title = list.title,
-                    counts = if (reader != null) subtitle.orEmpty() else boardCounts(list),
+                    counts = if (reader != null) subtitle.orEmpty() else boardCounts(list, playButton),
                     countsLink = subtitleLink.takeIf { reader != null },
                     state = ownBarScroll.state,
                     onBack = onBack,
@@ -1067,7 +1083,7 @@ fun TierScreenLoadingPreview() {
 fun TierScreenErrorPreview() {
     TierYourLifeTheme {
         TierDetailScreenContent(
-            state = TierDetailUiState.Error,
+            state = TierDetailUiState.NotFound,
         )
     }
 }

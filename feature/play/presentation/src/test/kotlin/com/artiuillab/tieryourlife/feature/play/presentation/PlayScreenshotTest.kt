@@ -25,6 +25,7 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ErrorResult
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.testing.TestPictures
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -257,6 +258,17 @@ class PlayScreenshotTest {
         PictureNeverLoads { DuelScreen(duel = pictureDuel, onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
     }
 
+    // Codex D13: the same poster and edge face as on the board and in the search, as the duel crops them.
+    @Test
+    fun aDuel_ofPhotographs() = capture("play_duel_photos") {
+        TestPictures.Provide { DuelScreen(duel = photoDuel, onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
+    }
+
+    @Test
+    fun aDuel_ofPhotographs_dark() = capture("play_duel_photos_dark", dark = true) {
+        TestPictures.Provide { DuelScreen(duel = photoDuel, onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
+    }
+
     // The address can't load; without this the shot races the failed request and catches the card still loading.
     @OptIn(ExperimentalCoilApi::class)
     @Composable
@@ -347,6 +359,11 @@ class PlayScreenshotTest {
         )
 
         // The first card has a picture, which Robolectric never loads: its name stands under it.
+        val photoDuel = duel.copy(
+            first = TierItem(1, "Poster", TestPictures.POSTER),
+            second = TierItem(2, "Face at the edge", TestPictures.FACE_AT_EDGE),
+        )
+
         val pictureDuel = duel.copy(
             first = TierItem(1, "Annihilation", "https://example.invalid/annihilation.jpg"),
             second = TierItem(2, "Coherence", null),

@@ -146,14 +146,21 @@ private fun ColumnScope.GamesPage(picker: Picker, actions: PickerActions) {
         Modifier
             .weight(1f, fill = false)
             .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
+            .padding(start = 24.dp, end = 24.dp)
             .testTag(PlayTestTags.PICKER),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PlayHeading(picker, actions)
         NewGameHeader(picker, actions)
         GameChoice(picker, actions)
+    }
+    // Under the games, not among them: on a short window Start stays in reach without scrolling (Codex AD23).
+    Column(
+        Modifier
+            .navigationBarsPadding()
+            .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         StartButton(picker, actions.onStart, Modifier.fillMaxWidth())
         StartNotes(picker)
     }

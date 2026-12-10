@@ -8,7 +8,7 @@
         <item quantity="other">%1$d картки зі списку «%2$s»</item>
     </plurals>
     <string name="play_how_it_works">Обирайте кращу з двох карток. Рівні заповняться самі.</string>
-    <string name="play_game_kept">Можна вийти будь-коли — гру буде збережено.</string>
+    <string name="play_game_kept">Після першого вибору можна вийти будь-коли — гра збережеться.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d хв</item>
         <item quantity="few">%1$d хв</item>
@@ -103,7 +103,7 @@
         <item quantity="other">і ще %1$d рівня</item>
     </plurals>
     <string name="play_game_smart_short">Найкращі рівні, менше дуелей</string>
-    <string name="play_game_swiss_short">Кожен грає в кожному раунді</string>
+    <string name="play_game_swiss_short">Раунд за раундом · точні рівні</string>
     <string name="play_game_hill_short">Переможець лишається · рівні приблизні</string>
     <string name="play_game_bracket_short">На вибування · рівні приблизні</string>
     <string name="play_or_new_game">Або нова гра</string>

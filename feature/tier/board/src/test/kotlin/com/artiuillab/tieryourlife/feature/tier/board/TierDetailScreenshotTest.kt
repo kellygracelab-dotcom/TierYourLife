@@ -56,7 +56,10 @@ class TierDetailScreenshotTest {
     )
 
     @Test
-    fun aBoardThatFailedToLoad_light() = capture("board_error_light", dark = false, TierDetailUiState.Error)
+    fun aBoardThatIsNotThere_light() = capture("board_error_light", dark = false, TierDetailUiState.NotFound)
+
+    @Test
+    fun aBoardThatFailedToRead_light() = capture("board_read_failed_light", dark = false, TierDetailUiState.ReadFailed)
 
     @Test
     fun oneByOne_onAPhone_light() = oneByOne("board_one_by_one_light", dark = false)

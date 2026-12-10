@@ -9,6 +9,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 /** Public because [TierDetailScreenContent] is, and this is its default. */
 data class TierDetailActions(
     val onBack: () -> Unit = {},
+    /** Read the board again after a read that failed. */
+    val onRetryRead: () -> Unit = {},
     val signedIn: Boolean = false,
     /** The signed-in person's name, as their published lists carry it. */
     val ownName: String? = null,

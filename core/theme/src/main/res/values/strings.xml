@@ -10,6 +10,7 @@
     <string name="tier_lists_content_description_settings">Settings</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_try_again">Try again</string>
+    <string name="list_read_failed">Couldn’t open this list right now.</string>
     <plurals name="list_items_count">
         <item quantity="one">%1$d card</item>
         <item quantity="other">%1$d cards</item>

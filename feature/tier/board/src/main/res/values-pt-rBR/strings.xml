@@ -270,4 +270,9 @@
     <string name="board_still_updating">Ainda atualizando — pode continuar</string>
     <string name="board_could_not_update">Não foi possível atualizar. Suas alterações estão seguras aqui.</string>
     <string name="board_scroll_row">%1$s · Linha %2$d de %3$d</string>
+    <plurals name="tier_detail_play_from">
+        <item quantity="one">Jogar a partir de %d carta</item>
+        <item quantity="many">Jogar a partir de %d cartas</item>
+        <item quantity="other">Jogar a partir de %d cartas</item>
+    </plurals>
 </resources>

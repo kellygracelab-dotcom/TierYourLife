@@ -100,6 +100,7 @@ fun TierDetailScreen(
             belowTopBar = originalLink,
             actions = TierDetailActions(
                 onBack = back,
+                onRetryRead = viewModel::retryRead,
                 signedIn = screen.signedIn,
                 ownName = screen.ownName,
                 publishing = publish.publishing,

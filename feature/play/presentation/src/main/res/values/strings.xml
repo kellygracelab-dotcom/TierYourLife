@@ -6,7 +6,7 @@
         <item quantity="other">%1$d cards from %2$s</item>
     </plurals>
     <string name="play_how_it_works">Pick the better of two cards. The tiers fill in by themselves.</string>
-    <string name="play_game_kept">Leave any time — the game is kept.</string>
+    <string name="play_game_kept">After your first pick, leave any time — the game is kept.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="other">%1$d min</item>
@@ -85,7 +85,7 @@
         <item quantity="other">and %1$d more tiers</item>
     </plurals>
     <string name="play_game_smart_short">Best tiers, fewer duels</string>
-    <string name="play_game_swiss_short">Everyone plays every round</string>
+    <string name="play_game_swiss_short">Round after round · fine tiers</string>
     <string name="play_game_hill_short">Winner stays · rough tiers</string>
     <string name="play_game_bracket_short">Knockout · rough tiers</string>
     <string name="play_or_new_game">Or a new game</string>

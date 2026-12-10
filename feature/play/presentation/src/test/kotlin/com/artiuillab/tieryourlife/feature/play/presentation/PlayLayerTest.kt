@@ -1,17 +1,21 @@
 package com.artiuillab.tieryourlife.feature.play.presentation
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,8 +41,7 @@ class PlayLayerTest {
     fun startingAGame_keepsThePickerUp_untilTheDuelsAreDrawnUnderIt() {
         val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
         composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
-        // On a small window the four games push Start below the fold: the sheet scrolls to it.
-        composeRule.onNodeWithTag(PlayTestTags.START).performScrollTo()
+        // Start stays under the games, in reach without scrolling (Codex AD23).
 
         composeRule.mainClock.autoAdvance = false
         composeRule.onNodeWithTag(PlayTestTags.START).performClick()
@@ -55,6 +58,19 @@ class PlayLayerTest {
         assertEquals(0, tagged(PlayTestTags.PICKER))
     }
 
+    /** Codex AD23: on the smallest phone, in Russian, Start is whole on screen without scrolling to it. */
+    @Test
+    @Config(qualifiers = "+ru-w320dp-h640dp")
+    fun narrowPickerKeepsNewGameActionDiscoverable() {
+        val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
+
+        val start = composeRule.onNodeWithTag(PlayTestTags.START).assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue("Start ends at ${start.bottom}", start.bottom <= 640.dp)
+        assertTrue(start.top >= 0.dp)
+    }
+
     @Test
     fun theFourGames_areOnTheSheet_andStartPlaysTheOneChosen() {
         val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
@@ -65,7 +81,7 @@ class PlayLayerTest {
         composeRule.onNodeWithTag(PlayTestTags.game(GameKind.Hill)).performScrollTo().performClick()
         composeRule.onNodeWithTag(PlayTestTags.game(GameKind.Hill)).assertIsSelected()
         composeRule.onNodeWithTag(PlayTestTags.START).assertTextContains("King of the hill", substring = true)
-        composeRule.onNodeWithTag(PlayTestTags.START).performScrollTo().performClick()
+        composeRule.onNodeWithTag(PlayTestTags.START).performClick()
         composeRule.waitForIdle()
 
         val duel = (viewModel.state.value.stage as PlayStage.Dueling).duel

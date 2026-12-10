@@ -58,6 +58,7 @@ import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.ROW_HOVER_TINT_ALPHA
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.rowTintFor
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.DRAG_LONG_PRESS_TIMEOUT_MILLIS
@@ -96,7 +97,7 @@ fun TierRow(
     listState: LazyListState? = null,
     itemIndex: Int = 0,
 ) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark)
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).let { if (tier.caption.isNullOrBlank()) it else it.forSmallText() }
     val rowDensity = LocalTierRowDensity.current
     val placing = LocalTierPlacing.current?.takeUnless { tier.isPool }
     val currentDeleteTier by rememberUpdatedState(onDeleteTier)

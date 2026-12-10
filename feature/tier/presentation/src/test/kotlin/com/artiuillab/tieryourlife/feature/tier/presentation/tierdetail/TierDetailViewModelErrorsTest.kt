@@ -65,14 +65,28 @@ class TierDetailViewModelErrorsTest {
     }
 
     @Test
-    fun aFailingFirstLoadShowsTheErrorState() = runBlocking {
+    fun readErrorCanRetryWithoutClaimingBoardMissing() = runBlocking {
         val repository = FailingTierRepository(twoTiers(), failReads = true)
         val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
+        withTimeout(AWAIT_TIMEOUT_MILLIS) { viewModel.board.firstWithin { it == TierDetailUiState.ReadFailed } }
+
+        repository.failReads = false
+        viewModel.retryRead()
         val state = withTimeout(AWAIT_TIMEOUT_MILLIS) {
-            viewModel.board.firstWithin { it is TierDetailUiState.Error }
-        }
-        assertTrue(state is TierDetailUiState.Error)
+            viewModel.board.firstWithin { it is TierDetailUiState.Success }
+        } as TierDetailUiState.Success
+        assertEquals(repository.stored, state.list)
+    }
+
+    @Test
+    fun aBoardThatIsNotThere_isNotFound_andNotOfferedAgain() = runBlocking {
+        val repository = FailingTierRepository(twoTiers(), missing = true)
+        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+
+        withTimeout(AWAIT_TIMEOUT_MILLIS) { viewModel.board.firstWithin { it == TierDetailUiState.NotFound } }
+        viewModel.retryRead()
+        assertEquals(TierDetailUiState.NotFound, viewModel.screen.value.board)
     }
 
     @Test
@@ -130,8 +144,9 @@ class TierDetailViewModelErrorsTest {
 
 private class FailingTierRepository(
     val stored: TierList,
-    private val failReads: Boolean = false,
+    @Volatile var failReads: Boolean = false,
     private val full: BoardFull? = null,
+    private val missing: Boolean = false,
 ) : TierRepository {
 
     override suspend fun createFromTemplate(
@@ -163,7 +178,7 @@ private class FailingTierRepository(
 
     override suspend fun getTierListById(id: Long): TierList? {
         if (failReads) throw IllegalStateException("read failed")
-        return stored
+        return stored.takeUnless { missing }
     }
 
     override suspend fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) = fail()

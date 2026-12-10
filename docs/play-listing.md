@@ -522,7 +522,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 The en-US example topics are server data: «Fruit», «Desserts» and «Cheese» were read from the live Food section (production proxy, 04.12.2026); «Soup» and «Picnic» were not among its first topics and were replaced.
 
-Outside this listing: the app's own `play_game_swiss_short` («Everyone plays every round», and its translations) makes the claim fixed above.
+The app's own `play_game_swiss_short` now reads «Round after round · fine tiers» in all 11 languages, the same as the site.
 
 ## Screenshots
 

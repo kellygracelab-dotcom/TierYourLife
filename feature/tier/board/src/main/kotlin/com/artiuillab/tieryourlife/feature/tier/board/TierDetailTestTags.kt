@@ -12,6 +12,7 @@ object TierDetailTestTags {
     const val LIVE_OPEN = "tier_detail_live_open"
     const val LIVE_DONE = "tier_detail_live_done"
     const val LOADING = "tier_detail_loading"
+    const val RETRY_READ = "tier_detail_retry_read"
     const val HEADER_TITLE = "tier_detail_header_title"
     const val ADD_CHIP = "tier_detail_add_chip"
     const val GENERATE_CHIP = "tier_detail_generate_chip"

@@ -7,7 +7,7 @@
         <item quantity="other">%1$d cartes de %2$s</item>
     </plurals>
     <string name="play_how_it_works">Choisissez la meilleure de deux cartes. Les rangs se remplissent tout seuls.</string>
-    <string name="play_game_kept">Partez quand vous voulez : la partie est gardée.</string>
+    <string name="play_game_kept">Après votre premier choix, vous pouvez partir à tout moment — la partie est conservée.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="many">%1$d min</item>
@@ -94,7 +94,7 @@
         <item quantity="other">et %1$d autres rangs</item>
     </plurals>
     <string name="play_game_smart_short">Meilleurs rangs, moins de duels</string>
-    <string name="play_game_swiss_short">Tout le monde joue chaque manche</string>
+    <string name="play_game_swiss_short">Manche après manche · rangs précis</string>
     <string name="play_game_hill_short">Le gagnant reste · rangs approximatifs</string>
     <string name="play_game_bracket_short">Élimination · rangs approximatifs</string>
     <string name="play_or_new_game">Ou une nouvelle partie</string>
