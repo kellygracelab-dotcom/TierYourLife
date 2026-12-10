@@ -779,7 +779,7 @@ private fun TierScreenBody(
                             modifier = Modifier.fillMaxSize().then(scrollReaderBar).testTag(TierDetailTestTags.TIER_LIST)
                                 .onGloballyPositioned { coordinates ->
                                     tierListBounds = coordinates.boundsInRoot()
-                                    dragController.registerBoardViewport(tierListBounds, with(density) { rowDensity.rowGap.toPx() }, pool?.id)
+                                    dragController.registerBoardViewport(tierListBounds, with(density) { rowDensity.rowGap.toPx() }, pool?.id, autoscrollEdgePx)
                                 },
                             contentPadding = padding,
                             verticalArrangement = Arrangement.spacedBy(LocalTierRowDensity.current.rowGap),

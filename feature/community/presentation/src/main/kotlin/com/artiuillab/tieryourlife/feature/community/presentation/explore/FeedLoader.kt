@@ -73,6 +73,9 @@ class FeedLoader(
     val notices: Flow<FeedNotice> = _notices.receiveAsFlow()
 
     private var shown: List<PublishedListSummary> = emptyList()
+
+    /** The ids in [shown], kept as pages come so a new page is checked against them without walking the rest (Codex AD31). */
+    private val known = HashSet<String>()
     private var cursor: String? = null
     private var fetchedAt: Long? = null
     private var held: Pair<CommunityPage, Long>? = null
@@ -97,6 +100,7 @@ class FeedLoader(
             refreshJob?.cancel()
             moreJob?.cancel()
             shown = emptyList()
+            known.clear()
             cursor = null
             fetchedAt = null
             held = null
@@ -117,6 +121,7 @@ class FeedLoader(
     fun reload() {
         refreshJob?.cancel()
         shown = emptyList()
+        known.clear()
         fetchedAt = null
         held = null
         _pane.value = FeedPane()
@@ -160,10 +165,11 @@ class FeedLoader(
             fetch(after).fold(
                 onSuccess = { page ->
                     cursor = page.nextCursor
-                    val known = shown.mapTo(mutableSetOf()) { it.id }
-                    shown = shown + page.lists.filterNot { it.id in known }
+                    // Only the new page is checked and filtered; what is on screen stays as it is, a note where a card went included.
+                    val fresh = page.lists.filter { known.add(it.id) }
+                    shown = shown + fresh
                     _pane.update {
-                        it.copy(lists = shown.filter(visible), canLoadMore = cursor != null, loadingMore = false)
+                        it.copy(lists = it.lists + fresh.filter(visible), canLoadMore = cursor != null, loadingMore = false)
                     }
                 },
                 onFailure = { error ->
@@ -244,6 +250,8 @@ class FeedLoader(
 
     private fun show(page: CommunityPage, at: Long) {
         shown = page.lists
+        known.clear()
+        shown.mapTo(known) { it.id }
         cursor = page.nextCursor
         fetchedAt = at
         held = null

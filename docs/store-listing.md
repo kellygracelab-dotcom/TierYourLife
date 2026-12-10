@@ -1,5 +1,7 @@
 # The phone pictures in the Play listing
 
+The listing's text for all 11 languages, and which pictures Play shows now, are in [play-listing.md](play-listing.md).
+
 Drawn by `StoreListingScreenshotTest`. In the light theme: a new board's five tiers, all full; the
 same board with a card held up over the top row; a game's duel; a list's Rankings sheet; the Food
 section with its topics; one list as its author placed it and as a reader did (`rankings-a`,

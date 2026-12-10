@@ -103,7 +103,12 @@ class TheirsStartTest {
 
         viewModel.moveItem(itemId = 0, toTierId = 1, toPosition = 0)
 
-        assertEquals(looking, viewModel.state.value)
+        // Only the boards: the readers' rankings may still be arriving on their own.
+        val after = viewModel.state.value as CommunityListUiState.Success
+        assertEquals(Showing.Theirs, after.showing)
+        assertEquals(looking.list, after.list)
+        assertEquals(looking.mine, after.mine)
+        assertEquals(looking.arranged to looking.unsaved, after.arranged to after.unsaved)
         viewModel.show(Showing.Mine)
         assertEquals(mine, (viewModel.state.value as CommunityListUiState.Success).mine)
     }

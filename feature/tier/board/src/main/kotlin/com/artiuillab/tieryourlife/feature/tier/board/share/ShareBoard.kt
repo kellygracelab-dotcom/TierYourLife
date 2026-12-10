@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.board.share
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.content.FileProvider
 import coil3.SingletonImageLoader
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.File
+import java.security.MessageDigest
 
 /** Where the picture is sent from. Matches the provider declared by the app. */
 private const val SHARED_DIR = "shared"
@@ -68,14 +70,14 @@ suspend fun loadCovers(context: Context, items: List<TierItem>, onCover: (Long, 
 }
 
 /** The picture written where the share sheet can read it; null when it could not be. One file, overwritten: a share is a moment, not a library. */
-suspend fun writePicture(context: Context, bitmap: Bitmap): Uri? {
+internal suspend fun writePicture(context: Context, bitmap: Bitmap): KeptPicture? {
     val file = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.cacheDir, SHARED_DIR).apply { mkdirs() }
             File(dir, "board.png").also { file -> file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
         }.onFailure { Timber.w(it, "Could not write the board picture") }.getOrNull()
     } ?: return null
-    return runCatching { FileProvider.getUriForFile(context, context.packageName + AUTHORITY_SUFFIX, file) }
+    return runCatching { KeptPicture(FileProvider.getUriForFile(context, context.packageName + AUTHORITY_SUFFIX, file), file) }
         .onFailure { Timber.w(it, "No provider for the shared picture") }
         .getOrNull()
 }
@@ -97,20 +99,23 @@ fun sendPicture(context: Context, uri: Uri, caption: String): Boolean {
         .isSuccess
 }
 
-/** A picture made: the file that goes out, and the picture itself for the sheet to show again. */
-internal class KeptPicture(val uri: Uri, val picture: Bitmap)
+/** A picture made: the file that goes out, and where it lies for the sheet to show it again. */
+internal class KeptPicture(val uri: Uri, val file: File) {
+    /** Read back for the sheet while it is open; null when the file is gone or will not open. */
+    suspend fun read(): Bitmap? = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(file.path) }.getOrNull() }
+}
 
 /**
  * The last picture made, kept until the board changes: sharing the same
- * board again is instant, its preview included. Keyed by everything drawn,
- * the board included.
+ * board again is instant, its preview included. Only the file and a digest
+ * of what was drawn are held, never the picture or the board (Codex AD33).
  */
 internal object SharedPictures {
-    private var last: Pair<Any, KeptPicture>? = null
+    private var last: Pair<String, KeptPicture>? = null
 
-    fun get(key: Any): KeptPicture? = last?.takeIf { it.first == key }?.second
+    fun get(key: String): KeptPicture? = last?.takeIf { it.first == key }?.second
 
-    fun keep(key: Any, kept: KeptPicture) {
+    fun keep(key: String, kept: KeptPicture) {
         last = key to kept
     }
 
@@ -120,4 +125,6 @@ internal object SharedPictures {
 }
 
 /** Everything the picture is drawn from: a change to any of it is a new picture. */
-internal data class PictureKey(val list: TierList, val names: Boolean, val byLine: String, val footer: String)
+internal data class PictureKey(val list: TierList, val names: Boolean, val byLine: String, val footer: String) {
+    fun digest(): String = MessageDigest.getInstance("SHA-256").digest(toString().toByteArray()).joinToString("") { "%02x".format(it) }
+}
