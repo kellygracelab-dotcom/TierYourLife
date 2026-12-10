@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.board.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -33,6 +34,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.lang.reflect.Modifier
 
 /** The shared picture (23.11 mockup): a long list as twelve covers and thin bands, a short one whole, and the sheet that opens at once. */
 @RunWith(RobolectricTestRunner::class)
@@ -140,11 +143,44 @@ class SharedPictureTest {
     @Test
     fun theSamePicture_isKeptUntilTheBoardChanges() {
         val uri = "content://test/board.png".toUri()
-        SharedPictures.keep(PictureKey(games, false, "by", "foot"), KeptPicture(uri, Bitmap.createBitmap(4, 5, Bitmap.Config.ARGB_8888)))
+        SharedPictures.keep(PictureKey(games, false, "by", "foot").digest(), KeptPicture(uri, File(context.cacheDir, "none.png")))
 
-        assertEquals(uri, SharedPictures.get(PictureKey(games, false, "by", "foot"))?.uri)
-        assertNull(SharedPictures.get(PictureKey(games.copy(title = "Changed"), false, "by", "foot")))
+        assertEquals(uri, SharedPictures.get(PictureKey(games, false, "by", "foot").digest())?.uri)
+        assertNull(SharedPictures.get(PictureKey(games.copy(title = "Changed"), false, "by", "foot").digest()))
+        assertNull(SharedPictures.get(PictureKey(games, true, "by", "foot").digest()))
         SharedPictures.forget()
+    }
+
+    /** Codex AD33: what stays between shares is a file and a digest, so the picture and the board go with the sheet. */
+    @Test
+    fun whatStaysBetweenShares_isAFileAndADigest_notThePictureOrTheBoard() {
+        val held = KeptPicture::class.java.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }.map { it.type }
+
+        assertEquals(listOf(Uri::class.java, File::class.java), held)
+        assertEquals(64, PictureKey(games, false, "by", "foot").digest().length)
+        assertEquals(PictureKey(games, false, "by", "foot").digest(), PictureKey(games.copy(), false, "by", "foot").digest())
+    }
+
+    @Test
+    fun aKeptPictureWhoseFileIsGone_isForgotten_andDrawnAgain() {
+        SingletonImageLoader.setUnsafe(ImageLoader.Builder(context).components { add(Interceptor { awaitCancellation() }) }.build())
+        lateinit var share: (TierList) -> Unit
+        var key = ""
+        composeRule.setContent {
+            TierYourLifeTheme {
+                val words = pictureWords(resources, games, "Danylo")
+                key = PictureKey(games, LocalBoardLayoutMemory.current.namesOnCards, words.byLine, words.footer).digest()
+                SharedPictures.keep(key, KeptPicture("content://test/board.png".toUri(), File(context.cacheDir, "gone.png")))
+                share = rememberShareBoard("Danylo")
+            }
+        }
+
+        composeRule.runOnIdle { share(games) }
+
+        composeRule.waitUntil(SHEET_GONE_MS) { composeRule.onAllNodes(hasTestTag(ShareTestTags.PROGRESS)).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).assertIsNotEnabled()
+        assertNull(SharedPictures.get(key))
+        SingletonImageLoader.reset()
     }
 
     @Test
@@ -179,6 +215,9 @@ class SharedPictureTest {
 
     @Test
     fun aPictureAlreadyMade_opensShownAndReadyToSend_withoutDrawingAgain() {
+        val keptFile = File(context.cacheDir, "kept.png").apply {
+            outputStream().use { Bitmap.createBitmap(BoardPicture.WIDTH, BoardPicture.HEIGHT, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
         // Covers that never come: only the kept picture can fill the sheet.
         SingletonImageLoader.setUnsafe(ImageLoader.Builder(context).components { add(Interceptor { awaitCancellation() }) }.build())
         lateinit var share: (TierList) -> Unit
@@ -186,17 +225,14 @@ class SharedPictureTest {
             TierYourLifeTheme {
                 val names = LocalBoardLayoutMemory.current.namesOnCards
                 val words = pictureWords(resources, games, "Danylo")
-                SharedPictures.keep(
-                    PictureKey(games, names, words.byLine, words.footer),
-                    KeptPicture("content://test/board.png".toUri(), Bitmap.createBitmap(BoardPicture.WIDTH, BoardPicture.HEIGHT, Bitmap.Config.ARGB_8888)),
-                )
+                SharedPictures.keep(PictureKey(games, names, words.byLine, words.footer).digest(), KeptPicture("content://test/board.png".toUri(), keptFile))
                 share = rememberShareBoard("Danylo")
             }
         }
 
         composeRule.runOnIdle { share(games) }
 
-        composeRule.onNodeWithTag(ShareTestTags.PREVIEW).assertExists()
+        composeRule.waitUntil(SHEET_GONE_MS) { composeRule.onAllNodes(hasTestTag(ShareTestTags.PREVIEW)).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).assertIsEnabled()
         composeRule.onAllNodes(hasTestTag(ShareTestTags.PROGRESS)).assertCountEquals(0)
         SharedPictures.forget()

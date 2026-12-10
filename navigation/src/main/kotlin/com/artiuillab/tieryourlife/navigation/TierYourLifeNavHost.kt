@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.artiuillab.tieryourlife.core.settings.Features
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
 import com.artiuillab.tieryourlife.core.theme.layout.FullScreenTasks
 import com.artiuillab.tieryourlife.core.theme.layout.LocalFullScreenTasks
@@ -334,7 +335,9 @@ private fun NavContent(
                     popUpTo<Route.TierDetail> { inclusive = true }
                 }
             },
-            onOpenAiStudio = { tierListId, listTitle -> navController.navigateToAiStudio(tierListId, listTitle) },
+            onOpenAiStudio = { tierListId, listTitle ->
+                if (Features.GENERATION_OFFERED) navController.navigateToAiStudio(tierListId, listTitle)
+            },
             onChooseCover = { id -> navController.navigateToCoverPicker(id) },
             onAdjustCover = { id -> navController.navigateToAdjustCover(id) },
             onAdjustPicture = { id, itemId -> navController.navigateToAdjustCover(id, itemId = itemId) },
@@ -456,13 +459,16 @@ private fun NavContent(
             play = PlayOverBoards,
             onSignIn = { navController.navigateToAccount() },
         )
-        aiStudioScreen(
-            onBack = { ids ->
-                if (ids.isNotEmpty()) {
-                    navController.previousBackStackEntry?.savedStateHandle?.set(ADDED_ITEMS_RESULT_KEY, ArrayList(ids))
-                }
-                navController.popBackStack()
-            },
-        )
+        // Not offered, not in the graph: no route reaches the screen, so the release does not carry it (Codex AD35).
+        if (Features.GENERATION_OFFERED) {
+            aiStudioScreen(
+                onBack = { ids ->
+                    if (ids.isNotEmpty()) {
+                        navController.previousBackStackEntry?.savedStateHandle?.set(ADDED_ITEMS_RESULT_KEY, ArrayList(ids))
+                    }
+                    navController.popBackStack()
+                },
+            )
+        }
     }
 }
