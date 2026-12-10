@@ -479,9 +479,23 @@ fun CommunityListScreenContent(
             onFinishStartFromTheirs = onFinishStartFromTheirs,
             onTakenDown = onBack,
             onOpenBoard = onOpenBoard,
+            ownBoard = ownBoardOpener(loadedNow, onOpenBoard, onOwnBoard),
         )
     }
 }
+
+/** Where a card let go on one's own list can be moved instead: its board, here or still to be got back. */
+private fun ownBoardOpener(loaded: CommunityListUiState.Success?, onOpenBoard: (ListNotice.OpenBoard) -> Unit, onOwnBoard: () -> Unit): OwnBoardOpener? {
+    loaded?.takeIf { it.own } ?: return null
+    loaded.ownBoardId?.let { id -> return OwnBoardOpener(R.string.community_open_own_board) { onOpenBoard(ListNotice.OpenBoard(id)) } }
+    return when (loaded.ownBoardAction) {
+        OwnBoardAction.Restore -> OwnBoardOpener(R.string.community_restore_from_trash, onOwnBoard)
+        OwnBoardAction.GetBack -> OwnBoardOpener(R.string.community_get_back_as_board, onOwnBoard)
+        null -> null
+    }
+}
+
+private class OwnBoardOpener(val label: Int, val open: () -> Unit)
 
 /** Taking one's own ranking out of the list's Rankings, asked first: the board on this phone stays. */
 @Composable
@@ -582,8 +596,10 @@ private fun ListSnackbar(
     onFinishStartFromTheirs: (Long) -> Unit,
     onTakenDown: () -> Unit,
     onOpenBoard: (ListNotice.OpenBoard) -> Unit,
+    ownBoard: OwnBoardOpener? = null,
 ) {
     val resources = LocalResources.current
+    val currentOwnBoard by rememberUpdatedState(ownBoard)
     val signIn by rememberUpdatedState(onSignIn)
     val undo by rememberUpdatedState(onUndoStartFromTheirs)
     val finishUndo by rememberUpdatedState(onFinishStartFromTheirs)
@@ -605,39 +621,7 @@ private fun ListSnackbar(
             (onTop() ?: host).showSnackbar(resources.getString(text))
         }
     }
-    LaunchedEffect(rankingNotices) {
-        rankingNotices.collect { notice ->
-            val target = onTop() ?: host
-            when (notice) {
-                RankingNotice.Shown -> target.showSnackbar(resources.getString(R.string.community_ranking_shown))
-                RankingNotice.ListChanged -> target.showSnackbar(resources.getString(R.string.community_ranking_list_changed))
-                RankingNotice.Banned -> target.showSnackbar(resources.getString(R.string.community_ranking_banned))
-                RankingNotice.OwnList -> target.showSnackbar(resources.getString(R.string.community_ranking_own_list))
-                RankingNotice.ListGone -> target.showSnackbar(resources.getString(R.string.community_ranking_list_gone))
-                RankingNotice.BadTierNames -> target.showSnackbar(resources.getString(R.string.community_ranking_bad_tier_names))
-                RankingNotice.CardsDontMatch -> target.showSnackbar(resources.getString(R.string.community_ranking_cards_dont_match))
-                RankingNotice.NotAccepted -> target.showSnackbar(resources.getString(R.string.community_ranking_not_accepted))
-                RankingNotice.TooManyWebPictures -> target.showSnackbar(resources.getString(ThemeR.string.refusal_too_many_web_pictures))
-                RankingNotice.WebPicturesToday -> target.showSnackbar(resources.getString(ThemeR.string.refusal_web_pictures_today))
-                RankingNotice.RulesNotAccepted -> target.showSnackbar(resources.getString(ThemeR.string.refusal_rules_not_accepted))
-                RankingNotice.SignInFirst -> {
-                    val answer = target.showSnackbar(
-                        message = resources.getString(R.string.community_sign_in_to_show_ranking),
-                        actionLabel = resources.getString(R.string.community_action_sign_in),
-                    )
-                    if (answer == SnackbarResult.ActionPerformed) signIn()
-                }
-                RankingNotice.SignInToLike -> {
-                    val answer = target.showSnackbar(
-                        message = resources.getString(R.string.community_sign_in_to_like),
-                        actionLabel = resources.getString(R.string.community_action_sign_in),
-                    )
-                    if (answer == SnackbarResult.ActionPerformed) signIn()
-                }
-                RankingNotice.TooManyLikes -> target.showSnackbar(resources.getString(R.string.community_too_many_likes))
-            }
-        }
-    }
+    RankingNoticeSnackbars(rankingNotices, { onTop() ?: host }, signIn)
     LaunchedEffect(listNotices) {
         var shownUndo: Long? = null
         listNotices.filter { it.needsSnackbar(finishUndo) }.filter { notice ->
@@ -649,6 +633,16 @@ private fun ListSnackbar(
                 ListNotice.TakenDown -> leave()
                 is ListNotice.OpenBoard -> openBoard(notice)
                 ListNotice.SignInToFollow -> signIn()
+                ListNotice.MovesOnItsBoard -> {
+                    val opener = currentOwnBoard
+                    host.currentSnackbarData?.dismiss()
+                    val answer = host.showSnackbar(
+                        message = resources.getString(R.string.community_own_moves_on_board),
+                        actionLabel = opener?.let { resources.getString(it.label) },
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (answer == SnackbarResult.ActionPerformed) opener?.open?.invoke()
+                }
                 is ListNotice.FollowRefused -> host.showSnackbar(resources.sentenceFor(notice.refusal))
                 is ListNotice.TheirsUndoDismissed -> Unit
                 is ListNotice.Undoable -> {
@@ -668,6 +662,46 @@ private fun ListSnackbar(
         }
     }
     SnackbarHost(host, Modifier.fillMaxSize().wrapContentHeight(Alignment.Bottom).navigationBarsPadding())
+}
+
+/** What became of the reader's ranking, said on whichever snackbar host is on top. */
+@Composable
+private fun RankingNoticeSnackbars(rankingNotices: Flow<RankingNotice>, hostOnTop: () -> SnackbarHostState, onSignIn: () -> Unit) {
+    val resources = LocalResources.current
+    val currentSignIn by rememberUpdatedState(onSignIn)
+    LaunchedEffect(rankingNotices) {
+        rankingNotices.collect { notice ->
+            val target = hostOnTop()
+            when (notice) {
+                RankingNotice.Shown -> target.showSnackbar(resources.getString(R.string.community_ranking_shown))
+                RankingNotice.ListChanged -> target.showSnackbar(resources.getString(R.string.community_ranking_list_changed))
+                RankingNotice.Banned -> target.showSnackbar(resources.getString(R.string.community_ranking_banned))
+                RankingNotice.OwnList -> target.showSnackbar(resources.getString(R.string.community_ranking_own_list))
+                RankingNotice.ListGone -> target.showSnackbar(resources.getString(R.string.community_ranking_list_gone))
+                RankingNotice.BadTierNames -> target.showSnackbar(resources.getString(R.string.community_ranking_bad_tier_names))
+                RankingNotice.CardsDontMatch -> target.showSnackbar(resources.getString(R.string.community_ranking_cards_dont_match))
+                RankingNotice.NotAccepted -> target.showSnackbar(resources.getString(R.string.community_ranking_not_accepted))
+                RankingNotice.TooManyWebPictures -> target.showSnackbar(resources.getString(ThemeR.string.refusal_too_many_web_pictures))
+                RankingNotice.WebPicturesToday -> target.showSnackbar(resources.getString(ThemeR.string.refusal_web_pictures_today))
+                RankingNotice.RulesNotAccepted -> target.showSnackbar(resources.getString(ThemeR.string.refusal_rules_not_accepted))
+                RankingNotice.SignInFirst -> {
+                    val answer = target.showSnackbar(
+                        message = resources.getString(R.string.community_sign_in_to_show_ranking),
+                        actionLabel = resources.getString(R.string.community_action_sign_in),
+                    )
+                    if (answer == SnackbarResult.ActionPerformed) currentSignIn()
+                }
+                RankingNotice.SignInToLike -> {
+                    val answer = target.showSnackbar(
+                        message = resources.getString(R.string.community_sign_in_to_like),
+                        actionLabel = resources.getString(R.string.community_action_sign_in),
+                    )
+                    if (answer == SnackbarResult.ActionPerformed) currentSignIn()
+                }
+                RankingNotice.TooManyLikes -> target.showSnackbar(resources.getString(R.string.community_too_many_likes))
+            }
+        }
+    }
 }
 
 /** A first move is already identified above the tiers and has a persistent Undo. */

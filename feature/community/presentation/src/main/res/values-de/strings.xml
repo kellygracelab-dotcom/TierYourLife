@@ -315,6 +315,8 @@
     <string name="community_start_from_scratch">Von vorn beginnen</string>
     <string name="community_started_from_scratch">Alle Karten sind wieder auf dem Stapel</string>
     <string name="community_action_undo">Rückgängig</string>
+    <string name="community_own_moves_on_board">Deine Liste änderst du auf ihrem Board, nicht auf dieser Seite.</string>
+    <string name="community_open_own_board">Board öffnen</string>
     <string name="community_picture_credits">Bildnachweise</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">Der Autor hat diese Liste geändert, seit du ihre Karten eingeordnet hast. Ordne sie neu ein, um deine Rangliste zu zeigen.</string>

@@ -343,6 +343,8 @@
     <string name="community_start_from_scratch">البدء من الصفر</string>
     <string name="community_started_from_scratch">عادت جميع البطاقات إلى الرزمة</string>
     <string name="community_action_undo">تراجع</string>
+    <string name="community_own_moves_on_board">تتغيّر قائمتك على لوحتها، لا في هذه الصفحة.</string>
+    <string name="community_open_own_board">فتح اللوحة</string>
     <string name="community_picture_credits">حقوق الصور</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">غيّر المؤلف هذه القائمة بعد أن رتّبت بطاقاتها. رتّبها من جديد لعرض ترتيبك.</string>

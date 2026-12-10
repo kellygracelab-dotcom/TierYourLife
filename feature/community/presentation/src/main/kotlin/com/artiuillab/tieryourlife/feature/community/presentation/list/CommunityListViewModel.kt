@@ -342,6 +342,10 @@ class CommunityListViewModel @Inject constructor(
     /** The private draft follows ordinary moves without publishing anything. */
     fun moveItem(itemId: Long, toTierId: Long, toPosition: Int) {
         val current = _state.value as? CommunityListUiState.Success ?: return
+        if (current.own && !current.arriving) {
+            told.trySend(ListNotice.MovesOnItsBoard)
+            return
+        }
         if (current.own || current.arriving || current.saving) return
         if (current.showing == Showing.Theirs) return theirsStart.move(current, itemId, toTierId, toPosition)
         val moved = current.mine.withItemMoved(itemId, toTierId, toPosition)

@@ -85,6 +85,20 @@ class CommunityListRepublishedTest {
         assertTrue(tiers.covers.isEmpty())
     }
 
+    // CT-006: the card used to fly back with nothing said.
+    @Test
+    fun aCardLetGoOnMyOwnList_saysItMovesOnItsBoard_andTheListStaysAsPublished() = runBlocking {
+        val community = TestCommunity(arrangement = listOf(0, null), summary = { it.copy(mine = true) })
+        val viewModel = viewModel(community = community)
+        val before = lookedUp(viewModel)
+        val card = before.shown.tiers.flatMap { it.items }.first()
+
+        viewModel.moveItem(card.id, before.shown.tiers.first { !it.isPool }.id, 0)
+
+        assertEquals(ListNotice.MovesOnItsBoard, nextNotice(viewModel))
+        assertEquals(before, viewModel.state.value)
+    }
+
     // Rows name cards by their place: after a republish they would land on other cards.
     @Test
     fun showingMyRanking_afterTheAuthorRepublished_saysTheListChanged_andSendsNothing() = runBlocking {

@@ -322,6 +322,8 @@
     <string name="community_start_from_scratch">Repartir de zéro</string>
     <string name="community_started_from_scratch">Toutes les cartes sont de retour dans la pioche</string>
     <string name="community_action_undo">Annuler</string>
+    <string name="community_own_moves_on_board">Votre liste se modifie sur son tableau, pas sur cette page.</string>
+    <string name="community_open_own_board">Ouvrir le tableau</string>
     <string name="community_picture_credits">Crédits photo</string>
     <string name="community_picture_credit_line">%1$s — %2$s</string>
     <string name="community_ranking_list_changed">L’auteur a modifié cette liste depuis que vous avez placé ses cartes. Placez-les à nouveau pour montrer votre classement.</string>
