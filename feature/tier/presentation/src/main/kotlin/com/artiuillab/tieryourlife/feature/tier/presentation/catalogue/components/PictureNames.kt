@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -18,6 +19,9 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchUiState
+import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Date
 
 /** What a picture is of, as the site's tile says it; Wikidata's things and the web's pages have no label worth it. */
@@ -93,13 +97,49 @@ internal fun HeldMessage(state: CatalogueSearchUiState.Held, onRetry: () -> Unit
         Spacer(Modifier.height(24.dp))
         when (state) {
             is CatalogueSearchUiState.Waiting -> CenteredMessage(text = stringResource(R.string.item_search_waiting, at(state.untilMillis)))
-            is CatalogueSearchUiState.Limited -> CenteredMessage(text = stringResource(R.string.item_search_limit, at(state.untilMillis)))
+            is CatalogueSearchUiState.Limited -> CenteredMessage(text = limitText(state.untilMillis))
             is CatalogueSearchUiState.Busy -> CenteredMessage(
                 text = state.untilMillis?.let { stringResource(R.string.item_search_busy, at(it)) } ?: stringResource(R.string.item_search_busy_soon),
                 actionLabel = stringResource(R.string.item_search_try_again),
                 onAction = onRetry,
             )
+            CatalogueSearchUiState.CataloguesDown -> CenteredMessage(
+                text = stringResource(R.string.item_search_down_title),
+                body = stringResource(R.string.item_search_down_body),
+                actionLabel = stringResource(R.string.item_search_try_again),
+                onAction = onRetry,
+            )
         }
+    }
+}
+
+/** Which day the limit ends on, as the person's clock reads it: the server counts to midnight UTC. */
+internal enum class LimitDay { Today, Tomorrow, Later }
+
+internal fun limitDay(untilMillis: Long, nowMillis: Long, zone: ZoneId): LimitDay {
+    val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
+    val day = Instant.ofEpochMilli(untilMillis).atZone(zone).toLocalDate()
+    return when {
+        !day.isAfter(today) -> LimitDay.Today
+        day == today.plusDays(1) -> LimitDay.Tomorrow
+        else -> LimitDay.Later
+    }
+}
+
+/** Until when the searches are used up, with its day when that is not today, in the app's language (Codex BU14). */
+@Composable
+internal fun limitText(untilMillis: Long): String {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val time = DateFormat.getTimeFormat(context).format(Date(untilMillis))
+    return when (limitDay(untilMillis, System.currentTimeMillis(), ZoneId.systemDefault())) {
+        LimitDay.Today -> stringResource(R.string.item_search_limit, time)
+        LimitDay.Tomorrow -> stringResource(R.string.item_search_limit_tomorrow, time)
+        LimitDay.Later -> stringResource(
+            R.string.item_search_limit_on,
+            SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale).format(Date(untilMillis)),
+            time,
+        )
     }
 }
 

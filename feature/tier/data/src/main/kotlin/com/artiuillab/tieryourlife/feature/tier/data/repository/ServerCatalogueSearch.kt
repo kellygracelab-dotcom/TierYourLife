@@ -74,13 +74,14 @@ class ServerCatalogueSearch internal constructor(
 
     private fun refusalOf(refusal: HttpException): SearchRefusal? {
         val response = refusal.response() ?: return null
-        if (refusal.code() != HTTP_TOO_MANY && refusal.code() != HTTP_UNAVAILABLE) return null
+        if (refusal.code() !in REFUSAL_CODES) return null
         val body = runCatching { networkJson.decodeFromString<SearchRefusalDto>(response.errorBody()?.string().orEmpty()) }.getOrNull()
         val retryAfter = response.headers()["Retry-After"]?.trim()?.toLongOrNull()?.let { now() + it * MILLIS_PER_SECOND }
         val retryAt = body?.retryAt ?: retryAfter
         return when (body?.code) {
             SEARCH_LIMIT -> SearchRefusal.Limit(retryAt ?: (now() + FALLBACK_PAUSE_MILLIS))
             SOURCE_BUSY -> SearchRefusal.Busy(retryAt)
+            SOURCES_DOWN -> SearchRefusal.SourcesDown()
             else -> null
         }
     }
@@ -89,8 +90,11 @@ class ServerCatalogueSearch internal constructor(
         const val MIN_QUERY = 2
         const val HTTP_TOO_MANY = 429
         const val HTTP_UNAVAILABLE = 503
+        const val HTTP_BAD_GATEWAY = 502
+        val REFUSAL_CODES = setOf(HTTP_TOO_MANY, HTTP_UNAVAILABLE, HTTP_BAD_GATEWAY)
         const val SEARCH_LIMIT = "SEARCH_LIMIT"
         const val SOURCE_BUSY = "SOURCE_BUSY"
+        const val SOURCES_DOWN = "SOURCES_DOWN"
         const val MILLIS_PER_SECOND = 1_000L
         const val FALLBACK_PAUSE_MILLIS = 60 * 60 * 1_000L
     }

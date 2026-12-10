@@ -195,6 +195,17 @@ class ServerCatalogueSearchTest {
         assertTrue(search(api).search("naruto", "en", 1).exceptionOrNull() is HttpException)
     }
 
+    // Codex BU09: proxy 502 SOURCES_DOWN is the catalogues' fault, said as such; any other 502 stays a failure.
+    @Test
+    fun cataloguesDownKeepsNameOnlyAction() = runBlocking {
+        val api = FakePicturesApi(PicturesDto())
+        api.refuse = { refused(502, """{"code":"SOURCES_DOWN"}""", retryAfter = "1") }
+        assertTrue(search(api).search("dune", "en", 1).exceptionOrNull() is SearchRefusal.SourcesDown)
+
+        api.refuse = { refused(502, """{"error":"Bad gateway"}""", retryAfter = "1") }
+        assertTrue(search(api).search("dune", "en", 1).exceptionOrNull() is HttpException)
+    }
+
     @Test
     fun aGapLeftByABusyCatalogue_comesWithTheAnswer_andWhenToFillIt() = runBlocking {
         val hit = PictureHitDto(id = "tmdb:1", title = "Naruto", imageUrl = "https://t/1.jpg", source = "tmdb", kind = "tv")

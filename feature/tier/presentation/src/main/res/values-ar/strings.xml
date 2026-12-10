@@ -83,6 +83,11 @@
     <string name="item_search_notice_web_daily">انتهى البحث على الويب لهذا اليوم. نبحث في الفهارس، وغدًا في كل مكان من جديد.</string>
     <string name="item_search_notice_web_off">البحث على الويب متوقف مؤقتًا. نبحث في الفهارس.</string>
     <string name="item_search_limit">عمليات بحث كثيرة جدًا عن الصور. يمكنك البحث مجددًا في %1$s.</string>
+    <string name="item_search_limit_tomorrow">عمليات بحث كثيرة جدًا عن الصور. يمكنك البحث مجددًا غدًا في %1$s.</string>
+    <string name="item_search_limit_on">عمليات بحث كثيرة جدًا عن الصور. يمكنك البحث مجددًا يوم %1$s في %2$s.</string>
+    <string name="item_search_more_failed">تعذّر تحميل المزيد من الصور.</string>
+    <string name="item_search_down_title">كتالوجات الصور لا تستجيب</string>
+    <string name="item_search_down_body">المشكلة من جهتها وليست في اتصالك. حاول مرة أخرى بعد دقيقة، أو أضف البطاقة باسمها.</string>
     <string name="item_search_busy">موقع الصورة مشغول. حاول مجددًا في %1$s.</string>
     <string name="item_search_busy_soon">موقع الصورة مشغول. حاول مجددًا بعد قليل.</string>
     <string name="item_search_waiting">في انتظار المصدر حتى %1$s…</string>

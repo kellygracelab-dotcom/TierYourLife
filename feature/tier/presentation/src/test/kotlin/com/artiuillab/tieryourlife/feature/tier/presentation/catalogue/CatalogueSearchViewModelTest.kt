@@ -468,6 +468,114 @@ class CatalogueSearchViewModelTest {
         assertTrue(viewModel.chosen.value.items.isEmpty())
     }
 
+    // Codex BU06: an empty quick answer with more to come is not "nothing found" when the rest fails;
+    // a quick picture already shown stays, with Try again for the rest.
+    @Test
+    fun failedFullSearchKeepsPartialState() = runBlocking {
+        val nothingYet = Turns(quick = listOf(page(ids = emptyList(), hasMore = false).map { it.copy(rest = true) }), pages = mapOf(1 to listOf(failure())))
+        val empty = viewModelWith(nothingYet)
+        withContext(Dispatchers.Main) { empty.search("dune") }
+        assertEquals(CatalogueSearchUiState.Error, empty.state.firstWithin { it !is CatalogueSearchUiState.Loading && it != CatalogueSearchUiState.Initial })
+
+        val oneShown = Turns(
+            quick = listOf(page(ids = listOf(1), hasMore = false).map { it.copy(rest = true) }),
+            pages = mapOf(1 to listOf(failure(), page(ids = listOf(1, 2), hasMore = false))),
+        )
+        val partial = viewModelWith(oneShown)
+        withContext(Dispatchers.Main) { partial.search("dune") }
+        val kept = partial.state.firstWithin { it is CatalogueSearchUiState.Success && it.moreHeld != null } as CatalogueSearchUiState.Success
+        assertEquals(listOf("tmdb:1"), kept.items.map { it.id })
+        assertEquals(MoreHeld.Failed, kept.moreHeld)
+
+        withContext(Dispatchers.Main) { partial.loadMore() }
+        assertEquals(listOf(1), oneShown.pagesAsked)
+
+        withContext(Dispatchers.Main) { partial.retryMore() }
+        val whole = partial.state.firstWithin { it is CatalogueSearchUiState.Success && it.items.size == 2 } as CatalogueSearchUiState.Success
+        assertEquals(listOf("tmdb:1", "tmdb:2"), whole.items.map { it.id })
+        assertEquals(null, whole.moreHeld)
+        assertEquals(listOf(1, 1), oneShown.pagesAsked)
+    }
+
+    // Codex BU11: the next page over the limit keeps the first, says until when, and the same page is asked only then.
+    @Test
+    fun nextPageQuotaKeepsResultsAndRetryTime() = runBlocking {
+        var clock = 1_000L
+        val repository = Turns(
+            pages = mapOf(
+                1 to listOf(page(ids = listOf(1, 2), hasMore = true)),
+                2 to listOf(Result.failure(SearchRefusal.Limit(retryAt = 5_000)), page(ids = listOf(3), hasMore = false)),
+            ),
+        )
+        val viewModel = CatalogueSearchViewModel(repository, FakeAppPreferences(), FakePictureLinks(LinkPicture.SignInNeeded)) { clock }
+
+        withContext(Dispatchers.Main) { viewModel.search("dune") }
+        viewModel.state.firstWithin { it is CatalogueSearchUiState.Success }
+        withContext(Dispatchers.Main) { viewModel.loadMore() }
+        val limited = viewModel.state.firstWithin { it is CatalogueSearchUiState.Success && it.moreHeld != null } as CatalogueSearchUiState.Success
+        assertEquals(listOf("tmdb:1", "tmdb:2"), limited.items.map { it.id })
+        assertEquals(MoreHeld.Limited(5_000), limited.moreHeld)
+        assertTrue(limited.canLoadMore)
+
+        withContext(Dispatchers.Main) {
+            viewModel.loadMore()
+            clock = 4_999
+            viewModel.retryMore()
+        }
+        assertEquals(listOf(1, 2), repository.pagesAsked)
+
+        clock = 5_000
+        withContext(Dispatchers.Main) { viewModel.retryMore() }
+        val more = viewModel.state.firstWithin { it is CatalogueSearchUiState.Success && it.items.size == 3 } as CatalogueSearchUiState.Success
+        assertEquals(listOf(1, 2, 2), repository.pagesAsked)
+        assertEquals(null, more.moreHeld)
+        assertFalse(more.canLoadMore)
+    }
+
+    // Codex BU09: the quick catalogues down still asks the slow ones; all of them down is said as theirs.
+    @Test
+    fun cataloguesDown_areSaidAsTheirs_afterTheSlowOnesAreAskedToo() = runBlocking {
+        val down = Turns(quick = listOf(Result.failure(SearchRefusal.SourcesDown())), pages = mapOf(1 to listOf(failure())))
+        val viewModel = viewModelWith(down)
+        withContext(Dispatchers.Main) { viewModel.search("dune") }
+        assertEquals(CatalogueSearchUiState.CataloguesDown, viewModel.state.firstWithin { it is CatalogueSearchUiState.Held })
+        assertEquals(listOf(1), down.pagesAsked)
+
+        val slowAnswer = Turns(quick = listOf(Result.failure(SearchRefusal.SourcesDown())), pages = mapOf(1 to listOf(page(ids = listOf(7), hasMore = false))))
+        val found = viewModelWith(slowAnswer)
+        withContext(Dispatchers.Main) { found.search("dune") }
+        val shown = found.state.firstWithin { it is CatalogueSearchUiState.Success } as CatalogueSearchUiState.Success
+        assertEquals(listOf("tmdb:7"), shown.items.map { it.id })
+    }
+
+    // Codex BU13: the address stays, and Try again asks the busy site only once its time has come.
+    @Test
+    fun busyPictureLinkRespectsRetryTime() = runBlocking {
+        var clock = 1_000L
+        val url = "https://i.example.net/p/8812.jpg"
+        val links = FakePictureLinks(LinkPicture.Busy(until = 5_000))
+        val viewModel = CatalogueSearchViewModel(FakeCatalogueSearchRepository(), FakeAppPreferences(), links) { clock }
+
+        withContext(Dispatchers.Main) { viewModel.search(url) }
+        assertEquals(LinkUiState(url, LinkPicture.Busy(5_000)), viewModel.link.firstWithin { it?.answer != null })
+
+        withContext(Dispatchers.Main) {
+            clock = 4_999
+            viewModel.retryLink()
+        }
+        delay(100)
+        assertEquals(listOf(url), links.asked)
+        assertEquals(url, viewModel.link.value?.url)
+
+        links.answer = LinkPicture.Found("/files/p_1", null, null)
+        clock = 5_000
+        withContext(Dispatchers.Main) { viewModel.retryLink() }
+        viewModel.link.firstWithin { it?.answer is LinkPicture.Found }
+        assertEquals(listOf(url, url), links.asked)
+    }
+
+    private fun failure(): Result<CatalogueSearchPage> = Result.failure(IOException("timed out"))
+
     private fun viewModelWith(repository: CatalogueSearchRepository, links: PictureLinks = FakePictureLinks(LinkPicture.SignInNeeded)) =
         CatalogueSearchViewModel(repository, FakeAppPreferences(), links)
 
@@ -538,6 +646,30 @@ private class ScriptedSearch(answers: List<Result<CatalogueSearchPage>>) : Catal
         kind: ListKind,
     ): Result<CatalogueSearchPage> {
         quickAsked += quick
+        return if (turns.size > 1) turns.removeFirst() else turns.first()
+    }
+}
+
+/** Each page, and the quick search, answers its own turns in order; the last one again when they run out. */
+private class Turns(
+    quick: List<Result<CatalogueSearchPage>>? = null,
+    pages: Map<Int, List<Result<CatalogueSearchPage>>>,
+) : CatalogueSearchRepository {
+    private val quickTurns = quick?.let(::ArrayDeque)
+    private val pageTurns = pages.mapValues { ArrayDeque(it.value) }
+    val pagesAsked: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
+
+    override suspend fun search(
+        query: String,
+        languageTag: String?,
+        page: Int,
+        scope: PictureScope,
+        everywhere: Boolean,
+        quick: Boolean,
+        kind: ListKind,
+    ): Result<CatalogueSearchPage> {
+        val turns = if (quick) quickTurns ?: pageTurns.getValue(page) else pageTurns.getValue(page)
+        if (!quick || quickTurns == null) pagesAsked += page
         return if (turns.size > 1) turns.removeFirst() else turns.first()
     }
 }

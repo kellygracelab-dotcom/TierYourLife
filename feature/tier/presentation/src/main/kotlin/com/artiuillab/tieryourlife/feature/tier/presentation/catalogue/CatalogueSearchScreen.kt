@@ -64,6 +64,7 @@ fun CatalogueSearchScreenContent(
     onToggleSelection: (CatalogueItem) -> Unit = {},
     onConfirmSelection: () -> Unit = {},
     onLoadMore: () -> Unit = {},
+    onRetryMore: () -> Unit = {},
     scopes: ScopeChoice? = null,
     onSearchEverywhere: () -> Unit = {},
     links: LinkChoice? = null,
@@ -150,6 +151,8 @@ fun CatalogueSearchScreenContent(
                         onToggle = onToggleSelection,
                         loadingMore = state.loadingMore,
                         onNearEnd = onLoadMore,
+                        moreHeld = state.moreHeld,
+                        onRetryMore = onRetryMore,
                     )
                 }
 

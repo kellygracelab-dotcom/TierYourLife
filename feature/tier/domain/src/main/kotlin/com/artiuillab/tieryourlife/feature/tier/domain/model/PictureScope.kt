@@ -37,4 +37,7 @@ sealed class SearchRefusal(message: String) : Exception(message) {
 
     /** Nothing found while a catalogue the search needs is busy: the same words are worth asking at [retryAt]. */
     class Busy(val retryAt: Long?) : SearchRefusal("A catalogue this search needs is busy")
+
+    /** Every catalogue the search asked failed on their side (Codex BU09): not the person's connection. */
+    class SourcesDown : SearchRefusal("The picture catalogues are not answering")
 }

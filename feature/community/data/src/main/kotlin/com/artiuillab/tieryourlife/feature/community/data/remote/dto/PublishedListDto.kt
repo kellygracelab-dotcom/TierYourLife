@@ -11,6 +11,8 @@ data class PublishedListSummaryDto(
     val title: String,
     val authorUid: String = "",
     val authorName: String,
+    /** The author gave no name and [authorName] is the service's stand-in (PX21): shown in the reader's words. */
+    val authorNameMissing: Boolean = false,
     val authorPhotoUrl: String? = null,
     val category: String = "other",
     val itemCount: Int,
@@ -127,6 +129,8 @@ data class PublishedListDto(
     val title: String,
     val authorUid: String = "",
     val authorName: String,
+    /** The author gave no name and [authorName] is the service's stand-in (PX21): shown in the reader's words. */
+    val authorNameMissing: Boolean = false,
     val authorPhotoUrl: String? = null,
     val category: String = "other",
     val itemCount: Int = 0,
@@ -247,6 +251,8 @@ data class BasedOnDto(
 data class RankingDto(
     val uid: String,
     val authorName: String = "",
+    /** The author gave no name and [authorName] is the service's stand-in (PX21): shown in the reader's words. */
+    val authorNameMissing: Boolean = false,
     val authorPhotoUrl: String? = null,
     val arrangement: List<Int?> = emptyList(),
     val tierLabels: List<String> = emptyList(),
@@ -283,6 +289,8 @@ data class ShowRankingRequestDto(
 data class ShownRankingDto(
     val uid: String,
     val authorName: String = "",
+    /** The author gave no name and [authorName] is the service's stand-in (PX21): shown in the reader's words. */
+    val authorNameMissing: Boolean = false,
     val authorPhotoUrl: String? = null,
     val arrangement: List<Int?> = emptyList(),
     val tierLabels: List<String> = emptyList(),
