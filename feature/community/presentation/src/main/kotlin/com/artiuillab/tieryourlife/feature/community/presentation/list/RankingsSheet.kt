@@ -98,20 +98,7 @@ internal fun RankingsSheet(
                 }
             }
             items(state.rankings, key = { it.uid }) { ranking ->
-                RankingRow(
-                    name = if (ranking.mine) stringResource(R.string.community_ranking_you) else shownName(ranking.authorName),
-                    photoUrl = ranking.authorPhotoUrl,
-                    note = whenPlaced(ranking.updatedAtMillis),
-                    selected = onBoard(state, ranking),
-                    onClick = { onChoose(ranking) },
-                    onLongClick = onReport?.takeUnless { ranking.mine }?.let { report -> { report(ranking) } },
-                    modifier = Modifier.testTag(CommunityListTestTags.ranking(ranking.uid)),
-                    trailing = if (ranking.mine) {
-                        null
-                    } else {
-                        { LikeButton(liked = ranking.likedByMe, onToggle = { onLike(ranking) }, tag = CommunityListTestTags.like(ranking.uid)) }
-                    },
-                )
+                ReaderRankingRow(state, ranking, onChoose = { onChoose(ranking) }, onLike = { onLike(ranking) }, onReport = onReport)
             }
             if (state.rankingsReadFailed) item(key = "read-failed") { ReadFailed(onRetry) }
             if (state.rankingsLoading) {
@@ -124,6 +111,30 @@ internal fun RankingsSheet(
         }
         snackbars?.let { SnackbarHost(it) }
     }
+}
+
+@Composable
+private fun ReaderRankingRow(
+    state: CommunityListUiState.Success,
+    ranking: Ranking,
+    onChoose: () -> Unit,
+    onLike: () -> Unit,
+    onReport: ((Ranking) -> Unit)?,
+) {
+    RankingRow(
+        name = if (ranking.mine) stringResource(R.string.community_ranking_you) else shownName(ranking.authorName),
+        photoUrl = ranking.authorPhotoUrl,
+        note = whenPlaced(ranking.updatedAtMillis),
+        selected = onBoard(state, ranking),
+        onClick = onChoose,
+        onLongClick = onReport?.takeUnless { ranking.mine }?.let { report -> { report(ranking) } },
+        modifier = Modifier.testTag(CommunityListTestTags.ranking(ranking.uid)),
+        trailing = if (ranking.mine) {
+            null
+        } else {
+            { LikeButton(liked = ranking.likedByMe, onToggle = onLike, tag = CommunityListTestTags.like(ranking.uid)) }
+        },
+    )
 }
 
 @Composable
