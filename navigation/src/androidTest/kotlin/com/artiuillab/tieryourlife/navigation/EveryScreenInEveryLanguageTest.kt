@@ -23,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.artiuillab.tieryourlife.core.settings.HiddenEntry
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
@@ -35,8 +36,10 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPh
 import com.artiuillab.tieryourlife.feature.community.presentation.followfeed.FollowingFeedUiState
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListScreenContent
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListUiState
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.AdminPane
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ModerationScreenContent
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ModerationUiState
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ModeratorsUiState
 import com.artiuillab.tieryourlife.feature.settings.presentation.hidden.HiddenScreenContent
 import com.artiuillab.tieryourlife.feature.settings.presentation.hidden.HiddenUiState
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
@@ -165,9 +168,17 @@ class EveryScreenInEveryLanguageTest {
                 ),
             ),
             onBack = {},
+            startPane = AdminPane.Reports,
         )
 
-        else -> ModerationScreenContent(state = ModerationUiState.Ready(emptyList()), onBack = {})
+        "admin" -> ModerationScreenContent(
+            state = ModerationUiState.Ready(emptyList()),
+            onBack = {},
+            counts = AdminCounts(reports = 3, awaitingApproval = 120, proposals = 1),
+            moderators = ModeratorsUiState.Ready(emptyList()),
+        )
+
+        else -> ModerationScreenContent(state = ModerationUiState.Ready(emptyList()), onBack = {}, startPane = AdminPane.Reports)
     }
 
     @Composable
@@ -235,7 +246,7 @@ class EveryScreenInEveryLanguageTest {
         val SCREENS = listOf(
             "home-empty", "home-lists", "home-community", "detail", "community-list",
             "author", "author-empty", "hidden", "hidden-empty", "moderation",
-            "moderation-empty",
+            "moderation-empty", "admin",
         )
     }
 }

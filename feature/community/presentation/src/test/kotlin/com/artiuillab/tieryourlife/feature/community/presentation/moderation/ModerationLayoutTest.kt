@@ -1,34 +1,38 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.moderation
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.core.theme.ui.WAITING_BADGE
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
+import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Where the chips live: the first thing the queue scrolls, never a pinned row; in the bar where a short window has room. */
+/** Admin as Claude Design laid it out on 11.12: the panes listed, one open at a time on a phone, side by side from 600dp. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ModerationLayoutTest {
@@ -36,9 +40,17 @@ class ModerationLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private var refreshed = 0
 
-    private fun setScreen() {
+    private fun setScreen(
+        counts: AdminCounts? = null,
+        moderators: ModeratorsUiState = ModeratorsUiState.Unavailable,
+        approvals: ListApprovalState = ListApprovalState.Ready(emptyList()),
+        onApprove: (String) -> Unit = {},
+        onRemove: (String, BanLength?) -> Unit = { _, _ -> },
+        onOpenList: (String) -> Unit = {},
+    ) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
             val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
@@ -50,7 +62,13 @@ class ModerationLayoutTest {
                     ModerationScreenContent(
                         state = ModerationUiState.Ready(manyReports),
                         onBack = {},
+                        counts = counts,
                         onRetry = { refreshed++ },
+                        moderators = moderators,
+                        approvals = approvals,
+                        onApproveList = onApprove,
+                        onRemoveList = onRemove,
+                        onOpenList = onOpenList,
                     )
                 }
             }
@@ -58,34 +76,82 @@ class ModerationLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xhdpi")
-    fun upright_theChipsScrollAwayWithTheQueue() {
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun narrow_listsThePanes_opensOneOverTheWholeScreen_andBackReturnsToTheList() {
         setScreen()
-        composeRule.onNodeWithTag(ModerationTestTags.tab(ModerationTab.Reports)).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.PANE_LIST).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Approvals)).assertDoesNotExist()
 
-        repeat(2) { composeRule.onNodeWithTag(ModerationTestTags.SCREEN).performTouchInput { swipeUp() } }
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Reports)).performClick()
 
-        composeRule.onNodeWithTag(ModerationTestTags.tab(ModerationTab.Reports)).assertIsNotDisplayed()
-        composeRule.onNodeWithTag(ModerationTestTags.BACK).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Reports)).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.PANE_LIST).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.admin_pane_reports)).assertIsDisplayed()
+
+        Espresso.pressBack()
+
+        composeRule.onNodeWithTag(ModerationTestTags.PANE_LIST).assertIsDisplayed()
     }
 
     @Test
-    @Config(qualifiers = "w720dp-h400dp-land-xhdpi")
-    fun shortAndOnePaneWide_theChipsAreInTheBar() {
+    @Config(qualifiers = "en-w900dp-h700dp-xhdpi")
+    fun wide_listsThePanesBesideAwaitingApproval_andATapOpensAnother() {
         setScreen()
-        val chip = composeRule.onNodeWithTag(ModerationTestTags.tab(ModerationTab.Reports)).getBoundsInRoot()
-        val back = composeRule.onNodeWithTag(ModerationTestTags.BACK).getBoundsInRoot()
+        composeRule.onNodeWithTag(ModerationTestTags.PANE_LIST).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Approvals)).assertIsDisplayed()
 
-        assertTrue("the chip shares the bar's row", chip.top < back.bottom && chip.bottom > back.top)
-        assertTrue("the bar is the slim one", back.bottom <= 48.dp)
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Reports)).performClick()
+
+        composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Reports)).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.PANE_LIST).assertIsDisplayed()
+    }
+
+    // From 600dp, not only on a tablet: a phone held sideways has the room too.
+    @Test
+    @Config(qualifiers = "en-w720dp-h400dp-land-xhdpi")
+    fun shortAndWide_isTwoPanesToo() {
+        setScreen()
+        composeRule.onNodeWithTag(ModerationTestTags.PANE_LIST).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Approvals)).assertIsDisplayed()
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun eachQueueSaysHowManyWait_andAnEmptyOneSaysNothing() {
+        setScreen(counts = AdminCounts(reports = 2, subjectReports = 1, awaitingApproval = 4))
+
+        fun badgeOn(pane: AdminPane) = composeRule.onNode(
+            hasTestTag(WAITING_BADGE) and hasAnyAncestor(hasTestTag(ModerationTestTags.paneRow(pane))),
+            useUnmergedTree = true,
+        )
+        badgeOn(AdminPane.Approvals).assertIsDisplayed()
+        badgeOn(AdminPane.Reports).assertIsDisplayed()
+        badgeOn(AdminPane.Proposals).assertDoesNotExist()
+        // Reports and reported subjects are one queue here, as on the website; TalkBack hears it in words.
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Reports))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "3 waiting"))
+    }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun moderators_isTheOwnersAlone() {
+        setScreen()
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Moderators)).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun theOwner_seesModerators() {
+        setScreen(moderators = ModeratorsUiState.Ready(emptyList()))
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Moderators)).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
     fun theBarSaysHowManyAreOpen_andItsOverflowAsksAgain() {
         setScreen()
-        val open = InstrumentationRegistry.getInstrumentation().targetContext.resources
-            .getQuantityString(R.plurals.moderation_open_count, manyReports.size, manyReports.size)
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Reports)).performClick()
+        val open = context.resources.getQuantityString(R.plurals.moderation_open_count, manyReports.size, manyReports.size)
         composeRule.onNodeWithText(open).assertIsDisplayed()
         composeRule.onNodeWithTag(ModerationTestTags.MORE).performClick()
         composeRule.onNodeWithTag(ModerationTestTags.REFRESH).performClick()
@@ -117,8 +183,7 @@ class ModerationLayoutTest {
     @Test
     @Config(qualifiers = "en-w320dp-h640dp-xhdpi")
     fun narrowPhoneCanOpenAnAwaitingListAndApproveIt() {
-        val list = PublishedListSummary("pending", "Fixture board", "reader", "Reader", category = "other", itemCount = 2, updatedAtMillis = 1)
-        val approvals = androidx.compose.runtime.mutableStateOf(ListApprovalState.Ready(listOf(list)))
+        val approvals = mutableStateOf<ListApprovalState>(ListApprovalState.Ready(listOf(waitingList)))
         val approved = mutableListOf<String>()
         var opened: String? = null
         composeRule.setContent {
@@ -135,14 +200,29 @@ class ModerationLayoutTest {
                 )
             }
         }
-        composeRule.onNodeWithTag(ModerationTestTags.tab(ModerationTab.Approvals)).performClick()
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Approvals)).performClick()
         composeRule.onNodeWithText("Fixture board").performClick()
-        composeRule.runOnIdle { assertEquals(list.id, opened) }
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.onNodeWithText(context.getString(R.string.moderation_approve)).performClick()
+        composeRule.runOnIdle { assertEquals(waitingList.id, opened) }
+        composeRule.onNodeWithTag(ModerationTestTags.approve(waitingList.id)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.approvals_empty)).assertIsDisplayed()
-        composeRule.runOnIdle { assertEquals(listOf(list.id), approved) }
+        composeRule.runOnIdle { assertEquals(listOf(waitingList.id), approved) }
     }
 
+    // Remove asks what Take it down asks on a report: the ban first, as on the website.
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun removingAWaitingList_asksForTheBan_thenSendsIt() {
+        val removed = mutableListOf<Pair<String, BanLength?>>()
+        setScreen(approvals = ListApprovalState.Ready(listOf(waitingList)), onRemove = { id, ban -> removed += id to ban })
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Approvals)).performClick()
+
+        composeRule.onNodeWithTag(ModerationTestTags.remove(waitingList.id)).performClick()
+        composeRule.onNodeWithTag(ModerationTestTags.BAN_NONE).performClick()
+        composeRule.onNodeWithTag(ModerationTestTags.TAKE_DOWN_CONFIRM).performClick()
+
+        composeRule.runOnIdle { assertEquals(listOf(waitingList.id to null), removed) }
+    }
+
+    private val waitingList = PublishedListSummary("pending", "Fixture board", "reader", "Reader", category = "other", itemCount = 2, updatedAtMillis = 1)
     private val manyReports = (1..8).map { n -> previewReports[n % previewReports.size].copy(listId = "$n", listTitle = "Reported list $n") }
 }

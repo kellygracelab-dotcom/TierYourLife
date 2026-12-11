@@ -4,9 +4,13 @@ import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
+import com.artiuillab.tieryourlife.feature.community.domain.FakeAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.community.presentation.R
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,12 +35,13 @@ class ListApprovalsViewModelTest {
                 return if (calls.size == 1) response.await() else Result.success(Unit)
             }
         }
-        val vm = ListApprovalsViewModel(repo, accounts)
+        val vm = ListApprovalsViewModel(repo, accounts, FakeAdminWaiting())
         vm.state.firstWithin { it is ListApprovalState.Ready }
         vm.approve(entry.id)
         vm.approve(entry.id)
         response.complete(Result.failure(IllegalStateException("offline")))
-        val failed = vm.state.firstWithin { it is ListApprovalState.Ready && it.failed == entry.id } as ListApprovalState.Ready
+        assertEquals(R.string.admin_action_failed, kotlinx.coroutines.withTimeout(5000) { vm.news.first() })
+        val failed = vm.state.firstWithin { it is ListApprovalState.Ready && it.busy == null } as ListApprovalState.Ready
         assertEquals(listOf(entry), failed.lists)
         assertEquals(listOf(entry.id to "moderator"), calls)
         vm.approve(entry.id)
@@ -54,7 +59,7 @@ class ListApprovalsViewModelTest {
                 return CompletableDeferred<Result<Unit>>().await()
             }
         }
-        val vm = ListApprovalsViewModel(repo, accounts)
+        val vm = ListApprovalsViewModel(repo, accounts, FakeAdminWaiting())
         vm.state.firstWithin { it is ListApprovalState.Ready }
         vm.approve(entry.id)
         assertEquals("moderator", kotlinx.coroutines.withTimeout(5000) { started.await() })
@@ -62,5 +67,44 @@ class ListApprovalsViewModelTest {
         vm.state.firstWithin { it == ListApprovalState.Failed }
         vm.approve(entry.id)
         assertEquals(ListApprovalState.Failed, vm.state.value)
+    }
+
+    /** Approved, the card goes, the website's words say so, and the counts are asked again. */
+    @Test
+    fun anApprovedList_leaves_saysSo_andTheCountsAreAskedAgain() = runBlocking {
+        val repo = object : FakeCommunityRepository() {
+            override suspend fun pendingLists(staffUid: String) = Result.success(listOf(entry))
+            override suspend fun approveList(id: String, staffUid: String) = Result.success(Unit)
+        }
+        val waiting = FakeAdminWaiting()
+        val vm = ListApprovalsViewModel(repo, accounts, waiting)
+        vm.state.firstWithin { it is ListApprovalState.Ready }
+
+        vm.approve(entry.id)
+
+        assertEquals(R.string.approvals_approved, kotlinx.coroutines.withTimeout(5000) { vm.news.first() })
+        vm.state.firstWithin { it is ListApprovalState.Ready && it.lists.isEmpty() }
+        assertEquals(1, waiting.asked)
+    }
+
+    /** Remove, as on the website: one take-down with the ban chosen, and the card goes. */
+    @Test
+    fun removingAWaitingList_takesItDownWithTheBan() = runBlocking {
+        val takenDown = mutableListOf<Pair<String, BanLength?>>()
+        val repo = object : FakeCommunityRepository() {
+            override suspend fun pendingLists(staffUid: String) = Result.success(listOf(entry))
+            override suspend fun takeDown(publishedId: String, ban: BanLength?): Result<Unit> {
+                takenDown += publishedId to ban
+                return Result.success(Unit)
+            }
+        }
+        val vm = ListApprovalsViewModel(repo, accounts, FakeAdminWaiting())
+        vm.state.firstWithin { it is ListApprovalState.Ready }
+
+        vm.takeDown(entry.id, BanLength.Week)
+
+        assertEquals(R.string.moderation_taken_down, kotlinx.coroutines.withTimeout(5000) { vm.news.first() })
+        vm.state.firstWithin { it is ListApprovalState.Ready && it.lists.isEmpty() }
+        assertEquals(listOf(entry.id to BanLength.Week), takenDown)
     }
 }

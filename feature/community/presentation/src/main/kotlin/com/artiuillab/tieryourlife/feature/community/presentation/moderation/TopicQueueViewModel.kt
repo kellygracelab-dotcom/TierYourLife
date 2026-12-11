@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Moderator
 import com.artiuillab.tieryourlife.feature.community.domain.model.PendingTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
+import com.artiuillab.tieryourlife.feature.community.domain.repository.AdminWaiting
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -52,6 +53,7 @@ sealed interface ModeratorsUiState {
 class TopicQueueViewModel @Inject constructor(
     private val community: CommunityRepository,
     private val owner: OwnerMemory,
+    private val waiting: AdminWaiting,
 ) : ViewModel() {
 
     private val _topics = MutableStateFlow<TopicQueueUiState>(TopicQueueUiState.Loading)
@@ -143,6 +145,7 @@ class TopicQueueViewModel @Inject constructor(
                         val now = current as? TopicQueueUiState.Ready ?: return@update current
                         now.copy(pending = now.pending.filterNot { it.topic.id == id }, settling = null, candidates = emptyList())
                     }
+                    waiting.refresh()
                 },
                 onFailure = { error ->
                     Timber.w(error, "Deciding on topic $id failed")

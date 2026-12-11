@@ -77,4 +77,10 @@
     <string name="tip_got_it">Compris</string>
     <string name="tip_no_more">Plus de conseils</string>
     <string name="refusal_rules_not_accepted">Non publié : les règles du contenu public n’ont pas été acceptées. Si elles ne se sont pas affichées, mettez l’application à jour.</string>
+    <plurals name="admin_waiting">
+        <item quantity="one">%1$d en attente</item>
+        <item quantity="many">%1$d en attente</item>
+        <item quantity="other">%1$d en attente</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s, %2$s</string>
 </resources>

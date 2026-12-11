@@ -74,4 +74,9 @@
     <string name="tip_got_it">Got it</string>
     <string name="tip_no_more">No more tips</string>
     <string name="refusal_rules_not_accepted">Not published: the rules for public content were not accepted. If they did not show, update the app.</string>
+    <plurals name="admin_waiting">
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s, %2$s</string>
 </resources>

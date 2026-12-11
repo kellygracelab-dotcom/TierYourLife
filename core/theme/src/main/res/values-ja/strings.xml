@@ -65,4 +65,8 @@
     <string name="tip_got_it">OK</string>
     <string name="tip_no_more">ヒントを表示しない</string>
     <string name="refusal_rules_not_accepted">公開されませんでした:公開コンテンツのルールに同意していません。ルールが表示されなかった場合は、アプリを更新してください。</string>
+    <plurals name="admin_waiting">
+        <item quantity="other">%1$d件が承認待ち</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s、%2$s</string>
 </resources>

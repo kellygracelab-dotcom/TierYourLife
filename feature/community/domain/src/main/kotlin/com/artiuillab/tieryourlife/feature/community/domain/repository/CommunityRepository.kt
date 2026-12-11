@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedSort
@@ -231,6 +232,9 @@ interface CommunityRepository {
 
     /** Closes the complaints about a list and leaves the list alone. */
     suspend fun dismissReports(publishedId: String): Result<Unit>
+
+    /** What waits for staff; null when the server turns this account away, which is how the app learns it is not staff. */
+    suspend fun adminCounts(): Result<AdminCounts?> = Result.success(null)
 }
 
 /** What came back from publishing: where it lives, what went, and the topic it was filed under once the server named it. */

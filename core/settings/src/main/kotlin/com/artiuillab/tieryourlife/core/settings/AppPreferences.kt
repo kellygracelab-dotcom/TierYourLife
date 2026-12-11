@@ -24,7 +24,8 @@ interface AppPreferences {
     fun setLastKnownCredits(credits: Int?)
 
     /**
-     * Null for everyone the queue never answered for. Whether the row exists is
+     * How much waited for staff last time it was counted; null for everyone the
+     * server never answered for. Whether the Admin row and the badge exist is
      * the server's answer; without this the settings screen grows a row while
      * being looked at.
      */

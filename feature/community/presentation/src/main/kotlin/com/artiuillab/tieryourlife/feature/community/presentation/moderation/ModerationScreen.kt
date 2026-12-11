@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.moderation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -33,6 +33,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,9 +64,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.BarredScreen
 import com.artiuillab.tieryourlife.core.theme.layout.CenteredContent
 import com.artiuillab.tieryourlife.core.theme.layout.ColumnAlignedTopBar
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
-import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
-import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
@@ -73,20 +72,22 @@ import com.artiuillab.tieryourlife.core.theme.ui.ActionFailedSnackbar
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
 import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
+import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
 import com.artiuillab.tieryourlife.core.theme.ui.VisibilityIcon
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorFace
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportAuthorName
-import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListScreenContent
-import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListUiState
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.AdminPaneList
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.ModeratorsPane
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.TakeDownSheet
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.TopicQueue
-import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.chipsItem
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.stateItem
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.titleRes
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.CategorySheet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -99,15 +100,18 @@ fun ModerationScreen(
     viewModel: ModerationViewModel = hiltViewModel(),
     queues: TopicQueueViewModel = hiltViewModel(),
     approvalQueue: ListApprovalsViewModel = hiltViewModel(),
+    waiting: AdminCountsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val looking by viewModel.looking.collectAsStateWithLifecycle()
     val topics by queues.topics.collectAsStateWithLifecycle()
     val approvals by approvalQueue.state.collectAsStateWithLifecycle()
     val moderators by queues.moderators.collectAsStateWithLifecycle()
+    val counts by waiting.counts.collectAsStateWithLifecycle()
+    // Opening Admin and coming back to it: the numbers beside the queues are the server's now.
+    OnResumeEffect(onResume = waiting::refresh)
     ModerationScreenContent(
         state = state,
-        looking = looking,
+        counts = counts,
         onBack = onBack,
         onTakeDown = viewModel::takeDown,
         onUndoTakeDown = viewModel::undoTakeDown,
@@ -116,11 +120,12 @@ fun ModerationScreen(
         onMove = viewModel::move,
         onRetry = viewModel::load,
         onOpenList = onOpenList,
-        onLook = viewModel::look,
         topics = topics,
         approvals = approvals,
         onApproveList = approvalQueue::approve,
+        onRemoveList = approvalQueue::takeDown,
         onRetryApprovals = approvalQueue::load,
+        approvalNews = approvalQueue.news,
         onApproveTopic = queues::approveTopic,
         onRenameTopic = queues::renameTopic,
         onMergeTopic = queues::mergeTopic,
@@ -136,11 +141,18 @@ fun ModerationScreen(
     )
 }
 
+/**
+ * Admin, as on the website: its panes in its order. A narrow window lists
+ * them and opens one at a time over the whole screen; from 600dp the list
+ * stands at the side and Awaiting approval is open beside it (Claude Design, 11.12).
+ */
 @Composable
 fun ModerationScreenContent(
     state: ModerationUiState,
     onBack: () -> Unit,
-    looking: CommunityListUiState = CommunityListUiState.Loading,
+    counts: AdminCounts? = null,
+    /** Which pane is open to begin with; none on a narrow window, where the list comes first. */
+    startPane: AdminPane? = null,
     onTakeDown: (String, BanLength?) -> Unit = { _, _ -> },
     onUndoTakeDown: () -> Unit = {},
     onConfirmTakeDown: () -> Unit = {},
@@ -148,11 +160,12 @@ fun ModerationScreenContent(
     onMove: (String, String) -> Unit = { _, _ -> },
     onRetry: () -> Unit = {},
     onOpenList: (String) -> Unit = {},
-    onLook: (String) -> Unit = {},
     topics: TopicQueueUiState = TopicQueueUiState.Loading,
     approvals: ListApprovalState = ListApprovalState.Loading,
     onApproveList: (String) -> Unit = {},
+    onRemoveList: (String, BanLength?) -> Unit = { _, _ -> },
     onRetryApprovals: () -> Unit = {},
+    approvalNews: Flow<Int> = emptyFlow(),
     onApproveTopic: (String, String) -> Unit = { _, _ -> },
     onRenameTopic: (String, String) -> Unit = { _, _ -> },
     onMergeTopic: (String, String) -> Unit = { _, _ -> },
@@ -168,8 +181,9 @@ fun ModerationScreenContent(
 ) {
     // Session-scoped: a queue that remembers which covers you uncovered leaks.
     var coversShown by rememberSaveable { mutableStateOf(true) }
-    var tab by rememberSaveable { mutableStateOf(ModerationTab.Reports) }
+    var open by rememberSaveable { mutableStateOf(startPane) }
     var takingDown by remember { mutableStateOf<ModerationReport?>(null) }
+    var removingList by remember { mutableStateOf<PublishedListSummary?>(null) }
 
     val snackbar = remember { SnackbarHostState() }
     val pending = (state as? ModerationUiState.Ready)?.pendingTakeDown
@@ -188,16 +202,26 @@ fun ModerationScreenContent(
             snackbar.showSnackbar(resources.getString(failure.message()), duration = SnackbarDuration.Long)
         }
     }
+    LaunchedEffect(approvalNews) {
+        approvalNews.collect { said -> snackbar.showSnackbar(resources.getString(said)) }
+    }
+
+    // The owner is known once the moderators answered; until then the panes are a moderator's.
+    val owner = moderators is ModeratorsUiState.Ready
+    val panes = AdminPane.entries.filter { !it.ownerOnly || owner }
+    val twoPanes = currentWindowShape.hasRail
+    val shown = open?.takeIf { it in panes } ?: AdminPane.Approvals.takeIf { twoPanes }
+    // Back closes the pane first, to the list it was opened from.
+    BackHandler(enabled = !twoPanes && shown != null) { open = null }
 
     val queue = Queues(
         reports = state,
         approvals = approvals,
         approve = onApproveList,
+        remove = { removingList = it },
         retryApprovals = onRetryApprovals,
         topics = topics,
         moderators = moderators,
-        tab = tab,
-        onTab = { tab = it },
         coversShown = coversShown,
         onToggleCovers = { coversShown = !coversShown },
     )
@@ -218,57 +242,24 @@ fun ModerationScreenContent(
         onRemoveModerator = onRemoveModerator,
         onRetryModerators = onRetryModerators,
     )
-
-    val shape = currentWindowShape
-    // Beside the queue once there is room: a reported list is out of the
-    // feed, so this is where it can be looked at.
-    val besideIt = shape.holdsTwoPanes
-    // A short window's bar has the width for the chips, as Community's has for
-    // its tabs; a queue pane beside a list does not, and keeps them in its list.
-    val chipsInBar = isShortWindow && !besideIt && shape == WindowShape.Medium
-    val onRefresh = when (tab) {
-        ModerationTab.Approvals -> onRetryApprovals
-        ModerationTab.Reports -> onRetry
-        ModerationTab.Topics -> onRetryTopics
-        ModerationTab.Moderators -> onRetryModerators
-    }
     Box(Modifier.fillMaxSize()) {
-        if (besideIt) {
-            Row(Modifier.fillMaxSize().testTag(ModerationTestTags.SCREEN)) {
-                // Its own bar on its own pane: the list beside it has another.
-                Surface(
-                    modifier = Modifier.width(QUEUE_WIDTH).fillMaxHeight(),
-                    color = MaterialTheme.colorScheme.surface,
-                ) {
-                    BarredScreen(bar = { QueueBar(queue, onBack, onRefresh, chipsInBar = false) }) {
-                        QueueBody(queue, reportActions, topicActions, onChoose = onLook, besideIt = true, chipsInList = true)
-                    }
-                }
-                CommunityListScreenContent(
-                    state = looking,
-                    onBack = {},
-                    onMoveItem = { _, _, _ -> },
-                    onSave = {},
-                    onRetry = {},
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        } else {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                BarredScreen(
-                    bar = { QueueBar(queue, onBack, onRefresh, chipsInBar = chipsInBar, contentMax = ContentWidth.Reading) },
-                    modifier = Modifier.testTag(ModerationTestTags.SCREEN),
-                ) {
-                    CenteredContent(max = ContentWidth.Reading, modifier = Modifier.fillMaxSize()) {
-                        QueueBody(
-                            queue,
-                            reportActions,
-                            topicActions,
-                            onChoose = onOpenList,
-                            besideIt = false,
-                            chipsInList = !chipsInBar,
-                        )
-                    }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            BarredScreen(
+                bar = {
+                    AdminBar(
+                        queues = queue,
+                        // A pane over the whole window is named by its pane and goes back to the list.
+                        title = shown?.takeIf { !twoPanes }?.let { stringResource(it.titleRes) } ?: stringResource(R.string.moderation_title),
+                        shown = shown,
+                        onBack = if (!twoPanes && shown != null) ({ open = null }) else onBack,
+                        onRefresh = shown?.let { pane -> { pane.refresh(queue, reportActions, topicActions) } },
+                        contentMax = if (twoPanes) Dp.Infinity else ContentWidth.Reading,
+                    )
+                },
+                modifier = Modifier.testTag(ModerationTestTags.SCREEN),
+            ) {
+                AdminLayout(twoPanes, panes, counts, shown, onOpen = { open = it }) { pane ->
+                    PaneBody(pane, queue, reportActions, topicActions, onOpenList)
                 }
             }
         }
@@ -289,21 +280,66 @@ fun ModerationScreenContent(
             onDismiss = { takingDown = null },
         )
     }
+    // Remove on Awaiting approval asks the same as Take it down on a report, as on the website.
+    removingList?.let { list ->
+        TakeDownSheet(
+            authorName = list.authorName,
+            anonymous = list.anonymous,
+            busy = (approvals as? ListApprovalState.Ready)?.busy != null,
+            onTakeDown = { ban ->
+                removingList = null
+                onRemoveList(list.id, ban)
+            },
+            onDismiss = { removingList = null },
+        )
+    }
 }
 
-/** Its own width, wider than the board index: these rows carry three lines. */
-private val QUEUE_WIDTH = 360.dp
+/** From 600dp the list stays at the side of the open pane; narrower, one or the other fills the window. */
+@Composable
+private fun AdminLayout(
+    twoPanes: Boolean,
+    panes: List<AdminPane>,
+    counts: AdminCounts?,
+    shown: AdminPane?,
+    onOpen: (AdminPane) -> Unit,
+    pane: @Composable (AdminPane) -> Unit,
+) {
+    if (twoPanes) {
+        Row(Modifier.fillMaxSize()) {
+            AdminPaneList(panes, counts, selected = shown, onOpen = onOpen, modifier = Modifier.width(PANE_LIST_WIDTH).fillMaxHeight())
+            VerticalDivider()
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                CenteredContent(max = ContentWidth.Reading, modifier = Modifier.fillMaxSize()) { shown?.let { pane(it) } }
+            }
+        }
+    } else {
+        CenteredContent(max = ContentWidth.Reading, modifier = Modifier.fillMaxSize()) {
+            if (shown == null) AdminPaneList(panes, counts, selected = null, onOpen = onOpen, modifier = Modifier.fillMaxSize()) else pane(shown)
+        }
+    }
+}
 
-/** Staff queues and the selected tab. */
+/** Asking the server again for what the open pane shows. */
+private fun AdminPane.refresh(queues: Queues, reports: ReportActions, topics: TopicActions) = when (this) {
+    AdminPane.Approvals -> queues.retryApprovals()
+    AdminPane.Reports -> reports.onRetry()
+    AdminPane.Proposals -> topics.onRetry()
+    AdminPane.Moderators -> topics.onRetryModerators()
+}
+
+/** As wide as the website's pane list, and wide enough for the longest pane name in German. */
+private val PANE_LIST_WIDTH = 280.dp
+
+/** Staff queues, and what the bar does to the one open. */
 private data class Queues(
     val reports: ModerationUiState,
     val approvals: ListApprovalState,
     val approve: (String) -> Unit,
+    val remove: (PublishedListSummary) -> Unit,
     val retryApprovals: () -> Unit,
     val topics: TopicQueueUiState,
     val moderators: ModeratorsUiState,
-    val tab: ModerationTab,
-    val onTab: (ModerationTab) -> Unit,
     val coversShown: Boolean,
     val onToggleCovers: () -> Unit,
 )
@@ -327,93 +363,49 @@ private data class TopicActions(
     val onRetryModerators: () -> Unit,
 )
 
-/** The open queue, its chips first in its own list unless the bar carries them. */
 @Composable
-private fun QueueBody(
+private fun PaneBody(
+    pane: AdminPane,
     queues: Queues,
     reports: ReportActions,
     topics: TopicActions,
-    onChoose: (String) -> Unit,
-    besideIt: Boolean,
-    chipsInList: Boolean,
+    onOpenList: (String) -> Unit,
 ) {
-    val chips: (@Composable () -> Unit)? = if (chipsInList) {
-        { Chips(queues, Modifier.padding(top = 4.dp)) }
-    } else {
-        null
-    }
-    when (queues.tab) {
-        ModerationTab.Approvals -> ListsAwaitingApproval(queues.approvals, queues.approve, onChoose, queues.retryApprovals, chips)
-        ModerationTab.Reports -> Reports(queues.reports, reports, onChoose, besideIt, queues.coversShown, chips)
-        ModerationTab.Topics -> TopicQueue(
-            state = queues.topics,
-            onApprove = topics.onApprove,
-            onRename = topics.onRename,
-            onMerge = topics.onMerge,
-            onReject = topics.onReject,
-            onFindMergeTargets = topics.onFindMergeTargets,
-            onRetry = topics.onRetry,
-            chips = chips,
-        )
-        ModerationTab.Moderators -> ModeratorsPane(
-            state = queues.moderators,
-            onAppoint = topics.onAppointModerator,
-            onRemove = topics.onRemoveModerator,
-            onRetry = topics.onRetryModerators,
-            chips = chips,
-        )
+    Box(Modifier.fillMaxSize().testTag(ModerationTestTags.pane(pane))) {
+        when (pane) {
+            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, queues.approve, queues.remove, onOpenList, queues.retryApprovals)
+            AdminPane.Reports -> Reports(queues.reports, reports, onOpenList, queues.coversShown)
+            AdminPane.Proposals -> TopicQueue(
+                state = queues.topics,
+                onApprove = topics.onApprove,
+                onRename = topics.onRename,
+                onMerge = topics.onMerge,
+                onReject = topics.onReject,
+                onFindMergeTargets = topics.onFindMergeTargets,
+                onRetry = topics.onRetry,
+            )
+            AdminPane.Moderators -> ModeratorsPane(
+                state = queues.moderators,
+                onAppoint = topics.onAppointModerator,
+                onRemove = topics.onRemoveModerator,
+                onRetry = topics.onRetryModerators,
+            )
+        }
     }
 }
-
-/** Chips, like the feed's source: the moderators' one appears only once the server has said this is the owner. */
-@Composable
-private fun Chips(queues: Queues, modifier: Modifier = Modifier) {
-    val ownerToo = queues.moderators is ModeratorsUiState.Ready || queues.tab == ModerationTab.Moderators
-    androidx.compose.foundation.layout.FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ModerationTab.entries
-            .filter { it != ModerationTab.Moderators || ownerToo }
-            .forEach { tab ->
-                FilterChip(
-                    selected = tab == queues.tab,
-                    onClick = { queues.onTab(tab) },
-                    label = { Text(stringResource(tab.labelRes), maxLines = 1) },
-                    modifier = Modifier.testTag(ModerationTestTags.tab(tab)),
-                )
-            }
-    }
-}
-
-private val ModerationTab.labelRes: Int
-    get() = when (this) {
-        ModerationTab.Approvals -> R.string.moderation_tab_approvals
-        ModerationTab.Reports -> R.string.moderation_tab_reports
-        ModerationTab.Topics -> R.string.moderation_tab_topics
-        ModerationTab.Moderators -> R.string.moderation_tab_moderators
-    }
 
 @Composable
 private fun Reports(
     state: ModerationUiState,
     actions: ReportActions,
-    onChoose: (String) -> Unit,
-    besideIt: Boolean,
+    onOpen: (String) -> Unit,
     coversShown: Boolean,
-    chips: (@Composable () -> Unit)?,
 ) {
-    val first = (state as? ModerationUiState.Ready)?.reports?.firstOrNull()?.listId
-    LaunchedEffect(besideIt, first) {
-        // Something in the pane the moment the queue arrives.
-        if (besideIt && first != null) onChoose(first)
-    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = systemBarsContentPadding(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        chipsItem(chips)
         when (state) {
             ModerationUiState.Loading -> stateItem { CircularProgressIndicator() }
 
@@ -440,8 +432,7 @@ private fun Reports(
                     ReportCard(
                         report = report,
                         busy = state.settling != null || state.pendingTakeDown != null,
-                        chosen = besideIt && state.looking == report.listId,
-                        onOpen = { onChoose(report.listId) },
+                        onOpen = { onOpen(report.listId) },
                         coversShown = coversShown,
                         onTakeDown = { actions.onTakeDown(report) },
                         onDismiss = { actions.onDismiss(report.listId) },
@@ -454,21 +445,28 @@ private fun Reports(
 }
 
 /**
- * The pane's bar on the pane's column: what it is, how many wait, and the two
- * things that apply to the whole queue. The covers only matter on reports.
+ * The bar over Admin: back, the name of what is open and how many wait in it,
+ * and what applies to the whole of the open queue. The covers only matter on reports.
  */
 @Composable
-private fun QueueBar(
+private fun AdminBar(
     queues: Queues,
+    title: String,
+    shown: AdminPane?,
     onBack: () -> Unit,
-    onRefresh: () -> Unit,
-    chipsInBar: Boolean,
-    contentMax: Dp = Dp.Infinity,
+    onRefresh: (() -> Unit)?,
+    contentMax: Dp,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
-    val open = (queues.reports as? ModerationUiState.Ready)?.reports?.size?.takeIf { queues.tab == ModerationTab.Reports }
+    val count = when (shown) {
+        AdminPane.Reports -> (queues.reports as? ModerationUiState.Ready)?.reports?.size
+            ?.let { pluralStringResource(R.plurals.moderation_open_count, it, it) }
+        AdminPane.Approvals -> (queues.approvals as? ListApprovalState.Ready)?.lists?.size?.takeIf { it > 0 }
+            ?.let { pluralStringResource(R.plurals.approvals_count, it, it) }
+        else -> null
+    }
     ColumnAlignedTopBar(
-        title = stringResource(R.string.moderation_title),
+        title = title,
         contentMax = contentMax,
         navigation = {
             IconButton(
@@ -479,16 +477,11 @@ private fun QueueBar(
                     .testTag(ModerationTestTags.BACK),
             ) { BackIcon() }
         },
-        count = open?.let { pluralStringResource(R.plurals.moderation_open_count, it, it) },
-        inline = if (chipsInBar) {
-            { Chips(queues) }
-        } else {
-            null
-        },
+        count = count,
     ) {
         // For the whole session, not per card, and not tied to the reason:
         // covering exactly what was reported would hide what has to be looked at.
-        if (queues.tab == ModerationTab.Reports) {
+        if (shown == AdminPane.Reports) {
             CoversToggle(queues.coversShown, queues.onToggleCovers)
         }
         QueueOverflow(onRefresh)
@@ -508,9 +501,9 @@ private fun CoversToggle(coversShown: Boolean, onToggle: () -> Unit) {
     ) { VisibilityIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant, off = coversShown) }
 }
 
-/** Asking the server again: the queue does not watch for new reports while it is open. */
+/** Asking the server again: an open queue does not watch for new arrivals. Refresh only with a queue open. */
 @Composable
-private fun QueueOverflow(onRefresh: () -> Unit) {
+private fun QueueOverflow(onRefresh: (() -> Unit)?) {
     val browser = androidx.compose.ui.platform.LocalUriHandler.current
     val context = androidx.compose.ui.platform.LocalContext.current
     var open by remember { mutableStateOf(false) }
@@ -524,14 +517,16 @@ private fun QueueOverflow(onRefresh: () -> Unit) {
                 .testTag(ModerationTestTags.MORE),
         ) { MoreIcon() }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.moderation_refresh)) },
-                onClick = {
-                    open = false
-                    onRefresh()
-                },
-                modifier = Modifier.testTag(ModerationTestTags.REFRESH),
-            )
+            if (onRefresh != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.moderation_refresh)) },
+                    onClick = {
+                        open = false
+                        onRefresh()
+                    },
+                    modifier = Modifier.testTag(ModerationTestTags.REFRESH),
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.moderation_open_site)) },
                 onClick = {
@@ -548,7 +543,6 @@ private fun QueueOverflow(onRefresh: () -> Unit) {
 private fun ReportCard(
     report: ModerationReport,
     busy: Boolean,
-    chosen: Boolean,
     coversShown: Boolean,
     onOpen: () -> Unit,
     onTakeDown: () -> Unit,
@@ -560,13 +554,7 @@ private fun ReportCard(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(
-                if (chosen) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                },
-            )
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
             .clickable(onClick = onOpen)
             .testTag(ModerationTestTags.reportCard(report.listId)),
     ) {
@@ -744,7 +732,7 @@ private val COVER_HEIGHT = 140.dp
 private val PILL = Color(0xCC000000)
 
 @Composable
-private fun Message(title: String, body: String, action: String?, onAction: () -> Unit) {
+internal fun Message(title: String, body: String, action: String?, onAction: () -> Unit) {
     Box(
         modifier = Modifier.fillMaxSize().testTag(ModerationTestTags.MESSAGE),
         contentAlignment = Alignment.Center,

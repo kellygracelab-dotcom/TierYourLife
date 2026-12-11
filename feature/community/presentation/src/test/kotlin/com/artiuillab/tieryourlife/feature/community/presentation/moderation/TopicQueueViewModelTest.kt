@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.moderation
 
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.feature.community.domain.FakeAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.Moderator
 import com.artiuillab.tieryourlife.feature.community.domain.model.PendingTopic
@@ -21,7 +22,7 @@ class TopicQueueViewModelTest {
 
     @Test
     fun theQueue_isWhatTheServerHandedBack() = runBlocking {
-        val viewModel = TopicQueueViewModel(TopicsFake(topics = listOf(proposed("t1"), proposed("t2"))), OwnerMemory())
+        val viewModel = TopicQueueViewModel(TopicsFake(topics = listOf(proposed("t1"), proposed("t2"))), OwnerMemory(), FakeAdminWaiting())
 
         val ready = viewModel.topics.firstWithin { it is TopicQueueUiState.Ready } as TopicQueueUiState.Ready
 
@@ -31,7 +32,7 @@ class TopicQueueViewModelTest {
     @Test
     fun approvingATopic_namesTheSection_andTakesTheRowOut() = runBlocking {
         val repository = TopicsFake(topics = listOf(proposed("t1"), proposed("t2")))
-        val viewModel = TopicQueueViewModel(repository, OwnerMemory())
+        val viewModel = TopicQueueViewModel(repository, OwnerMemory(), FakeAdminWaiting())
         viewModel.topics.firstWithin { it is TopicQueueUiState.Ready }
 
         viewModel.approveTopic("t1", ListCategory.Games.id)
@@ -44,7 +45,7 @@ class TopicQueueViewModelTest {
     // Renaming decides nothing: the row stays, under the new name, for the decision still to come.
     @Test
     fun renamingATopic_keepsItInTheQueue_underItsNewName() = runBlocking {
-        val viewModel = TopicQueueViewModel(TopicsFake(topics = listOf(proposed("t1"))), OwnerMemory())
+        val viewModel = TopicQueueViewModel(TopicsFake(topics = listOf(proposed("t1"))), OwnerMemory(), FakeAdminWaiting())
         viewModel.topics.firstWithin { it is TopicQueueUiState.Ready }
 
         viewModel.renameTopic("t1", "Pokemon games")
@@ -59,7 +60,7 @@ class TopicQueueViewModelTest {
     @Test
     fun aDecisionThatFails_leavesTheRowWhereItWas() = runBlocking {
         val repository = TopicsFake(topics = listOf(proposed("t1")), actionsFail = true)
-        val viewModel = TopicQueueViewModel(repository, OwnerMemory())
+        val viewModel = TopicQueueViewModel(repository, OwnerMemory(), FakeAdminWaiting())
         viewModel.topics.firstWithin { it is TopicQueueUiState.Ready }
 
         viewModel.rejectTopic("t1")
@@ -72,7 +73,7 @@ class TopicQueueViewModelTest {
     @Test
     fun theOwner_seesTheModerators_andTheMemoryLearnsThem() = runBlocking {
         val owner = OwnerMemory()
-        val viewModel = TopicQueueViewModel(TopicsFake(moderators = listOf(moderator("m1"))), owner)
+        val viewModel = TopicQueueViewModel(TopicsFake(moderators = listOf(moderator("m1"))), owner, FakeAdminWaiting())
 
         val ready = viewModel.moderators.firstWithin { it is ModeratorsUiState.Ready } as ModeratorsUiState.Ready
 
@@ -83,7 +84,7 @@ class TopicQueueViewModelTest {
     @Test
     fun aModerator_whoIsNotTheOwner_getsNoModeratorsAtAll() = runBlocking {
         val owner = OwnerMemory()
-        val viewModel = TopicQueueViewModel(TopicsFake(), owner)
+        val viewModel = TopicQueueViewModel(TopicsFake(), owner, FakeAdminWaiting())
 
         val reached = viewModel.moderators.firstWithin { it is ModeratorsUiState.Unavailable }
 
@@ -95,7 +96,7 @@ class TopicQueueViewModelTest {
     fun appointingAndRemoving_moveTheListAndTheMemoryTogether() = runBlocking {
         val owner = OwnerMemory()
         val repository = TopicsFake(moderators = listOf(moderator("m1")))
-        val viewModel = TopicQueueViewModel(repository, owner)
+        val viewModel = TopicQueueViewModel(repository, owner, FakeAdminWaiting())
         viewModel.moderators.firstWithin { it is ModeratorsUiState.Ready }
 
         viewModel.appointModerator(" m2 ", "Bea")

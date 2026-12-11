@@ -86,7 +86,7 @@
     <string name="moderation_take_down_title">Remover</string>
     <string name="moderation_take_down_with">Remover · %1$s</string>
     <string name="moderation_taken_down">Publicação removida</string>
-    <string name="moderation_title">Moderação</string>
+    <string name="moderation_title">Administração</string>
     <string name="moderation_unblur">Mostrar capas</string>
     <string name="moderation_undo">Desfazer</string>
     <string name="report_action_send">Denunciar</string>
@@ -120,9 +120,6 @@
     <string name="following_filter_topics">Temas</string>
     <string name="following_people">Pessoas</string>
     <string name="following_topics">Temas</string>
-    <string name="moderation_tab_reports">Denúncias</string>
-    <string name="moderation_tab_topics">Temas</string>
-    <string name="moderation_tab_moderators">Moderadores</string>
     <string name="moderation_topic_proposed_by">Proposto por %1$s</string>
     <string name="moderation_topic_wanted_in">Pedido em %1$s</string>
     <string name="moderation_topic_similar">Parecidos: %1$s</string>
@@ -357,10 +354,8 @@
     <string name="author_show_again">Mostrar de novo</string>
     <string name="community_remove_tier_body">Remover %1$s da sua cópia? As cartas vão para a sua reserva.</string>
     <string name="community_version_unsaved">Sua versão · não salva</string>
-    <string name="moderation_tab_approvals">Listas pendentes</string>
-    <string name="approvals_empty">Nenhuma lista aguarda aprovação.</string>
-    <string name="approvals_load_failed">Não foi possível carregar as listas pendentes.</string>
-    <string name="approvals_not_approved">Não foi possível aprovar a lista. Tente novamente.</string>
+    <string name="approvals_empty">Nada aguardando</string>
+    <string name="approvals_load_failed">Não foi possível carregar as listas aguardando.</string>
     <string name="moderation_open_site">Abrir a moderação completa no site</string>
     <string name="moderation_browser_failed">Não foi possível abrir o navegador.</string>
     <string name="reader_save_copy">Salvar uma cópia</string>
@@ -375,4 +370,17 @@
     <string name="reader_remove_public_only">A classificação vai sair das classificações deste quadro.</string>
     <string name="reader_empty_rankings">As classificações dos participantes aparecerão aqui.</string>
     <string name="reader_on_device">Neste dispositivo</string>
+    <string name="admin_pane_approvals">Aguardando aprovação</string>
+    <string name="admin_pane_reports">Denúncias</string>
+    <string name="admin_pane_proposals">Propostas</string>
+    <string name="admin_pane_moderators">Moderadores</string>
+    <string name="approvals_empty_body">Listas novas aguardam aqui antes de chegar ao feed. Os links delas já funcionam.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d lista aguardando</item>
+        <item quantity="many">%1$d listas aguardando</item>
+        <item quantity="other">%1$d listas aguardando</item>
+    </plurals>
+    <string name="approvals_approved">Aprovada. Já está no feed.</string>
+    <string name="approvals_remove">Remover</string>
+    <string name="admin_action_failed">Não deu certo. Nada mudou — tente de novo.</string>
 </resources>

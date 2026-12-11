@@ -83,4 +83,11 @@
     <string name="tip_got_it">Зрозуміло</string>
     <string name="tip_no_more">Більше без підказок</string>
     <string name="refusal_rules_not_accepted">Не опубліковано: правила публічного контенту не прийнято. Якщо вони не з’явилися, оновіть застосунок.</string>
+    <plurals name="admin_waiting">
+        <item quantity="one">%1$d чекає</item>
+        <item quantity="few">%1$d чекають</item>
+        <item quantity="many">%1$d чекають</item>
+        <item quantity="other">%1$d чекають</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s, %2$s</string>
 </resources>

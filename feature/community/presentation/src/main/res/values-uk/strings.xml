@@ -88,7 +88,7 @@
     <string name="moderation_take_down_title">Зняти з публікації</string>
     <string name="moderation_take_down_with">Зняти · %1$s</string>
     <string name="moderation_taken_down">Знято з публікації</string>
-    <string name="moderation_title">Модерація</string>
+    <string name="moderation_title">Адмінка</string>
     <string name="moderation_unblur">Показати обкладинки</string>
     <string name="moderation_undo">Скасувати</string>
     <string name="report_action_send">Поскаржитися</string>
@@ -122,9 +122,6 @@
     <string name="following_filter_topics">Теми</string>
     <string name="following_people">Люди</string>
     <string name="following_topics">Теми</string>
-    <string name="moderation_tab_reports">Скарги</string>
-    <string name="moderation_tab_topics">Теми</string>
-    <string name="moderation_tab_moderators">Модератори</string>
     <string name="moderation_topic_proposed_by">Запропонував(ла) %1$s</string>
     <string name="moderation_topic_wanted_in">Просили в розділ %1$s</string>
     <string name="moderation_topic_similar">Схожі: %1$s</string>
@@ -364,10 +361,8 @@
     <string name="author_show_again">Показати знову</string>
     <string name="community_remove_tier_body">Видалити тир «%1$s» з вашої копії? Його картки перемістяться до вашого пулу.</string>
     <string name="community_version_unsaved">Ваша версія · не збережено</string>
-    <string name="moderation_tab_approvals">Нові списки</string>
-    <string name="approvals_empty">Немає списків на схвалення.</string>
-    <string name="approvals_load_failed">Не вдалося завантажити списки на схвалення.</string>
-    <string name="approvals_not_approved">Не вдалося схвалити список. Спробуйте ще раз.</string>
+    <string name="approvals_empty">Нічого не чекає</string>
+    <string name="approvals_load_failed">Не вдалося завантажити списки, що чекають.</string>
     <string name="moderation_open_site">Відкрити повну модерацію на сайті</string>
     <string name="moderation_browser_failed">Не вдалося відкрити браузер.</string>
     <string name="reader_save_copy">Зберегти копію</string>
@@ -382,4 +377,18 @@
     <string name="reader_remove_public_only">Розстановка зникне з рейтингів цієї дошки.</string>
     <string name="reader_empty_rankings">Тут з’являться розстановки учасників.</string>
     <string name="reader_on_device">На цьому пристрої</string>
+    <string name="admin_pane_approvals">Чекають схвалення</string>
+    <string name="admin_pane_reports">Скарги</string>
+    <string name="admin_pane_proposals">Пропозиції</string>
+    <string name="admin_pane_moderators">Модератори</string>
+    <string name="approvals_empty_body">Нові списки людей чекають тут, перш ніж потрапити у стрічку. За посиланням вони вже відкриваються.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d список чекає</item>
+        <item quantity="few">%1$d списки чекають</item>
+        <item quantity="many">%1$d списків чекають</item>
+        <item quantity="other">%1$d списку чекають</item>
+    </plurals>
+    <string name="approvals_approved">Схвалено. Список уже у стрічці.</string>
+    <string name="approvals_remove">Прибрати</string>
+    <string name="admin_action_failed">Не вийшло. Нічого не змінилося — спробуйте ще раз.</string>
 </resources>

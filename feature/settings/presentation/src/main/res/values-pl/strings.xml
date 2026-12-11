@@ -75,9 +75,8 @@
     <string name="settings_hidden_sub">Listy i osoby, których już nie widzisz</string>
     <string name="settings_language">Język</string>
     <string name="settings_language_caption">Zmienia tylko tekst aplikacji. Nazwy, które wpisałeś, pozostają bez zmian.</string>
-    <string name="settings_moderation">Moderacja</string>
-    <string name="settings_moderation_queues">Sprawdź zgłoszenia i nowe listy</string>
-    <string name="settings_open_reports">Otwarte zgłoszenia · %1$d</string>
+    <string name="settings_moderation">Administracja</string>
+    <string name="settings_moderation_queues">Zatwierdzaj listy, sprawdzaj zgłoszenia i więcej</string>
     <string name="settings_privacy">Polityka prywatności</string>
     <string name="settings_theme">Motyw</string>
     <string name="settings_theme_sub">„Systemowy” używa ustawienia Androida.</string>

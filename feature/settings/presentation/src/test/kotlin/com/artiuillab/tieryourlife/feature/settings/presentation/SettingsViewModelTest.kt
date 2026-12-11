@@ -9,16 +9,15 @@ import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.aistudio.domain.credits.GenerationCredits
-import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
-import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
-import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
-import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.FakeAdminWaiting
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.TierListsExportStrings
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupStop
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardBackup
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -42,42 +41,40 @@ class SettingsViewModelTest {
     val main = MainDispatcherRule()
 
     @Test
-    fun theReportQueue_opensWithWhatItSaidLastTime() = runBlocking {
-        val viewModel = viewModel(preferences = FakeAppPreferences(pendingReports = 4))
+    fun theAdminRow_opensWithWhatItSaidLastTime() = runBlocking {
+        val viewModel = viewModel(waiting = FakeAdminWaiting(AdminCounts.remembered(4)))
 
-        assertEquals(4, viewModel.state.value.pendingReports)
+        assertEquals(4, viewModel.state.firstWithin { it.pendingReports != null }.pendingReports)
     }
 
-    // The row is the moderator's way in. Losing it because the phone was on a
-    // train would be a worse answer than a stale number.
+    // The row is staff's way in. Losing it because the phone was on a train
+    // would be a worse answer than a stale number.
     @Test
-    fun aQueueThatCannotBeReached_leavesTheRowWhereItWas() = runBlocking {
-        val viewModel = viewModel(
-            preferences = FakeAppPreferences(pendingReports = 4),
-            community = FakeCommunity(readable = false),
-        )
+    fun countsThatCannotBeReached_leaveTheRowWhereItWas() = runBlocking {
+        val waiting = FakeAdminWaiting(AdminCounts.remembered(4), answer = Result.failure(IOException("offline")))
+        val viewModel = viewModel(waiting = waiting)
 
         viewModel.loadPendingReports()
 
-        assertEquals(4, viewModel.state.value.pendingReports)
+        withTimeout(5_000) { while (waiting.asked == 0) delay(10) }
+        assertEquals(4, viewModel.state.firstWithin { it.pendingReports != null }.pendingReports)
     }
 
+    // Opening Settings asks even an account not known to be staff: that is how a new moderator finds the row.
     @Test
-    fun aQueueThatAnswers_isRememberedForNextTime() = runBlocking {
-        val preferences = FakeAppPreferences()
-        val viewModel = viewModel(preferences = preferences, community = FakeCommunity(waiting = 2))
+    fun countsThatAnswer_showTheirTotal() = runBlocking {
+        val viewModel = viewModel(waiting = FakeAdminWaiting(answer = Result.success(AdminCounts(reports = 1, awaitingApproval = 2))))
 
         viewModel.loadPendingReports()
-        viewModel.state.firstWithin { it.pendingReports == 2 }
 
-        assertEquals(2, preferences.lastKnownPendingReports())
+        assertEquals(3, viewModel.state.firstWithin { it.pendingReports != null }.pendingReports)
     }
 
-    // Everyone who does not read reports is turned away, and being turned away
-    // is the only way the app finds out. It must not turn into a row.
+    // Everyone who is not staff is turned away, and being turned away is the
+    // only way the app finds out. It must not turn into a row.
     @Test
-    fun somebodyWhoDoesNotReadReports_neverGrowsTheRow() = runBlocking {
-        val viewModel = viewModel(community = FakeCommunity(readable = false))
+    fun somebodyWhoIsNotStaff_neverGrowsTheRow() = runBlocking {
+        val viewModel = viewModel(waiting = FakeAdminWaiting(answer = Result.success(null)))
 
         viewModel.loadPendingReports()
 
@@ -159,7 +156,7 @@ class SettingsViewModelTest {
 
     private fun viewModel(
         preferences: FakeAppPreferences = FakeAppPreferences(),
-        community: CommunityRepository = FakeCommunity(),
+        waiting: FakeAdminWaiting = FakeAdminWaiting(),
         account: AccountRepository = FakeAccountRepository(),
         backup: BoardBackup = FakeBackup(),
         repository: RecordingTierRepository = RecordingTierRepository(),
@@ -168,7 +165,7 @@ class SettingsViewModelTest {
         repository = repository,
         accountRepository = account,
         generationCredits = NoCredits,
-        community = community,
+        adminWaiting = waiting,
         backup = backup,
         preferences = preferences,
         colourChoice = ColourChoice(preferences),
@@ -238,30 +235,6 @@ private class FakeBackup(private val stop: BackupStop = BackupStop.Stopped) : Bo
     override fun setPicturesOnWifiOnly(wifiOnly: Boolean) = Unit
     override fun start() = Unit
     override suspend fun stopAndDelete(): BackupStop = stop
-}
-
-private class FakeCommunity(
-    private val waiting: Int = 0,
-    private val readable: Boolean = true,
-) : FakeCommunityRepository() {
-
-    override suspend fun reports(): Result<List<ModerationReport>> = if (readable) {
-        Result.success(List(waiting) { report(it.toString()) })
-    } else {
-        Result.failure(IllegalStateException("not yours"))
-    }
-
-    private fun report(listId: String) = ModerationReport(
-        listId = listId,
-        listTitle = "A list",
-        authorName = "Someone",
-        reasons = listOf(ReportReason.Spam),
-        notes = emptyList(),
-        reportCount = 1,
-        newestAtMillis = 0,
-        hidden = false,
-        reviewed = false,
-    )
 }
 
 private const val WAIT_MILLIS = 5_000L

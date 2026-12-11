@@ -88,7 +88,7 @@
     <string name="moderation_take_down_title">Usuń z publikacji</string>
     <string name="moderation_take_down_with">Usuń · %1$s</string>
     <string name="moderation_taken_down">Cofnięto publikację</string>
-    <string name="moderation_title">Moderacja</string>
+    <string name="moderation_title">Administracja</string>
     <string name="moderation_unblur">Pokaż okładki</string>
     <string name="moderation_undo">Cofnij</string>
     <string name="report_action_send">Zgłoś</string>
@@ -122,9 +122,6 @@
     <string name="following_filter_topics">Tematy</string>
     <string name="following_people">Osoby</string>
     <string name="following_topics">Tematy</string>
-    <string name="moderation_tab_reports">Zgłoszenia</string>
-    <string name="moderation_tab_topics">Tematy</string>
-    <string name="moderation_tab_moderators">Moderatorzy</string>
     <string name="moderation_topic_proposed_by">Zaproponował(a) %1$s</string>
     <string name="moderation_topic_wanted_in">Chciany w dziale %1$s</string>
     <string name="moderation_topic_similar">Podobne: %1$s</string>
@@ -364,10 +361,8 @@
     <string name="author_show_again">Pokaż ponownie</string>
     <string name="community_remove_tier_body">Usunąć poziom „%1$s” ze swojej kopii? Jego karty trafią do twojej puli.</string>
     <string name="community_version_unsaved">Twoja wersja · niezapisana</string>
-    <string name="moderation_tab_approvals">Nowe listy</string>
-    <string name="approvals_empty">Żadne listy nie czekają na zatwierdzenie.</string>
-    <string name="approvals_load_failed">Nie udało się wczytać oczekujących list.</string>
-    <string name="approvals_not_approved">Nie udało się zatwierdzić listy. Spróbuj ponownie.</string>
+    <string name="approvals_empty">Nic nie czeka</string>
+    <string name="approvals_load_failed">Nie udało się wczytać czekających list.</string>
     <string name="moderation_open_site">Otwórz pełny panel moderacji w witrynie</string>
     <string name="moderation_browser_failed">Nie udało się otworzyć przeglądarki.</string>
     <string name="reader_save_copy">Zapisz kopię</string>
@@ -382,4 +377,18 @@
     <string name="reader_remove_public_only">Układ zniknie z rankingów tej tablicy.</string>
     <string name="reader_empty_rankings">Tutaj pojawią się rankingi uczestników.</string>
     <string name="reader_on_device">Na tym urządzeniu</string>
+    <string name="admin_pane_approvals">Czekają na akceptację</string>
+    <string name="admin_pane_reports">Zgłoszenia</string>
+    <string name="admin_pane_proposals">Propozycje</string>
+    <string name="admin_pane_moderators">Moderatorzy</string>
+    <string name="approvals_empty_body">Nowe listy czekają tu, zanim trafią do feedu. Ich linki już działają.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d lista czeka</item>
+        <item quantity="few">%1$d listy czekają</item>
+        <item quantity="many">%1$d list czeka</item>
+        <item quantity="other">%1$d listy czeka</item>
+    </plurals>
+    <string name="approvals_approved">Zaakceptowano. Lista jest już w feedzie.</string>
+    <string name="approvals_remove">Usuń</string>
+    <string name="admin_action_failed">Nie udało się. Nic się nie zmieniło — spróbuj ponownie.</string>
 </resources>

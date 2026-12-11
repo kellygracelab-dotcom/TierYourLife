@@ -13,7 +13,7 @@ import com.artiuillab.tieryourlife.core.theme.messages.logFailures
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.aistudio.domain.credits.GenerationCredits
-import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.AdminWaiting
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.TierListsExportStrings
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.buildTierListsExport
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
@@ -51,7 +51,7 @@ class SettingsViewModel @Inject constructor(
     private val repository: TierRepository,
     private val accountRepository: AccountRepository,
     private val generationCredits: GenerationCredits,
-    private val community: CommunityRepository,
+    private val adminWaiting: AdminWaiting,
     private val backup: BoardBackup,
     private val preferences: AppPreferences,
     private val colourChoice: ColourChoice,
@@ -96,6 +96,9 @@ class SettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             accountRepository.account.collect { account -> _state.update { it.copy(account = account) } }
+        }
+        viewModelScope.launch {
+            adminWaiting.counts.collect { counts -> pendingReports = counts?.total }
         }
     }
 
@@ -152,19 +155,13 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Asks whatever account this is, not only one known to be staff: opening
+     * Settings is how somebody just made a moderator finds the Admin row. A
+     * refusal takes the row away; a failed request leaves the last answer.
+     */
     fun loadPendingReports() {
-        viewModelScope.launch {
-            // Being turned away is the ordinary answer for non-readers but looks
-            // like the network being down, so the reason is logged and a
-            // failure leaves the last answer standing.
-            community.reports()
-                .onFailure { Timber.i(it, "Not showing the report queue") }
-                // Remembered before it is shown: the screen opens from what was remembered.
-                .onSuccess { reports ->
-                    preferences.setLastKnownPendingReports(reports.size)
-                    pendingReports = reports.size
-                }
-        }
+        viewModelScope.launch { adminWaiting.refresh() }
     }
 
     fun loadTrashCount() {

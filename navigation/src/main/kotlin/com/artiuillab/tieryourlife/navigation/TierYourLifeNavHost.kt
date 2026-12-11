@@ -41,6 +41,7 @@ import com.artiuillab.tieryourlife.feature.account.presentation.navigation.navig
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.aiStudioScreen
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.navigateToAiStudio
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CommunityHomeScreen
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ProvideAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.CommunityRoute
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.allSectionsScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.authorScreen
@@ -100,6 +101,7 @@ fun TierYourLifeNavHost(
     // A full-screen task, the duels or the AI studio, has the window to itself.
     val tasks = remember { FullScreenTasks() }
     val entry by navController.currentBackStackEntryAsState()
+    ProvideAdminWaiting {
     Row(Modifier.fillMaxSize()) {
         if (currentWindowShape.hasRail && !tasks.any && !railHiddenOn(entry?.destination?.route)) {
             HomeRail(
@@ -120,6 +122,7 @@ fun TierYourLifeNavHost(
                 startOnCommunity = startOnCommunity,
             )
         }
+    }
     }
     HandOffDelivery(navController, handOff, onHandOffDone)
     BoardReporter(navController, onBoardShown)

@@ -55,7 +55,6 @@ internal fun TopicQueue(
     onReject: (id: String) -> Unit,
     onFindMergeTargets: (String) -> Unit,
     onRetry: () -> Unit,
-    chips: (@Composable () -> Unit)? = null,
 ) {
     var approving by remember { mutableStateOf<PendingTopic?>(null) }
     var renaming by remember { mutableStateOf<PendingTopic?>(null) }
@@ -66,7 +65,6 @@ internal fun TopicQueue(
         contentPadding = systemBarsContentPadding(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        chipsItem(chips)
         when (state) {
             TopicQueueUiState.Loading -> stateItem { CircularProgressIndicator() }
 

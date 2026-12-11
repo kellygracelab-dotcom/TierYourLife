@@ -75,9 +75,8 @@
     <string name="settings_hidden_sub">Списки й люди, яких ви перестали бачити</string>
     <string name="settings_language">Мова</string>
     <string name="settings_language_caption">Змінює лише текст додатка. Назви, які ви ввели самі, залишаються без змін.</string>
-    <string name="settings_moderation">Модерація</string>
-    <string name="settings_moderation_queues">Перевірка скарг і нових списків</string>
-    <string name="settings_open_reports">Відкриті скарги · %1$d</string>
+    <string name="settings_moderation">Адмінка</string>
+    <string name="settings_moderation_queues">Схвалювати списки, розбирати скарги та інше</string>
     <string name="settings_privacy">Політика конфіденційності</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_sub">«Системна» використовує налаштування Android.</string>

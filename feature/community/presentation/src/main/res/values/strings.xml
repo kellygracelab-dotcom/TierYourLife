@@ -84,7 +84,7 @@
     <string name="moderation_take_down_title">Take it down</string>
     <string name="moderation_take_down_with">Take down · %1$s</string>
     <string name="moderation_taken_down">Taken down</string>
-    <string name="moderation_title">Moderation</string>
+    <string name="moderation_title">Admin</string>
     <string name="moderation_unblur">Show covers</string>
     <string name="moderation_undo">Undo</string>
     <string name="report_action_send">Report</string>
@@ -118,9 +118,6 @@
     <string name="following_filter_topics">Topics</string>
     <string name="following_people">People</string>
     <string name="following_topics">Topics</string>
-    <string name="moderation_tab_reports">Reports</string>
-    <string name="moderation_tab_topics">Topics</string>
-    <string name="moderation_tab_moderators">Moderators</string>
     <string name="moderation_topic_proposed_by">Proposed by %1$s</string>
     <string name="moderation_topic_wanted_in">Wanted in %1$s</string>
     <string name="moderation_topic_similar">Similar: %1$s</string>
@@ -350,10 +347,8 @@
     <string name="author_show_again">Show again</string>
     <string name="community_remove_tier_body">Remove %1$s from your copy? Its cards will move to your pool.</string>
     <string name="community_version_unsaved">Your version · not saved</string>
-    <string name="moderation_tab_approvals">List approvals</string>
-    <string name="approvals_empty">No lists are waiting for approval.</string>
-    <string name="approvals_load_failed">Could not load the lists awaiting approval.</string>
-    <string name="approvals_not_approved">This list could not be approved. Try again.</string>
+    <string name="approvals_empty">Nothing waiting</string>
+    <string name="approvals_load_failed">Couldn’t load the lists waiting.</string>
     <string name="moderation_open_site">Open full moderation site</string>
     <string name="moderation_browser_failed">Could not open the browser.</string>
     <string name="reader_save_copy">Save a copy</string>
@@ -368,4 +363,16 @@
     <string name="reader_remove_public_only">The ranking will leave this board’s rankings.</string>
     <string name="reader_empty_rankings">Participants’ rankings will appear here.</string>
     <string name="reader_on_device">On this device</string>
+    <string name="admin_pane_approvals">Awaiting approval</string>
+    <string name="admin_pane_reports">Reports</string>
+    <string name="admin_pane_proposals">Proposals</string>
+    <string name="admin_pane_moderators">Moderators</string>
+    <string name="approvals_empty_body">New lists from people wait here before they reach the feed. Their links already work.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d list waiting</item>
+        <item quantity="other">%1$d lists waiting</item>
+    </plurals>
+    <string name="approvals_approved">Approved. It’s in the feed now.</string>
+    <string name="approvals_remove">Remove</string>
+    <string name="admin_action_failed">That didn’t go through. Nothing changed — try again.</string>
 </resources>

@@ -84,7 +84,7 @@
     <string name="moderation_take_down_title">Yayından kaldır</string>
     <string name="moderation_take_down_with">Kaldır · %1$s</string>
     <string name="moderation_taken_down">Yayından kaldırıldı</string>
-    <string name="moderation_title">Moderasyon</string>
+    <string name="moderation_title">Yönetim</string>
     <string name="moderation_unblur">Kapakları göster</string>
     <string name="moderation_undo">Geri al</string>
     <string name="report_action_send">Bildir</string>
@@ -118,9 +118,6 @@
     <string name="following_filter_topics">Konular</string>
     <string name="following_people">Kişiler</string>
     <string name="following_topics">Konular</string>
-    <string name="moderation_tab_reports">Şikayetler</string>
-    <string name="moderation_tab_topics">Konular</string>
-    <string name="moderation_tab_moderators">Moderatörler</string>
     <string name="moderation_topic_proposed_by">Öneren: %1$s</string>
     <string name="moderation_topic_wanted_in">İstenen bölüm: %1$s</string>
     <string name="moderation_topic_similar">Benzerler: %1$s</string>
@@ -350,10 +347,8 @@
     <string name="author_show_again">Yeniden göster</string>
     <string name="community_remove_tier_body">%1$s kopyanızdan kaldırılsın mı? Kartları havuzunuza taşınacak.</string>
     <string name="community_version_unsaved">Sizin sürümünüz · kaydedilmedi</string>
-    <string name="moderation_tab_approvals">Onay bekleyenler</string>
-    <string name="approvals_empty">Onay bekleyen liste yok.</string>
-    <string name="approvals_load_failed">Onay bekleyen listeler yüklenemedi.</string>
-    <string name="approvals_not_approved">Liste onaylanamadı. Tekrar deneyin.</string>
+    <string name="approvals_empty">Bekleyen yok</string>
+    <string name="approvals_load_failed">Bekleyen listeler yüklenemedi.</string>
     <string name="moderation_open_site">Sitedeki tam moderasyon panelini aç</string>
     <string name="moderation_browser_failed">Tarayıcı açılamadı.</string>
     <string name="reader_save_copy">Kopyasını kaydet</string>
@@ -368,4 +363,16 @@
     <string name="reader_remove_public_only">Sıralama bu panonun sıralamalarından kalkacak.</string>
     <string name="reader_empty_rankings">Katılımcıların sıralamaları burada görünecek.</string>
     <string name="reader_on_device">Bu cihazda</string>
+    <string name="admin_pane_approvals">Onay bekleyenler</string>
+    <string name="admin_pane_reports">Şikayetler</string>
+    <string name="admin_pane_proposals">Öneriler</string>
+    <string name="admin_pane_moderators">Moderatörler</string>
+    <string name="approvals_empty_body">Yeni listeler akışa girmeden önce burada bekler. Bağlantıları şimdiden çalışır.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d liste bekliyor</item>
+        <item quantity="other">%1$d liste bekliyor</item>
+    </plurals>
+    <string name="approvals_approved">Onaylandı. Artık akışta.</string>
+    <string name="approvals_remove">Kaldır</string>
+    <string name="admin_action_failed">Olmadı. Hiçbir şey değişmedi, tekrar deneyin.</string>
 </resources>

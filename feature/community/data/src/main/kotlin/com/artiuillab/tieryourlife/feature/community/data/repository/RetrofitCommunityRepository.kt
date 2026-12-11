@@ -25,12 +25,14 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicMergeRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicNameRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.TopicSectionRequestDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.toAdminCounts
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.toDomain
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.toDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.toFocus
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.toJson
 import com.artiuillab.tieryourlife.feature.community.data.remote.isPictureUnchecked
 import com.artiuillab.tieryourlife.feature.community.data.remote.isPicturesCheckedToday
+import com.artiuillab.tieryourlife.feature.community.data.remote.isTurnedAway
 import com.artiuillab.tieryourlife.feature.community.data.remote.likeRefusal
 import com.artiuillab.tieryourlife.feature.community.data.remote.proposalError
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
@@ -38,6 +40,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.proxyRevision
 import com.artiuillab.tieryourlife.feature.community.data.remote.rankingRefusal
 import com.artiuillab.tieryourlife.feature.community.data.remote.refusalError
 import com.artiuillab.tieryourlife.feature.community.data.remote.toWithdrawal
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
@@ -424,6 +427,14 @@ class RetrofitCommunityRepository @Inject constructor(
     override suspend fun reports(): Result<List<ModerationReport>> = attempt("Reading the report queue") {
         api.reports().reports.map { it.toDomain() }
     }
+
+    override suspend fun adminCounts(): Result<AdminCounts?> = runSuspendCatching {
+        api.adminCounts().toAdminCounts()
+    }.fold(
+        onSuccess = { Result.success(it) },
+        // Turned away is the answer for everyone who is not staff, not a failure.
+        onFailure = { failure -> if (failure.isTurnedAway()) Result.success(null) else attempt("Counting what waits for staff") { throw failure } },
+    )
 
     override suspend fun takeDown(publishedId: String, ban: BanLength?): Result<Unit> =
         attempt("Taking a reported list down") {

@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.data.remote.api
 
 import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.PublicationResponse
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AdminCountsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AppointModeratorRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FaceDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FollowStateDto
@@ -181,6 +182,9 @@ interface CommunityApi {
 
     @GET("lists/reports")
     suspend fun reports(): ModerationQueueDto
+
+    @GET("lists/admin/counts")
+    suspend fun adminCounts(): AdminCountsDto
 
     @GET("lists/admin/approvals")
     suspend fun pendingLists(@Tag expectedUser: ExpectedUser): PublishedFeedDto

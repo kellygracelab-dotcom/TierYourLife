@@ -79,9 +79,8 @@
     <string name="settings_hidden_sub">قوائم وأشخاص لم تعد تراهم</string>
     <string name="settings_language">اللغة</string>
     <string name="settings_language_caption">يغيّر نص التطبيق نفسه فقط. الأسماء التي كتبتها تبقى كما هي.</string>
-    <string name="settings_moderation">الإشراف</string>
-    <string name="settings_moderation_queues">مراجعة البلاغات والقوائم الجديدة</string>
-    <string name="settings_open_reports">البلاغات المفتوحة · %1$d</string>
+    <string name="settings_moderation">الإدارة</string>
+    <string name="settings_moderation_queues">الموافقة على القوائم ومراجعة البلاغات والمزيد</string>
     <string name="settings_privacy">سياسة الخصوصية</string>
     <string name="settings_theme">المظهر</string>
     <string name="settings_theme_sub">«النظام» يستخدم إعداد أندرويد الخاص بك.</string>

@@ -88,7 +88,7 @@
     <string name="moderation_take_down_title">Снять с публикации</string>
     <string name="moderation_take_down_with">Снять · %1$s</string>
     <string name="moderation_taken_down">Снято с публикации</string>
-    <string name="moderation_title">Модерация</string>
+    <string name="moderation_title">Админка</string>
     <string name="moderation_unblur">Показать обложки</string>
     <string name="moderation_undo">Отменить</string>
     <string name="report_action_send">Пожаловаться</string>
@@ -122,9 +122,6 @@
     <string name="following_filter_topics">Темы</string>
     <string name="following_people">Люди</string>
     <string name="following_topics">Темы</string>
-    <string name="moderation_tab_reports">Жалобы</string>
-    <string name="moderation_tab_topics">Темы</string>
-    <string name="moderation_tab_moderators">Модераторы</string>
     <string name="moderation_topic_proposed_by">Предложил(а) %1$s</string>
     <string name="moderation_topic_wanted_in">Просили в раздел %1$s</string>
     <string name="moderation_topic_similar">Похожие: %1$s</string>
@@ -364,10 +361,8 @@
     <string name="author_show_again">Показать снова</string>
     <string name="community_remove_tier_body">Удалить тир «%1$s» из вашей копии? Его карточки перейдут в ваш пул.</string>
     <string name="community_version_unsaved">Ваша версия · не сохранена</string>
-    <string name="moderation_tab_approvals">Новые списки</string>
-    <string name="approvals_empty">Нет списков на одобрение.</string>
-    <string name="approvals_load_failed">Не удалось загрузить списки на одобрение.</string>
-    <string name="approvals_not_approved">Не удалось одобрить список. Попробуйте ещё раз.</string>
+    <string name="approvals_empty">Ничего не ждёт</string>
+    <string name="approvals_load_failed">Не удалось загрузить списки, которые ждут.</string>
     <string name="moderation_open_site">Открыть полную модерацию на сайте</string>
     <string name="moderation_browser_failed">Не удалось открыть браузер.</string>
     <string name="reader_save_copy">Сохранить копию</string>
@@ -382,4 +377,18 @@
     <string name="reader_remove_public_only">Расстановка исчезнет из рейтингов этой доски.</string>
     <string name="reader_empty_rankings">Здесь появятся расстановки участников.</string>
     <string name="reader_on_device">На этом устройстве</string>
+    <string name="admin_pane_approvals">Ждут одобрения</string>
+    <string name="admin_pane_reports">Жалобы</string>
+    <string name="admin_pane_proposals">Предложения</string>
+    <string name="admin_pane_moderators">Модераторы</string>
+    <string name="approvals_empty_body">Новые списки людей ждут здесь, прежде чем попасть в ленту. По ссылке они уже открываются.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d список ждёт</item>
+        <item quantity="few">%1$d списка ждут</item>
+        <item quantity="many">%1$d списков ждут</item>
+        <item quantity="other">%1$d списка ждут</item>
+    </plurals>
+    <string name="approvals_approved">Одобрено. Список уже в ленте.</string>
+    <string name="approvals_remove">Убрать</string>
+    <string name="admin_action_failed">Не получилось. Ничего не изменилось — попробуйте ещё раз.</string>
 </resources>

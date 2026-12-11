@@ -84,7 +84,7 @@
     <string name="moderation_take_down_title">Zurückziehen</string>
     <string name="moderation_take_down_with">Zurückziehen · %1$s</string>
     <string name="moderation_taken_down">Veröffentlichung aufgehoben</string>
-    <string name="moderation_title">Moderation</string>
+    <string name="moderation_title">Verwaltung</string>
     <string name="moderation_unblur">Titelbilder zeigen</string>
     <string name="moderation_undo">Rückgängig</string>
     <string name="report_action_send">Melden</string>
@@ -118,9 +118,6 @@
     <string name="following_filter_topics">Themen</string>
     <string name="following_people">Personen</string>
     <string name="following_topics">Themen</string>
-    <string name="moderation_tab_reports">Meldungen</string>
-    <string name="moderation_tab_topics">Themen</string>
-    <string name="moderation_tab_moderators">Moderatoren</string>
     <string name="moderation_topic_proposed_by">Vorgeschlagen von %1$s</string>
     <string name="moderation_topic_wanted_in">Gewünscht in %1$s</string>
     <string name="moderation_topic_similar">Ähnlich: %1$s</string>
@@ -350,10 +347,8 @@
     <string name="author_show_again">Wieder anzeigen</string>
     <string name="community_remove_tier_body">%1$s aus deiner Kopie entfernen? Die Karten werden in deinen Pool verschoben.</string>
     <string name="community_version_unsaved">Deine Version · nicht gespeichert</string>
-    <string name="moderation_tab_approvals">Neue Listen</string>
-    <string name="approvals_empty">Keine Listen warten auf Freigabe.</string>
+    <string name="approvals_empty">Nichts wartet</string>
     <string name="approvals_load_failed">Die wartenden Listen konnten nicht geladen werden.</string>
-    <string name="approvals_not_approved">Die Liste konnte nicht freigegeben werden. Versuche es erneut.</string>
     <string name="moderation_open_site">Moderationsbereich im Browser öffnen</string>
     <string name="moderation_browser_failed">Der Browser konnte nicht geöffnet werden.</string>
     <string name="reader_save_copy">Kopie speichern</string>
@@ -368,4 +363,16 @@
     <string name="reader_remove_public_only">Die Platzierung verschwindet aus den Ranglisten dieses Boards.</string>
     <string name="reader_empty_rankings">Hier erscheinen die Ranglisten der Teilnehmer.</string>
     <string name="reader_on_device">Auf diesem Gerät</string>
+    <string name="admin_pane_approvals">Warten auf Freigabe</string>
+    <string name="admin_pane_reports">Meldungen</string>
+    <string name="admin_pane_proposals">Vorschläge</string>
+    <string name="admin_pane_moderators">Moderatoren</string>
+    <string name="approvals_empty_body">Neue Listen warten hier, bevor sie in den Feed kommen. Ihre Links funktionieren schon.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d Liste wartet</item>
+        <item quantity="other">%1$d Listen warten</item>
+    </plurals>
+    <string name="approvals_approved">Freigegeben. Sie ist jetzt im Feed.</string>
+    <string name="approvals_remove">Entfernen</string>
+    <string name="admin_action_failed">Das hat nicht geklappt. Nichts wurde geändert – versuch es noch einmal.</string>
 </resources>

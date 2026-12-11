@@ -95,4 +95,13 @@
     <string name="tip_got_it">فهمت</string>
     <string name="tip_no_more">لا مزيد من التلميحات</string>
     <string name="refusal_rules_not_accepted">لم يُنشر: لم تتم الموافقة على قواعد المحتوى العام. إذا لم تظهر، فحدّث التطبيق.</string>
+    <plurals name="admin_waiting">
+        <item quantity="zero">لا شيء بانتظار</item>
+        <item quantity="one">واحد بانتظار</item>
+        <item quantity="two">اثنان بانتظار</item>
+        <item quantity="few">%1$d بانتظار</item>
+        <item quantity="many">%1$d بانتظار</item>
+        <item quantity="other">%1$d بانتظار</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s، %2$s</string>
 </resources>

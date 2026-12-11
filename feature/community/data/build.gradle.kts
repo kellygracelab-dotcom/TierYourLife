@@ -12,6 +12,7 @@ android {
 dependencies {
     implementation(projects.core.network)
     implementation(projects.core.logging)
+    implementation(projects.core.settings)
     implementation(projects.feature.community.domain)
     implementation(projects.feature.tier.domain)
     // Lists begun follow whoever is signed in, with the game over each.
@@ -26,6 +27,7 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.core.ktx)
     testImplementation(testFixtures(projects.feature.community.domain))
+    testImplementation(testFixtures(projects.core.settings))
     testImplementation(testFixtures(projects.feature.account.domain))
     testImplementation(testFixtures(projects.feature.play.domain))
     testImplementation(libs.robolectric)

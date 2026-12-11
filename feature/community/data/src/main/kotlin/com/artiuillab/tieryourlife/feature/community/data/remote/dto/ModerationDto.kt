@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote.dto
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -22,6 +23,18 @@ data class ModerationReportDto(
     /** Looked at once and kept, so later complaints no longer hide it. */
     val reviewed: Boolean = false,
 )
+
+/** GET lists/admin/counts. Fields after the first two came later; an older proxy leaves them out. */
+@Serializable
+data class AdminCountsDto(
+    val reports: Int = 0,
+    val proposals: Int = 0,
+    val awaitingApproval: Int = 0,
+    val updatesAwaiting: Int = 0,
+    val subjectReports: Int = 0,
+)
+
+fun AdminCountsDto.toAdminCounts() = AdminCounts(reports, proposals, awaitingApproval, updatesAwaiting, subjectReports)
 
 @Serializable
 data class ModerationQueueDto(

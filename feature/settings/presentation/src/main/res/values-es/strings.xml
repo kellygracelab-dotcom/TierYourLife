@@ -73,9 +73,8 @@
     <string name="settings_hidden_sub">Listas y personas que dejaste de ver</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_caption">Cambia solo el texto de la app. Los nombres que escribiste tú se mantienen igual.</string>
-    <string name="settings_moderation">Moderación</string>
-    <string name="settings_moderation_queues">Revisar denuncias y listas nuevas</string>
-    <string name="settings_open_reports">Denuncias abiertas · %1$d</string>
+    <string name="settings_moderation">Administración</string>
+    <string name="settings_moderation_queues">Aprobar listas, revisar denuncias y más</string>
     <string name="settings_privacy">Política de privacidad</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_sub">«Sistema» usa tu configuración de Android.</string>
