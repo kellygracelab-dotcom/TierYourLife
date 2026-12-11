@@ -11,6 +11,7 @@ import com.artiuillab.tieryourlife.core.settings.ThemeChoice
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.feature.account.presentation.erased.AccountErasedNoticeHost
 import com.artiuillab.tieryourlife.feature.community.presentation.section.ProvideSections
+import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.rememberStartOnCommunity
 
 /**
@@ -26,6 +27,9 @@ fun TierYourLifeContent(
     onThemeChoiceChange: (ThemeChoice) -> Unit,
     languageTag: String?,
     onLanguageTagChange: (String?) -> Unit,
+    /** Where a tapped notification asked to go, until it has been gone to. */
+    opening: PushOpen? = null,
+    onOpened: () -> Unit = {},
 ) {
     var handOff by rememberSaveable(stateSaver = HandOffSaver) { mutableStateOf<HandOff?>(null) }
     var boardOnMain by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -61,6 +65,8 @@ fun TierYourLifeContent(
                 onHandOffDone = { handOff = null },
                 onBoardShown = { boardOnMain = it },
                 startOnCommunity = startOnCommunity,
+                opening = opening,
+                onOpened = onOpened,
             )
             }
         }

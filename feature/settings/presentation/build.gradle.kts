@@ -25,6 +25,7 @@ dependencies {
     implementation(projects.feature.account.domain)
     implementation(projects.feature.aistudio.domain)
     implementation(projects.feature.community.domain)
+    implementation(projects.feature.push.domain)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -38,6 +39,7 @@ dependencies {
     testImplementation(testFixtures(projects.feature.tier.domain))
     testImplementation(testFixtures(projects.feature.community.domain))
     testImplementation(testFixtures(projects.feature.account.domain))
+    testImplementation(testFixtures(projects.feature.push.domain))
     // Drawn on the JVM by Robolectric and compared with the pictures in src/test/screenshots.
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)

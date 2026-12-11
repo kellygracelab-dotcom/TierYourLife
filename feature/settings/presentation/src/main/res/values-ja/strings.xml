@@ -124,4 +124,14 @@
     <string name="colour_hue">色相</string>
     <string name="colour_done">完了</string>
     <string name="colour_cancel">キャンセル</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_notifications_off">オフ</string>
+    <string name="notifications_admin">管理</string>
+    <string name="notifications_asked_for">リクエストしたリスト</string>
+    <string name="notifications_news">TierYourLifeから</string>
+    <string name="notifications_admin_about">リストや報告が待っているとき</string>
+    <string name="notifications_asked_for_about">探していたリストができたとき</string>
+    <string name="notifications_news_about">お知らせとメッセージ（ときどき）</string>
+    <string name="notifications_system_off">TierYourLifeの通知はオフです</string>
+    <string name="notifications_open_settings">設定を開く</string>
 </resources>

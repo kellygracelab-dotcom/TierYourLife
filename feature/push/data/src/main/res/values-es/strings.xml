@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">Administración</string>
+    <string name="push_channel_asked_for">Listas que pediste</string>
+    <string name="push_channel_news">De TierYourLife</string>
+    <string name="push_channel_admin_about">Cuando hay listas o denuncias pendientes</string>
+    <string name="push_channel_asked_for_about">Cuando se crea una lista que buscaste</string>
+    <string name="push_channel_news_about">Novedades y mensajes, de vez en cuando</string>
+    <string name="push_waiting_title">Te esperan</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="one">%1$d lista por aprobar</item>
+        <item quantity="many">%1$d listas por aprobar</item>
+        <item quantity="other">%1$d listas por aprobar</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="one">%1$d actualización por revisar</item>
+        <item quantity="many">%1$d actualizaciones por revisar</item>
+        <item quantity="other">%1$d actualizaciones por revisar</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="one">%1$d denuncia</item>
+        <item quantity="many">%1$d denuncias</item>
+        <item quantity="other">%1$d denuncias</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="one">%1$d propuesta</item>
+        <item quantity="many">%1$d propuestas</item>
+        <item quantity="other">%1$d propuestas</item>
+    </plurals>
+    <string name="push_made_title">Ya está: %1$s</string>
+    <string name="push_made_body">La lista que buscabas ya está lista. Toca para clasificarla.</string>
+</resources>

@@ -13,6 +13,7 @@ import com.artiuillab.tieryourlife.feature.account.data.settings.ProxyFacePhotoS
 import com.artiuillab.tieryourlife.feature.account.data.settings.ProxyPublicRules
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountErasure
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.account.domain.repository.BeforeSignOut
 import com.artiuillab.tieryourlife.feature.account.domain.repository.FacePhotoSlot
 import com.artiuillab.tieryourlife.feature.account.domain.repository.FacePhotos
 import com.artiuillab.tieryourlife.feature.account.domain.repository.PublicRulesConsent
@@ -22,12 +23,17 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.Multibinds
 import retrofit2.Retrofit
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class AccountModule {
+
+    /** None until a module has something to let go of as the account signs out. */
+    @Multibinds
+    abstract fun beforeSignOut(): Set<BeforeSignOut>
 
     @Binds
     @Singleton

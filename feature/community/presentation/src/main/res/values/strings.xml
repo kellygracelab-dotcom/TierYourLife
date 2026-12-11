@@ -375,4 +375,7 @@
     <string name="approvals_approved">Approved. It’s in the feed now.</string>
     <string name="approvals_remove">Remove</string>
     <string name="admin_action_failed">That didn’t go through. Nothing changed — try again.</string>
+    <string name="admin_notify_title">Get notified when lists wait for you</string>
+    <string name="admin_notify_turn_on">Turn on</string>
+    <string name="admin_notify_not_now">Not now</string>
 </resources>

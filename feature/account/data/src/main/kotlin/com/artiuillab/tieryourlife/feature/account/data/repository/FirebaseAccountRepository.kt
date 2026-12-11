@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.model.SignInOutcome
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.account.domain.repository.BeforeSignOut
 import com.artiuillab.tieryourlife.feature.account.domain.repository.GuestCredits
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
@@ -22,8 +23,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 
 private const val GOOGLE_PROVIDER = "google.com"
@@ -32,6 +35,8 @@ private const val GOOGLE_PROVIDER = "google.com"
 class FirebaseAccountRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val guestCredits: GuestCredits,
+    // Asked for at sign-out: the steps themselves need the account, so not at construction.
+    private val beforeSignOut: Provider<Set<@JvmSuppressWildcards BeforeSignOut>>,
 ) : AccountRepository {
 
     /** Renaming or changing the picture leaves the auth state alone, so those edits say so here. */
@@ -169,6 +174,13 @@ class FirebaseAccountRepository @Inject constructor(
     }
 
     override suspend fun signOut() {
+        // Only a real account has anything of its own to let go of.
+        if (auth.currentUser?.isAnonymous == false) {
+            beforeSignOut.get().forEach { step ->
+                runSuspendCatching { withTimeout(BEFORE_SIGN_OUT_MILLIS) { step.run() } }
+                    .onFailure { Timber.w(it, "A step before signing out did not finish") }
+            }
+        }
         auth.signOut()
         runSuspendCatching { auth.signInAnonymously().await() }
             .onFailure { Timber.w(it, "Could not return to a guest identity") }
@@ -227,3 +239,5 @@ internal fun outcomeWithoutAGuest(isNewUser: Boolean?): SignInOutcome =
 internal fun existenceAfter(invalidUserCode: String?): Boolean? = if (invalidUserCode == USER_NOT_FOUND) false else null
 
 private const val USER_NOT_FOUND = "ERROR_USER_NOT_FOUND"
+
+private const val BEFORE_SIGN_OUT_MILLIS = 5_000L

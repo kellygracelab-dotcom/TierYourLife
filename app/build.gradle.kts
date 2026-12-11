@@ -162,6 +162,8 @@ dependencies {
     implementation(projects.feature.community.data)
     implementation(projects.feature.aistudio.data)
     implementation(projects.feature.play.data)
+    implementation(projects.feature.push.data)
+    implementation(projects.feature.push.domain)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation)

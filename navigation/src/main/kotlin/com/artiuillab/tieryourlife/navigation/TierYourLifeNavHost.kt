@@ -61,9 +61,12 @@ import com.artiuillab.tieryourlife.feature.community.presentation.navigation.rem
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.sectionScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.topicScreen
 import com.artiuillab.tieryourlife.feature.play.presentation.PlayOverBoards
+import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
 import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.hiddenScreen
 import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.navigateToHidden
+import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.navigateToNotifications
 import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.navigateToSettings
+import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.notificationsScreen
 import com.artiuillab.tieryourlife.feature.settings.presentation.navigation.settingsScreen
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.ADDED_ITEMS_RESULT_KEY
 import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.COVER_CHANGED_RESULT_KEY
@@ -95,6 +98,8 @@ fun TierYourLifeNavHost(
     onBoardShown: (Long?) -> Unit = {},
     /** Someone with no lists yet starts on the community's, where there is something to see. */
     startOnCommunity: Boolean = false,
+    opening: PushOpen? = null,
+    onOpened: () -> Unit = {},
 ) {
     // The rail replaces the tabs once there is room beside the content.
     // Outside the NavHost so it stays put while destinations change under it.
@@ -125,7 +130,22 @@ fun TierYourLifeNavHost(
     }
     }
     HandOffDelivery(navController, handOff, onHandOffDone)
+    PushDelivery(navController, opening, onOpened)
     BoardReporter(navController, onBoardShown)
+}
+
+/** Where a tapped notification goes, once the graph is set: on top of wherever the app was. */
+@Composable
+private fun PushDelivery(navController: NavHostController, opening: PushOpen?, onDone: () -> Unit) {
+    LaunchedEffect(opening) {
+        when (val target = opening ?: return@LaunchedEffect) {
+            PushOpen.Home -> navController.navigateToHome(community = false)
+            PushOpen.Community -> navController.navigateToHome(community = true)
+            is PushOpen.PublishedList -> navController.navigateToCommunityList(target.id)
+            is PushOpen.Admin -> navController.navigateToModeration(target.pane)
+        }
+        onDone()
+    }
 }
 
 /** What the cover handed over, opened once the phone is open: after the graph is set, so there is somewhere to go. */
@@ -383,6 +403,7 @@ private fun NavContent(
             onBack = { navController.popBackStack() },
             onTrashClick = { navController.navigateToTrash() },
             onHiddenClick = { navController.navigateToHidden() },
+            onNotificationsClick = { navController.navigateToNotifications() },
             onModerationClick = { navController.navigateToModeration() },
             onAccountClick = { navController.navigateToAccount() },
             themeChoice = themeChoice,
@@ -392,6 +413,7 @@ private fun NavContent(
         )
         trashScreen(onBack = { navController.popBackStack() })
         hiddenScreen(onBack = { navController.popBackStack() })
+        notificationsScreen(onBack = { navController.popBackStack() })
         moderationScreen(
             onBack = { navController.popBackStack() },
             // Only reachable on a window too narrow for the pane beside the queue.

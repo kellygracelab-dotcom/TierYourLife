@@ -13,3 +13,6 @@ instrumentation.log
 /release
 __pycache__/
 *.pyc
+
+# JVM crash replay logs
+replay_pid*.log

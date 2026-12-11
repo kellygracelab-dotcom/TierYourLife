@@ -13,6 +13,16 @@ enum class AdminPane(val ownerOnly: Boolean = false) {
     Moderators(ownerOnly = true),
     ;
 
+    companion object {
+        /** The server's name for a queue; Updates has no pane here yet, so it opens on the list. */
+        fun named(pane: String?): AdminPane? = when (pane) {
+            "approval" -> Approvals
+            "reports" -> Reports
+            "proposals" -> Proposals
+            else -> null
+        }
+    }
+
     /** What waits in this pane, as the server counts it; zero for a pane that is not a queue. */
     fun waiting(counts: AdminCounts?): Int = when (this) {
         Approvals -> counts?.awaitingApproval

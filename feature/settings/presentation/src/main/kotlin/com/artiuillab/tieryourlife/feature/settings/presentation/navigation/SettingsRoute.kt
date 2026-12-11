@@ -8,4 +8,7 @@ sealed interface SettingsRoute {
 
     @Serializable
     data object Hidden : SettingsRoute
+
+    @Serializable
+    data object Notifications : SettingsRoute
 }

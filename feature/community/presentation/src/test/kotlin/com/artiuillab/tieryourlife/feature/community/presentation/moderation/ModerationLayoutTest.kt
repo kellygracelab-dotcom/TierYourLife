@@ -42,6 +42,8 @@ class ModerationLayoutTest {
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private var refreshed = 0
+    private var turnedOn = 0
+    private var putOff = 0
 
     private fun setScreen(
         counts: AdminCounts? = null,
@@ -50,6 +52,8 @@ class ModerationLayoutTest {
         onApprove: (String) -> Unit = {},
         onRemove: (String, BanLength?) -> Unit = { _, _ -> },
         onOpenList: (String) -> Unit = {},
+        startPane: AdminPane? = null,
+        ask: Boolean = false,
     ) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
@@ -69,6 +73,10 @@ class ModerationLayoutTest {
                         onApproveList = onApprove,
                         onRemoveList = onRemove,
                         onOpenList = onOpenList,
+                        startPane = startPane,
+                        askToNotify = ask,
+                        onTurnOnNotifications = { turnedOn++ },
+                        onNotNow = { putOff++ },
                     )
                 }
             }
@@ -225,4 +233,33 @@ class ModerationLayoutTest {
 
     private val waitingList = PublishedListSummary("pending", "Fixture board", "reader", "Reader", category = "other", itemCount = 2, updatedAtMillis = 1)
     private val manyReports = (1..8).map { n -> previewReports[n % previewReports.size].copy(listId = "$n", listTitle = "Reported list $n") }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun theOwnersCardOverThePanes_turnsOnOrIsPutOff() {
+        setScreen(ask = true)
+        composeRule.onNodeWithText(context.getString(R.string.admin_notify_title)).assertIsDisplayed()
+        composeRule.onNodeWithTag(ModerationTestTags.NOTIFY_TURN_ON).performClick()
+        composeRule.onNodeWithTag(ModerationTestTags.NOTIFY_NOT_NOW).performClick()
+        assertEquals(1, turnedOn)
+        assertEquals(1, putOff)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun withoutTheAsk_thereIsNoCard() {
+        setScreen()
+        composeRule.onNodeWithTag(ModerationTestTags.NOTIFY_ASK).assertDoesNotExist()
+    }
+
+    // «Waiting for you» names the queue as the server does; the phone opens that pane.
+    @Test
+    @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun aTappedSummaryOpensTheQueueItNamed() {
+        setScreen(startPane = AdminPane.named("reports"))
+        composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Reports)).assertIsDisplayed()
+        assertEquals(AdminPane.Approvals, AdminPane.named("approval"))
+        assertEquals(AdminPane.Proposals, AdminPane.named("proposals"))
+        assertEquals(null, AdminPane.named("updates"))
+    }
 }

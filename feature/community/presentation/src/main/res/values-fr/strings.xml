@@ -383,4 +383,7 @@
     <string name="approvals_approved">Validée. Elle est dans le fil.</string>
     <string name="approvals_remove">Retirer</string>
     <string name="admin_action_failed">Ça n’a pas abouti. Rien n’a changé — réessayez.</string>
+    <string name="admin_notify_title">Soyez prévenu quand des listes vous attendent</string>
+    <string name="admin_notify_turn_on">Activer</string>
+    <string name="admin_notify_not_now">Pas maintenant</string>
 </resources>

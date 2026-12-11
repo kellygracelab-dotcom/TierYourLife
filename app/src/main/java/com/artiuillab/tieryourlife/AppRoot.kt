@@ -37,6 +37,7 @@ import com.artiuillab.tieryourlife.core.theme.tips.LocalTipMemory
 import com.artiuillab.tieryourlife.core.theme.tips.TipMemory
 import com.artiuillab.tieryourlife.core.usage.LocalUsage
 import com.artiuillab.tieryourlife.core.usage.Usage
+import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
 import com.artiuillab.tieryourlife.navigation.TierYourLifeContent
 
 @Composable
@@ -50,6 +51,8 @@ fun AppRoot(
     usage: Usage = Usage.None,
     /** Over every screen, in the app's theme: the rules for public content when something waits for them. */
     overlay: @Composable () -> Unit = {},
+    opening: PushOpen? = null,
+    onOpened: () -> Unit = {},
 ) {
     val darkTheme = when (state.themeChoice) {
         ThemeChoice.LIGHT -> false
@@ -93,6 +96,8 @@ fun AppRoot(
                     onThemeChoiceChange = onThemeChoiceChange,
                     languageTag = state.languageTag,
                     onLanguageTagChange = onLanguageTagChange,
+                    opening = opening,
+                    onOpened = onOpened,
                 )
                 overlay()
             }

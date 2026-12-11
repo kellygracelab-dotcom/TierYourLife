@@ -66,6 +66,7 @@ import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
 import com.artiuillab.tieryourlife.core.theme.tips.LocalTipMemory
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
+import com.artiuillab.tieryourlife.core.theme.ui.BellIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronRightIcon
 import com.artiuillab.tieryourlife.core.theme.ui.DeleteOutlineIcon
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
@@ -96,6 +97,7 @@ import com.artiuillab.tieryourlife.feature.settings.presentation.components.rate
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.shareTheApp
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.startHueOf
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.writeToUs
+import com.artiuillab.tieryourlife.feature.settings.presentation.notifications.NotificationsViewModel
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.TierListsExportStrings
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupSettings
 import kotlinx.coroutines.launch
@@ -117,8 +119,12 @@ fun SettingsScreen(
     onThemeChoiceChange: (ThemeChoice) -> Unit,
     languageTag: String?,
     onLanguageTagChange: (String?) -> Unit,
+    onNotificationsClick: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
+    notifications: NotificationsViewModel = hiltViewModel(),
 ) {
+    val push by notifications.state.collectAsStateWithLifecycle()
+    OnResumeEffect(onResume = notifications::recheck)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colour by viewModel.colour.collectAsStateWithLifecycle()
     val trashCount = state.trashCount
@@ -181,6 +187,8 @@ fun SettingsScreen(
         onHiddenClick = onHiddenClick,
         onModerationClick = onModerationClick,
         onExportClick = { createDocumentLauncher.launch(defaultExportFileName(context)) },
+        onNotificationsClick = onNotificationsClick,
+        notificationsAllowed = push.allowed,
         backupSettings = backupSettings,
         onBackUpChange = { on ->
             if (on) viewModel.startBackingUp() else stoppingBackup = true
@@ -297,6 +305,9 @@ fun SettingsScreenContent(
     onHiddenClick: () -> Unit,
     onModerationClick: () -> Unit,
     onExportClick: () -> Unit,
+    onNotificationsClick: () -> Unit = {},
+    /** The system lets the app notify at all: without it the row says Off. */
+    notificationsAllowed: Boolean = true,
     backupSettings: BackupSettings? = null,
     onBackUpChange: (Boolean) -> Unit = {},
     onPicturesOnWifiOnlyChange: (Boolean) -> Unit = {},
@@ -381,6 +392,8 @@ fun SettingsScreenContent(
                                 )
                                 SettingsGroupDivider()
                                 LanguageRow(languageTag = languageTag, onLanguageTagChange = onLanguageTagChange)
+                                SettingsGroupDivider()
+                                NotificationsRow(allowed = notificationsAllowed, onClick = onNotificationsClick)
                             }
                             SettingsGroup(title = stringResource(R.string.settings_group_data)) {
                                 TrashRow(trashCount = trashCount, onClick = onTrashClick)
@@ -510,6 +523,17 @@ private fun TrashRow(trashCount: Int, onClick: () -> Unit) {
 }
 
 @Composable
+private fun NotificationsRow(allowed: Boolean, onClick: () -> Unit) {
+    SettingsRow(
+        icon = { BellIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+        title = stringResource(R.string.settings_notifications),
+        subtitle = if (allowed) "" else stringResource(R.string.settings_notifications_off),
+        onClick = onClick,
+        testTag = SettingsTestTags.NOTIFICATIONS_ROW,
+    )
+}
+
+@Composable
 private fun HiddenRow(onClick: () -> Unit) {
     SettingsRow(
         icon = { HideIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -565,11 +589,13 @@ internal fun SettingsRow(
         icon()
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-            Text(
-                text = subtitle,
-                style = TierYourLifeType.current.supportingLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    text = subtitle,
+                    style = TierYourLifeType.current.supportingLabel,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         badge()
         when (leadsTo) {

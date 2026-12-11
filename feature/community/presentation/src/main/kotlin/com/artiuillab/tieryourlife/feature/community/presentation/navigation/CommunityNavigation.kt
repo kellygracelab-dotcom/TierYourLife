@@ -3,11 +3,13 @@ package com.artiuillab.tieryourlife.feature.community.presentation.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.artiuillab.tieryourlife.feature.community.presentation.author.AuthorScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.following.FollowingScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.list.ListNotice
 import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderCardPicker
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.AdminPane
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ModerationScreen
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
@@ -84,11 +86,11 @@ fun NavController.navigateToFollowing() {
 }
 
 fun NavGraphBuilder.moderationScreen(onBack: () -> Unit, onOpenList: (String) -> Unit) {
-    composable<CommunityRoute.Moderation> {
-        ModerationScreen(onBack = onBack, onOpenList = onOpenList)
+    composable<CommunityRoute.Moderation> { entry ->
+        ModerationScreen(onBack = onBack, onOpenList = onOpenList, startPane = AdminPane.named(entry.toRoute<CommunityRoute.Moderation>().pane))
     }
 }
 
-fun NavController.navigateToModeration() {
-    navigate(CommunityRoute.Moderation)
+fun NavController.navigateToModeration(pane: String? = null) {
+    navigate(CommunityRoute.Moderation(pane))
 }
