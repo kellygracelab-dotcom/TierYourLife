@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierItemEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 import com.artiuillab.tieryourlife.feature.tier.data.mapper.toCoverImageUrls
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -67,6 +68,18 @@ class CatalogueCopiesSyncTest : SyncEngineBench() {
         engine.sync()
         assertEquals(2, boards.kept.size)
         assertEquals(1, dao.boardsOf(someone).size)
+    }
+
+    /** Danylo 11.12: a card from search went grey for a moment when it moved to our copy, as if it had no picture. */
+    @Test
+    fun aPictureAlreadyOnScreen_isWhatItsCopyShowsUntilTheCopyArrives() = runBlocking {
+        CardPicturePreviews.put(LOCAL_WIKI, "shown-logo", emptyMap())
+        givenBoardWith(TierItemEntity(tierId = 0, position = 0, title = "Logo", imageUrl = LOCAL_WIKI))
+        boards.copies = mapOf(LOCAL_WIKI to LOCAL_WIKI_COPY)
+
+        engine().sync()
+
+        assertEquals("shown-logo", CardPicturePreviews.get(LOCAL_WIKI_COPY)?.key)
     }
 
     @Test
