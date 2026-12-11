@@ -102,15 +102,25 @@ internal fun BoardTile(
                 }
             }
         }
-        Text(
-            text = list.title,
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val rename = LocalListRename.current?.takeIf { it.id == list.id }
+        if (rename != null) {
+            InlineListName(
+                title = list.title,
+                rename = rename,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp),
+            )
+        } else {
+            Text(
+                text = list.title,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         val placed = pluralStringResource(ThemeR.plurals.tier_lists_ranked_count, ranked, ranked)
         Row(
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp),

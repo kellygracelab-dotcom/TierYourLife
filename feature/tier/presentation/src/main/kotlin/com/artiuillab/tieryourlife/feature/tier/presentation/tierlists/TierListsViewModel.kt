@@ -424,6 +424,13 @@ class TierListsViewModel @Inject constructor(
         }
     }
 
+    fun renameList(id: Long, title: String) {
+        viewModelScope.launch {
+            repository.renameTierList(id, title)
+            loadTierLists()
+        }
+    }
+
     fun picturesOnWifiOnly(): Boolean = preferences.picturesOnWifiOnly()
 
     fun toggleBoardsAsPictures() {

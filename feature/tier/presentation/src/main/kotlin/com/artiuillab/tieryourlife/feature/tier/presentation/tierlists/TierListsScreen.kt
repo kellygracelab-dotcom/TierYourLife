@@ -41,6 +41,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,6 +92,8 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.component
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.ContinueBlock
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.HomeEmptyState
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.HomeHeader
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.ListRename
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.LocalListRename
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.LocalOnlyNotice
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.PrefetchTilesAhead
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.RestoringPictures
@@ -169,6 +172,7 @@ fun TierListsScreen(
         onApplyBoardFilters = viewModel::applyBoardFilters,
         onToggleFavourite = viewModel::toggleFavourite,
         onFavouriteSelected = viewModel::favouriteSelected,
+        onRenameList = viewModel::renameList,
         userMessages = viewModel.userMessages,
         tabs = tabs,
         picturesOnWifiOnly = viewModel::picturesOnWifiOnly,
@@ -204,6 +208,7 @@ fun TierListsScreenContent(
     onApplyBoardFilters: (BoardFilters) -> Unit = {},
     onToggleFavourite: (Long) -> Unit = {},
     onFavouriteSelected: (Set<Long>) -> Unit = {},
+    onRenameList: (id: Long, title: String) -> Unit = { _, _ -> },
     userMessages: Flow<UserMessage> = emptyFlow(),
     tabs: @Composable () -> Unit = {},
     /** Null draws without fetching any pictures ahead, as a test or a preview should. */
@@ -230,6 +235,7 @@ fun TierListsScreenContent(
     val grouped = success?.grouped ?: false
     val started = success?.started.orEmpty()
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    var renamingId by rememberSaveable { mutableStateOf<Long?>(null) }
     val hasRail = currentWindowShape.hasRail
     // Out here, so closing a search finds the boards where they were left.
     val boardsScroll = rememberLazyGridState()
@@ -339,8 +345,15 @@ fun TierListsScreenContent(
         }
     }
 
+    val rename = renamingId?.let { id ->
+        ListRename(id) { name ->
+            renamingId = null
+            if (name != null) onRenameList(id, name)
+        }
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(modifier = Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalListRename provides rename) {
             BarredScreen(
                 // Held while it is in use: the count being acted on, or the field
                 // while the keyboard is up. Typed and put away, the field leaves
@@ -365,6 +378,12 @@ fun TierListsScreenContent(
                                 onFavourite = { onFavouriteSelected(mode.selectedIds) },
                                 onClose = onCloseSelection,
                                 onDelete = { deleteAndAnnounce(mode.selectedIds.toList()) },
+                                onRename = mode.selectedIds.singleOrNull()?.let { id ->
+                                    {
+                                        renamingId = id
+                                        onCloseSelection()
+                                    }
+                                },
                             )
 
                             HomeMode.Browsing -> HomeTopBar(
@@ -445,6 +464,7 @@ fun TierListsScreenContent(
                         )
                     }
                 }
+            }
             }
 
             // The button moved into the rail.

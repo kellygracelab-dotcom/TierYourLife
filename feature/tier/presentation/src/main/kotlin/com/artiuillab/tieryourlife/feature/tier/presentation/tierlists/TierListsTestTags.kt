@@ -33,6 +33,8 @@ internal object TierListsTestTags {
     fun tile(id: Long): String = "tier_list_tile_$id"
 
     const val SELECTION_FAVOURITE = "tier_lists_selection_favourite"
+    const val SELECTION_RENAME = "tier_lists_selection_rename"
+    const val RENAME_FIELD = "tier_lists_rename_field"
 
     fun star(id: Long): String = "tier_list_star_$id"
 

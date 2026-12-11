@@ -32,6 +32,8 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
@@ -45,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -139,6 +142,8 @@ fun TierScreenTopBar(
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val renames = titleEditable && onReaderMoreClick == null
 
     // The bar spans the window; what it holds keeps the board's measure, so the
     // back arrow and the overflow stay either side of the board, not the screen.
@@ -169,9 +174,11 @@ fun TierScreenTopBar(
                 subline != null -> MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp)
                 else -> MaterialTheme.typography.titleLarge
             }
-            if (titleEditable && onReaderMoreClick == null) {
+            if (renames) {
                 EditableListTitle(
                     title = title,
+                    editing = editing,
+                    onEditingChange = { editing = it },
                     onRename = onRenameList,
                     style = titleStyle,
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
@@ -190,6 +197,8 @@ fun TierScreenTopBar(
                         .semantics { contentDescription = moreDescription }
                         .testTag(TierDetailTestTags.MORE),
                 ) { MoreIcon() }
+            } else if (renames) {
+                OwnBoardMenu(moreDescription, onRename = { editing = true }, onSettings = onMoreClick)
             } else if (!readOnly) {
                 IconButton(
                     onClick = onMoreClick,
@@ -543,6 +552,14 @@ fun OwnBoardTopBar(
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
     val folded = state.collapsedFraction
     val reader = readerActions != null
+    var editing by rememberSaveable { mutableStateOf(false) }
+    // Folded or not, the name opens where it is whole, with the cursor at its end (Designer, rename brief 11.12).
+    val startRename = onRenameList?.let {
+        {
+            state.heightOffset = 0f
+            editing = true
+        }
+    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -568,20 +585,24 @@ fun OwnBoardTopBar(
             // The short title only once the long one is mostly gone; until then it would be said twice.
             val titleUp = folded > FOLDED_TITLE_FROM
             Box(Modifier.weight(1f).padding(start = if (readerActions == null) 4.dp else 12.dp, end = 4.dp)) {
-                TopRowTitle(title, reader, folded)
+                TopRowTitle(title, reader, folded, onRename = startRename)
             }
             // With the title up the actions are icons, so it is the title that has the room.
             // A reader's Share stands beside Play below; folded, it is in the menu (Designer, reader brief 09.12).
             if (readerActions == null) {
                 BarActions(publish, shareLink, play, playWorded = playKeepsItsWord(publish, barWidth, shareLink != null), iconsOnly = titleUp)
             }
-            IconButton(
-                onClick = onMoreClick,
-                modifier = Modifier
-                    .size(48.dp)
-                    .semantics { contentDescription = moreDescription }
-                    .then(if (moreTag != null) Modifier.testTag(moreTag) else Modifier),
-            ) { MoreIcon() }
+            if (startRename != null) {
+                OwnBoardMenu(moreDescription, onRename = startRename, onSettings = onMoreClick)
+            } else {
+                IconButton(
+                    onClick = onMoreClick,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = moreDescription }
+                        .then(if (moreTag != null) Modifier.testTag(moreTag) else Modifier),
+                ) { MoreIcon() }
+            }
         }
         }
         FoldingStorey(state) {
@@ -598,6 +619,8 @@ fun OwnBoardTopBar(
                 if (onRenameList != null) {
                     EditableListTitle(
                         title = title,
+                        editing = editing,
+                        onEditingChange = { editing = it },
                         onRename = onRenameList,
                         style = titleStyle,
                         modifier = Modifier.fillMaxWidth(),
@@ -685,7 +708,7 @@ private fun ReaderPlayAndCopy(play: PlayButton?, actions: ReaderHeaderActions) {
 }
 
 @Composable
-private fun TopRowTitle(title: String, reader: Boolean, folded: Float) {
+private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename: (() -> Unit)?) {
     if (reader) {
         Text(
             text = title,
@@ -695,9 +718,16 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float) {
             overflow = TextOverflow.Ellipsis,
         )
     } else if (folded > FOLDED_TITLE_FROM) {
+        val renameLabel = stringResource(R.string.tier_detail_content_description_edit_title)
         Text(
             text = title,
-            modifier = Modifier.graphicsLayer { alpha = (folded - FOLDED_TITLE_FROM) / (1f - FOLDED_TITLE_FROM) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .then(if (onRename != null) Modifier.clickable(onClickLabel = renameLabel, onClick = onRename) else Modifier)
+                .wrapContentHeight()
+                .graphicsLayer { alpha = (folded - FOLDED_TITLE_FROM) / (1f - FOLDED_TITLE_FROM) }
+                .testTag(TierDetailTestTags.FOLDED_TITLE),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -707,6 +737,38 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float) {
 }
 
 private const val FOLDED_TITLE_FROM = 0.5f
+
+/** One's own board's overflow: Rename first, then List settings (Designer, rename brief 11.12). */
+@Composable
+private fun OwnBoardMenu(description: String, onRename: () -> Unit, onSettings: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier
+                .size(48.dp)
+                .semantics { contentDescription = description },
+        ) { MoreIcon() }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.board_menu_rename)) },
+                onClick = {
+                    open = false
+                    onRename()
+                },
+                modifier = Modifier.testTag(TierDetailTestTags.MENU_RENAME),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.tier_list_settings_title)) },
+                onClick = {
+                    open = false
+                    onSettings()
+                },
+                modifier = Modifier.testTag(TierDetailTestTags.MENU_SETTINGS),
+            )
+        }
+    }
+}
 
 /** The lower storey, as tall as it is less what scrolling took, sliding up under the upper one. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -749,6 +811,8 @@ fun boardCounts(list: TierList, play: PlayButton? = null): String {
 @Composable
 private fun EditableListTitle(
     title: String,
+    editing: Boolean,
+    onEditingChange: (Boolean) -> Unit,
     onRename: (String) -> Unit,
     style: TextStyle,
     modifier: Modifier = Modifier,
@@ -756,20 +820,21 @@ private fun EditableListTitle(
     wraps: Boolean = false,
     finishEditing: Boolean = false,
 ) {
-    var isEditing by remember { mutableStateOf(false) }
-
-    if (isEditing) {
+    if (editing) {
         var fieldValue by remember {
             mutableStateOf(TextFieldValue(text = title, selection = TextRange(title.length)))
         }
         var hasFocused by remember { mutableStateOf(false) }
+        // Done closes the field, and its focus leaves after: one rename, not two.
+        var committed by remember { mutableStateOf(false) }
         val focusRequester = remember { FocusRequester() }
 
         fun commit() {
-            if (!isEditing) return
+            if (committed) return
+            committed = true
             val trimmed = fieldValue.text.trim()
             if (trimmed.isNotEmpty()) onRename(trimmed)
-            isEditing = false
+            onEditingChange(false)
         }
 
         // Scrolling the editor out of view does not move keyboard focus.
@@ -803,12 +868,11 @@ private fun EditableListTitle(
 
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
     } else {
-        val editDescription = stringResource(R.string.tier_detail_content_description_edit_title)
+        val renameLabel = stringResource(R.string.tier_detail_content_description_edit_title)
         Text(
             text = title,
             modifier = modifier
-                .clickable { isEditing = true }
-                .semantics { contentDescription = editDescription }
+                .clickable(onClickLabel = renameLabel) { onEditingChange(true) }
                 .testTag(TierDetailTestTags.HEADER_TITLE),
             style = style,
             maxLines = if (wraps) WRAPPED_TITLE_LINES else 1,

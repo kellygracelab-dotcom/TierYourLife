@@ -93,7 +93,7 @@
         <item quantity="one">%1$d kart</item>
         <item quantity="other">%1$d kart</item>
     </plurals>
-    <string name="tier_detail_content_description_edit_title">Liste adını düzenle</string>
+    <string name="tier_detail_content_description_edit_title">Listeyi yeniden adlandır</string>
     <string name="tier_detail_item_removed">%1$s silindi</string>
     <plurals name="tier_detail_items_added_to_pool">
         <item quantity="one">%1$d kart desteye eklendi</item>
@@ -259,4 +259,10 @@
         <item quantity="one">%d karttan itibaren oyna</item>
         <item quantity="other">%d karttan itibaren oyna</item>
     </plurals>
+    <string name="board_menu_rename">Yeniden adlandır</string>
+    <string name="tier_detail_move_sheet_rename_title">Yeniden adlandır</string>
+    <string name="tier_detail_move_sheet_rename_subtitle">Kartın adını değiştir</string>
+    <string name="rename_card_title">Kartı yeniden adlandır</string>
+    <string name="rename_card_field">Kart adı</string>
+    <string name="rename_card_save">Kaydet</string>
 </resources>

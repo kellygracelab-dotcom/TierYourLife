@@ -121,6 +121,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberOneByOne
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberTapPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.MoveItemSheet
+import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.RenameCardDialog
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.TierEditorActions
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.TierEditorSheet
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.TierListSettingsScreenContent
@@ -513,6 +514,7 @@ private fun TierScreenBody(
     val layoutDirection = LocalLayoutDirection.current
     val dragController = remember { TierDragController() }
     var chooserItemId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var renamingItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     val onCardLifted by rememberUpdatedState(actions.onCardLifted)
     LaunchedEffect(dragController) {
         snapshotFlow { dragController.draggedPayload != null }.collect { lifted -> onCardLifted(lifted) }
@@ -1015,6 +1017,25 @@ private fun TierScreenBody(
                     adjust(chosenId)
                     chooserItemId = null
                 }
+            },
+            onRename = actions.onRenameItem?.takeIf { !readOnly && onReaderMoreClick == null }?.let {
+                {
+                    renamingItemId = chosenId
+                    chooserItemId = null
+                }
+            },
+        )
+    }
+
+    val renaming = renamingItemId?.let { id -> list.tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == id } } }
+    val renameItem = actions.onRenameItem
+    if (renaming != null && renameItem != null) {
+        RenameCardDialog(
+            name = renaming.title,
+            onDismiss = { renamingItemId = null },
+            onSave = { name ->
+                if (name != renaming.title) renameItem(renaming.id, name)
+                renamingItemId = null
             },
         )
     }

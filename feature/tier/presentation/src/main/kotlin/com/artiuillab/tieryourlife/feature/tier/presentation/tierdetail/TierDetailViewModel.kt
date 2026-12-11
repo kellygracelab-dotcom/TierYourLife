@@ -638,6 +638,12 @@ class TierDetailViewModel @Inject constructor(
         }
     }
 
+    fun renameItem(itemId: Long, title: String) {
+        mutate("Renaming a card") {
+            repository.renameItem(itemId, title)
+        }
+    }
+
     fun removeAddedItems(itemIds: List<Long>) {
         mutate("Removing added items") {
             itemIds.forEach { itemId -> repository.deleteTierItemPermanently(itemId) }

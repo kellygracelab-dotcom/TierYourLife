@@ -71,6 +71,8 @@ data class TierDetailActions(
         { _, _, _, _, _ -> },
     val onSetDisplayMode: (displayMode: TierListDisplayMode) -> Unit = {},
     val onRenameList: (title: String) -> Unit = {},
+    /** Only one's own board renames its cards; a reader's and the game's have no such row. */
+    val onRenameItem: ((itemId: Long, title: String) -> Unit)? = null,
     val onOpenAiStudio: (listTitle: String) -> Unit = {},
     val openPoolAtStart: Boolean = false,
     val addedPoolCard: Long? = null,

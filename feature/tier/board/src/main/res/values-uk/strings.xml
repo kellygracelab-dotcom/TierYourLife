@@ -103,7 +103,7 @@
         <item quantity="many">%1$d карток</item>
         <item quantity="other">%1$d картки</item>
     </plurals>
-    <string name="tier_detail_content_description_edit_title">Редагувати назву списку</string>
+    <string name="tier_detail_content_description_edit_title">Перейменувати список</string>
     <string name="tier_detail_item_removed">Видалено: «%1$s»</string>
     <plurals name="tier_detail_items_added_to_pool">
         <item quantity="one">%1$d картку додано до колоди</item>
@@ -291,4 +291,10 @@
         <item quantity="many">Грати від %d карток</item>
         <item quantity="other">Грати від %d картки</item>
     </plurals>
+    <string name="board_menu_rename">Перейменувати</string>
+    <string name="tier_detail_move_sheet_rename_title">Перейменувати</string>
+    <string name="tier_detail_move_sheet_rename_subtitle">Змінити назву картки</string>
+    <string name="rename_card_title">Перейменувати картку</string>
+    <string name="rename_card_field">Назва картки</string>
+    <string name="rename_card_save">Зберегти</string>
 </resources>

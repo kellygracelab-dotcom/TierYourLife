@@ -145,6 +145,7 @@ abstract class TierDetailScreenTestBase {
             { _, _, _, _, _ -> },
         onSetDisplayMode: (displayMode: TierListDisplayMode) -> Unit = {},
         onRenameList: (title: String) -> Unit = {},
+        onRenameItem: ((itemId: Long, title: String) -> Unit)? = null,
     ) {
         composeRule.setContent {
             BoardTestTheme {
@@ -163,6 +164,7 @@ abstract class TierDetailScreenTestBase {
                         onEditTier = onEditTier,
                         onSetDisplayMode = onSetDisplayMode,
                         onRenameList = onRenameList,
+                        onRenameItem = onRenameItem,
                     ),
                 )
             }
@@ -173,6 +175,7 @@ abstract class TierDetailScreenTestBase {
         composeRule.onNodeWithContentDescription(
             string(ThemeR.string.tier_detail_content_description_more),
         ).performClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.MENU_SETTINGS).performClick()
     }
 
     protected fun openTierEditor() {

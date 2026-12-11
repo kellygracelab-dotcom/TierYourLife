@@ -46,6 +46,7 @@ class SettingsSaysWhatHappenedTest {
             }
         }
         composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.MENU_SETTINGS).performClick()
         composeRule.onNodeWithTag(TierDetailTestTags.LIST_SETTINGS_SCREEN).assertExists()
 
         messages.trySend(UserMessage.PublishedListStillPublic)

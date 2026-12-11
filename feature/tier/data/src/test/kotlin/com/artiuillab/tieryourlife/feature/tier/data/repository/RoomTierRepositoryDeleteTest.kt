@@ -455,6 +455,8 @@ private class RecordingTierDao : TierDao {
         items.replaceAll { if (it.tierId == tierId && it.position >= fromPosition) it.copy(position = it.position + count) else it }
     }
 
+    override suspend fun updateTierItemTitle(id: Long, title: String) = update(id) { it.copy(title = title) }
+
     override suspend fun updateTierItemImage(id: Long, imageUrl: String?) =
         update(id) { it.copy(imageUrl = imageUrl, credit = null, attribution = null, focusX = null, focusY = null, focusZoom = null) }
     override suspend fun replaceLostPicture(

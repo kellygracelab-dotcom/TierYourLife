@@ -428,4 +428,5 @@
     </plurals>
     <string name="lists_public_updating">عامة · جارٍ التحديث</string>
     <string name="lists_public_placed">عامة · %1$s</string>
+    <string name="lists_rename">إعادة التسمية</string>
 </resources>
