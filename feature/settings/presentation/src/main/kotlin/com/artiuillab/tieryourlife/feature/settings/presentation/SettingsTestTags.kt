@@ -27,6 +27,7 @@ internal object SettingsTestTags {
     const val HOW_IT_WORKS_SHEET = "settings_how_it_works_sheet"
     const val TIPS_AGAIN = "settings_tips_again"
     const val HIDDEN_ROW = "settings_hidden_row"
+    const val NOTIFICATIONS_ROW = "settings_notifications_row"
     const val MODERATION_ROW = "settings_moderation_row"
     const val EXPORT_ROW = "settings_export_row"
     const val BACKUP_ROW = "settings_backup_row"

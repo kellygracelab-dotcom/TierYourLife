@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">Administracja</string>
+    <string name="push_channel_asked_for">Listy, których szukasz</string>
+    <string name="push_channel_news">Od TierYourLife</string>
+    <string name="push_channel_admin_about">Gdy czekają listy lub zgłoszenia</string>
+    <string name="push_channel_asked_for_about">Gdy powstanie lista, której szukasz</string>
+    <string name="push_channel_news_about">Nowości i wiadomości, od czasu do czasu</string>
+    <string name="push_waiting_title">Czeka na ciebie</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="one">%1$d lista do zatwierdzenia</item>
+        <item quantity="few">%1$d listy do zatwierdzenia</item>
+        <item quantity="many">%1$d list do zatwierdzenia</item>
+        <item quantity="other">%1$d listy do zatwierdzenia</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="one">%1$d aktualizacja do sprawdzenia</item>
+        <item quantity="few">%1$d aktualizacje do sprawdzenia</item>
+        <item quantity="many">%1$d aktualizacji do sprawdzenia</item>
+        <item quantity="other">%1$d aktualizacje do sprawdzenia</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="one">%1$d zgłoszenie</item>
+        <item quantity="few">%1$d zgłoszenia</item>
+        <item quantity="many">%1$d zgłoszeń</item>
+        <item quantity="other">%1$d zgłoszenia</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="one">%1$d propozycja</item>
+        <item quantity="few">%1$d propozycje</item>
+        <item quantity="many">%1$d propozycji</item>
+        <item quantity="other">%1$d propozycje</item>
+    </plurals>
+    <string name="push_made_title">Gotowe: %1$s</string>
+    <string name="push_made_body">Lista, której szukasz, jest gotowa. Dotknij, aby ją ocenić.</string>
+</resources>

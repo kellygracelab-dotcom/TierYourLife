@@ -32,9 +32,11 @@ data class AdminCountsDto(
     val awaitingApproval: Int = 0,
     val updatesAwaiting: Int = 0,
     val subjectReports: Int = 0,
+    /** "owner" or "moderator" (Proxy e786a18). */
+    val role: String? = null,
 )
 
-fun AdminCountsDto.toAdminCounts() = AdminCounts(reports, proposals, awaitingApproval, updatesAwaiting, subjectReports)
+fun AdminCountsDto.toAdminCounts() = AdminCounts(reports, proposals, awaitingApproval, updatesAwaiting, subjectReports, owner = role == "owner")
 
 @Serializable
 data class ModerationQueueDto(

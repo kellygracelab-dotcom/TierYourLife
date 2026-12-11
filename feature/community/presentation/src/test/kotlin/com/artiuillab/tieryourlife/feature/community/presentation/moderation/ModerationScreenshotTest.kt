@@ -38,7 +38,7 @@ class ModerationScreenshotTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(name: String, dark: Boolean = false, pane: AdminPane? = AdminPane.Reports) {
+    private fun capture(name: String, dark: Boolean = false, pane: AdminPane? = AdminPane.Reports, ask: Boolean = false) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
             val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
@@ -53,6 +53,7 @@ class ModerationScreenshotTest {
                             onBack = {},
                             counts = AdminCounts(reports = 3, subjectReports = 1, awaitingApproval = 2),
                             startPane = pane,
+                            askToNotify = ask,
                         )
                         SystemBarBands(STATUS_BAR_DP, THREE_BUTTON_BAR_DP)
                     }
@@ -71,6 +72,11 @@ class ModerationScreenshotTest {
     @Test
     @Config(qualifiers = PORTRAIT)
     fun portrait_thePanes_dark() = capture("moderation_panes_dark", dark = true, pane = null)
+
+    // The owner's card over the panes until «Waiting for you» can reach the phone.
+    @Test
+    @Config(qualifiers = PORTRAIT)
+    fun portrait_theOwnerIsAskedToBeNotified() = capture("moderation_notify_ask", pane = null, ask = true)
 
     @Test
     @Config(qualifiers = PORTRAIT)

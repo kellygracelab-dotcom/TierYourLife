@@ -101,8 +101,9 @@ sealed interface CommunityRoute {
         val authorPhotoUrl: String? = null,
     ) : CommunityRoute
 
+    /** [pane] as the server names queues, from «Waiting for you»: Admin opens on it. */
     @Serializable
-    data object Moderation : CommunityRoute
+    data class Moderation(val pane: String? = null) : CommunityRoute
 
     /**
      * One section's page (§3): its topics, then its lists.

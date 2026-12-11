@@ -1,12 +1,15 @@
 package com.artiuillab.tieryourlife
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.os.LocaleListCompat
@@ -19,6 +22,7 @@ import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
 import com.artiuillab.tieryourlife.feature.account.domain.repository.PublicRulesConsent
+import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
 import com.artiuillab.tieryourlife.navigation.PublicRulesOverlay
 import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.hilt.EntryPoint
@@ -48,12 +52,23 @@ class MainActivity : AppCompatActivity() {
         EntryPointAccessors.fromApplication(applicationContext, AppPreferencesEntryPoint::class.java).reviewMoments()
     }
 
+    /** Where a tapped notification asked to go, until the app has gone there. */
+    private var opening by mutableStateOf<PushOpen?>(null)
+
     override fun onStart() {
         super.onStart()
         val app = application as TierYourLifeApplication
         app.colourSync.backOnScreen()
         app.profileOnReturn.backOnScreen()
         app.usage.sessionStarted()
+        // Switches in the system's settings and the language change while the app is away.
+        app.push.onForeground()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        opening = intent.pushOpen()
     }
 
     override fun onStop() {
@@ -66,6 +81,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         applyWindowBackground()
         enableEdgeToEdge()
+        // Only the first time: made again after a rotation, the activity has already gone there.
+        if (savedInstanceState == null) opening = intent.pushOpen()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { reviewMoments.asks.collect { askForReview() } }
         }
@@ -89,6 +106,8 @@ class MainActivity : AppCompatActivity() {
                     applyLocale(tag)
                 },
                 overlay = { PublicRulesOverlay(publicRules) },
+                opening = opening,
+                onOpened = { opening = null },
             )
         }
     }
@@ -133,3 +152,5 @@ internal interface AppPreferencesEntryPoint {
 
     fun reviewMoments(): ReviewMoments
 }
+
+private fun Intent.pushOpen(): PushOpen? = PushOpen.fromExtras { getStringExtra(it) }

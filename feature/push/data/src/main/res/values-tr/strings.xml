@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">Yönetim</string>
+    <string name="push_channel_asked_for">İstediğiniz listeler</string>
+    <string name="push_channel_news">TierYourLife\'tan</string>
+    <string name="push_channel_admin_about">Listeler veya şikâyetler beklediğinde</string>
+    <string name="push_channel_asked_for_about">Aradığınız bir liste hazır olduğunda</string>
+    <string name="push_channel_news_about">Haberler ve mesajlar, ara sıra</string>
+    <string name="push_waiting_title">Sizi bekliyor</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="one">%1$d liste onay bekliyor</item>
+        <item quantity="other">%1$d liste onay bekliyor</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="one">%1$d güncelleme kontrol bekliyor</item>
+        <item quantity="other">%1$d güncelleme kontrol bekliyor</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="one">%1$d şikâyet</item>
+        <item quantity="other">%1$d şikâyet</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="one">%1$d öneri</item>
+        <item quantity="other">%1$d öneri</item>
+    </plurals>
+    <string name="push_made_title">Hazır: %1$s</string>
+    <string name="push_made_body">Aradığınız liste hazır. Sıralamak için dokunun.</string>
+</resources>

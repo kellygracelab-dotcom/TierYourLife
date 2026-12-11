@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -74,6 +75,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
 import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
 import com.artiuillab.tieryourlife.core.theme.ui.VisibilityIcon
+import com.artiuillab.tieryourlife.core.theme.ui.openNotificationSettings
+import com.artiuillab.tieryourlife.core.theme.ui.rememberTurnOnNotifications
 import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
@@ -88,6 +91,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.moderation.com
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.TopicQueue
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.stateItem
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.titleRes
+import com.artiuillab.tieryourlife.feature.push.domain.PushChannel
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.CategorySheet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -101,7 +105,13 @@ fun ModerationScreen(
     queues: TopicQueueViewModel = hiltViewModel(),
     approvalQueue: ListApprovalsViewModel = hiltViewModel(),
     waiting: AdminCountsViewModel = hiltViewModel(),
+    startPane: AdminPane? = null,
+    ask: AdminAskViewModel = hiltViewModel(),
 ) {
+    val asking by ask.asking.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val turnOn = rememberTurnOnNotifications(onDone = ask::recheck)
+    OnResumeEffect(onResume = ask::recheck)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val topics by queues.topics.collectAsStateWithLifecycle()
     val approvals by approvalQueue.state.collectAsStateWithLifecycle()
@@ -112,6 +122,15 @@ fun ModerationScreen(
     ModerationScreenContent(
         state = state,
         counts = counts,
+        startPane = startPane,
+        askToNotify = asking,
+        onTurnOnNotifications = {
+            if (ask.turnOn()) {
+                // Only the system can let it through now: its own dialog, or its page for this channel.
+                if (ask.blockedHere()) context.openNotificationSettings(PushChannel.Admin.id) else turnOn()
+            }
+        },
+        onNotNow = ask::notNow,
         onBack = onBack,
         onTakeDown = viewModel::takeDown,
         onUndoTakeDown = viewModel::undoTakeDown,
@@ -153,6 +172,10 @@ fun ModerationScreenContent(
     counts: AdminCounts? = null,
     /** Which pane is open to begin with; none on a narrow window, where the list comes first. */
     startPane: AdminPane? = null,
+    /** The owner's card over the panes, while «Waiting for you» cannot reach this phone. */
+    askToNotify: Boolean = false,
+    onTurnOnNotifications: () -> Unit = {},
+    onNotNow: () -> Unit = {},
     onTakeDown: (String, BanLength?) -> Unit = { _, _ -> },
     onUndoTakeDown: () -> Unit = {},
     onConfirmTakeDown: () -> Unit = {},
@@ -258,7 +281,7 @@ fun ModerationScreenContent(
                 },
                 modifier = Modifier.testTag(ModerationTestTags.SCREEN),
             ) {
-                AdminLayout(twoPanes, panes, counts, shown, onOpen = { open = it }) { pane ->
+                AdminLayout(twoPanes, panes, counts, shown, notifyAsk(askToNotify, onTurnOnNotifications, onNotNow), onOpen = { open = it }) { pane ->
                     PaneBody(pane, queue, reportActions, topicActions, onOpenList)
                 }
             }
@@ -302,12 +325,13 @@ private fun AdminLayout(
     panes: List<AdminPane>,
     counts: AdminCounts?,
     shown: AdminPane?,
+    header: (@Composable () -> Unit)?,
     onOpen: (AdminPane) -> Unit,
     pane: @Composable (AdminPane) -> Unit,
 ) {
     if (twoPanes) {
         Row(Modifier.fillMaxSize()) {
-            AdminPaneList(panes, counts, selected = shown, onOpen = onOpen, modifier = Modifier.width(PANE_LIST_WIDTH).fillMaxHeight())
+            AdminPaneList(panes, counts, selected = shown, onOpen = onOpen, modifier = Modifier.width(PANE_LIST_WIDTH).fillMaxHeight(), header = header)
             VerticalDivider()
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 CenteredContent(max = ContentWidth.Reading, modifier = Modifier.fillMaxSize()) { shown?.let { pane(it) } }
@@ -315,7 +339,41 @@ private fun AdminLayout(
         }
     } else {
         CenteredContent(max = ContentWidth.Reading, modifier = Modifier.fillMaxSize()) {
-            if (shown == null) AdminPaneList(panes, counts, selected = null, onOpen = onOpen, modifier = Modifier.fillMaxSize()) else pane(shown)
+            if (shown == null) AdminPaneList(panes, counts, selected = null, onOpen = onOpen, modifier = Modifier.fillMaxSize(), header = header) else pane(shown)
+        }
+    }
+}
+
+private fun notifyAsk(asking: Boolean, onTurnOn: () -> Unit, onNotNow: () -> Unit): (@Composable () -> Unit)? =
+    if (asking) {
+        { NotifyAsk(onTurnOn = onTurnOn, onNotNow = onNotNow) }
+    } else {
+        null
+    }
+
+/** «Get notified when lists wait for you», over the panes: the owner's, until it is on or put off. */
+@Composable
+private fun NotifyAsk(onTurnOn: () -> Unit, onNotNow: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag(ModerationTestTags.NOTIFY_ASK),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)) {
+            Text(
+                stringResource(R.string.admin_notify_title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onNotNow, modifier = Modifier.testTag(ModerationTestTags.NOTIFY_NOT_NOW)) {
+                    Text(stringResource(R.string.admin_notify_not_now))
+                }
+                TextButton(onClick = onTurnOn, modifier = Modifier.testTag(ModerationTestTags.NOTIFY_TURN_ON)) {
+                    Text(stringResource(R.string.admin_notify_turn_on))
+                }
+            }
         }
     }
 }

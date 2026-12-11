@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">الإدارة</string>
+    <string name="push_channel_asked_for">القوائم التي طلبتها</string>
+    <string name="push_channel_news">من TierYourLife</string>
+    <string name="push_channel_admin_about">عندما تنتظر قوائم أو بلاغات</string>
+    <string name="push_channel_asked_for_about">عندما تُصنع قائمة بحثت عنها</string>
+    <string name="push_channel_news_about">أخبار ورسائل، بين الحين والآخر</string>
+    <string name="push_waiting_title">بانتظارك</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="zero">%1$d قائمة للموافقة</item>
+        <item quantity="one">%1$d قائمة للموافقة</item>
+        <item quantity="two">%1$d قائمة للموافقة</item>
+        <item quantity="few">%1$d قوائم للموافقة</item>
+        <item quantity="many">%1$d قائمة للموافقة</item>
+        <item quantity="other">%1$d قائمة للموافقة</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="zero">%1$d تحديثًا للمراجعة</item>
+        <item quantity="one">%1$d تحديث للمراجعة</item>
+        <item quantity="two">%1$d تحديثًا للمراجعة</item>
+        <item quantity="few">%1$d تحديثات للمراجعة</item>
+        <item quantity="many">%1$d تحديثًا للمراجعة</item>
+        <item quantity="other">%1$d تحديثًا للمراجعة</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="zero">%1$d بلاغًا</item>
+        <item quantity="one">%1$d بلاغ</item>
+        <item quantity="two">%1$d بلاغًا</item>
+        <item quantity="few">%1$d بلاغات</item>
+        <item quantity="many">%1$d بلاغًا</item>
+        <item quantity="other">%1$d بلاغًا</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="zero">%1$d اقتراحًا</item>
+        <item quantity="one">%1$d اقتراح</item>
+        <item quantity="two">%1$d اقتراحًا</item>
+        <item quantity="few">%1$d اقتراحات</item>
+        <item quantity="many">%1$d اقتراحًا</item>
+        <item quantity="other">%1$d اقتراحًا</item>
+    </plurals>
+    <string name="push_made_title">جاهزة: %1$s</string>
+    <string name="push_made_body">القائمة التي بحثت عنها جاهزة. اضغط لترتيبها.</string>
+</resources>

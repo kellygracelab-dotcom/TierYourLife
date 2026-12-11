@@ -136,4 +136,14 @@
     <string name="colour_hue">Відтінок</string>
     <string name="colour_done">Готово</string>
     <string name="colour_cancel">Скасувати</string>
+    <string name="settings_notifications">Сповіщення</string>
+    <string name="settings_notifications_off">Вимкнено</string>
+    <string name="notifications_admin">Адмінка</string>
+    <string name="notifications_asked_for">Списки, які ви шукали</string>
+    <string name="notifications_news">Від TierYourLife</string>
+    <string name="notifications_admin_about">Коли чекають списки або скарги</string>
+    <string name="notifications_asked_for_about">Коли готовий список, який ви шукали</string>
+    <string name="notifications_news_about">Новини та повідомлення, зрідка</string>
+    <string name="notifications_system_off">Сповіщення для TierYourLife вимкнено</string>
+    <string name="notifications_open_settings">Відкрити налаштування</string>
 </resources>

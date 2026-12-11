@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.core.usage.UsageReporter
 import com.artiuillab.tieryourlife.feature.account.data.repository.ProfileOnReturn
 import com.artiuillab.tieryourlife.feature.account.data.settings.ColourSync
 import com.artiuillab.tieryourlife.feature.community.data.warmup.CommunityWarmUp
+import com.artiuillab.tieryourlife.feature.push.data.PushRegistrar
 import com.artiuillab.tieryourlife.feature.tier.data.sync.SyncOnReconnect
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.HiltAndroidApp
@@ -37,6 +38,9 @@ class TierYourLifeApplication : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var usage: UsageReporter
 
+    @Inject
+    lateinit var push: PushRegistrar
+
     override fun onCreate() {
         // Before super, which is where Hilt builds the singletons.
         MainThreadChecks.install()
@@ -52,6 +56,7 @@ class TierYourLifeApplication : Application(), SingletonImageLoader.Factory {
         syncOnReconnect.start()
         communityWarmUp.start()
         colourSync.start()
+        push.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader

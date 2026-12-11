@@ -407,4 +407,7 @@
     <string name="approvals_approved">تمت الموافقة. أصبحت في الموجز.</string>
     <string name="approvals_remove">إزالة</string>
     <string name="admin_action_failed">لم يكتمل ذلك. لم يتغيّر شيء، أعد المحاولة.</string>
+    <string name="admin_notify_title">احصل على إشعار عندما تنتظرك قوائم</string>
+    <string name="admin_notify_turn_on">تشغيل</string>
+    <string name="admin_notify_not_now">ليس الآن</string>
 </resources>

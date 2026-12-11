@@ -375,4 +375,7 @@
     <string name="approvals_approved">Freigegeben. Sie ist jetzt im Feed.</string>
     <string name="approvals_remove">Entfernen</string>
     <string name="admin_action_failed">Das hat nicht geklappt. Nichts wurde geändert – versuch es noch einmal.</string>
+    <string name="admin_notify_title">Lass dich benachrichtigen, wenn Listen auf dich warten</string>
+    <string name="admin_notify_turn_on">Einschalten</string>
+    <string name="admin_notify_not_now">Nicht jetzt</string>
 </resources>

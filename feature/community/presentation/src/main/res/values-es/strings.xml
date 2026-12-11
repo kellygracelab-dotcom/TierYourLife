@@ -383,4 +383,7 @@
     <string name="approvals_approved">Aprobada. Ya está en el feed.</string>
     <string name="approvals_remove">Quitar</string>
     <string name="admin_action_failed">No se completó. No cambió nada; inténtalo de nuevo.</string>
+    <string name="admin_notify_title">Recibe un aviso cuando haya listas esperándote</string>
+    <string name="admin_notify_turn_on">Activar</string>
+    <string name="admin_notify_not_now">Ahora no</string>
 </resources>

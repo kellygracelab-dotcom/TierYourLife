@@ -391,4 +391,7 @@
     <string name="approvals_approved">Схвалено. Список уже у стрічці.</string>
     <string name="approvals_remove">Прибрати</string>
     <string name="admin_action_failed">Не вийшло. Нічого не змінилося — спробуйте ще раз.</string>
+    <string name="admin_notify_title">Отримуйте сповіщення, коли на вас чекають списки</string>
+    <string name="admin_notify_turn_on">Увімкнути</string>
+    <string name="admin_notify_not_now">Не зараз</string>
 </resources>

@@ -136,4 +136,14 @@
     <string name="colour_hue">Оттенок</string>
     <string name="colour_done">Готово</string>
     <string name="colour_cancel">Отмена</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_notifications_off">Выключены</string>
+    <string name="notifications_admin">Админка</string>
+    <string name="notifications_asked_for">Списки, которые вы искали</string>
+    <string name="notifications_news">От TierYourLife</string>
+    <string name="notifications_admin_about">Когда ждут списки или жалобы</string>
+    <string name="notifications_asked_for_about">Когда готов список, который вы искали</string>
+    <string name="notifications_news_about">Новости и сообщения, изредка</string>
+    <string name="notifications_system_off">Уведомления для TierYourLife выключены</string>
+    <string name="notifications_open_settings">Открыть настройки</string>
 </resources>

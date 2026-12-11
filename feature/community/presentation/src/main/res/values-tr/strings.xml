@@ -375,4 +375,7 @@
     <string name="approvals_approved">Onaylandı. Artık akışta.</string>
     <string name="approvals_remove">Kaldır</string>
     <string name="admin_action_failed">Olmadı. Hiçbir şey değişmedi, tekrar deneyin.</string>
+    <string name="admin_notify_title">Sizi bekleyen listeler olduğunda bildirim alın</string>
+    <string name="admin_notify_turn_on">Aç</string>
+    <string name="admin_notify_not_now">Şimdi değil</string>
 </resources>

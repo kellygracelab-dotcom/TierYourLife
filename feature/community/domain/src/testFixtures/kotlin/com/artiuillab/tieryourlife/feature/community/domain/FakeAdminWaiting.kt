@@ -17,9 +17,9 @@ class FakeAdminWaiting(
     var asked = 0
         private set
 
-    override suspend fun refresh() {
+    override suspend fun refresh(): Result<AdminCounts?> {
         asked++
-        answer.onSuccess { known.value = it }
+        return answer.onSuccess { known.value = it }
     }
 
     override suspend fun refreshIfStaff() {

@@ -128,4 +128,14 @@
     <string name="colour_hue">Hue</string>
     <string name="colour_done">Done</string>
     <string name="colour_cancel">Cancel</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_off">Off</string>
+    <string name="notifications_admin">Admin</string>
+    <string name="notifications_asked_for">Lists you asked for</string>
+    <string name="notifications_news">From TierYourLife</string>
+    <string name="notifications_admin_about">When lists or reports wait</string>
+    <string name="notifications_asked_for_about">When a list you searched for is made</string>
+    <string name="notifications_news_about">News and messages, now and then</string>
+    <string name="notifications_system_off">Notifications are off for TierYourLife</string>
+    <string name="notifications_open_settings">Open settings</string>
 </resources>

@@ -391,4 +391,7 @@
     <string name="approvals_approved">Одобрено. Список уже в ленте.</string>
     <string name="approvals_remove">Убрать</string>
     <string name="admin_action_failed">Не получилось. Ничего не изменилось — попробуйте ещё раз.</string>
+    <string name="admin_notify_title">Получайте уведомления, когда вас ждут списки</string>
+    <string name="admin_notify_turn_on">Включить</string>
+    <string name="admin_notify_not_now">Не сейчас</string>
 </resources>

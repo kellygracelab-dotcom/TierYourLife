@@ -13,6 +13,8 @@ data class AdminCounts(
     val updatesAwaiting: Int = 0,
     /** Complaints about rankings, people and their photos. */
     val subjectReports: Int = 0,
+    /** The server's word on who is asking: only the owner is told of it in a push. */
+    val owner: Boolean = false,
 ) {
     val total: Int get() = reports + proposals + awaitingApproval + updatesAwaiting + subjectReports
 

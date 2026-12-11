@@ -17,6 +17,9 @@ internal object ModerationTestTags {
     const val BAN_FOREVER_CONFIRM = "moderation_ban_forever_confirm"
 
     const val PANE_LIST = "admin_pane_list"
+    const val NOTIFY_ASK = "admin_notify_ask"
+    const val NOTIFY_TURN_ON = "admin_notify_turn_on"
+    const val NOTIFY_NOT_NOW = "admin_notify_not_now"
 
     /** The row that opens a pane. */
     fun paneRow(pane: AdminPane): String = "admin_pane_row_${pane.name.lowercase()}"

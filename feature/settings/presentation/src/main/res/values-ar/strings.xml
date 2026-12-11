@@ -144,4 +144,14 @@
     <string name="colour_hue">درجة اللون</string>
     <string name="colour_done">تم</string>
     <string name="colour_cancel">إلغاء</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_notifications_off">متوقفة</string>
+    <string name="notifications_admin">الإدارة</string>
+    <string name="notifications_asked_for">القوائم التي طلبتها</string>
+    <string name="notifications_news">من TierYourLife</string>
+    <string name="notifications_admin_about">عندما تنتظر قوائم أو بلاغات</string>
+    <string name="notifications_asked_for_about">عندما تُصنع قائمة بحثت عنها</string>
+    <string name="notifications_news_about">أخبار ورسائل، بين الحين والآخر</string>
+    <string name="notifications_system_off">إشعارات TierYourLife متوقفة</string>
+    <string name="notifications_open_settings">فتح الإعدادات</string>
 </resources>

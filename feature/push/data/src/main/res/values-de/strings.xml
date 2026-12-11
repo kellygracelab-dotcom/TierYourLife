@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">Verwaltung</string>
+    <string name="push_channel_asked_for">Listen, nach denen du gefragt hast</string>
+    <string name="push_channel_news">Von TierYourLife</string>
+    <string name="push_channel_admin_about">Wenn Listen oder Meldungen warten</string>
+    <string name="push_channel_asked_for_about">Wenn eine Liste fertig ist, nach der du gesucht hast</string>
+    <string name="push_channel_news_about">Neuigkeiten und Nachrichten, ab und zu</string>
+    <string name="push_waiting_title">Wartet auf dich</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="one">%1$d Liste zum Freigeben</item>
+        <item quantity="other">%1$d Listen zum Freigeben</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="one">%1$d Update zum Prüfen</item>
+        <item quantity="other">%1$d Updates zum Prüfen</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="one">%1$d Meldung</item>
+        <item quantity="other">%1$d Meldungen</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="one">%1$d Vorschlag</item>
+        <item quantity="other">%1$d Vorschläge</item>
+    </plurals>
+    <string name="push_made_title">Fertig: %1$s</string>
+    <string name="push_made_body">Die Liste, nach der du gesucht hast, ist fertig. Tippe, um sie zu ranken.</string>
+</resources>

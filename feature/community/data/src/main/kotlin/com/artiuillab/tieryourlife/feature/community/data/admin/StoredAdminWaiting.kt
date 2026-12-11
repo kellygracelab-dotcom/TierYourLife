@@ -24,12 +24,11 @@ class StoredAdminWaiting @Inject constructor(
     private val known = MutableStateFlow(preferences.lastKnownPendingReports()?.let { AdminCounts.remembered(it) })
     override val counts: StateFlow<AdminCounts?> = known.asStateFlow()
 
-    override suspend fun refresh() {
+    override suspend fun refresh(): Result<AdminCounts?> =
         community.adminCounts().onSuccess { counts ->
             preferences.setLastKnownPendingReports(counts?.total)
             known.value = counts
         }
-    }
 
     override suspend fun refreshIfStaff() {
         if (known.value != null) refresh()

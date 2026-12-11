@@ -13,8 +13,8 @@ interface AdminWaiting {
     /** Null for everyone who is not staff, and until the server has said otherwise. */
     val counts: StateFlow<AdminCounts?>
 
-    /** Asks the server. A refusal means not staff; a failed request keeps the last answer. */
-    suspend fun refresh()
+    /** Asks the server, and says what it answered. A refusal means not staff; a failed request keeps the last answer. */
+    suspend fun refresh(): Result<AdminCounts?>
 
     /** Asks only an account already known to be staff: everyone else would be turned away at every launch. */
     suspend fun refreshIfStaff()

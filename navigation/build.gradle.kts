@@ -16,6 +16,7 @@ dependencies {
     implementation(projects.feature.community.presentation)
     implementation(projects.feature.settings.presentation)
     implementation(projects.feature.account.domain)
+    implementation(projects.feature.push.domain)
     implementation(projects.feature.account.presentation)
     implementation(projects.feature.aistudio.presentation)
     // Play is handed to the board screens here; its contract lives with the board.

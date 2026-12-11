@@ -128,4 +128,14 @@
     <string name="colour_hue">Farbton</string>
     <string name="colour_done">Fertig</string>
     <string name="colour_cancel">Abbrechen</string>
+    <string name="settings_notifications">Benachrichtigungen</string>
+    <string name="settings_notifications_off">Aus</string>
+    <string name="notifications_admin">Verwaltung</string>
+    <string name="notifications_asked_for">Listen, nach denen du gefragt hast</string>
+    <string name="notifications_news">Von TierYourLife</string>
+    <string name="notifications_admin_about">Wenn Listen oder Meldungen warten</string>
+    <string name="notifications_asked_for_about">Wenn eine Liste fertig ist, nach der du gesucht hast</string>
+    <string name="notifications_news_about">Neuigkeiten und Nachrichten, ab und zu</string>
+    <string name="notifications_system_off">Benachrichtigungen für TierYourLife sind aus</string>
+    <string name="notifications_open_settings">Einstellungen öffnen</string>
 </resources>

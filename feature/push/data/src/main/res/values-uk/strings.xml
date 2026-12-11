@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">Адмінка</string>
+    <string name="push_channel_asked_for">Списки, які ви шукали</string>
+    <string name="push_channel_news">Від TierYourLife</string>
+    <string name="push_channel_admin_about">Коли чекають списки або скарги</string>
+    <string name="push_channel_asked_for_about">Коли готовий список, який ви шукали</string>
+    <string name="push_channel_news_about">Новини та повідомлення, зрідка</string>
+    <string name="push_waiting_title">На вас чекають</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="one">%1$d список на схвалення</item>
+        <item quantity="few">%1$d списки на схвалення</item>
+        <item quantity="many">%1$d списків на схвалення</item>
+        <item quantity="other">%1$d списки на схвалення</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="one">%1$d оновлення на перевірку</item>
+        <item quantity="few">%1$d оновлення на перевірку</item>
+        <item quantity="many">%1$d оновлень на перевірку</item>
+        <item quantity="other">%1$d оновлення на перевірку</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="one">%1$d скарга</item>
+        <item quantity="few">%1$d скарги</item>
+        <item quantity="many">%1$d скарг</item>
+        <item quantity="other">%1$d скарги</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="one">%1$d пропозиція</item>
+        <item quantity="few">%1$d пропозиції</item>
+        <item quantity="many">%1$d пропозицій</item>
+        <item quantity="other">%1$d пропозиції</item>
+    </plurals>
+    <string name="push_made_title">Готово: %1$s</string>
+    <string name="push_made_body">Список, який ви шукали, готовий. Торкніться, щоб оцінити.</string>
+</resources>

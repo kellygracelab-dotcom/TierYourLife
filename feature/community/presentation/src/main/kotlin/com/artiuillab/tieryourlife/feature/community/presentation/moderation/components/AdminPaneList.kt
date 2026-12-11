@@ -47,12 +47,14 @@ internal fun AdminPaneList(
     selected: AdminPane?,
     onOpen: (AdminPane) -> Unit,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = modifier.testTag(ModerationTestTags.PANE_LIST),
         contentPadding = systemBarsContentPadding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        if (header != null) item(key = "header") { header() }
         items(panes, key = { it.name }) { pane ->
             PaneRow(pane, pane.waiting(counts), selected = pane == selected, onClick = { onOpen(pane) })
         }

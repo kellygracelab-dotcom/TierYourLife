@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_admin">Admin</string>
+    <string name="push_channel_asked_for">Lists you asked for</string>
+    <string name="push_channel_news">From TierYourLife</string>
+    <string name="push_channel_admin_about">When lists or reports wait</string>
+    <string name="push_channel_asked_for_about">When a list you searched for is made</string>
+    <string name="push_channel_news_about">News and messages, now and then</string>
+    <string name="push_waiting_title">Waiting for you</string>
+    <plurals name="push_waiting_approve">
+        <item quantity="one">%1$d list to approve</item>
+        <item quantity="other">%1$d lists to approve</item>
+    </plurals>
+    <plurals name="push_waiting_updates">
+        <item quantity="one">%1$d update to check</item>
+        <item quantity="other">%1$d updates to check</item>
+    </plurals>
+    <plurals name="push_waiting_reports">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
+    <plurals name="push_waiting_proposals">
+        <item quantity="one">%1$d proposal</item>
+        <item quantity="other">%1$d proposals</item>
+    </plurals>
+    <string name="push_made_title">We made it: %1$s</string>
+    <string name="push_made_body">The list you looked for is ready. Tap to rank it.</string>
+</resources>
