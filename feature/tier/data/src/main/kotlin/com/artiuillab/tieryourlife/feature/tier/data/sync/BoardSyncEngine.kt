@@ -32,6 +32,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptTierDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.toDomain
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.toDto
 import com.artiuillab.tieryourlife.feature.tier.data.repository.BoardOwnership
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -578,6 +579,7 @@ class BoardSyncEngine @Inject constructor(
             moved.items.forEach { dao.updateItem(it) }
             taken = dao.boardByUid(uid)
         }
+        if (taken != null) copies.forEach { (catalogue, ours) -> CardPicturePreviews.copied(catalogue, ours) }
         return taken
     }
 

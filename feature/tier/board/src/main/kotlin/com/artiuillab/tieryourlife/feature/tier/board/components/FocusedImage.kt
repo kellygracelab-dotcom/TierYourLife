@@ -42,15 +42,14 @@ fun FocusedImage(
     crossfadeMillis: Int = 0,
     onError: (() -> Unit)? = null,
     cardPicture: String? = null,
+    cardPictureBefore: String? = null,
     onFailure: ((Throwable) -> Unit)? = null,
 ) {
     val zoom = focus?.zoom ?: CoverFocus.MIN_ZOOM
     val context = LocalContext.current
     // A preview or a screenshot shows the picture as it ends up: Coil's fade runs on the wall clock, not the test's.
     val fadeMillis = if (LocalInspectionMode.current) 0 else crossfadeMillis
-    val preview = remember(cardPicture) {
-        cardPicture?.let(CardPicturePreviews::get)?.let { MemoryCache.Key(it.key, it.extras) }
-    }
+    val preview = remember(cardPicture, cardPictureBefore) { shownBefore(cardPicture, cardPictureBefore) }
     val success = cardPicture?.let { address ->
         { state: AsyncImagePainter.State.Success -> recordCardPreview(address, state.result) }
     }
@@ -106,6 +105,10 @@ fun FocusedImage(
         )
     }
 }
+
+/** A card moved from a catalogue's address to our copy keeps what it showed until the copy arrives. */
+private fun shownBefore(address: String?, before: String?): MemoryCache.Key? =
+    (address?.let(CardPicturePreviews::get) ?: before?.let(CardPicturePreviews::get))?.let { MemoryCache.Key(it.key, it.extras) }
 
 /** Remember only Coil’s cache key. Eviction still releases the pixels, and the final request always uses the board URL. */
 fun recordCardPreview(address: String, result: SuccessResult) {

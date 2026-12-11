@@ -77,6 +77,7 @@ fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardL
                 modifier = Modifier.fillMaxSize(),
                 crossfadeMillis = POSTER_FADE_MILLIS,
                 cardPicture = picture,
+                cardPictureBefore = item.attribution?.originalUrl,
                 onFailure = { cause ->
                     val gone = !cause.isOffline()
                     failed = Failed(gone, returns)
