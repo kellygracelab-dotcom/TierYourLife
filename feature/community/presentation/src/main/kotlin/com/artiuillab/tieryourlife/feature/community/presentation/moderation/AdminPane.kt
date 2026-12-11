@@ -8,15 +8,17 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
  */
 enum class AdminPane(val ownerOnly: Boolean = false) {
     Approvals,
+    Updates,
     Reports,
     Proposals,
     Moderators(ownerOnly = true),
     ;
 
     companion object {
-        /** The server's name for a queue; Updates has no pane here yet, so it opens on the list. */
+        /** The server's name for a queue; anything else opens on the list. */
         fun named(pane: String?): AdminPane? = when (pane) {
             "approval" -> Approvals
+            "updates" -> Updates
             "reports" -> Reports
             "proposals" -> Proposals
             else -> null
@@ -26,6 +28,7 @@ enum class AdminPane(val ownerOnly: Boolean = false) {
     /** What waits in this pane, as the server counts it; zero for a pane that is not a queue. */
     fun waiting(counts: AdminCounts?): Int = when (this) {
         Approvals -> counts?.awaitingApproval
+        Updates -> counts?.updatesAwaiting
         Reports -> counts?.let { it.reports + it.subjectReports }
         Proposals -> counts?.proposals
         Moderators -> null

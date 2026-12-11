@@ -38,7 +38,13 @@ class ModerationScreenshotTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(name: String, dark: Boolean = false, pane: AdminPane? = AdminPane.Reports, ask: Boolean = false) {
+    private fun capture(
+        name: String,
+        dark: Boolean = false,
+        pane: AdminPane? = AdminPane.Reports,
+        ask: Boolean = false,
+        failed: FailedDecision? = null,
+    ) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
             val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
@@ -51,9 +57,10 @@ class ModerationScreenshotTest {
                         ModerationScreenContent(
                             state = ModerationUiState.Ready(previewReports),
                             onBack = {},
-                            counts = AdminCounts(reports = 3, subjectReports = 1, awaitingApproval = 2),
+                            counts = AdminCounts(reports = 3, subjectReports = 1, awaitingApproval = 2, updatesAwaiting = 2),
                             startPane = pane,
                             askToNotify = ask,
+                            updates = UpdatesQueue.None.copy(state = UpdatesState.Ready(previewUpdates(), failed = failed)),
                         )
                         SystemBarBands(STATUS_BAR_DP, THREE_BUTTON_BAR_DP)
                     }
@@ -105,6 +112,28 @@ class ModerationScreenshotTest {
     @Test
     @Config(qualifiers = SHORT)
     fun short_thePanesBesideTheQueue() = capture("moderation_short")
+
+    // Updates to check (brief 11.12, pane 2): what everybody sees now beside the Update, and why it waits.
+    @Test
+    @Config(qualifiers = PORTRAIT)
+    fun portrait_updates() = capture("moderation_updates", pane = AdminPane.Updates)
+
+    @Test
+    @Config(qualifiers = PORTRAIT)
+    fun portrait_updates_dark() = capture("moderation_updates_dark", dark = true, pane = AdminPane.Updates)
+
+    @Test
+    @Config(qualifiers = "ru-w320dp-h640dp-xhdpi")
+    fun narrow_updates_ru() = capture("moderation_updates_narrow_ru", pane = AdminPane.Updates)
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun tablet_updates() = capture("moderation_updates_tablet", pane = AdminPane.Updates)
+
+    @Test
+    @Config(qualifiers = PORTRAIT)
+    fun portrait_updates_aDecisionThatDidNotGoThrough() =
+        capture("moderation_updates_failed", pane = AdminPane.Updates, failed = FailedDecision("u1"))
 
     private companion object {
         const val PORTRAIT = "w411dp-h891dp-xhdpi"
