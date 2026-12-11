@@ -126,13 +126,14 @@ class ModerationLayoutTest {
     @Test
     @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
     fun eachQueueSaysHowManyWait_andAnEmptyOneSaysNothing() {
-        setScreen(counts = AdminCounts(reports = 2, subjectReports = 1, awaitingApproval = 4))
+        setScreen(counts = AdminCounts(reports = 2, subjectReports = 1, awaitingApproval = 4, updatesAwaiting = 1))
 
         fun badgeOn(pane: AdminPane) = composeRule.onNode(
             hasTestTag(WAITING_BADGE) and hasAnyAncestor(hasTestTag(ModerationTestTags.paneRow(pane))),
             useUnmergedTree = true,
         )
         badgeOn(AdminPane.Approvals).assertIsDisplayed()
+        badgeOn(AdminPane.Updates).assertIsDisplayed()
         badgeOn(AdminPane.Reports).assertIsDisplayed()
         badgeOn(AdminPane.Proposals).assertDoesNotExist()
         // Reports and reported subjects are one queue here, as on the website; TalkBack hears it in words.
@@ -260,6 +261,7 @@ class ModerationLayoutTest {
         composeRule.onNodeWithTag(ModerationTestTags.pane(AdminPane.Reports)).assertIsDisplayed()
         assertEquals(AdminPane.Approvals, AdminPane.named("approval"))
         assertEquals(AdminPane.Proposals, AdminPane.named("proposals"))
-        assertEquals(null, AdminPane.named("updates"))
+        assertEquals(AdminPane.Updates, AdminPane.named("updates"))
+        assertEquals(null, AdminPane.named("lists"))
     }
 }

@@ -104,6 +104,7 @@ fun ModerationScreen(
     viewModel: ModerationViewModel = hiltViewModel(),
     queues: TopicQueueViewModel = hiltViewModel(),
     approvalQueue: ListApprovalsViewModel = hiltViewModel(),
+    heldUpdates: UpdatesViewModel = hiltViewModel(),
     waiting: AdminCountsViewModel = hiltViewModel(),
     startPane: AdminPane? = null,
     ask: AdminAskViewModel = hiltViewModel(),
@@ -117,6 +118,8 @@ fun ModerationScreen(
     val approvals by approvalQueue.state.collectAsStateWithLifecycle()
     val moderators by queues.moderators.collectAsStateWithLifecycle()
     val counts by waiting.counts.collectAsStateWithLifecycle()
+    val updatesState by heldUpdates.state.collectAsStateWithLifecycle()
+    val compared by heldUpdates.compared.collectAsStateWithLifecycle()
     // Opening Admin and coming back to it: the numbers beside the queues are the server's now.
     OnResumeEffect(onResume = waiting::refresh)
     ModerationScreenContent(
@@ -145,6 +148,16 @@ fun ModerationScreen(
         onRemoveList = approvalQueue::takeDown,
         onRetryApprovals = approvalQueue::load,
         approvalNews = approvalQueue.news,
+        updates = UpdatesQueue(
+            state = updatesState,
+            compared = compared,
+            news = heldUpdates.news,
+            onApprove = heldUpdates::approve,
+            onRefuse = heldUpdates::refuse,
+            onAgain = heldUpdates::again,
+            onCompare = heldUpdates::compare,
+            onRetry = heldUpdates::load,
+        ),
         onApproveTopic = queues::approveTopic,
         onRenameTopic = queues::renameTopic,
         onMergeTopic = queues::mergeTopic,
@@ -189,6 +202,7 @@ fun ModerationScreenContent(
     onRemoveList: (String, BanLength?) -> Unit = { _, _ -> },
     onRetryApprovals: () -> Unit = {},
     approvalNews: Flow<Int> = emptyFlow(),
+    updates: UpdatesQueue = UpdatesQueue.None,
     onApproveTopic: (String, String) -> Unit = { _, _ -> },
     onRenameTopic: (String, String) -> Unit = { _, _ -> },
     onMergeTopic: (String, String) -> Unit = { _, _ -> },
@@ -228,6 +242,9 @@ fun ModerationScreenContent(
     LaunchedEffect(approvalNews) {
         approvalNews.collect { said -> snackbar.showSnackbar(resources.getString(said)) }
     }
+    LaunchedEffect(updates.news) {
+        updates.news.collect { said -> snackbar.showSnackbar(resources.getString(said)) }
+    }
 
     // The owner is known once the moderators answered; until then the panes are a moderator's.
     val owner = moderators is ModeratorsUiState.Ready
@@ -243,6 +260,7 @@ fun ModerationScreenContent(
         approve = onApproveList,
         remove = { removingList = it },
         retryApprovals = onRetryApprovals,
+        updates = updates,
         topics = topics,
         moderators = moderators,
         coversShown = coversShown,
@@ -381,6 +399,7 @@ private fun NotifyAsk(onTurnOn: () -> Unit, onNotNow: () -> Unit) {
 /** Asking the server again for what the open pane shows. */
 private fun AdminPane.refresh(queues: Queues, reports: ReportActions, topics: TopicActions) = when (this) {
     AdminPane.Approvals -> queues.retryApprovals()
+    AdminPane.Updates -> queues.updates.onRetry()
     AdminPane.Reports -> reports.onRetry()
     AdminPane.Proposals -> topics.onRetry()
     AdminPane.Moderators -> topics.onRetryModerators()
@@ -396,6 +415,7 @@ private data class Queues(
     val approve: (String) -> Unit,
     val remove: (PublishedListSummary) -> Unit,
     val retryApprovals: () -> Unit,
+    val updates: UpdatesQueue,
     val topics: TopicQueueUiState,
     val moderators: ModeratorsUiState,
     val coversShown: Boolean,
@@ -432,6 +452,7 @@ private fun PaneBody(
     Box(Modifier.fillMaxSize().testTag(ModerationTestTags.pane(pane))) {
         when (pane) {
             AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, queues.approve, queues.remove, onOpenList, queues.retryApprovals)
+            AdminPane.Updates -> UpdatesPane(queues.updates, onOpenList)
             AdminPane.Reports -> Reports(queues.reports, reports, onOpenList, queues.coversShown)
             AdminPane.Proposals -> TopicQueue(
                 state = queues.topics,
@@ -521,6 +542,8 @@ private fun AdminBar(
             ?.let { pluralStringResource(R.plurals.moderation_open_count, it, it) }
         AdminPane.Approvals -> (queues.approvals as? ListApprovalState.Ready)?.lists?.size?.takeIf { it > 0 }
             ?.let { pluralStringResource(R.plurals.approvals_count, it, it) }
+        AdminPane.Updates -> (queues.updates.state as? UpdatesState.Ready)?.updates?.size?.takeIf { it > 0 }
+            ?.let { pluralStringResource(R.plurals.admin_updates_count, it, it) }
         else -> null
     }
     ColumnAlignedTopBar(

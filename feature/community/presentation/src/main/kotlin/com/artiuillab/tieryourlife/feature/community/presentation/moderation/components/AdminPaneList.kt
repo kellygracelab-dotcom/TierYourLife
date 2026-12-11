@@ -29,6 +29,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.CategoryIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CheckCircleIcon
 import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PersonIcon
+import com.artiuillab.tieryourlife.core.theme.ui.RestoreIcon
 import com.artiuillab.tieryourlife.core.theme.ui.WaitingBadge
 import com.artiuillab.tieryourlife.core.theme.ui.waitingText
 import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
@@ -94,6 +95,7 @@ private fun PaneRow(pane: AdminPane, waiting: Int, selected: Boolean, onClick: (
 @Composable
 private fun PaneIcon(pane: AdminPane, tint: Color) = when (pane) {
     AdminPane.Approvals -> CheckCircleIcon(24.dp, tint, MaterialTheme.colorScheme.surface)
+    AdminPane.Updates -> RestoreIcon(24.dp, tint)
     AdminPane.Reports -> FlagIcon(24.dp, tint)
     AdminPane.Proposals -> CategoryIcon(24.dp, tint)
     AdminPane.Moderators -> PersonIcon(24.dp, tint)
@@ -102,6 +104,7 @@ private fun PaneIcon(pane: AdminPane, tint: Color) = when (pane) {
 internal val AdminPane.titleRes: Int
     get() = when (this) {
         AdminPane.Approvals -> R.string.admin_pane_approvals
+        AdminPane.Updates -> R.string.admin_pane_updates
         AdminPane.Reports -> R.string.admin_pane_reports
         AdminPane.Proposals -> R.string.admin_pane_proposals
         AdminPane.Moderators -> R.string.admin_pane_moderators
