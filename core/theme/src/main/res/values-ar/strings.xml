@@ -104,4 +104,10 @@
         <item quantity="other">%1$d بانتظار</item>
     </plurals>
     <string name="home_settings_waiting">%1$s، %2$s</string>
+    <string name="push_ask_published_title">هل تريد رؤية القوائم الجديدة أولًا؟</string>
+    <string name="push_ask_result_title">تريد المزيد من القوائم مثل هذه؟</string>
+    <string name="push_ask_text">سنخبرك عند صدور قوائم جديدة. بضع مرات في الشهر، بلا إعلانات.</string>
+    <string name="push_ask_turn_on">تشغيل</string>
+    <string name="push_ask_not_now">ليس الآن</string>
+    <string name="push_ask_on">الإشعارات مفعّلة</string>
 </resources>

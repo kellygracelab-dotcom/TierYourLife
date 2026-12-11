@@ -28,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.InlinePub
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
@@ -82,6 +83,7 @@ class TierDetailViewModel @Inject constructor(
     private val usage: Usage = Usage.None,
     private val preferences: AppPreferences? = null,
     publishCarrier: PublishCarrier? = null,
+    private val pushAsks: PushAsks = PushAsks.None,
 ) : ViewModel() {
 
     private val tierListId = savedStateHandle.tierDetailRoute().tierListId
@@ -472,6 +474,7 @@ class TierDetailViewModel @Inject constructor(
                     delay(ReviewMoments.FINISHED_PAUSE_MS)
                     reviewMoments.listFinished(moved.cardCount())
                     usage.listFinished(moved.cardCount())
+                    pushAsks.listFinished()
                 }
             }
         }

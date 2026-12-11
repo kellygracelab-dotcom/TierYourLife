@@ -2,6 +2,10 @@ package com.artiuillab.tieryourlife.feature.community.presentation.explore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.artiuillab.tieryourlife.core.usage.PushAskMoment
+import com.artiuillab.tieryourlife.core.usage.PushAskStep
+import com.artiuillab.tieryourlife.core.usage.Usage
+import com.artiuillab.tieryourlife.core.usage.UsageFeature
 import com.artiuillab.tieryourlife.feature.push.domain.PushChannel
 import com.artiuillab.tieryourlife.feature.push.domain.PushSettings
 import com.artiuillab.tieryourlife.feature.push.domain.SearchWaits
@@ -27,7 +31,11 @@ data class NotifyProblem(val query: String, val kind: Kind) {
 class NotifyMeViewModel @Inject constructor(
     private val waits: SearchWaits,
     private val push: PushSettings,
+    private val usage: Usage = Usage.None,
 ) : ViewModel() {
+
+    /** The system's dialog is up: its answer is counted as this moment's yes or no. */
+    private var dialogUp = false
 
     val waiting: StateFlow<Set<String>> = waits.waiting
 
@@ -38,8 +46,21 @@ class NotifyMeViewModel @Inject constructor(
         viewModelScope.launch { waits.load() }
     }
 
+    /** «Notify me» pressed: the moment's Turn on, in Backend's names of 12.12. */
+    fun pressed() = count(PushAskStep.TurnOn)
+
+    /** The system's dialog was called. */
+    fun asked() {
+        dialogUp = true
+        count(PushAskStep.Shown)
+    }
+
     /** After the system's answer: [allowed] is whether the app may notify now. */
     fun notify(query: String, allowed: Boolean) {
+        if (dialogUp) {
+            dialogUp = false
+            count(if (allowed) PushAskStep.Granted else PushAskStep.NotNow)
+        }
         push.recheck()
         if (!allowed || PushChannel.AskedFor in push.state.value.blocked) {
             _problem.value = NotifyProblem(query, NotifyProblem.Kind.Off)
@@ -62,6 +83,8 @@ class NotifyMeViewModel @Inject constructor(
             _problem.value = if (waits.cancel(query)) null else NotifyProblem(query, NotifyProblem.Kind.Failed)
         }
     }
+
+    private fun count(step: PushAskStep) = usage.count(UsageFeature.pushAsk(PushAskMoment.Search, step))
 
     /** Off for the one channel in the system's settings: its own page rather than the app's. */
     fun blockedChannel(): String? = PushChannel.AskedFor.id.takeIf { push.state.value.allowed && PushChannel.AskedFor in push.state.value.blocked }

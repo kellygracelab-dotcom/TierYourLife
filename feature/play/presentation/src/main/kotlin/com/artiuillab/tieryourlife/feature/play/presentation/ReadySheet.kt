@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
 import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
+import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
+import com.artiuillab.tieryourlife.core.theme.ui.PushAskSlot
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
@@ -62,9 +64,10 @@ internal fun ReadySheet(
     onDismiss: () -> Unit,
     onShare: () -> Unit,
     onAgain: () -> Unit,
+    pushAsk: PushAsk? = null,
 ) {
     AdaptiveSheet(onDismiss = onDismiss, width = SheetWidth.Choosing, modifier = Modifier.testTag(PlayTestTags.READY)) {
-        ReadyContent(ready, rankings, onDismiss, onShare, onAgain, top = if (currentWindowShape.hasRail) 24.dp else 0.dp)
+        ReadyContent(ready, rankings, onDismiss, onShare, onAgain, top = if (currentWindowShape.hasRail) 24.dp else 0.dp, pushAsk = pushAsk)
     }
 }
 
@@ -77,6 +80,7 @@ internal fun ReadyContent(
     onShare: () -> Unit,
     onAgain: () -> Unit,
     top: Dp = 0.dp,
+    pushAsk: PushAsk? = null,
 ) {
         Column(
             Modifier
@@ -144,6 +148,7 @@ internal fun ReadyContent(
                     Text(stringResource(R.string.play_play_again))
                 }
             }
+            if (pushAsk != null) PushAskSlot(stringResource(ThemeR.string.push_ask_result_title), pushAsk)
         }
 }
 

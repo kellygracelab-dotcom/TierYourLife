@@ -2,10 +2,10 @@
 <resources>
     <string name="push_channel_admin">Administração</string>
     <string name="push_channel_asked_for">Listas que você pediu</string>
-    <string name="push_channel_news">Do TierYourLife</string>
+    <string name="push_channel_news">Listas novas e novidades</string>
     <string name="push_channel_admin_about">Quando listas ou denúncias aguardam</string>
     <string name="push_channel_asked_for_about">Quando uma lista que você procurou fica pronta</string>
-    <string name="push_channel_news_about">Novidades e mensagens, de vez em quando</string>
+    <string name="push_channel_news_about">Algumas vezes por mês, sem anúncios</string>
     <string name="push_waiting_title">Esperando por você</string>
     <plurals name="push_waiting_approve">
         <item quantity="one">%1$d lista para aprovar</item>

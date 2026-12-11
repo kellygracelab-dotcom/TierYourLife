@@ -265,7 +265,4 @@
     <string name="rename_card_title">Karte umbenennen</string>
     <string name="rename_card_field">Name der Karte</string>
     <string name="rename_card_save">Speichern</string>
-    <string name="list_live_notify">Benachrichtigungen einschalten? Neuigkeiten von TierYourLife, ab und zu.</string>
-    <string name="list_live_notify_turn_on">Einschalten</string>
-    <string name="list_live_notify_not_now">Nicht jetzt</string>
 </resources>

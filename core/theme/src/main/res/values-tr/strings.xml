@@ -76,4 +76,10 @@
         <item quantity="other">%1$d bekliyor</item>
     </plurals>
     <string name="home_settings_waiting">%1$s, %2$s</string>
+    <string name="push_ask_published_title">Yeni listeleri ilk sen mi görmek istersin?</string>
+    <string name="push_ask_result_title">Bunun gibi başka listeler ister misin?</string>
+    <string name="push_ask_text">Yeni listeler çıkınca haber veririz. Ayda birkaç kez, reklamsız.</string>
+    <string name="push_ask_turn_on">Aç</string>
+    <string name="push_ask_not_now">Şimdi değil</string>
+    <string name="push_ask_on">Bildirimler açık</string>
 </resources>

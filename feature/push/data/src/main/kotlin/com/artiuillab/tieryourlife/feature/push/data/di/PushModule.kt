@@ -2,12 +2,14 @@ package com.artiuillab.tieryourlife.feature.push.data.di
 
 import com.artiuillab.tieryourlife.core.network.ProxyRetrofit
 import com.artiuillab.tieryourlife.feature.account.domain.repository.BeforeSignOut
+import com.artiuillab.tieryourlife.feature.push.data.AndroidPushAsks
 import com.artiuillab.tieryourlife.feature.push.data.AndroidPushSettings
 import com.artiuillab.tieryourlife.feature.push.data.FirebasePushTokens
 import com.artiuillab.tieryourlife.feature.push.data.PushRegistrar
 import com.artiuillab.tieryourlife.feature.push.data.PushTokens
 import com.artiuillab.tieryourlife.feature.push.data.RemoteSearchWaits
 import com.artiuillab.tieryourlife.feature.push.data.remote.PushApi
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.push.domain.PushSettings
 import com.artiuillab.tieryourlife.feature.push.domain.SearchWaits
 import dagger.Binds
@@ -28,6 +30,9 @@ abstract class PushModule {
 
     @Binds
     abstract fun bindPushTokens(implementation: FirebasePushTokens): PushTokens
+
+    @Binds
+    abstract fun bindPushAsks(implementation: AndroidPushAsks): PushAsks
 
     @Binds
     abstract fun bindSearchWaits(implementation: RemoteSearchWaits): SearchWaits

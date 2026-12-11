@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.artiuillab.tieryourlife.core.theme.layout.FullScreenTask
 import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
+import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
@@ -51,7 +52,8 @@ object PlayOverBoards : BoardPlay {
         onClose: () -> Unit,
         rankings: PlayRankings?,
     ) {
-        PlayLayer(request, open, onArranged, onClose, hiltViewModel(), rankings)
+        val asks: ResultAskViewModel = hiltViewModel()
+        PlayLayer(request, open, onArranged, onClose, hiltViewModel(), rankings, rememberPushAsk(asks.card))
     }
 }
 
@@ -63,6 +65,7 @@ internal fun PlayLayer(
     onClose: () -> Unit,
     viewModel: PlayViewModel,
     rankings: PlayRankings? = null,
+    pushAsk: PushAsk? = null,
 ) {
     LaunchedEffect(viewModel, request) { viewModel.offer(request) }
     LaunchedEffect(viewModel, open) { if (open) viewModel.open() }
@@ -139,6 +142,7 @@ internal fun PlayLayer(
                     share(stage.ready.board)
                 },
                 onAgain = viewModel.ready::again,
+                pushAsk = pushAsk,
             )
         }
         DeletedItemSnackbarHost(

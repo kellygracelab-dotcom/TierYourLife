@@ -2,10 +2,10 @@
 <resources>
     <string name="push_channel_admin">Админка</string>
     <string name="push_channel_asked_for">Списки, которые вы искали</string>
-    <string name="push_channel_news">От TierYourLife</string>
+    <string name="push_channel_news">Новые списки и обновления</string>
     <string name="push_channel_admin_about">Когда ждут списки или жалобы</string>
     <string name="push_channel_asked_for_about">Когда готов список, который вы искали</string>
-    <string name="push_channel_news_about">Новости и сообщения, изредка</string>
+    <string name="push_channel_news_about">Несколько раз в месяц, без рекламы</string>
     <string name="push_waiting_title">Вас ждут</string>
     <plurals name="push_waiting_approve">
         <item quantity="one">%1$d список на одобрение</item>

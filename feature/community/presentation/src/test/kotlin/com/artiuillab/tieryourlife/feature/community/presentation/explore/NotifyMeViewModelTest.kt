@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.explore
 
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.core.usage.RecordingUsage
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushSettings
 import com.artiuillab.tieryourlife.feature.push.domain.FakeSearchWaits
 import com.artiuillab.tieryourlife.feature.push.domain.PushChannel
@@ -54,5 +55,22 @@ class NotifyMeViewModelTest {
         val notifyMe = NotifyMeViewModel(FakeSearchWaits(WaitAnswer.TooMany), FakePushSettings())
         notifyMe.notify("ramen", allowed = true)
         notifyMe.problem.firstWithin { it?.kind == NotifyProblem.Kind.TooMany }
+    }
+
+    // Backend's names of 12.12: the search moment counts the press, the system's dialog and its answer.
+    @Test
+    fun theSearchMoment_countsThePressTheDialogAndItsAnswer() {
+        val usage = RecordingUsage()
+        val notifyMe = NotifyMeViewModel(FakeSearchWaits(), FakePushSettings(PushState(allowed = false)), usage)
+        notifyMe.pressed()
+        notifyMe.asked()
+        notifyMe.notify("a", allowed = false)
+        // Asked again with the permission already given: no dialog, so no answer to count.
+        notifyMe.pressed()
+        notifyMe.notify("a", allowed = false)
+        assertEquals(
+            listOf("push.ask.search.turn_on", "push.ask.search.shown", "push.ask.search.not_now", "push.ask.search.turn_on"),
+            usage.counted,
+        )
     }
 }

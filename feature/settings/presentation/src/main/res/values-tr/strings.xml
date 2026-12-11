@@ -132,10 +132,10 @@
     <string name="settings_notifications_off">Kapalı</string>
     <string name="notifications_admin">Yönetim</string>
     <string name="notifications_asked_for">İstediğiniz listeler</string>
-    <string name="notifications_news">TierYourLife\'tan</string>
+    <string name="notifications_news">Yeni listeler ve güncellemeler</string>
     <string name="notifications_admin_about">Listeler veya şikâyetler beklediğinde</string>
     <string name="notifications_asked_for_about">Aradığınız bir liste hazır olduğunda</string>
-    <string name="notifications_news_about">Haberler ve mesajlar, ara sıra</string>
+    <string name="notifications_news_about">Ayda birkaç kez, reklamsız</string>
     <string name="notifications_system_off">TierYourLife bildirimleri kapalı</string>
     <string name="notifications_open_settings">Ayarları aç</string>
 </resources>

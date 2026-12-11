@@ -140,10 +140,10 @@
     <string name="settings_notifications_off">Wyłączone</string>
     <string name="notifications_admin">Administracja</string>
     <string name="notifications_asked_for">Listy, których szukasz</string>
-    <string name="notifications_news">Od TierYourLife</string>
+    <string name="notifications_news">Nowe listy i aktualizacje</string>
     <string name="notifications_admin_about">Gdy czekają listy lub zgłoszenia</string>
     <string name="notifications_asked_for_about">Gdy powstanie lista, której szukasz</string>
-    <string name="notifications_news_about">Nowości i wiadomości, od czasu do czasu</string>
+    <string name="notifications_news_about">Kilka razy w miesiącu, bez reklam</string>
     <string name="notifications_system_off">Powiadomienia TierYourLife są wyłączone</string>
     <string name="notifications_open_settings">Otwórz ustawienia</string>
 </resources>
