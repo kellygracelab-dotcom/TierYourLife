@@ -6,8 +6,10 @@ import com.artiuillab.tieryourlife.feature.push.data.AndroidPushSettings
 import com.artiuillab.tieryourlife.feature.push.data.FirebasePushTokens
 import com.artiuillab.tieryourlife.feature.push.data.PushRegistrar
 import com.artiuillab.tieryourlife.feature.push.data.PushTokens
+import com.artiuillab.tieryourlife.feature.push.data.RemoteSearchWaits
 import com.artiuillab.tieryourlife.feature.push.data.remote.PushApi
 import com.artiuillab.tieryourlife.feature.push.domain.PushSettings
+import com.artiuillab.tieryourlife.feature.push.domain.SearchWaits
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -26,6 +28,9 @@ abstract class PushModule {
 
     @Binds
     abstract fun bindPushTokens(implementation: FirebasePushTokens): PushTokens
+
+    @Binds
+    abstract fun bindSearchWaits(implementation: RemoteSearchWaits): SearchWaits
 
     /** The phone stops being the account's before the account stops being signed in. */
     @Binds

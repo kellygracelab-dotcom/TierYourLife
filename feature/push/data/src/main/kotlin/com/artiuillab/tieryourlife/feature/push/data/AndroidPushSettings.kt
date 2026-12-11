@@ -40,6 +40,12 @@ class AndroidPushSettings @Inject constructor(
         prefs.adminAskDismissed = true
     }
 
+    override val newsAskDismissed: Boolean get() = prefs.newsAskDismissed
+
+    override fun dismissNewsAsk() {
+        prefs.newsAskDismissed = true
+    }
+
     /** The server's answer for the account signed in now: only the owner's phone gets an Admin channel. */
     fun ownerIs(uid: String?) {
         prefs.ownerUid = uid

@@ -29,6 +29,35 @@ import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 
+/** «Turn on notifications?» under the ways to send a first list (Design's brief of 11.12, П5). */
+class NewsAsk(val onTurnOn: () -> Unit, val onNotNow: () -> Unit)
+
+@Composable
+private fun NewsAskLine(ask: NewsAsk) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag(TierDetailTestTags.LIVE_NEWS_ASK),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+            Text(
+                stringResource(R.string.list_live_notify),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = ask.onNotNow, modifier = Modifier.testTag(TierDetailTestTags.LIVE_NEWS_NOT_NOW)) {
+                    Text(stringResource(R.string.list_live_notify_not_now))
+                }
+                TextButton(onClick = ask.onTurnOn, modifier = Modifier.testTag(TierDetailTestTags.LIVE_NEWS_TURN_ON)) {
+                    Text(stringResource(R.string.list_live_notify_turn_on))
+                }
+            }
+        }
+    }
+}
+
 /** What the sheet after a first publish does; [onOpen] is null where Community cannot be reached from here. */
 class LiveSheetCalls(
     val onShare: () -> Unit,
@@ -45,7 +74,7 @@ class LiveSheetCalls(
  * for the frame or two before the new id reaches the board.
  */
 @Composable
-fun LiveSheet(section: String, link: String?, calls: LiveSheetCalls, awaitingApproval: Boolean = false) {
+fun LiveSheet(section: String, link: String?, calls: LiveSheetCalls, awaitingApproval: Boolean = false, newsAsk: NewsAsk? = null) {
     AdaptiveSheet(onDismiss = calls.onDone, modifier = Modifier.testTag(TierDetailTestTags.LIVE_SHEET)) {
         Column(
             modifier = Modifier
@@ -109,6 +138,7 @@ fun LiveSheet(section: String, link: String?, calls: LiveSheetCalls, awaitingApp
                     modifier = Modifier.weight(1f).testTag(TierDetailTestTags.LIVE_IMAGE),
                 ) { Text(stringResource(R.string.list_live_image), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
+            if (newsAsk != null) NewsAskLine(newsAsk)
             Spacer(Modifier.size(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 val open = calls.onOpen

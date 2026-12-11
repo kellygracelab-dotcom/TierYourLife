@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.push.domain.FakePushSettings
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
@@ -80,7 +81,9 @@ class PublicationPreviewUiTest {
         }
         compose.runOnUiThread { vm = TierDetailViewModel(boards, service, accounts, SavedStateHandle(mapOf("tierListId" to 1L))) }
         val links = OriginalLinkViewModel(FakeAppPreferences())
-        compose.setContent { TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links) } }
+        lateinit var news: NewsAskViewModel
+        compose.runOnUiThread { news = NewsAskViewModel(FakePushSettings()) }
+        compose.setContent { TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, news = news) } }
         compose.waitUntil(5_000) { vm.screen.value.board is TierDetailUiState.Success }
         return boards
     }

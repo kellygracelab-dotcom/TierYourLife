@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.board
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
+import com.artiuillab.tieryourlife.feature.tier.board.share.NewsAsk
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 
@@ -99,4 +100,6 @@ data class TierDetailActions(
     val emptyPoolCounted: Boolean = true,
     /** A reader's pool: its head says how many cards are left to place rather than naming the pool. */
     val poolCountsCardsLeft: Boolean = false,
+    /** The line in «Your list is live» offering news from TierYourLife; null where it is not offered. */
+    val newsAsk: NewsAsk? = null,
 )

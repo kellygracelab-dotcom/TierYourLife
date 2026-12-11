@@ -979,6 +979,7 @@ private fun TierScreenBody(
             section = list.category?.let { sectionLabel(it) }.orEmpty(),
             link = publishedId?.let(::publishedListLink),
             awaitingApproval = liveAwaitingApproval,
+            newsAsk = actions.newsAsk,
             calls = LiveSheetCalls(
                 onShare = { shareLink(list) },
                 onCopy = { publishedId?.let(copyLink) },

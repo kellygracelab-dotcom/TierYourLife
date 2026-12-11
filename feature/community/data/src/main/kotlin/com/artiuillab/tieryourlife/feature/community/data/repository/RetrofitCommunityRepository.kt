@@ -585,6 +585,7 @@ internal fun PublishedListSummaryDto.toSummary(me: String? = null) = PublishedLi
     collageUrl = collageUrl.webPictureOrNull(),
     awaitingApproval = awaitingApproval,
     updateReview = UpdateReview.of(updateUnderReview, updateRefused?.reason),
+    featured = featured,
 )
 
 /** Old lists stored the word "null" as a cover; only a web address is a picture. */
@@ -672,6 +673,7 @@ internal fun PublishedListSummary.toDto() = PublishedListSummaryDto(
     names = names,
     boardUid = boardUid,
     collageUrl = collageUrl,
+    featured = featured,
 )
 
 /** An opened list back as the server sent it, so a kept one is read by the same mapping. */

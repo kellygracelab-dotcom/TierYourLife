@@ -29,4 +29,8 @@ interface PushSettings {
     /** The owner said «Not now» to being asked in Admin: Admin asks no more. */
     val adminAskDismissed: Boolean
     fun dismissAdminAsk()
+
+    /** «Not now» to the line in «Your list is live»: it is not offered again. */
+    val newsAskDismissed: Boolean
+    fun dismissNewsAsk()
 }

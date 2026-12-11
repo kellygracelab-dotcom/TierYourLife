@@ -50,4 +50,21 @@ class AwaitingApprovalAnswerTest {
         assertEquals(UpdateReview.Refused("Words in a card"), mine(""","updateRefused":{"reason":" Words in a card ","at":1764400000000}"""))
         assertNull(mine(""))
     }
+
+    // Proxy #259, 11.12: up to three lists the owner put at the top of the feed say so.
+    @Test
+    fun `a featured list says so, and a kept one still does`() {
+        val featured = networkJson.decodeFromString(
+            PublishedListSummaryDto.serializer(),
+            """{"id":"p-1","title":"Films","authorName":"Ann","itemCount":3,"updatedAt":1,"featured":true}""",
+        ).toSummary()
+        val plain = networkJson.decodeFromString(
+            PublishedListSummaryDto.serializer(),
+            """{"id":"p-2","title":"Films","authorName":"Ann","itemCount":3,"updatedAt":1}""",
+        ).toSummary()
+
+        assertTrue(featured.featured)
+        assertFalse(plain.featured)
+        assertTrue(featured.toDto().toSummary().featured)
+    }
 }

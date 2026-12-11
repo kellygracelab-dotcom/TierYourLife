@@ -266,4 +266,7 @@
     <string name="rename_card_title">Rename card</string>
     <string name="rename_card_field">Card name</string>
     <string name="rename_card_save">Save</string>
+    <string name="list_live_notify">Turn on notifications? News from TierYourLife, now and then.</string>
+    <string name="list_live_notify_turn_on">Turn on</string>
+    <string name="list_live_notify_not_now">Not now</string>
 </resources>

@@ -281,4 +281,7 @@
     <string name="rename_card_title">Cambiar nombre de la tarjeta</string>
     <string name="rename_card_field">Nombre de la tarjeta</string>
     <string name="rename_card_save">Guardar</string>
+    <string name="list_live_notify">¿Activar las notificaciones? Novedades de TierYourLife, de vez en cuando.</string>
+    <string name="list_live_notify_turn_on">Activar</string>
+    <string name="list_live_notify_not_now">Ahora no</string>
 </resources>

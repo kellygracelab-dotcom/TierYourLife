@@ -99,4 +99,31 @@ class LiveSheetTest {
         composeRule.onNodeWithTag(TierDetailTestTags.LIVE_DONE).performClick()
         composeRule.onNodeWithTag(TierDetailTestTags.LIVE_SHEET).assertDoesNotExist()
     }
+
+    // Design's brief of 11.12, П5: news is offered once, under the ways to send a first list.
+    @Test
+    fun theNewsLine_turnsOnOrIsPutOff_andIsAbsentWhenNotOffered() {
+        var turnedOn = 0
+        var putOff = 0
+        composeRule.setContent {
+            TierYourLifeTheme {
+                LiveSheet(
+                    section = "Games",
+                    link = "https://tieryourlife.com/l/pub-1",
+                    calls = calls(),
+                    newsAsk = NewsAsk(onTurnOn = { turnedOn++ }, onNotNow = { putOff++ }),
+                )
+            }
+        }
+        composeRule.onNodeWithTag(TierDetailTestTags.LIVE_NEWS_TURN_ON).performClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.LIVE_NEWS_NOT_NOW).performClick()
+        assertEquals(1, turnedOn)
+        assertEquals(1, putOff)
+    }
+
+    @Test
+    fun withoutTheOffer_noNewsLine() {
+        composeRule.setContent { TierYourLifeTheme { LiveSheet(section = "Games", link = "https://tieryourlife.com/l/pub-1", calls = calls()) } }
+        composeRule.onNodeWithTag(TierDetailTestTags.LIVE_NEWS_ASK).assertDoesNotExist()
+    }
 }

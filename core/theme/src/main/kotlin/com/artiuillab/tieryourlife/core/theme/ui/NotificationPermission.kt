@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 /**
@@ -33,6 +34,24 @@ fun rememberTurnOnNotifications(onDone: () -> Unit): () -> Unit {
             context.openNotificationSettings(null)
             onDone()
         }
+    }
+}
+
+/**
+ * Asks Android 13 for notifications where it has not been asked yet, and
+ * tells [onResult] whether the app may notify now; an older phone, or one
+ * that already answered, is not asked again.
+ */
+@Composable
+fun rememberNotificationPermission(onResult: (Boolean) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        onResult(granted && NotificationManagerCompat.from(context).areNotificationsEnabled())
+    }
+    return {
+        val needsAsking = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsAsking) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else onResult(NotificationManagerCompat.from(context).areNotificationsEnabled())
     }
 }
 

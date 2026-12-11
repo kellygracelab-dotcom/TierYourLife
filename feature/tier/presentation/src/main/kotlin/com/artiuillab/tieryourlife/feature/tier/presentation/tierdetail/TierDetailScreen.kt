@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.artiuillab.tieryourlife.core.theme.ui.rememberTurnOnNotifications
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
@@ -23,6 +24,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.board.share.NewsAsk
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationDialogs
@@ -60,7 +62,9 @@ fun TierDetailScreen(
     onSignIn: () -> Unit = {},
     viewModel: TierDetailViewModel = hiltViewModel(),
     originalLinks: OriginalLinkViewModel = hiltViewModel(),
+    news: NewsAskViewModel = hiltViewModel(),
 ) {
+    val newsAsk = rememberNewsAsk(news)
     val screen by viewModel.screen.collectAsStateWithLifecycle()
     val publication by viewModel.publicationState.collectAsStateWithLifecycle()
     val back = { viewModel.leave(onBack) }
@@ -99,6 +103,7 @@ fun TierDetailScreen(
             userMessages = viewModel.userMessages,
             belowTopBar = originalLink,
             actions = TierDetailActions(
+                newsAsk = newsAsk,
                 onBack = back,
                 onRetryRead = viewModel::retryRead,
                 signedIn = screen.signedIn,
@@ -259,4 +264,12 @@ private fun BoardPublishSheet(
             },
         ),
     )
+}
+
+/** The line in «Your list is live» while news cannot reach the phone; Turn on asks the system where it must. */
+@Composable
+private fun rememberNewsAsk(news: NewsAskViewModel): NewsAsk? {
+    val asking by news.asking.collectAsStateWithLifecycle()
+    val turnOn = rememberTurnOnNotifications(onDone = news::recheck)
+    return if (asking) NewsAsk(onTurnOn = { if (news.turnOn()) turnOn() }, onNotNow = news::notNow) else null
 }

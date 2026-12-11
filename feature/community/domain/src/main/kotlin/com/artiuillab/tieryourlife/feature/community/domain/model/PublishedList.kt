@@ -52,6 +52,8 @@ data class PublishedListSummary(
     val awaitingApproval: Boolean = false,
     /** On the author's own list: what staff make of their last Update of it. */
     val updateReview: UpdateReview? = null,
+    /** One of the few the owner put at the top of the feed: the card says so rather than pass it off as popular. */
+    val featured: Boolean = false,
 ) {
     /** Shown without its author, and leading to no profile. */
     val editorial: Boolean get() = EditorialAuthors.isEditorial(authorUid, anonymous)

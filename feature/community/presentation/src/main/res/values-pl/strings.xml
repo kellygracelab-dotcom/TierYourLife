@@ -394,4 +394,14 @@
     <string name="admin_notify_title">Dostawaj powiadomienia, gdy czekają na ciebie listy</string>
     <string name="admin_notify_turn_on">Włącz</string>
     <string name="admin_notify_not_now">Nie teraz</string>
+    <string name="feed_badge_featured">Polecana</string>
+    <string name="search_notify_note">Czytamy puste wyszukiwania i robimy listy, o które proszą ludzie.</string>
+    <string name="search_notify_me">Powiadom mnie, gdy będzie gotowa</string>
+    <string name="search_notify_waiting">Damy Ci znać</string>
+    <string name="search_notify_cancel">Anuluj</string>
+    <string name="search_notify_too_many">Już czekasz na 20 wyszukiwań.</string>
+    <string name="search_notify_not_kept">Tego wyszukiwania nie można zachować.</string>
+    <string name="search_notify_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
+    <string name="search_notify_off">Powiadomienia są wyłączone. Nie będziemy mogli dać ci znać.</string>
+    <string name="search_notify_open_settings">Otwórz ustawienia</string>
 </resources>

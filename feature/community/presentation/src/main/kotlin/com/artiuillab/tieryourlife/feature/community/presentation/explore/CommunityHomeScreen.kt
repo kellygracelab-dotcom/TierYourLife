@@ -151,6 +151,7 @@ fun CommunityHomeScreen(
     explore: ExploreViewModel = hiltViewModel(),
     following: FollowingFeedViewModel = hiltViewModel(),
     ownFace: OwnFaceViewModel = hiltViewModel(),
+    notifyMe: NotifyMeViewModel = hiltViewModel(),
 ) {
     val exploreState by explore.state.collectAsStateWithLifecycle()
     SignInToFollow(explore.signInRequests, onSignIn)
@@ -163,6 +164,7 @@ fun CommunityHomeScreen(
     val hasRail = currentWindowShape.hasRail
     val languageTag = currentLanguageTag()
     CompositionLocalProvider(LocalOwnFace provides face) {
+        ProvideNotifyMe(notifyMe) {
         CommunityHomeContent(
             explore = exploreState,
             following = followingState,
@@ -225,6 +227,7 @@ fun CommunityHomeScreen(
             onUndoUnfollow = explore::follow,
             picturesOnWifiOnly = explore.picturesOnWifiOnly,
         )
+        }
     }
 }
 
@@ -600,7 +603,7 @@ internal fun SearchResultsGrid(
                 if (results.partFailed) {
                     item(span = full) { SearchPartFailed(onRetry) }
                 } else if (found.isEmpty()) {
-                    item(span = full) { SearchNothing() }
+                    item(span = full) { SearchNothing(query) }
                 }
 
             else -> answerItems(results, alpha, cards, onRetry, onOpenTopic)
@@ -748,17 +751,20 @@ private fun SearchHeading(text: String) {
 }
 
 @Composable
-private fun SearchNothing() {
-    Text(
-        text = stringResource(R.string.explore_search_nothing),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 32.dp)
-            .testTag(ExploreTestTags.SEARCH_NOTHING),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
+private fun SearchNothing(query: String) {
+    Column {
+        Text(
+            text = stringResource(R.string.explore_search_nothing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 32.dp)
+                .testTag(ExploreTestTags.SEARCH_NOTHING),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        LocalNotifyMe.current?.let { NotifyMeBlock(query, it) }
+    }
 }
 
 /** A waiting topic survives rotation by what the sheet shows: its id and name. */

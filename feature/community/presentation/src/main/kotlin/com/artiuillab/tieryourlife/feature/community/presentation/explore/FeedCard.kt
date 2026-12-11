@@ -90,7 +90,14 @@ internal fun FeedCard(
                     .fillMaxWidth()
                     .aspectRatio(LIST_ART_ASPECT),
             )
-            if (badge != null) CardBadge(badge, Modifier.padding(8.dp).testTag(ExploreTestTags.newBadge(summary.id)))
+            when {
+                badge != null -> CardBadge(badge, Modifier.padding(8.dp).testTag(ExploreTestTags.newBadge(summary.id)))
+                summary.featured -> CardBadge(
+                    stringResource(R.string.feed_badge_featured),
+                    Modifier.padding(8.dp).testTag(ExploreTestTags.featuredBadge(summary.id)),
+                    featured = true,
+                )
+            }
         }
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp)) {
             if (reason != null) {
@@ -128,17 +135,18 @@ internal fun FeedCard(
     }
 }
 
-/** A word over the cover's corner: New on a fresh list at the top of Popular. */
+/** A word over the cover's corner: New on a fresh list at the top of Popular, Featured on one the owner put there. */
 @Composable
-private fun CardBadge(text: String, modifier: Modifier = Modifier) {
+private fun CardBadge(text: String, modifier: Modifier = Modifier, featured: Boolean = false) {
+    val colours = MaterialTheme.colorScheme
     Text(
         text = text,
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.primary)
+            .background(if (featured) colours.secondaryContainer else colours.primary)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onPrimary,
+        color = if (featured) colours.onSecondaryContainer else colours.onPrimary,
         maxLines = 1,
     )
 }

@@ -386,4 +386,14 @@
     <string name="admin_notify_title">Receba um aviso quando houver listas esperando por você</string>
     <string name="admin_notify_turn_on">Ativar</string>
     <string name="admin_notify_not_now">Agora não</string>
+    <string name="feed_badge_featured">Destaque</string>
+    <string name="search_notify_note">Lemos as pesquisas sem resultado e fazemos as listas que as pessoas pedem.</string>
+    <string name="search_notify_me">Avisar quando estiver pronta</string>
+    <string name="search_notify_waiting">Vamos te avisar</string>
+    <string name="search_notify_cancel">Cancelar</string>
+    <string name="search_notify_too_many">Você já está esperando 20 pesquisas.</string>
+    <string name="search_notify_not_kept">Esta pesquisa não pode ser guardada.</string>
+    <string name="search_notify_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="search_notify_off">As notificações estão desativadas. Não vamos conseguir avisar você.</string>
+    <string name="search_notify_open_settings">Abrir configurações</string>
 </resources>
