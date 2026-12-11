@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -40,6 +41,9 @@ fun RenameCardDialog(name: String, onDismiss: () -> Unit, onSave: (String) -> Un
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rename_card_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
+            // Asked at once, and again when the dialog's own window takes focus: on API 34 that comes a moment later.
+            val windowFocused = LocalWindowInfo.current.isWindowFocused
+            LaunchedEffect(windowFocused) { focusRequester.requestFocus() }
             OutlinedTextField(
                 value = field,
                 onValueChange = { field = it.copy(text = it.text.takeWhole(CARD_TITLE_MAX_LENGTH)) },
@@ -59,5 +63,4 @@ fun RenameCardDialog(name: String, onDismiss: () -> Unit, onSave: (String) -> Un
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.manual_dialog_cancel)) } },
     )
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }

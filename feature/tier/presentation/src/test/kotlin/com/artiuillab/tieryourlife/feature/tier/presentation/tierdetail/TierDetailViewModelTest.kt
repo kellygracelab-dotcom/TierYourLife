@@ -177,7 +177,7 @@ class TierDetailViewModelTest {
     // one, and the name stays beside the id while a moderator has yet to decide.
     @Test
     fun setPublic_keepsTheWaitingMark_whileTheServerSaysTheTopicWaits() = runBlocking {
-        val (repository, viewModel) = publishedWithNewTopic(TopicStatus.Pending)
+        val (repository, viewModel) = publishedWithNewTopic(TopicStatus.Pending, waiting = "Oscars 2025")
 
         assertEquals(listOf(listOf(1L, "t1", "Oscars 2025", "Oscars 2025")), repository.topicsSet)
         val shown = (viewModel.screen.value.board as TierDetailUiState.Success).list
@@ -187,7 +187,7 @@ class TierDetailViewModelTest {
 
     @Test
     fun setPublic_dropsTheWaitingMark_whenTheNameWasATopicAlready() = runBlocking {
-        val (repository, viewModel) = publishedWithNewTopic(TopicStatus.Approved)
+        val (repository, viewModel) = publishedWithNewTopic(TopicStatus.Approved, waiting = null)
 
         assertEquals(listOf(listOf(1L, "t1", "Oscars 2025", null)), repository.topicsSet)
         assertNull((viewModel.screen.value.board as TierDetailUiState.Success).list.newTopicName)
@@ -316,8 +316,12 @@ class TierDetailViewModelTest {
         assertNull((viewModel.screen.value.board as TierDetailUiState.Success).list.rankingOf)
     }
 
-    /** A board whose new topic name the server took, answering with an id and, when asked about it, with [status]. */
-    private suspend fun publishedWithNewTopic(status: TopicStatus): Pair<FakeTierRepository, TierDetailViewModel> {
+    /**
+     * A board whose new topic name the server took, answering with an id and, when asked about it, with [status].
+     * Waits for the board to show [waiting]: the publish frees its slot first and
+     * the board read back lands just after, so the slot alone races it (CI, 11.12).
+     */
+    private suspend fun publishedWithNewTopic(status: TopicStatus, waiting: String?): Pair<FakeTierRepository, TierDetailViewModel> {
         val repository = FakeTierRepository(listWithOneCard().copy(newTopicName = "Oscars 2025"))
         val community = FakeCommunityRepositoryForDetail(
             publishResult = Result.success(Published("published-1", "sent", topicId = "t1")),
@@ -326,8 +330,10 @@ class TierDetailViewModelTest {
         val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         viewModel.publishAfterPreview()
-        // The board is read back after the slot frees: wait for the topic on it, not only for the slot (CI, 11.12).
-        viewModel.screen.firstWithin { !it.publish.publishing && (it.board as? TierDetailUiState.Success)?.list?.topicId == "t1" }
+        viewModel.screen.firstWithin {
+            val list = (it.board as? TierDetailUiState.Success)?.list
+            !it.publish.publishing && list?.topicId == "t1" && list.newTopicName == waiting
+        }
         return repository to viewModel
     }
 
