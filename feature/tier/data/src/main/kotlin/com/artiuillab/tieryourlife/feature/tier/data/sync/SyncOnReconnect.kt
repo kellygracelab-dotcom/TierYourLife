@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import android.os.SystemClock
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
+import com.artiuillab.tieryourlife.core.settings.SessionAsks
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.TierDatabase
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardMerge
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
@@ -28,6 +29,7 @@ class SyncOnReconnect @Inject constructor(
     private val session: LostSession,
     private val erasedElsewhere: ErasedElsewhere,
     private val database: TierDatabase,
+    private val asks: SessionAsks,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -65,7 +67,13 @@ class SyncOnReconnect @Inject constructor(
             val unsent = runSuspendCatching { boardSync.unsent() }.getOrDefault(emptySet())
             if (unsent.isEmpty() || unsent == leftUnsent) return@sendWhenQuiet
             runSuspendCatching { boardSync.sync() }.onFailure { failure ->
-                if (failure is IOException) Timber.i(failure, "Sending an edit lost the connection") else Timber.w(failure, "Sending an edit failed")
+                if (failure is IOException) {
+                    Timber.i(failure, "Sending an edit lost the connection")
+                } else {
+                    Timber.w(failure, "Sending an edit failed")
+                    // An edit the account would not keep is no moment to ask for a review.
+                    asks.troubled()
+                }
             }
             leftUnsent = runSuspendCatching { boardSync.unsent() }.getOrDefault(unsent)
         }

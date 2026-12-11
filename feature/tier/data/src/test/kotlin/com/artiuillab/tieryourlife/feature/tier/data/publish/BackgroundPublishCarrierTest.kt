@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.data.publish
 
+import com.artiuillab.tieryourlife.core.settings.DailySessionAsks
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
@@ -231,6 +232,8 @@ class BackgroundPublishCarrierTest {
 
         assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.ListGone), h.ended.single())
         assertTrue(h.boards.published.isEmpty())
+        // Marketing 12.12, rule 3: no review card in a sitting where a publish failed.
+        assertFalse(h.sitting.calm())
     }
 
     // Codex AD07: the answer's revision is what the next Update says it replaces.
@@ -343,9 +346,10 @@ class BackgroundPublishCarrierTest {
         val ended = mutableListOf<Carried>()
         val lookout = Lookout()
         val preferences = FakeAppPreferences()
+        val sitting = DailySessionAsks(preferences) { 1L }
         val carrier = BackgroundPublishCarrier(
             boards, community, accounts, preferences, NoPictures, connection, backup, lookout, CoroutineScope(scope.coroutineContext + life),
-            BackgroundPublishCarrier.Pauses(),
+            BackgroundPublishCarrier.Pauses(), sitting,
         )
 
         init {

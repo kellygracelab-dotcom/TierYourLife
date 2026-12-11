@@ -20,6 +20,9 @@ private const val KEY_BACK_UP_BOARDS = "back_up_boards"
 private const val KEY_BOARDS_AS_PICTURES = "boards_as_pictures"
 private const val KEY_SIGN_IN_OFFER_ANSWERED = "sign_in_offer_answered"
 private const val KEY_REVIEW_ASKED = "review_asked"
+private const val KEY_LAST_ASK_DAY = "last_ask_day"
+private const val KEY_REVIEW_LISTS = "review_lists_finished"
+private const val NO_DAY = Long.MIN_VALUE
 private const val KEY_PICTURES_ON_WIFI_ONLY = "pictures_on_wifi_only"
 private const val KEY_COVER_IDS_LEARNED = "cover_ids_learned"
 private const val KEY_LAST_SYNCED_AT = "last_synced_at"
@@ -281,6 +284,18 @@ class SharedPreferencesAppPreferences @Inject constructor(
 
     override fun markReviewAsked() {
         prefs.edit { putBoolean(KEY_REVIEW_ASKED, true) }
+    }
+
+    override fun lastAskDay(): Long? = prefs.getLong(KEY_LAST_ASK_DAY, NO_DAY).takeIf { it != NO_DAY }
+
+    override fun setLastAskDay(day: Long) {
+        prefs.edit { putLong(KEY_LAST_ASK_DAY, day) }
+    }
+
+    override fun reviewListsFinished(): Int = prefs.getInt(KEY_REVIEW_LISTS, 0)
+
+    override fun countReviewList() {
+        prefs.edit { putInt(KEY_REVIEW_LISTS, reviewListsFinished() + 1) }
     }
 
     override fun signInOfferAnswered(): Boolean = prefs.getBoolean(KEY_SIGN_IN_OFFER_ANSWERED, false)
