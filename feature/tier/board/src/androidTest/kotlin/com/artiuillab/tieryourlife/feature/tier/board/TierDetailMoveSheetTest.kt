@@ -124,7 +124,8 @@ class TierDetailMoveSheetTest : TierDetailScreenTestBase() {
         composeRule.onNodeWithTag(TierDetailTestTags.tile(100)).performTouchInput { doubleClick() }
         composeRule.onNodeWithTag(TierDetailTestTags.MOVE_SHEET_RENAME).performClick()
         val field = composeRule.onNodeWithTag(TierDetailTestTags.RENAME_CARD_FIELD)
-        field.assertIsFocused()
+        // The dialog's window takes focus a frame or two after it opens on an emulator (API 34, CI 11.12).
+        composeRule.waitUntil(5_000) { runCatching { field.assertIsFocused() }.isSuccess }
         field.performTextReplacement(" ")
         composeRule.onNodeWithTag(TierDetailTestTags.RENAME_CARD_SAVE).assertIsNotEnabled()
         field.performTextReplacement("Arrival ")
