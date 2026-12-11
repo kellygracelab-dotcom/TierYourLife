@@ -2,10 +2,10 @@
 <resources>
     <string name="push_channel_admin">管理</string>
     <string name="push_channel_asked_for">リクエストしたリスト</string>
-    <string name="push_channel_news">TierYourLifeから</string>
+    <string name="push_channel_news">新しいリストとお知らせ</string>
     <string name="push_channel_admin_about">リストや報告が待っているとき</string>
     <string name="push_channel_asked_for_about">探していたリストができたとき</string>
-    <string name="push_channel_news_about">お知らせとメッセージ（ときどき）</string>
+    <string name="push_channel_news_about">月に数回、広告なし</string>
     <string name="push_waiting_title">確認待ちがあります</string>
     <plurals name="push_waiting_approve">
         <item quantity="other">承認待ちのリスト %1$d 件</item>

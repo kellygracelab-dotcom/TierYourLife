@@ -44,6 +44,21 @@ enum class GameMode(val wire: String) {
     Losers("losers"),
 }
 
+/** Where the app asks for notifications (Design's brief of 12.12): the empty search's «Notify me», the first publish, a game's result. */
+enum class PushAskMoment(val wire: String) {
+    Search("search"),
+    Published("published"),
+    Result("result"),
+}
+
+/** Shown, Turn on (or «Notify me»), the system's yes, «Not now» (or the system's no). */
+enum class PushAskStep(val wire: String) {
+    Shown("shown"),
+    TurnOn("turn_on"),
+    Granted("granted"),
+    NotNow("not_now"),
+}
+
 /** Only the names the server counts; anything else it would drop. */
 @JvmInline
 value class UsageFeature private constructor(val wire: String) {
@@ -55,6 +70,8 @@ value class UsageFeature private constructor(val wire: String) {
         val PictureLink = UsageFeature("picture.link")
         val BoardTier = UsageFeature("board.tier")
         val BoardRanked = UsageFeature("board.ranked")
+
+        fun pushAsk(moment: PushAskMoment, step: PushAskStep) = UsageFeature("push.ask.${moment.wire}.${step.wire}")
 
         fun game(mode: GameMode, done: Boolean) = UsageFeature("game.${mode.wire}.${if (done) "done" else "start"}")
 

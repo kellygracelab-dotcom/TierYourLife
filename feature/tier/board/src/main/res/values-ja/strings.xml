@@ -249,7 +249,4 @@
     <string name="rename_card_title">カードの名前を変更</string>
     <string name="rename_card_field">カード名</string>
     <string name="rename_card_save">保存</string>
-    <string name="list_live_notify">通知をオンにしますか？TierYourLifeからのお知らせ（ときどき）。</string>
-    <string name="list_live_notify_turn_on">オンにする</string>
-    <string name="list_live_notify_not_now">今はしない</string>
 </resources>

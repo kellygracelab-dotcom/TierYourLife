@@ -136,10 +136,10 @@
     <string name="settings_notifications_off">Désactivées</string>
     <string name="notifications_admin">Administration</string>
     <string name="notifications_asked_for">Listes que vous avez demandées</string>
-    <string name="notifications_news">De la part de TierYourLife</string>
+    <string name="notifications_news">Nouvelles listes et nouveautés</string>
     <string name="notifications_admin_about">Quand des listes ou des signalements attendent</string>
     <string name="notifications_asked_for_about">Quand une liste que vous avez cherchée est créée</string>
-    <string name="notifications_news_about">Nouveautés et messages, de temps en temps</string>
+    <string name="notifications_news_about">Quelques fois par mois, sans pub</string>
     <string name="notifications_system_off">Les notifications de TierYourLife sont désactivées</string>
     <string name="notifications_open_settings">Ouvrir les réglages</string>
 </resources>

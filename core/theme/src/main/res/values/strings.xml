@@ -79,4 +79,10 @@
         <item quantity="other">%1$d waiting</item>
     </plurals>
     <string name="home_settings_waiting">%1$s, %2$s</string>
+    <string name="push_ask_published_title">Get new lists first?</string>
+    <string name="push_ask_result_title">Want more lists like this?</string>
+    <string name="push_ask_text">We’ll tell you when fresh lists are out. A few times a month, no ads.</string>
+    <string name="push_ask_turn_on">Turn on</string>
+    <string name="push_ask_not_now">Not now</string>
+    <string name="push_ask_on">Notifications on</string>
 </resources>

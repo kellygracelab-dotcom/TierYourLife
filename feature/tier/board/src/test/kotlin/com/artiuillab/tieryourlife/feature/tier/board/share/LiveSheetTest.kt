@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
+import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
+import com.artiuillab.tieryourlife.core.theme.ui.PushAskTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
@@ -100,9 +102,9 @@ class LiveSheetTest {
         composeRule.onNodeWithTag(TierDetailTestTags.LIVE_SHEET).assertDoesNotExist()
     }
 
-    // Design's brief of 11.12, П5: news is offered once, under the ways to send a first list.
+    // Design's brief of 12.12: the card asking for notifications stands under every button of the sheet.
     @Test
-    fun theNewsLine_turnsOnOrIsPutOff_andIsAbsentWhenNotOffered() {
+    fun theCard_turnsOnOrIsPutOff() {
         var turnedOn = 0
         var putOff = 0
         composeRule.setContent {
@@ -111,19 +113,19 @@ class LiveSheetTest {
                     section = "Games",
                     link = "https://tieryourlife.com/l/pub-1",
                     calls = calls(),
-                    newsAsk = NewsAsk(onTurnOn = { turnedOn++ }, onNotNow = { putOff++ }),
+                    pushAsk = PushAsk(showing = true, grants = 0, onTurnOn = { turnedOn++ }, onNotNow = { putOff++ }),
                 )
             }
         }
-        composeRule.onNodeWithTag(TierDetailTestTags.LIVE_NEWS_TURN_ON).performClick()
-        composeRule.onNodeWithTag(TierDetailTestTags.LIVE_NEWS_NOT_NOW).performClick()
+        composeRule.onNodeWithTag(PushAskTestTags.TURN_ON).performClick()
+        composeRule.onNodeWithTag(PushAskTestTags.NOT_NOW).performClick()
         assertEquals(1, turnedOn)
         assertEquals(1, putOff)
     }
 
     @Test
-    fun withoutTheOffer_noNewsLine() {
+    fun withoutTheOffer_noCard() {
         composeRule.setContent { TierYourLifeTheme { LiveSheet(section = "Games", link = "https://tieryourlife.com/l/pub-1", calls = calls()) } }
-        composeRule.onNodeWithTag(TierDetailTestTags.LIVE_NEWS_ASK).assertDoesNotExist()
+        composeRule.onNodeWithTag(PushAskTestTags.CARD).assertDoesNotExist()
     }
 }

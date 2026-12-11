@@ -19,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.play.domain.SavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.nextPair
 import com.artiuillab.tieryourlife.feature.play.domain.progress
 import com.artiuillab.tieryourlife.feature.play.domain.resumeOn
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.allPlaced
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
@@ -52,6 +53,7 @@ class PlayViewModel @Inject constructor(
     private val boardSync: BoardSync = BoardSync.None,
     private val reviewMoments: ReviewMoments = ReviewMoments.None,
     private val usage: Usage = Usage.None,
+    private val pushAsks: PushAsks = PushAsks.None,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlayState())
@@ -432,6 +434,8 @@ class PlayViewModel @Inject constructor(
             val ready = settle(current, shown, request)
             when {
                 ready != null -> {
+                    // Counted before the window comes up: its card may ask from this very result.
+                    pushAsks.listFinished()
                     stage = PlayStage.Ready(ready)
                     usage.count(UsageFeature.game(current.game.spec.kind.mode, done = true))
                     usage.step(UsageStep.FirstGame)

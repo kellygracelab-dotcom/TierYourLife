@@ -132,10 +132,10 @@
     <string name="settings_notifications_off">Aus</string>
     <string name="notifications_admin">Verwaltung</string>
     <string name="notifications_asked_for">Listen, nach denen du gefragt hast</string>
-    <string name="notifications_news">Von TierYourLife</string>
+    <string name="notifications_news">Neue Listen und Updates</string>
     <string name="notifications_admin_about">Wenn Listen oder Meldungen warten</string>
     <string name="notifications_asked_for_about">Wenn eine Liste fertig ist, nach der du gesucht hast</string>
-    <string name="notifications_news_about">Neuigkeiten und Nachrichten, ab und zu</string>
+    <string name="notifications_news_about">Ein paar Mal im Monat, ohne Werbung</string>
     <string name="notifications_system_off">Benachrichtigungen für TierYourLife sind aus</string>
     <string name="notifications_open_settings">Einstellungen öffnen</string>
 </resources>

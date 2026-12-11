@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +27,7 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ErrorResult
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.testing.TestPictures
+import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -187,15 +189,48 @@ class PlayScreenshotTest {
     }
 
     @Composable
-    private fun ReadyFrame(rankings: PlayRankings?) {
+    private fun ReadyFrame(rankings: PlayRankings?, pushAsk: PushAsk? = null) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(top = 24.dp),
         ) {
-            ReadyContent(ReadyState(cards = 15, duels = 33, board = sciFi, intoMine = rankings != null), rankings, {}, {}, {})
+            ReadyContent(ReadyState(cards = 15, duels = 33, board = sciFi, intoMine = rankings != null), rankings, {}, {}, {}, pushAsk = pushAsk)
         }
+    }
+
+    private val ask = PushAsk(showing = true, grants = 0, onTurnOn = {}, onNotNow = {})
+
+    // Design's brief of 12.12, moment 3: the card under every button of the window.
+    @Test
+    fun theGamesEnd_asksForNotifications() = capture("play_ready_ask") {
+        ReadyFrame(PlayRankings(signedIn = true) {}, ask)
+    }
+
+    @Test
+    fun theGamesEnd_asksForNotifications_dark() = capture("play_ready_ask_dark", dark = true) {
+        ReadyFrame(null, ask)
+    }
+
+    // Large type stacks the buttons, Turn on first, each the card's width.
+    @Test
+    @Config(fontScale = 1.3f)
+    fun theGamesEnd_asksForNotifications_largeType() = capture("play_ready_ask_large") {
+        ReadyFrame(null, ask)
+    }
+
+    @Test
+    @Config(qualifiers = "+ru-w320dp-h640dp-xhdpi")
+    fun theGamesEnd_asksForNotifications_narrowRussian() = capture("play_ready_ask_narrow_ru") {
+        ReadyFrame(null, ask)
+    }
+
+    // The window as a dialog up to 560 dp wide.
+    @Test
+    @Config(qualifiers = "w900dp-h700dp")
+    fun theGamesEnd_asksForNotifications_inTheWideDialog() = capture("play_ready_ask_wide") {
+        Box(Modifier.width(560.dp)) { ReadyFrame(null, ask) }
     }
 
     @Test

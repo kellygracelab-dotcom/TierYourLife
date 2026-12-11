@@ -90,4 +90,10 @@
         <item quantity="other">%1$d ждут</item>
     </plurals>
     <string name="home_settings_waiting">%1$s, %2$s</string>
+    <string name="push_ask_published_title">Узнавать о новых списках раньше всех?</string>
+    <string name="push_ask_result_title">Хотите больше таких списков?</string>
+    <string name="push_ask_text">Сообщим, когда выйдут новые списки. Несколько раз в месяц, без рекламы.</string>
+    <string name="push_ask_turn_on">Включить</string>
+    <string name="push_ask_not_now">Не сейчас</string>
+    <string name="push_ask_on">Уведомления включены</string>
 </resources>

@@ -31,6 +31,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowT
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.GuestFollows
 import com.artiuillab.tieryourlife.feature.community.presentation.list.components.PrivateRankingProgress
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.communityListRoute
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
@@ -68,6 +69,7 @@ class CommunityListViewModel @Inject constructor(
     boardSync: BoardSync = BoardSync.None,
     private val reviewMoments: ReviewMoments = ReviewMoments.None,
     private val usage: Usage = Usage.None,
+    private val pushAsks: PushAsks = PushAsks.None,
 ) : ViewModel() {
 
     private val route = savedStateHandle.communityListRoute()
@@ -357,6 +359,7 @@ class CommunityListViewModel @Inject constructor(
                 delay(ReviewMoments.FINISHED_PAUSE_MS)
                 reviewMoments.listFinished(mine.cardCount())
                 usage.listFinished(mine.cardCount())
+                pushAsks.listFinished()
             }
         }
     }

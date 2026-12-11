@@ -83,4 +83,10 @@
         <item quantity="other">%1$d en attente</item>
     </plurals>
     <string name="home_settings_waiting">%1$s, %2$s</string>
+    <string name="push_ask_published_title">Voir les nouvelles listes en premier ?</string>
+    <string name="push_ask_result_title">D’autres listes comme celle-ci ?</string>
+    <string name="push_ask_text">On vous prévient quand de nouvelles listes sortent. Quelques fois par mois, sans pub.</string>
+    <string name="push_ask_turn_on">Activer</string>
+    <string name="push_ask_not_now">Pas maintenant</string>
+    <string name="push_ask_on">Notifications activées</string>
 </resources>

@@ -24,9 +24,18 @@ class PushPreferences @Inject constructor(@ApplicationContext context: Context) 
         get() = prefs.getBoolean(ADMIN_ASK, false)
         set(value) = prefs.edit { putBoolean(ADMIN_ASK, value) }
 
-    var newsAskDismissed: Boolean
+    /** Kept under the key of 11.12's line in «Your list is live»: a «Not now» there still counts. */
+    var asksDismissed: Boolean
         get() = prefs.getBoolean(NEWS_ASK, false)
         set(value) = prefs.edit { putBoolean(NEWS_ASK, value) }
+
+    var askShownDay: Long?
+        get() = prefs.getLong(ASK_DAY, -1).takeIf { it >= 0 }
+        set(value) = prefs.edit { putLong(ASK_DAY, value ?: -1) }
+
+    var listsFinished: Int
+        get() = prefs.getInt(FINISHED, 0)
+        set(value) = prefs.edit { putInt(FINISHED, value) }
 
     private val PushChannel.key get() = "on.$id"
 
@@ -34,5 +43,7 @@ class PushPreferences @Inject constructor(@ApplicationContext context: Context) 
         const val OWNER = "owner"
         const val ADMIN_ASK = "adminAskDismissed"
         const val NEWS_ASK = "newsAskDismissed"
+        const val ASK_DAY = "askShownDay"
+        const val FINISHED = "listsFinished"
     }
 }

@@ -281,7 +281,4 @@
     <string name="rename_card_title">Renomear cartão</string>
     <string name="rename_card_field">Nome do cartão</string>
     <string name="rename_card_save">Salvar</string>
-    <string name="list_live_notify">Ativar as notificações? Novidades do TierYourLife, de vez em quando.</string>
-    <string name="list_live_notify_turn_on">Ativar</string>
-    <string name="list_live_notify_not_now">Agora não</string>
 </resources>

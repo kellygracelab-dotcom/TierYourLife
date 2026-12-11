@@ -22,6 +22,7 @@ dependencies {
     implementation(projects.core.theme)
     implementation(projects.core.usage)
     implementation(projects.feature.play.domain)
+    implementation(projects.feature.push.domain)
     implementation(projects.feature.tier.domain)
     // Play is drawn over a board, with the board's own tiles and bands.
     implementation(projects.feature.tier.board)
@@ -34,6 +35,7 @@ dependencies {
     testImplementation(testFixtures(projects.core.usage))
     testImplementation(testFixtures(projects.core.theme))
     testImplementation(testFixtures(projects.feature.play.domain))
+    testImplementation(testFixtures(projects.feature.push.domain))
     testImplementation(testFixtures(projects.feature.tier.domain))
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)

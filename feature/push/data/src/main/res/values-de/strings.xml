@@ -2,10 +2,10 @@
 <resources>
     <string name="push_channel_admin">Verwaltung</string>
     <string name="push_channel_asked_for">Listen, nach denen du gefragt hast</string>
-    <string name="push_channel_news">Von TierYourLife</string>
+    <string name="push_channel_news">Neue Listen und Updates</string>
     <string name="push_channel_admin_about">Wenn Listen oder Meldungen warten</string>
     <string name="push_channel_asked_for_about">Wenn eine Liste fertig ist, nach der du gesucht hast</string>
-    <string name="push_channel_news_about">Neuigkeiten und Nachrichten, ab und zu</string>
+    <string name="push_channel_news_about">Ein paar Mal im Monat, ohne Werbung</string>
     <string name="push_waiting_title">Wartet auf dich</string>
     <plurals name="push_waiting_approve">
         <item quantity="one">%1$d Liste zum Freigeben</item>

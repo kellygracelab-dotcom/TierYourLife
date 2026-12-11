@@ -50,12 +50,13 @@ fun ProvideNotifyMe(viewModel: NotifyMeViewModel = hiltViewModel(), content: @Co
     val context = LocalContext.current
     // Kept across the system's dialog: its answer is for the search asked about.
     var asked by rememberSaveable { mutableStateOf("") }
-    val permission = rememberNotificationPermission { allowed -> viewModel.notify(asked, allowed) }
+    val permission = rememberNotificationPermission(onAsked = viewModel::asked) { allowed -> viewModel.notify(asked, allowed) }
     val notifyMe = NotifyMe(
         waiting = waiting,
         problem = problem,
         onNotify = { query ->
             asked = query
+            viewModel.pressed()
             permission()
         },
         onCancel = viewModel::cancel,

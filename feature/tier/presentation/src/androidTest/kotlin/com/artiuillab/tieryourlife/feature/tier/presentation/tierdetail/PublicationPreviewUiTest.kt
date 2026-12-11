@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
@@ -15,6 +16,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.push.domain.FakePushAsks
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushSettings
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
@@ -81,9 +83,9 @@ class PublicationPreviewUiTest {
         }
         compose.runOnUiThread { vm = TierDetailViewModel(boards, service, accounts, SavedStateHandle(mapOf("tierListId" to 1L))) }
         val links = OriginalLinkViewModel(FakeAppPreferences())
-        lateinit var news: NewsAskViewModel
-        compose.runOnUiThread { news = NewsAskViewModel(FakePushSettings()) }
-        compose.setContent { TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, news = news) } }
+        lateinit var asks: PushAskViewModel
+        compose.runOnUiThread { asks = PushAskViewModel(FakePushSettings(), FakePushAsks(), Usage.None) }
+        compose.setContent { TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, pushAsks = asks) } }
         compose.waitUntil(5_000) { vm.screen.value.board is TierDetailUiState.Success }
         return boards
     }

@@ -265,7 +265,4 @@
     <string name="rename_card_title">Kartı yeniden adlandır</string>
     <string name="rename_card_field">Kart adı</string>
     <string name="rename_card_save">Kaydet</string>
-    <string name="list_live_notify">Bildirimler açılsın mı? TierYourLife\'tan haberler, ara sıra.</string>
-    <string name="list_live_notify_turn_on">Aç</string>
-    <string name="list_live_notify_not_now">Şimdi değil</string>
 </resources>
