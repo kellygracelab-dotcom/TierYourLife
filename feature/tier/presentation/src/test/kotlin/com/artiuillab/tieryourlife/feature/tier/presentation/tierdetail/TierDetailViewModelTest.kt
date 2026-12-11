@@ -326,7 +326,8 @@ class TierDetailViewModelTest {
         val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         viewModel.publishAfterPreview()
-        viewModel.screen.firstWithin { !it.publish.publishing }
+        // The board is read back after the slot frees: wait for the topic on it, not only for the slot (CI, 11.12).
+        viewModel.screen.firstWithin { !it.publish.publishing && (it.board as? TierDetailUiState.Success)?.list?.topicId == "t1" }
         return repository to viewModel
     }
 
