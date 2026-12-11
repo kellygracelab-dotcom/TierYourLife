@@ -1,7 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.moderation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,13 +49,10 @@ internal fun ModeratorsPane(
     onAppoint: (uid: String, name: String) -> Unit,
     onRemove: (uid: String) -> Unit,
     onRetry: () -> Unit,
-    chips: (@Composable () -> Unit)? = null,
 ) {
     var appointing by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = systemBarsContentPadding(bottom = 32.dp)) {
-        // These rows run edge to edge; the chips keep the column's margin.
-        chipsItem(chips?.let { row -> { Box(Modifier.padding(horizontal = 16.dp)) { row() } } })
         when (state) {
             ModeratorsUiState.Loading -> stateItem { CircularProgressIndicator() }
 

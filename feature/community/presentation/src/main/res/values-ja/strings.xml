@@ -82,7 +82,7 @@
     <string name="moderation_take_down_title">公開を取り下げる</string>
     <string name="moderation_take_down_with">取り下げ · %1$s</string>
     <string name="moderation_taken_down">公開を取り消しました</string>
-    <string name="moderation_title">モデレーション</string>
+    <string name="moderation_title">管理</string>
     <string name="moderation_unblur">表紙を表示</string>
     <string name="moderation_undo">元に戻す</string>
     <string name="report_action_send">通報する</string>
@@ -116,9 +116,6 @@
     <string name="following_filter_topics">トピック</string>
     <string name="following_people">人</string>
     <string name="following_topics">トピック</string>
-    <string name="moderation_tab_reports">通報</string>
-    <string name="moderation_tab_topics">トピック</string>
-    <string name="moderation_tab_moderators">モデレーター</string>
     <string name="moderation_topic_proposed_by">提案者: %1$s</string>
     <string name="moderation_topic_wanted_in">希望セクション: %1$s</string>
     <string name="moderation_topic_similar">似ているもの: %1$s</string>
@@ -343,10 +340,8 @@
     <string name="author_show_again">再表示</string>
     <string name="community_remove_tier_body">自分のコピーから「%1$s」を削除しますか？このランクのカードはプールに移動します。</string>
     <string name="community_version_unsaved">あなたのバージョン · 未保存</string>
-    <string name="moderation_tab_approvals">リストの承認</string>
-    <string name="approvals_empty">承認待ちのリストはありません。</string>
+    <string name="approvals_empty">承認待ちはありません</string>
     <string name="approvals_load_failed">承認待ちのリストを読み込めませんでした。</string>
-    <string name="approvals_not_approved">リストを承認できませんでした。もう一度お試しください。</string>
     <string name="moderation_open_site">ウェブの管理画面を開く</string>
     <string name="moderation_browser_failed">ブラウザを開けませんでした。</string>
     <string name="reader_save_copy">コピーを保存</string>
@@ -361,4 +356,15 @@
     <string name="reader_remove_public_only">順位表はこのボードのランキングから消えます。</string>
     <string name="reader_empty_rankings">ここに参加者の順位表が表示されます。</string>
     <string name="reader_on_device">この端末に保存</string>
+    <string name="admin_pane_approvals">承認待ち</string>
+    <string name="admin_pane_reports">通報</string>
+    <string name="admin_pane_proposals">提案</string>
+    <string name="admin_pane_moderators">モデレーター</string>
+    <string name="approvals_empty_body">新しいリストはフィードに載る前にここで待ちます。リンクはすでに開けます。</string>
+    <plurals name="approvals_count">
+        <item quantity="other">%1$d件のリストが承認待ち</item>
+    </plurals>
+    <string name="approvals_approved">承認しました。フィードに載りました。</string>
+    <string name="approvals_remove">削除</string>
+    <string name="admin_action_failed">完了できませんでした。何も変わっていません。もう一度お試しください。</string>
 </resources>

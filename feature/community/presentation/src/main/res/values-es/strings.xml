@@ -86,7 +86,7 @@
     <string name="moderation_take_down_title">Retirarla</string>
     <string name="moderation_take_down_with">Retirar · %1$s</string>
     <string name="moderation_taken_down">Publicación retirada</string>
-    <string name="moderation_title">Moderación</string>
+    <string name="moderation_title">Administración</string>
     <string name="moderation_unblur">Mostrar portadas</string>
     <string name="moderation_undo">Deshacer</string>
     <string name="report_action_send">Denunciar</string>
@@ -120,9 +120,6 @@
     <string name="following_filter_topics">Temas</string>
     <string name="following_people">Personas</string>
     <string name="following_topics">Temas</string>
-    <string name="moderation_tab_reports">Denuncias</string>
-    <string name="moderation_tab_topics">Temas</string>
-    <string name="moderation_tab_moderators">Moderadores</string>
     <string name="moderation_topic_proposed_by">Propuesto por %1$s</string>
     <string name="moderation_topic_wanted_in">Pedido en %1$s</string>
     <string name="moderation_topic_similar">Parecidos: %1$s</string>
@@ -357,10 +354,8 @@
     <string name="author_show_again">Mostrar de nuevo</string>
     <string name="community_remove_tier_body">¿Quitar %1$s de tu copia? Sus tarjetas se moverán a tu reserva.</string>
     <string name="community_version_unsaved">Tu versión · sin guardar</string>
-    <string name="moderation_tab_approvals">Listas pendientes</string>
-    <string name="approvals_empty">No hay listas pendientes de aprobación.</string>
-    <string name="approvals_load_failed">No se pudieron cargar las listas pendientes.</string>
-    <string name="approvals_not_approved">No se pudo aprobar la lista. Inténtalo de nuevo.</string>
+    <string name="approvals_empty">Nada en espera</string>
+    <string name="approvals_load_failed">No se pudieron cargar las listas en espera.</string>
     <string name="moderation_open_site">Abrir la moderación completa en la web</string>
     <string name="moderation_browser_failed">No se pudo abrir el navegador.</string>
     <string name="reader_save_copy">Guardar una copia</string>
@@ -375,4 +370,17 @@
     <string name="reader_remove_public_only">La clasificación desaparecerá de las clasificaciones de este tablero.</string>
     <string name="reader_empty_rankings">Aquí aparecerán las clasificaciones de los participantes.</string>
     <string name="reader_on_device">En este dispositivo</string>
+    <string name="admin_pane_approvals">Esperan aprobación</string>
+    <string name="admin_pane_reports">Denuncias</string>
+    <string name="admin_pane_proposals">Propuestas</string>
+    <string name="admin_pane_moderators">Moderadores</string>
+    <string name="approvals_empty_body">Las listas nuevas esperan aquí antes de llegar al feed. Sus enlaces ya funcionan.</string>
+    <plurals name="approvals_count">
+        <item quantity="one">%1$d lista esperando</item>
+        <item quantity="many">%1$d listas esperando</item>
+        <item quantity="other">%1$d listas esperando</item>
+    </plurals>
+    <string name="approvals_approved">Aprobada. Ya está en el feed.</string>
+    <string name="approvals_remove">Quitar</string>
+    <string name="admin_action_failed">No se completó. No cambió nada; inténtalo de nuevo.</string>
 </resources>

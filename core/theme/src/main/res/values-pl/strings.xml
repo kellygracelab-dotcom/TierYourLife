@@ -83,4 +83,11 @@
     <string name="tip_got_it">Rozumiem</string>
     <string name="tip_no_more">Bez kolejnych wskazówek</string>
     <string name="refusal_rules_not_accepted">Nie opublikowano: zasady treści publicznych nie zostały zaakceptowane. Jeśli się nie pokazały, zaktualizuj aplikację.</string>
+    <plurals name="admin_waiting">
+        <item quantity="one">%1$d czeka</item>
+        <item quantity="few">%1$d czekają</item>
+        <item quantity="many">%1$d czeka</item>
+        <item quantity="other">%1$d czeka</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s, %2$s</string>
 </resources>

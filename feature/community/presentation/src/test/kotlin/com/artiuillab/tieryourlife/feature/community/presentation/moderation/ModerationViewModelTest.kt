@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.moderation
 
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.feature.community.domain.FakeAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
@@ -25,7 +26,7 @@ class ModerationViewModelTest {
 
     @Test
     fun theQueue_isWhatTheServerHandedBack() = runBlocking {
-        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList() + about("b")))
+        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList() + about("b")), FakeAdminWaiting())
 
         val ready = viewModel.state.firstWithin { it is ModerationUiState.Ready } as ModerationUiState.Ready
 
@@ -37,7 +38,7 @@ class ModerationViewModelTest {
     // which is the same answer as the queue being unreachable.
     @Test
     fun beingTurnedAway_readsAsAFailure() = runBlocking {
-        val viewModel = ModerationViewModel(FakeModerationRepository(emptyList(), readable = false))
+        val viewModel = ModerationViewModel(FakeModerationRepository(emptyList(), readable = false), FakeAdminWaiting())
 
         val reached = viewModel.state.firstWithin { it is ModerationUiState.Failed }
 
@@ -47,7 +48,7 @@ class ModerationViewModelTest {
     @Test
     fun takingAListDown_clearsEveryComplaintAboutIt() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList() + about("b"))
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.takeDown("a")
@@ -64,7 +65,7 @@ class ModerationViewModelTest {
     @Test
     fun takingAListDown_sendsNothingWhileItCanStillBeUndone() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList() + about("b"))
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.takeDown("a", BanLength.Month)
@@ -79,7 +80,7 @@ class ModerationViewModelTest {
     @Test
     fun undoingATakedown_putsTheRowBackWhereItWas() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList() + about("b"))
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.takeDown("a")
@@ -94,7 +95,7 @@ class ModerationViewModelTest {
     @Test
     fun leavingAListUp_clearsTheComplaintsWithoutRemovingIt() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList())
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.dismiss("a")
@@ -108,7 +109,7 @@ class ModerationViewModelTest {
     @Test
     fun movingAList_sendsTheSectionAndClosesItsComplaints() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList())
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.move("a", ListCategory.Games.id)
@@ -122,7 +123,7 @@ class ModerationViewModelTest {
     @Test
     fun anActionThatFails_leavesTheQueueWhereItWas() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList(), actionsFail = true)
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.takeDown("a")
@@ -136,7 +137,7 @@ class ModerationViewModelTest {
     // "Taken down" was on screen before anything was sent; a failure has to say it did not happen.
     @Test
     fun aTakedownThatFails_saysTheListIsStillUp() = runBlocking {
-        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList(), actionsFail = true))
+        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList(), actionsFail = true), FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.takeDown("a")
@@ -147,7 +148,7 @@ class ModerationViewModelTest {
 
     @Test
     fun leavingUpOrMovingThatFails_saysWhichDidNotHappen() = runBlocking {
-        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList(), actionsFail = true))
+        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList(), actionsFail = true), FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.dismiss("a")
@@ -160,7 +161,7 @@ class ModerationViewModelTest {
     @Test
     fun aMoveWhoseDismissFails_saysItMovedAndKeepsTheReports() = runBlocking {
         val repository = FakeModerationRepository(twoAboutOneList(), dismissFails = true)
-        val viewModel = ModerationViewModel(repository)
+        val viewModel = ModerationViewModel(repository, FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.move("a", ListCategory.Food.id)
@@ -173,7 +174,7 @@ class ModerationViewModelTest {
 
     @Test
     fun aListByStaff_saysOnlyTheOwnerCanAct_andKeepsTheRow() = runBlocking {
-        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList(), actionsFail = true, failure = { TargetIsStaff() }))
+        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList(), actionsFail = true, failure = { TargetIsStaff() }), FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.takeDown("a", BanLength.Week)
@@ -192,7 +193,7 @@ class ModerationViewModelTest {
 
     @Test
     fun anActionThatGoesThrough_saysNothingFailed() = runBlocking {
-        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList() + about("b")))
+        val viewModel = ModerationViewModel(FakeModerationRepository(twoAboutOneList() + about("b")), FakeAdminWaiting())
         viewModel.state.firstWithin { it is ModerationUiState.Ready }
 
         viewModel.dismiss("a")

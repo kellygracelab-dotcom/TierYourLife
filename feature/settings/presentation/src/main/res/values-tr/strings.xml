@@ -71,9 +71,8 @@
     <string name="settings_hidden_sub">Artık görmediğiniz listeler ve kişiler</string>
     <string name="settings_language">Dil</string>
     <string name="settings_language_caption">Yalnızca uygulamanın kendi metnini değiştirir. Sizin yazdığınız adlar olduğu gibi kalır.</string>
-    <string name="settings_moderation">Moderasyon</string>
-    <string name="settings_moderation_queues">Bildirimleri ve yeni listeleri inceleyin</string>
-    <string name="settings_open_reports">Açık bildirimler · %1$d</string>
+    <string name="settings_moderation">Yönetim</string>
+    <string name="settings_moderation_queues">Listeleri onayla, şikâyetleri incele ve dahası</string>
     <string name="settings_privacy">Gizlilik politikası</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_sub">\"Sistem\" Android ayarını kullanır.</string>

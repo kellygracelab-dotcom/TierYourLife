@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,11 +79,14 @@ fun HomeTopBar(
         // one of them left over from a narrower window, is how a tablet
         // layout starts looking unconsidered.
         if (onSettingsClick != null) {
+            val waiting = LocalAdminWaiting.current
+            val settings = stringResource(R.string.tier_lists_content_description_settings)
             HomeIconButton(
-                stringResource(R.string.tier_lists_content_description_settings),
+                if (waiting > 0) stringResource(R.string.home_settings_waiting, settings, waitingText(waiting)) else settings,
                 onSettingsClick,
             ) {
-                SettingsIcon()
+                // Over the icon's corner, as Claude Design has it: seen without opening anything.
+                BadgedBox(badge = { WaitingBadge(waiting) }) { SettingsIcon() }
             }
         }
     }

@@ -16,7 +16,17 @@ internal object ModerationTestTags {
     const val BAN_FOREVER_DIALOG = "moderation_ban_forever_dialog"
     const val BAN_FOREVER_CONFIRM = "moderation_ban_forever_confirm"
 
-    fun tab(tab: ModerationTab): String = "moderation_tab_${tab.name.lowercase()}"
+    const val PANE_LIST = "admin_pane_list"
+
+    /** The row that opens a pane. */
+    fun paneRow(pane: AdminPane): String = "admin_pane_row_${pane.name.lowercase()}"
+
+    /** The pane itself, once open. */
+    fun pane(pane: AdminPane): String = "admin_pane_${pane.name.lowercase()}"
+
+    fun approve(listId: String): String = "admin_approve_$listId"
+
+    fun remove(listId: String): String = "admin_remove_$listId"
 
     fun cover(listId: String): String = "moderation_cover_$listId"
 

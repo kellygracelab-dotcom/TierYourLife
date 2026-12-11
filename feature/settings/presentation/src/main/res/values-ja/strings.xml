@@ -69,9 +69,8 @@
     <string name="settings_hidden_sub">表示しなくしたリストと人</string>
     <string name="settings_language">言語</string>
     <string name="settings_language_caption">アプリ自体のテキストのみが変わります。あなたが入力した名前はそのまま残ります。</string>
-    <string name="settings_moderation">モデレーション</string>
-    <string name="settings_moderation_queues">通報と新しいリストの審査</string>
-    <string name="settings_open_reports">未対応の通報 · %1$d</string>
+    <string name="settings_moderation">管理</string>
+    <string name="settings_moderation_queues">リストの承認、通報の確認など</string>
     <string name="settings_privacy">プライバシーポリシー</string>
     <string name="settings_theme">テーマ</string>
     <string name="settings_theme_sub">「システム」はAndroidの設定を使用します。</string>

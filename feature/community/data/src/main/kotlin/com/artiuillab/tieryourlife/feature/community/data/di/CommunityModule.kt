@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.data.di
 import android.content.Context
 import androidx.room.Room
 import com.artiuillab.tieryourlife.core.network.ProxyRetrofit
+import com.artiuillab.tieryourlife.feature.community.data.admin.StoredAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.data.cache.FeedCacheDao
 import com.artiuillab.tieryourlife.feature.community.data.cache.FeedCacheDatabase
 import com.artiuillab.tieryourlife.feature.community.data.cache.FileRankingDrafts
@@ -15,6 +16,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.StartedApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
 import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.data.sync.StartedListsSync
+import com.artiuillab.tieryourlife.feature.community.domain.repository.AdminWaiting
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityClock
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityFeedCache
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
@@ -51,6 +53,10 @@ abstract class CommunityModule {
     abstract fun bindCommunityRepository(
         implementation: RetrofitCommunityRepository,
     ): CommunityRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAdminWaiting(implementation: StoredAdminWaiting): AdminWaiting
 
     @Binds
     @Singleton

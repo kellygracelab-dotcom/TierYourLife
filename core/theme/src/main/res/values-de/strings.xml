@@ -71,4 +71,9 @@
     <string name="tip_got_it">Verstanden</string>
     <string name="tip_no_more">Keine Tipps mehr</string>
     <string name="refusal_rules_not_accepted">Nicht veröffentlicht: Den Regeln für öffentliche Inhalte wurde nicht zugestimmt. Wurden sie nicht angezeigt, aktualisiere die App.</string>
+    <plurals name="admin_waiting">
+        <item quantity="one">%1$d wartet</item>
+        <item quantity="other">%1$d warten</item>
+    </plurals>
+    <string name="home_settings_waiting">%1$s, %2$s</string>
 </resources>

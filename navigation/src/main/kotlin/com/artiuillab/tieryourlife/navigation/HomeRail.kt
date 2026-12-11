@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -34,12 +35,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
+import com.artiuillab.tieryourlife.core.theme.ui.LocalAdminWaiting
+import com.artiuillab.tieryourlife.core.theme.ui.WaitingBadge
+import com.artiuillab.tieryourlife.core.theme.ui.waitingText
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -120,10 +126,12 @@ private fun NewListButton(onClick: () -> Unit) {
 
 @Composable
 private fun RailItem(destination: RailDestination, selected: Boolean, onSelect: () -> Unit) {
+    val waitingSaid = LocalAdminWaiting.current.takeIf { destination == RailDestination.Settings && it > 0 }?.let { waitingText(it) }
     Column(
         modifier = Modifier
             .width(ITEM_WIDTH)
             .selectable(selected = selected, role = Role.Tab, onClick = onSelect)
+            .then(if (waitingSaid != null) Modifier.semantics { stateDescription = waitingSaid } else Modifier)
             .padding(vertical = 4.dp)
             .testTag(RailTestTags.item(destination)),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -137,15 +145,19 @@ private fun RailItem(destination: RailDestination, selected: Boolean, onSelect: 
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            RailIcon(
-                destination = destination,
-                add = false,
-                color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
+            // The home bar's Settings badge, where the rail took the button.
+            val waiting = if (destination == RailDestination.Settings) LocalAdminWaiting.current else 0
+            BadgedBox(badge = { WaitingBadge(waiting) }) {
+                RailIcon(
+                    destination = destination,
+                    add = false,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
         }
         val density = LocalDensity.current
         CompositionLocalProvider(

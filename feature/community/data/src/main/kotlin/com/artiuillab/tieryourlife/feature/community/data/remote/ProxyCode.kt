@@ -27,6 +27,9 @@ fun Throwable.proxyCode(): String? = codedRefusal()?.code
 fun Throwable.isTargetStaff(): Boolean =
     this is HttpException && code() == HTTP_FORBIDDEN && proxyCode() == TARGET_IS_MODERATOR
 
+/** A staff-only read refused to someone who is not staff, which the proxy answers with a 403. */
+fun Throwable.isTurnedAway(): Boolean = this is HttpException && code() == HTTP_FORBIDDEN
+
 /** Which field a `400 INVALID` was about, such as "category". */
 fun Throwable.proxyDetail(): String? = codedRefusal()?.detail
 

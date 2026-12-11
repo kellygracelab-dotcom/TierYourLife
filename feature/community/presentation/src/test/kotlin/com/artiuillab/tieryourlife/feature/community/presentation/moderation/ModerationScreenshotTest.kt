@@ -11,6 +11,7 @@ import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.STATUS_BAR_DP
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.SystemBarBands
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.THREE_BUTTON_BAR_DP
@@ -25,9 +26,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Reports in each window, under a status bar and a three-button bar: one pane
- * upright, the queue beside the reported list sideways and on a tablet, and the
- * chips in the slim bar where a short window is one pane wide.
+ * Admin in each window, under a status bar and a three-button bar: the panes
+ * listed upright and Reports opened over them, and from 600dp the panes beside
+ * the open queue, sideways, short and on a tablet.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -37,7 +38,7 @@ class ModerationScreenshotTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(name: String, dark: Boolean = false) {
+    private fun capture(name: String, dark: Boolean = false, pane: AdminPane? = AdminPane.Reports) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
             val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
@@ -48,9 +49,10 @@ class ModerationScreenshotTest {
                 ) {
                     Box {
                         ModerationScreenContent(
-                            state = ModerationUiState.Ready(previewReports, looking = previewReports.first().listId),
-                            looking = previewLooking,
+                            state = ModerationUiState.Ready(previewReports),
                             onBack = {},
+                            counts = AdminCounts(reports = 3, subjectReports = 1, awaitingApproval = 2),
+                            startPane = pane,
                         )
                         SystemBarBands(STATUS_BAR_DP, THREE_BUTTON_BAR_DP)
                     }
@@ -64,6 +66,14 @@ class ModerationScreenshotTest {
 
     @Test
     @Config(qualifiers = PORTRAIT)
+    fun portrait_thePanes() = capture("moderation_panes", pane = null)
+
+    @Test
+    @Config(qualifiers = PORTRAIT)
+    fun portrait_thePanes_dark() = capture("moderation_panes_dark", dark = true, pane = null)
+
+    @Test
+    @Config(qualifiers = PORTRAIT)
     fun portrait() = capture("moderation_portrait")
 
     @Test
@@ -72,7 +82,7 @@ class ModerationScreenshotTest {
 
     @Test
     @Config(qualifiers = LANDSCAPE)
-    fun landscape_queueBesideTheList() = capture("moderation_landscape")
+    fun landscape_thePanesBesideTheQueue() = capture("moderation_landscape")
 
     @Test
     @Config(qualifiers = LANDSCAPE)
@@ -80,21 +90,21 @@ class ModerationScreenshotTest {
 
     @Test
     @Config(qualifiers = TABLET)
-    fun tablet_queueBesideTheList() = capture("moderation_tablet")
+    fun tablet_thePanesBesideTheQueue() = capture("moderation_tablet")
 
     @Test
     @Config(qualifiers = TABLET)
     fun tablet_dark() = capture("moderation_tablet_dark", dark = true)
 
     @Test
-    @Config(qualifiers = SHORT_ONE_PANE)
-    fun shortAndOnePaneWide_theChipsRideInTheBar() = capture("moderation_short_one_pane")
+    @Config(qualifiers = SHORT)
+    fun short_thePanesBesideTheQueue() = capture("moderation_short")
 
     private companion object {
         const val PORTRAIT = "w411dp-h891dp-xhdpi"
         const val LANDSCAPE = "w891dp-h411dp-land-xhdpi"
         const val TABLET = "w1280dp-h800dp-land-xhdpi"
-        const val SHORT_ONE_PANE = "w720dp-h400dp-land-xhdpi"
+        const val SHORT = "w720dp-h400dp-land-xhdpi"
         val OPTIONS = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01F))
     }
 }

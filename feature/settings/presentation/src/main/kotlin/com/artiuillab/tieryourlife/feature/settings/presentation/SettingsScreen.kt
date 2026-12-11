@@ -75,6 +75,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.HideIcon
 import com.artiuillab.tieryourlife.core.theme.ui.IgdbNotice
 import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
 import com.artiuillab.tieryourlife.core.theme.ui.TmdbNotice
+import com.artiuillab.tieryourlife.core.theme.ui.WaitingBadge
+import com.artiuillab.tieryourlife.core.theme.ui.waitingText
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.AboutRows
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.AccountRow
@@ -523,13 +525,10 @@ private fun ModerationRow(waiting: Int, onClick: () -> Unit) {
     SettingsRow(
         icon = { FlagIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
         title = stringResource(R.string.settings_moderation),
-        subtitle = if (waiting == 0) {
-            stringResource(R.string.settings_moderation_queues)
-        } else {
-            stringResource(R.string.settings_open_reports, waiting)
-        },
+        subtitle = if (waiting == 0) stringResource(R.string.settings_moderation_queues) else waitingText(waiting),
         onClick = onClick,
         testTag = SettingsTestTags.MODERATION_ROW,
+        badge = { WaitingBadge(waiting) },
     )
 }
 
@@ -552,6 +551,8 @@ internal fun SettingsRow(
     onClick: () -> Unit,
     testTag: String,
     leadsTo: LeadsTo = LeadsTo.Screen,
+    /** Before the row's end mark: what waits behind it. */
+    badge: @Composable () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -570,6 +571,7 @@ internal fun SettingsRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        badge()
         when (leadsTo) {
             LeadsTo.Screen -> ChevronRightIcon(20.dp, MaterialTheme.colorScheme.outline)
             LeadsTo.Outside -> OpenOutsideIcon(20.dp, MaterialTheme.colorScheme.outline)
