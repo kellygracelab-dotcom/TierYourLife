@@ -348,4 +348,5 @@
     </plurals>
     <string name="lists_public_updating">Öffentlich · wird aktualisiert</string>
     <string name="lists_public_placed">Öffentlich · %1$s</string>
+    <string name="lists_rename">Umbenennen</string>
 </resources>

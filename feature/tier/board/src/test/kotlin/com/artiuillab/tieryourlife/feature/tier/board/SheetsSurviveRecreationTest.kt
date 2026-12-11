@@ -76,6 +76,7 @@ class SheetsSurviveRecreationTest {
     fun listSettings_staysOpen() {
         showBoard()
         composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.MENU_SETTINGS).performClick()
         composeRule.onNodeWithTag(TierDetailTestTags.LIST_SETTINGS_SCREEN).assertExists()
 
         turnThePhone()

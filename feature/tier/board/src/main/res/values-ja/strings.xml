@@ -88,7 +88,7 @@
     <plurals name="tier_detail_collapsed_item_count">
         <item quantity="other">カード %1$d 枚</item>
     </plurals>
-    <string name="tier_detail_content_description_edit_title">リスト名を編集</string>
+    <string name="tier_detail_content_description_edit_title">リスト名を変更</string>
     <string name="tier_detail_item_removed">%1$s を削除しました</string>
     <plurals name="tier_detail_items_added_to_pool">
         <item quantity="other">%1$d枚を山札に追加しました</item>
@@ -243,4 +243,10 @@
     <plurals name="tier_detail_play_from">
         <item quantity="other">%d枚からプレイ</item>
     </plurals>
+    <string name="board_menu_rename">名前を変更</string>
+    <string name="tier_detail_move_sheet_rename_title">名前を変更</string>
+    <string name="tier_detail_move_sheet_rename_subtitle">カード名を変える</string>
+    <string name="rename_card_title">カードの名前を変更</string>
+    <string name="rename_card_field">カード名</string>
+    <string name="rename_card_save">保存</string>
 </resources>

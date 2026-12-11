@@ -98,7 +98,7 @@
         <item quantity="many">%1$d cartes</item>
         <item quantity="other">%1$d cartes</item>
     </plurals>
-    <string name="tier_detail_content_description_edit_title">Modifier le nom de la liste</string>
+    <string name="tier_detail_content_description_edit_title">Renommer la liste</string>
     <string name="tier_detail_item_removed">%1$s a été retiré</string>
     <plurals name="tier_detail_items_added_to_pool">
         <item quantity="one">%1$d carte ajoutée à la pioche</item>
@@ -275,4 +275,10 @@
         <item quantity="many">Jouer dès %d cartes</item>
         <item quantity="other">Jouer dès %d cartes</item>
     </plurals>
+    <string name="board_menu_rename">Renommer</string>
+    <string name="tier_detail_move_sheet_rename_title">Renommer</string>
+    <string name="tier_detail_move_sheet_rename_subtitle">Changer le nom de la carte</string>
+    <string name="rename_card_title">Renommer la carte</string>
+    <string name="rename_card_field">Nom de la carte</string>
+    <string name="rename_card_save">Enregistrer</string>
 </resources>

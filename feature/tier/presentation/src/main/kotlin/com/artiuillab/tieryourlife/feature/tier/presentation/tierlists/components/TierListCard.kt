@@ -121,24 +121,7 @@ internal fun TierListCard(
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        list.title,
-                        modifier = Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    // Only on the copy, and only while its twin is still here:
-                    // two boards with one name is the state this answers, and
-                    // once one of them is gone the tag is noise.
-                    if (list.hasTwin && list.arrivedFrom != null) {
-                        Spacer(Modifier.width(8.dp))
-                        ArrivedFromChip(list.arrivedFrom)
-                    }
-                }
+                ListName(list)
                 Text(
                     text = if (ranked == 0) {
                         stringResource(R.string.tier_lists_card_nothing_ranked_yet, inPoolText)
@@ -216,6 +199,39 @@ internal fun SelectionCheckbox(selected: Boolean) {
     ) {
         if (selected) {
             CheckIcon(18.dp, onPrimary)
+        }
+    }
+}
+
+/** The list's name, or the field it becomes while it is renamed; the copy's chip after it. */
+@Composable
+private fun ListName(list: TierListSummary) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val rename = LocalListRename.current?.takeIf { it.id == list.id }
+        if (rename != null) {
+            InlineListName(
+                title = list.title,
+                rename = rename,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            Text(
+                list.title,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        // Only on the copy, and only while its twin is still here:
+        // two boards with one name is the state this answers, and
+        // once one of them is gone the tag is noise.
+        if (list.hasTwin && list.arrivedFrom != null) {
+            Spacer(Modifier.width(8.dp))
+            ArrivedFromChip(list.arrivedFrom)
         }
     }
 }

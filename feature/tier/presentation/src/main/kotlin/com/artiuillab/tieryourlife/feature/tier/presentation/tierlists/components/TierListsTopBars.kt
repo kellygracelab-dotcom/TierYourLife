@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +64,8 @@ internal fun SelectionTopBar(
     onFavourite: () -> Unit,
     onClose: () -> Unit,
     onDelete: () -> Unit,
+    /** One list ticked: its name can be typed over where it stands. */
+    onRename: (() -> Unit)? = null,
 ) {
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     Box(
@@ -90,6 +93,11 @@ internal fun SelectionTopBar(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            if (onRename != null) {
+                TextButton(onClick = onRename, modifier = Modifier.testTag(TierListsTestTags.SELECTION_RENAME)) {
+                    Text(stringResource(R.string.lists_rename), maxLines = 1)
+                }
+            }
             HomeIconButton(
                 stringResource(if (allFavourites) R.string.lists_favourite_remove else R.string.lists_favourite_add),
                 onFavourite,

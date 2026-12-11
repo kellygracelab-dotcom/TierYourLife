@@ -113,7 +113,7 @@
         <item quantity="many">%1$d بطاقة</item>
         <item quantity="other">%1$d بطاقة</item>
     </plurals>
-    <string name="tier_detail_content_description_edit_title">تعديل اسم القائمة</string>
+    <string name="tier_detail_content_description_edit_title">إعادة تسمية القائمة</string>
     <string name="tier_detail_item_removed">تمت إزالة %1$s</string>
     <plurals name="tier_detail_items_added_to_pool">
         <item quantity="zero">لم تتم إضافة أي بطاقة إلى الرزمة</item>
@@ -323,4 +323,10 @@
         <item quantity="many">اللعب من %d بطاقة</item>
         <item quantity="other">اللعب من %d بطاقة</item>
     </plurals>
+    <string name="board_menu_rename">إعادة التسمية</string>
+    <string name="tier_detail_move_sheet_rename_title">إعادة التسمية</string>
+    <string name="tier_detail_move_sheet_rename_subtitle">تغيير اسم البطاقة</string>
+    <string name="rename_card_title">إعادة تسمية البطاقة</string>
+    <string name="rename_card_field">اسم البطاقة</string>
+    <string name="rename_card_save">حفظ</string>
 </resources>

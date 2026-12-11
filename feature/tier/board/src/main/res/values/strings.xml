@@ -93,7 +93,7 @@
         <item quantity="one">%1$d card</item>
         <item quantity="other">%1$d cards</item>
     </plurals>
-    <string name="tier_detail_content_description_edit_title">Edit list name</string>
+    <string name="tier_detail_content_description_edit_title">Rename list</string>
     <string name="tier_detail_item_removed">Removed %1$s</string>
     <plurals name="tier_detail_items_added_to_pool">
         <item quantity="one">%1$d card added to Cards left</item>
@@ -260,4 +260,10 @@
         <item quantity="one">Play from %d card</item>
         <item quantity="other">Play from %d cards</item>
     </plurals>
+    <string name="board_menu_rename">Rename</string>
+    <string name="tier_detail_move_sheet_rename_title">Rename</string>
+    <string name="tier_detail_move_sheet_rename_subtitle">Change the card’s name</string>
+    <string name="rename_card_title">Rename card</string>
+    <string name="rename_card_field">Card name</string>
+    <string name="rename_card_save">Save</string>
 </resources>

@@ -3,6 +3,8 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotSelected
@@ -14,7 +16,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -173,7 +174,8 @@ class RankingsInTheMenuTest {
     fun anUnrankedHouseList_opensRankingsFromMine_withoutOfferingToEditTheSource() {
         show(theirs.copy(editorial = true, showing = Showing.Mine, rankingCount = 0))
 
-        composeRule.onNodeWithContentDescription("Edit list name").assertDoesNotExist()
+        composeRule.onAllNodes(SemanticsMatcher("renames the list") { it.config.getOrElseNullable(SemanticsActions.OnClick) { null }?.label == "Rename list" })
+            .assertCountEquals(0)
         composeRule.onNodeWithTag(CommunityListTestTags.MORE).performClick()
         composeRule.onNodeWithTag(CommunityTestTags.ACTION_RANKINGS).performClick()
 

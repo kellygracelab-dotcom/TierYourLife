@@ -56,6 +56,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.DeleteOutlineIcon
+import com.artiuillab.tieryourlife.core.theme.ui.PencilIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
 import com.artiuillab.tieryourlife.core.theme.ui.SouthIcon
 import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
@@ -92,6 +93,7 @@ fun MoveItemSheet(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
     onAdjustPicture: (() -> Unit)? = null,
+    onRename: (() -> Unit)? = null,
 ) {
     AdaptiveSheet(
         onDismiss = onDismiss,
@@ -106,6 +108,7 @@ fun MoveItemSheet(
             onMoveToTier = onMoveToTier,
             onRemove = onRemove,
             onAdjustPicture = onAdjustPicture,
+            onRename = onRename,
         )
     }
 }
@@ -119,6 +122,7 @@ fun MoveItemSheetContent(
     onMoveToTier: (tierId: Long, toPosition: Int) -> Unit,
     onRemove: () -> Unit,
     onAdjustPicture: (() -> Unit)? = null,
+    onRename: (() -> Unit)? = null,
 ) {
     var aboutVisible by rememberSaveable(item.id) { mutableStateOf(false) }
     if (aboutVisible && item.hasAboutThePicture()) {
@@ -127,9 +131,9 @@ fun MoveItemSheetContent(
         return
     }
     if (isShortWindow && currentWindowShape.hasRail) {
-        WideMoveItemContent(item, currentTierId, rankedTiers, pool, onMoveToTier, onRemove, onAdjustPicture, onAbout = { aboutVisible = true })
+        WideMoveItemContent(item, currentTierId, rankedTiers, pool, onMoveToTier, onRemove, onAdjustPicture, onRename, onAbout = { aboutVisible = true })
     } else {
-        TallMoveItemContent(item, currentTierId, rankedTiers, pool, onMoveToTier, onRemove, onAdjustPicture, onAbout = { aboutVisible = true })
+        TallMoveItemContent(item, currentTierId, rankedTiers, pool, onMoveToTier, onRemove, onAdjustPicture, onRename, onAbout = { aboutVisible = true })
     }
 }
 
@@ -143,6 +147,7 @@ private fun TallMoveItemContent(
     onMoveToTier: (tierId: Long, toPosition: Int) -> Unit,
     onRemove: () -> Unit,
     onAdjustPicture: (() -> Unit)?,
+    onRename: (() -> Unit)?,
     onAbout: () -> Unit,
 ) {
     Column(Modifier.testTag(TierDetailTestTags.MOVE_SHEET)) {
@@ -163,7 +168,7 @@ private fun TallMoveItemContent(
 
             val backToPool = pool?.takeIf { it.id != currentTierId }
             val adjusts = onAdjustPicture != null && item.imageUrl != null
-            if (backToPool != null || adjusts) {
+            if (backToPool != null || adjusts || onRename != null) {
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
             }
 
@@ -175,6 +180,17 @@ private fun TallMoveItemContent(
                     titleColor = MaterialTheme.colorScheme.onSurface,
                     subtitle = stringResource(R.string.tier_detail_move_sheet_pool_subtitle),
                     onClick = { onMoveToTier(backToPool.id, backToPool.items.size) },
+                )
+            }
+
+            if (onRename != null) {
+                MoveSheetActionRow(
+                    testTag = TierDetailTestTags.MOVE_SHEET_RENAME,
+                    icon = { PencilIcon(22.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+                    title = stringResource(R.string.tier_detail_move_sheet_rename_title),
+                    titleColor = MaterialTheme.colorScheme.onSurface,
+                    subtitle = stringResource(R.string.tier_detail_move_sheet_rename_subtitle),
+                    onClick = onRename,
                 )
             }
 
@@ -219,6 +235,7 @@ private fun WideMoveItemContent(
     onMoveToTier: (tierId: Long, toPosition: Int) -> Unit,
     onRemove: () -> Unit,
     onAdjustPicture: (() -> Unit)?,
+    onRename: (() -> Unit)?,
     onAbout: () -> Unit,
 ) {
     Column(
@@ -274,6 +291,15 @@ private fun WideMoveItemContent(
                     titleColor = MaterialTheme.colorScheme.onSurface,
                     subtitle = stringResource(R.string.tier_detail_move_sheet_pool_subtitle),
                     onClick = { onMoveToTier(backToPool.id, backToPool.items.size) },
+                )
+            }
+            if (onRename != null) {
+                WideActionCell(
+                    testTag = TierDetailTestTags.MOVE_SHEET_RENAME,
+                    title = stringResource(R.string.tier_detail_move_sheet_rename_title),
+                    titleColor = MaterialTheme.colorScheme.onSurface,
+                    subtitle = stringResource(R.string.tier_detail_move_sheet_rename_subtitle),
+                    onClick = onRename,
                 )
             }
             if (onAdjustPicture != null && item.imageUrl != null) {

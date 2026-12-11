@@ -329,6 +329,10 @@ class RoomTierRepository internal constructor(
         if (previousImage != null) letGoOfPicture(previousImage)
     }
 
+    override suspend fun renameItem(itemId: Long, title: String) {
+        dao.updateTierItemTitle(itemId, title)
+    }
+
     override suspend fun setItemFocus(itemId: Long, focus: CoverFocus?) {
         val kept = focus?.inRange()
         dao.setItemFocus(itemId, kept?.x, kept?.y, kept?.zoom)

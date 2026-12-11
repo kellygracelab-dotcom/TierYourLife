@@ -152,6 +152,8 @@ interface TierRepository {
     /** Which part of a card's picture shows; null for the picture's default. Changes nothing on a card without one. */
     suspend fun setItemFocus(itemId: Long, focus: CoverFocus?) = Unit
 
+    suspend fun renameItem(itemId: Long, title: String) = Unit
+
     /**
      * A copied card's picture as its original shows it now: [picture]'s address, credit, attribution
      * and focus. Only while the card still shows [lost], so a picture chosen meanwhile stays.

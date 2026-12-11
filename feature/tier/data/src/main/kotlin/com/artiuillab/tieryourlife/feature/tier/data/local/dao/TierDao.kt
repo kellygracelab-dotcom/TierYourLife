@@ -632,6 +632,9 @@ interface TierDao {
     )
     suspend fun updateTierItemImage(id: Long, imageUrl: String?)
 
+    @Query("UPDATE tier_items SET title = :title WHERE id = :id")
+    suspend fun updateTierItemTitle(id: Long, title: String)
+
     @Query("UPDATE tier_items SET focusX = :x, focusY = :y, focusZoom = :zoom WHERE id = :id AND imageUrl IS NOT NULL")
     suspend fun setItemFocus(id: Long, x: Float?, y: Float?, zoom: Float?)
 
