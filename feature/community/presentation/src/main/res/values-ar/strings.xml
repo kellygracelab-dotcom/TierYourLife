@@ -410,4 +410,14 @@
     <string name="admin_notify_title">احصل على إشعار عندما تنتظرك قوائم</string>
     <string name="admin_notify_turn_on">تشغيل</string>
     <string name="admin_notify_not_now">ليس الآن</string>
+    <string name="feed_badge_featured">مميّزة</string>
+    <string name="search_notify_note">نقرأ عمليات البحث الفارغة ونصنع القوائم التي يطلبها الناس.</string>
+    <string name="search_notify_me">أبلغني عند إنجازها</string>
+    <string name="search_notify_waiting">سنبلغك</string>
+    <string name="search_notify_cancel">إلغاء</string>
+    <string name="search_notify_too_many">أنت تنتظر 20 عملية بحث بالفعل.</string>
+    <string name="search_notify_not_kept">لا يمكن حفظ عملية البحث هذه.</string>
+    <string name="search_notify_failed">تعذّر الحفظ. حاول مرة أخرى.</string>
+    <string name="search_notify_off">الإشعارات متوقفة. لن نتمكن من إبلاغك.</string>
+    <string name="search_notify_open_settings">فتح الإعدادات</string>
 </resources>

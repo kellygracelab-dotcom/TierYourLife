@@ -16,7 +16,13 @@ import com.artiuillab.tieryourlife.feature.push.data.remote.ForgetTokenDto
 import com.artiuillab.tieryourlife.feature.push.data.remote.PushApi
 import com.artiuillab.tieryourlife.feature.push.data.remote.PushRegisteredDto
 import com.artiuillab.tieryourlife.feature.push.data.remote.PushTokenDto
+import com.artiuillab.tieryourlife.feature.push.data.remote.SearchCancelDto
+import com.artiuillab.tieryourlife.feature.push.data.remote.SearchWaitDto
+import com.artiuillab.tieryourlife.feature.push.data.remote.SearchWaitsDto
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.robolectric.Shadows.shadowOf
+import retrofit2.HttpException
+import retrofit2.Response
 
 /** The push module put together on Robolectric, with the server and the account played by fakes. */
 internal class PushFixture(signedIn: String? = OWNER) {
@@ -70,4 +76,21 @@ internal class FakePushApi : PushApi {
     override suspend fun forget(request: ForgetTokenDto) {
         forgotten += request.token
     }
+
+    /** What the server answers «Notify me» with: null is yes, a code is that refusal. */
+    var waitRefusal: Int? = null
+    var cancelRefusal: Int? = null
+    val waitedFor = mutableListOf<SearchWaitDto>()
+    var alreadyWaiting = listOf<String>()
+
+    override suspend fun waitFor(request: SearchWaitDto) {
+        waitRefusal?.let { throw HttpException(Response.error<Unit>(it, "{}".toResponseBody())) }
+        waitedFor += request
+    }
+
+    override suspend fun stopWaiting(request: SearchCancelDto) {
+        cancelRefusal?.let { throw HttpException(Response.error<Unit>(it, "{}".toResponseBody())) }
+    }
+
+    override suspend fun waits() = SearchWaitsDto(alreadyWaiting.map { SearchCancelDto(it) })
 }

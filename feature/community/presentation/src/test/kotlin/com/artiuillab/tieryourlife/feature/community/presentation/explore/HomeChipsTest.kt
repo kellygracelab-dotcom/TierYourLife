@@ -200,4 +200,13 @@ class HomeChipsTest {
         compose.onNodeWithTag(ExploreTestTags.SEARCH_BROWSE_SECTIONS).assertExists()
         compose.onNodeWithTag(ExploreTestTags.SEARCH_BROWSE_TOPICS).assertDoesNotExist()
     }
+
+    // Design's brief of 11.12: the owner's picks say Featured rather than pass for popular.
+    @Test
+    fun aListTheOwnerPutAtTheTop_saysFeatured_andTheOthersDoNot() {
+        show(feeds.copy(feed = FeedPane(lists = listOf(card("p1", "Picked").copy(featured = true), card("p2", "Popular")), phase = FeedPhase.Ready)), followed)
+
+        compose.onNodeWithTag(ExploreTestTags.featuredBadge("p1"), useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(ExploreTestTags.featuredBadge("p2"), useUnmergedTree = true).assertDoesNotExist()
+    }
 }

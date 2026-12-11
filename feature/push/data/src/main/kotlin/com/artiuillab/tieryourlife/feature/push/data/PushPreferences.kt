@@ -24,10 +24,15 @@ class PushPreferences @Inject constructor(@ApplicationContext context: Context) 
         get() = prefs.getBoolean(ADMIN_ASK, false)
         set(value) = prefs.edit { putBoolean(ADMIN_ASK, value) }
 
+    var newsAskDismissed: Boolean
+        get() = prefs.getBoolean(NEWS_ASK, false)
+        set(value) = prefs.edit { putBoolean(NEWS_ASK, value) }
+
     private val PushChannel.key get() = "on.$id"
 
     private companion object {
         const val OWNER = "owner"
         const val ADMIN_ASK = "adminAskDismissed"
+        const val NEWS_ASK = "newsAskDismissed"
     }
 }

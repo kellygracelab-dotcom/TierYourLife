@@ -26,6 +26,8 @@ data class PublishedListSummaryDto(
     val anonymous: Boolean = false,
     /** True while the list waits for approval before the feed: its link opens all the same. Absent otherwise. */
     val awaitingApproval: Boolean = false,
+    /** One of up to three the owner put at the top of the feed. */
+    val featured: Boolean = false,
     /** To its author alone: their last Update waits for staff, and this is that Update. */
     val updateUnderReview: Boolean = false,
     /** To its author alone, until they publish again: staff refused their last Update. */

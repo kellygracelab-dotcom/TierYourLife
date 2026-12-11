@@ -394,4 +394,14 @@
     <string name="admin_notify_title">Отримуйте сповіщення, коли на вас чекають списки</string>
     <string name="admin_notify_turn_on">Увімкнути</string>
     <string name="admin_notify_not_now">Не зараз</string>
+    <string name="feed_badge_featured">Вибране</string>
+    <string name="search_notify_note">Ми читаємо порожні пошуки й робимо списки, яких просять люди.</string>
+    <string name="search_notify_me">Сповістити, коли буде готово</string>
+    <string name="search_notify_waiting">Ми Вам повідомимо</string>
+    <string name="search_notify_cancel">Скасувати</string>
+    <string name="search_notify_too_many">Ви вже чекаєте на 20 пошуків.</string>
+    <string name="search_notify_not_kept">Цей пошук не можна зберегти.</string>
+    <string name="search_notify_failed">Не вдалося зберегти. Спробуйте ще раз.</string>
+    <string name="search_notify_off">Сповіщення вимкнено. Ми не зможемо повідомити вас.</string>
+    <string name="search_notify_open_settings">Відкрити налаштування</string>
 </resources>

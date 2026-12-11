@@ -378,4 +378,14 @@
     <string name="admin_notify_title">Sizi bekleyen listeler olduğunda bildirim alın</string>
     <string name="admin_notify_turn_on">Aç</string>
     <string name="admin_notify_not_now">Şimdi değil</string>
+    <string name="feed_badge_featured">Öne çıkan</string>
+    <string name="search_notify_note">Boş kalan aramaları okuyup insanların istediği listeleri yapıyoruz.</string>
+    <string name="search_notify_me">Yapılınca haber ver</string>
+    <string name="search_notify_waiting">Size haber vereceğiz</string>
+    <string name="search_notify_cancel">İptal</string>
+    <string name="search_notify_too_many">Zaten 20 aramayı bekliyorsunuz.</string>
+    <string name="search_notify_not_kept">Bu arama saklanamaz.</string>
+    <string name="search_notify_failed">Kaydedilemedi. Tekrar deneyin.</string>
+    <string name="search_notify_off">Bildirimler kapalı. Size haber veremeyiz.</string>
+    <string name="search_notify_open_settings">Ayarları aç</string>
 </resources>

@@ -22,4 +22,11 @@ class FakePushSettings(initial: PushState = PushState(allowed = true)) : PushSet
     override fun dismissAdminAsk() {
         adminAskDismissed = true
     }
+
+    override var newsAskDismissed = false
+        private set
+
+    override fun dismissNewsAsk() {
+        newsAskDismissed = true
+    }
 }

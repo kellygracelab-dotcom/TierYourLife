@@ -386,4 +386,14 @@
     <string name="admin_notify_title">Soyez prévenu quand des listes vous attendent</string>
     <string name="admin_notify_turn_on">Activer</string>
     <string name="admin_notify_not_now">Pas maintenant</string>
+    <string name="feed_badge_featured">À la une</string>
+    <string name="search_notify_note">Nous lisons les recherches vides et faisons les listes que les gens demandent.</string>
+    <string name="search_notify_me">Me prévenir quand elle sera faite</string>
+    <string name="search_notify_waiting">Nous vous préviendrons</string>
+    <string name="search_notify_cancel">Annuler</string>
+    <string name="search_notify_too_many">Vous attendez déjà 20 recherches.</string>
+    <string name="search_notify_not_kept">Cette recherche ne peut pas être gardée.</string>
+    <string name="search_notify_failed">Enregistrement impossible. Réessayez.</string>
+    <string name="search_notify_off">Les notifications sont désactivées. Nous ne pourrons pas vous prévenir.</string>
+    <string name="search_notify_open_settings">Ouvrir les réglages</string>
 </resources>

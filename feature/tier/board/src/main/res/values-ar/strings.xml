@@ -329,4 +329,7 @@
     <string name="rename_card_title">إعادة تسمية البطاقة</string>
     <string name="rename_card_field">اسم البطاقة</string>
     <string name="rename_card_save">حفظ</string>
+    <string name="list_live_notify">هل تريد تشغيل الإشعارات؟ أخبار من TierYourLife، بين الحين والآخر.</string>
+    <string name="list_live_notify_turn_on">تشغيل</string>
+    <string name="list_live_notify_not_now">ليس الآن</string>
 </resources>

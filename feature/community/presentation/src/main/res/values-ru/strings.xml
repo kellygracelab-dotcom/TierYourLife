@@ -394,4 +394,14 @@
     <string name="admin_notify_title">Получайте уведомления, когда вас ждут списки</string>
     <string name="admin_notify_turn_on">Включить</string>
     <string name="admin_notify_not_now">Не сейчас</string>
+    <string name="feed_badge_featured">Избранное</string>
+    <string name="search_notify_note">Мы читаем пустые поиски и делаем списки, которых просят люди.</string>
+    <string name="search_notify_me">Уведомить, когда будет готово</string>
+    <string name="search_notify_waiting">Мы вам сообщим</string>
+    <string name="search_notify_cancel">Отмена</string>
+    <string name="search_notify_too_many">Вы уже ждёте 20 поисков.</string>
+    <string name="search_notify_not_kept">Этот поиск нельзя сохранить.</string>
+    <string name="search_notify_failed">Не удалось сохранить. Попробуйте ещё раз.</string>
+    <string name="search_notify_off">Уведомления выключены. Мы не сможем сообщить вам.</string>
+    <string name="search_notify_open_settings">Открыть настройки</string>
 </resources>

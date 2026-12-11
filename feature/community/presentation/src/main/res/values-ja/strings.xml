@@ -370,4 +370,14 @@
     <string name="admin_notify_title">確認待ちのリストがあるときに通知を受け取る</string>
     <string name="admin_notify_turn_on">オンにする</string>
     <string name="admin_notify_not_now">今はしない</string>
+    <string name="feed_badge_featured">おすすめ</string>
+    <string name="search_notify_note">結果のなかった検索を読み、求められているリストを作ります。</string>
+    <string name="search_notify_me">できたら知らせる</string>
+    <string name="search_notify_waiting">できたらお知らせします</string>
+    <string name="search_notify_cancel">キャンセル</string>
+    <string name="search_notify_too_many">すでに20件の検索を待っています。</string>
+    <string name="search_notify_not_kept">この検索は保存できません。</string>
+    <string name="search_notify_failed">保存できませんでした。もう一度お試しください。</string>
+    <string name="search_notify_off">通知がオフです。お知らせできません。</string>
+    <string name="search_notify_open_settings">設定を開く</string>
 </resources>

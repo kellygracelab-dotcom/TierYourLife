@@ -297,4 +297,7 @@
     <string name="rename_card_title">Переименовать карточку</string>
     <string name="rename_card_field">Название карточки</string>
     <string name="rename_card_save">Сохранить</string>
+    <string name="list_live_notify">Включить уведомления? Новости от TierYourLife, изредка.</string>
+    <string name="list_live_notify_turn_on">Включить</string>
+    <string name="list_live_notify_not_now">Не сейчас</string>
 </resources>
