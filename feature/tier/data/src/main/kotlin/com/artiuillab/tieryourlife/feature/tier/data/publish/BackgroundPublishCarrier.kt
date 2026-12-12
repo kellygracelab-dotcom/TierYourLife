@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.data.publish
 
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.core.settings.SessionAsks
 import com.artiuillab.tieryourlife.core.settings.notePublished
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
@@ -61,6 +62,7 @@ class BackgroundPublishCarrier internal constructor(
     private val lookout: StrayLookout,
     private val scope: CoroutineScope,
     private val pauses: Pauses,
+    private val session: SessionAsks = SessionAsks.None,
 ) : PublishCarrier {
 
     @Inject constructor(
@@ -72,7 +74,11 @@ class BackgroundPublishCarrier internal constructor(
         connection: Connection,
         backup: CarryBackup,
         lookout: StrayLookout,
-    ) : this(boards, community, accounts, preferences, pictures, connection, backup, lookout, CoroutineScope(SupervisorJob() + Dispatchers.IO), Pauses())
+        session: SessionAsks,
+    ) : this(
+        boards, community, accounts, preferences, pictures, connection, backup, lookout,
+        CoroutineScope(SupervisorJob() + Dispatchers.IO), Pauses(), session,
+    )
 
     /** How long it waits; shorter in tests. */
     data class Pauses(
@@ -165,6 +171,8 @@ class BackgroundPublishCarrier internal constructor(
             backup.drop(id)
             // Said before it leaves [going]: a screen sees one or the other, never neither.
             ending?.let { events.tryEmit(it) }
+            // A publish that did not go out is no moment to ask for a review.
+            if (ending is Carried.Refused) session.troubled()
             mutable.update { it - id }
         }
     }

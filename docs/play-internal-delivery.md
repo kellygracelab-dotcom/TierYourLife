@@ -203,6 +203,16 @@ already exists for the still-current CI attempt, rerun that CD instead. Cache
 loss fails closed. Normal pushes and ordinary Internal testing need no manual
 hold or confirmation.
 
+## Before the production release
+
+The closed-test build asks for Google's review card at the closed test's moment:
+the first list of five cards or more finished to the end, ten minutes after
+installing, once per install, one ask a session with the notifications card and
+none after a failed save or publish. Production uses Marketing's later moment
+(a finished list on the second day of use, or the third finished list). Before
+the first production release set `Features.REVIEW_MOMENT_PRODUCTION = true` in
+`core/settings/.../Features.kt`, in its own PR, and ship that build.
+
 ## Validation
 
     python3 -m unittest discover -s .github/scripts/tests -v

@@ -89,6 +89,16 @@ interface AppPreferences {
 
     fun markReviewAsked() = Unit
 
+    /** The day (epoch day) Play's review card or the notifications card was last asked for (SessionAsks). */
+    fun lastAskDay(): Long? = null
+
+    fun setLastAskDay(day: Long) = Unit
+
+    /** Lists of five cards or more finished to the end, for the production moment of the review card. */
+    fun reviewListsFinished(): Int = 0
+
+    fun countReviewList() = Unit
+
     /** "Not now" means never again: a card that comes back gets swatted unread. */
     fun signInOfferAnswered(): Boolean
 

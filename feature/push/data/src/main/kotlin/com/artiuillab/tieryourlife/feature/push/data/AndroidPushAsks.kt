@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.artiuillab.tieryourlife.core.settings.SessionAsks
 import com.artiuillab.tieryourlife.feature.push.domain.AskMoment
 import com.artiuillab.tieryourlife.feature.push.domain.AskRecord
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
@@ -21,14 +22,16 @@ class AndroidPushAsks internal constructor(
     private val installedAt: () -> Long,
     private val today: () -> LocalDate,
     private val systemMayAsk: () -> Boolean,
+    private val session: SessionAsks = SessionAsks.None,
 ) : PushAsks {
 
     @Inject
-    constructor(@ApplicationContext context: Context, prefs: PushPreferences) : this(
+    constructor(@ApplicationContext context: Context, prefs: PushPreferences, session: SessionAsks) : this(
         prefs = prefs,
         installedAt = { installTime(context) },
         today = LocalDate::now,
         systemMayAsk = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permitted(context) },
+        session = session,
     )
 
     override fun listFinished() {
@@ -43,8 +46,10 @@ class AndroidPushAsks internal constructor(
             finished = prefs.listsFinished,
             installDay = Instant.ofEpochMilli(installedAt()).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay(),
         )
-        if (!PushAsks.offered(moment, record, day, systemMayAsk())) return false
+        // Play's review card asked for in this sitting is this sitting's one ask (Marketing, 12.12).
+        if (!PushAsks.offered(moment, record, day, systemMayAsk()) || !session.mayAsk()) return false
         prefs.askShownDay = day
+        session.asked()
         return true
     }
 

@@ -21,6 +21,10 @@ abstract class SettingsModule {
     @Singleton
     abstract fun bindReviewMoments(implementation: OnceReviewMoments): ReviewMoments
 
+    @Binds
+    @Singleton
+    abstract fun bindSessionAsks(implementation: DailySessionAsks): SessionAsks
+
     /** Empty until a module keeps something of the person's own. */
     @Multibinds
     abstract fun personalData(): Set<PersonalData>

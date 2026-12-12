@@ -16,8 +16,16 @@ object Features {
     const val GENERATION_OFFERED = false
 
     /**
-     * Google's own review card after the first finished list (ReviewMoments). Off until the app
-     * is in production: in the closed test the testers' reviews go privately anyway.
+     * Google's own review card after the first finished list (ReviewMoments). On in the closed test
+     * since 12.12 (Danylo: «Да, включай»): the testers' reviews reach Testing feedback privately.
      */
-    const val REVIEW_CARD_OFFERED = false
+    const val REVIEW_CARD_OFFERED = true
+
+    /**
+     * The review card's moment for production (Marketing, 12.12): a finished list on the second day of
+     * use, or the third finished list, whichever comes first. Off in the closed test, where the first
+     * finished list after ten minutes asks. Turn it on before the production release; see
+     * docs/play-internal-delivery.md.
+     */
+    const val REVIEW_MOMENT_PRODUCTION = false
 }
