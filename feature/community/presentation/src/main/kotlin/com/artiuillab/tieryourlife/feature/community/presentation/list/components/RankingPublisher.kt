@@ -59,7 +59,7 @@ internal class RankingPublisher(
         }
         if (!ready()) return
         val lease = RankingConsent(account.recordKey, account.uid ?: account.recordKey, epoch.incrementAndGet(), current.version, current.mine)
-        state.value = current.copy(sendingRanking = true)
+        state.update { if (it is CommunityListUiState.Success) it.copy(sendingRanking = true) else it }
         inFlight = scope.launch {
             try {
                 send(lease)
