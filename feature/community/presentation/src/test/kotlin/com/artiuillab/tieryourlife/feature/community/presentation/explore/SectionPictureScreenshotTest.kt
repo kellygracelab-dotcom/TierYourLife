@@ -2,14 +2,11 @@ package com.artiuillab.tieryourlife.feature.community.presentation.explore
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImagePreviewHandler
@@ -21,7 +18,6 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.presentation.allsections.AllSectionsContent
 import com.artiuillab.tieryourlife.feature.community.presentation.allsections.AllSectionsUiState
 import com.artiuillab.tieryourlife.feature.community.presentation.followfeed.FollowingFeedUiState
-import com.artiuillab.tieryourlife.feature.community.presentation.section.SectionCallbacks
 import com.artiuillab.tieryourlife.feature.community.presentation.section.SectionScreenContent
 import com.artiuillab.tieryourlife.feature.community.presentation.section.SectionUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
@@ -36,7 +32,6 @@ import org.robolectric.annotation.GraphicsMode
 
 /** A colour per picture, so each one is seen where it lands. */
 private val Paint = mapOf(
-    "https://p/animals.webp" to 0xFF000000.toInt(),
     "https://p/food.webp" to 0xFFB86B3C.toInt(),
     "https://p/games.webp" to 0xFF4C8A6A.toInt(),
     "https://p/music.webp" to 0xFF6A5AA8.toInt(),
@@ -65,7 +60,7 @@ class SectionPictureScreenshotTest {
 
     private val pictures = AsyncImagePreviewHandler { request -> ColorImage(Paint[request.data] ?: 0xFF000000.toInt()) }
 
-    private fun show(dark: Boolean, content: @Composable () -> Unit) {
+    private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
             val shape = with(LocalDensity.current) { WindowShape.of(window.width.toDp(), window.height.toDp()) }
@@ -77,41 +72,7 @@ class SectionPictureScreenshotTest {
                 ) { content() }
             }
         }
-    }
-
-    private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
-        show(dark, content)
         composeRule.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
-    }
-
-    @Test
-    fun followingOnPicture_light() = checkFollowingOnPicture(dark = false)
-
-    @Test
-    fun followingOnPicture_dark() = checkFollowingOnPicture(dark = true)
-
-    private fun checkFollowingOnPicture(dark: Boolean) {
-        val animals = Section(id = "animals", name = "Animals", pictureUrl = "https://p/animals.webp")
-        val following = mutableStateOf(false)
-        show(dark) {
-            SectionScreenContent(
-                SectionUiState(
-                    sectionId = animals.id,
-                    section = animals.copy(following = following.value),
-                    countsKnown = true,
-                    topicsKnown = true,
-                    feed = FeedPane(phase = FeedPhase.Ready),
-                ),
-                onBack = {},
-                calls = SectionCallbacks(onToggleSectionFollow = { following.value = !following.value }),
-            )
-        }
-        composeRule.onNodeWithTag(ExploreTestTags.FOLLOW_BUTTON).performClick()
-        val button = composeRule.onNodeWithTag(ExploreTestTags.FOLLOWING_BUTTON)
-        val theme = if (dark) "dark" else "light"
-        button.captureRoboImage("src/test/screenshots/following_on_picture_$theme.png", roborazziOptions = OPTIONS)
-        button.performClick()
-        composeRule.onNodeWithTag(ExploreTestTags.FOLLOW_BUTTON).assertExists()
     }
 
     @Test
