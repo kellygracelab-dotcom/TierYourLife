@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 internal class GameTurns(private val state: MutableStateFlow<CommunityListUiState>, private val history: ReaderHistory) {
     private var result: TierList? = null
@@ -19,9 +20,8 @@ internal class GameTurns(private val state: MutableStateFlow<CommunityListUiStat
     fun turn() {
         val current = state.value as? CommunityListUiState.Success ?: return
         when (current.gameStep) {
-            GameStep.Undo -> if (history.undo()) {
-                val restored = state.value as CommunityListUiState.Success
-                if (history.latest == null) state.value = restored.copy(gameStep = GameStep.Redo)
+            GameStep.Undo -> if (history.undo() && history.latest == null) {
+                state.update { if (it is CommunityListUiState.Success) it.copy(gameStep = GameStep.Redo) else it }
             }
             GameStep.Redo -> result?.let { history.apply(it, GameStep.Undo) }
             null -> history.undo()
