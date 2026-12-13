@@ -89,7 +89,7 @@ internal class PrivateRankingProgress(
         val original = source
         val current = state.value as? CommunityListUiState.Success
         val guestProgress = current?.takeIf { owner == null && account != null && it.unsaved }?.mine
-        if (current != null) state.value = current.copy(arriving = true)
+        if (current != null) state.update { if (it is CommunityListUiState.Success) it.copy(arriving = true) else it }
         val record = drafts.read(listId, account)
         val copy = original?.let { savedFor(record?.savedBoardUid, it) }
         val kept = original?.let { copy?.draftOn(it, empty(it)) } ?: record ?: original?.let { copy?.placedOn(it) }
@@ -110,14 +110,12 @@ internal class PrivateRankingProgress(
     }
 
     private fun restoreOwner(original: PublishedList?, kept: RankingDraft?, guestProgress: TierList?, copy: TierList?) {
-        val pair = original?.let { answer ->
-            (state.value as? CommunityListUiState.Success)?.takeIf { it.version == answer.summary.updatedAtMillis }?.let { answer to it }
-        }
-        if (pair != null) {
-            val (answer, now) = pair
-            val emptyBoard = empty(answer)
-            val mine = guestProgress ?: copy?.screenVersion(answer) ?: kept?.on(answer, emptyBoard)
-            state.value = now.copy(
+        val answer = original ?: return
+        val emptyBoard = empty(answer)
+        val mine = guestProgress ?: copy?.screenVersion(answer) ?: kept?.on(answer, emptyBoard)
+        state.update { now ->
+            if (now !is CommunityListUiState.Success || now.version != answer.summary.updatedAtMillis) return@update now
+            now.copy(
                 mine = mine ?: emptyBoard,
                 showing = Showing.Mine,
                 arranged = mine != null,

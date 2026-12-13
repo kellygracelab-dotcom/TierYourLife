@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -287,9 +288,12 @@ class CommunityListViewModel @Inject constructor(
             theirsStart.forget()
         }
         val continuing = if (sameBoard) fresh.keepingWhatTheReaderDid(before) else null
-        val shown = progress.opened(answer, fresh, before, continuing)
-        _state.value = shown
-        return shown
+        val opened = progress.opened(answer, fresh, before, continuing)
+        // Whether the author is followed may have been answered while this was being put together.
+        return _state.updateAndGet { now ->
+            val follow = (now as? CommunityListUiState.Success)?.follow
+            if (follow != null && follow != before?.follow) opened.copy(follow = follow) else opened
+        } as CommunityListUiState.Success
     }
 
     private fun stateOf(
@@ -381,7 +385,7 @@ class CommunityListViewModel @Inject constructor(
         if (current.own || current.arriving) return
         if (!current.needsPrivateSave) return
         val which = if (current.twoHalves && !current.unsaved) current.showing else Showing.Mine
-        _state.value = current.copy(saving = true)
+        _state.update { if (it is CommunityListUiState.Success) it.copy(saving = true) else it }
 
         viewModelScope.launch {
             val owner = progress.ownerKey
