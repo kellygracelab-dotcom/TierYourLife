@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -99,8 +101,14 @@ class TierListsScreenshotTest {
     // Designer 13.12 (61): the hint under the starters stays clear of New list.
     @Test
     @Config(qualifiers = "w320dp-h640dp-mdpi")
-    fun noListsYet_onTheSmallestPhone_light() = capture("lists_empty_ready_list_320x640_light") {
-        TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {})
+    fun noListsYet_onTheSmallestPhone_light() {
+        capture("lists_empty_ready_list_320x640_light") {
+            TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {})
+        }
+        // The board left out is not composed twice: one title, every starter reachable, the hint on screen.
+        composeRule.onAllNodesWithText("Rank anything").assertCountEquals(1)
+        composeRule.onNodeWithText("Creates a list straight away. Tap its title to rename.").assertIsDisplayed()
+        composeRule.onNodeWithTag(TierListsTestTags.suggestion(4)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

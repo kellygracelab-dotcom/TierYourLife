@@ -27,9 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -100,7 +101,14 @@ internal fun HomeEmptyState(
                 .padding(horizontal = 32.dp)
                 .padding(bottom = FAB_ROOM)
                 .testTag(TierListsTestTags.EMPTY_STATE),
-            main = { withBoard -> Starters(onCreateNamedList, withBoard) },
+            art = {
+                // A picture only: its letters say nothing to TalkBack, placed or not.
+                Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+                    MiniBoard()
+                    Spacer(Modifier.height(28.dp))
+                }
+            },
+            main = { Starters(onCreateNamedList) },
             // Under the starters and outside their centring: it arrives after they are on
             // screen, and must neither move them nor push them under New list (Codex AD22).
             below = readyList?.let { ready ->
@@ -126,8 +134,9 @@ private val READY_LIST_ROOM = 172.dp
  * height under the starters and never shifts them. Where even [main] alone
  * does not fit, it starts at the top and the rest scrolls.
  *
- * Designer 13.12 (61): on a 320×640 phone the starters ran under New list and
- * hid the hint. Where they do not fit above it, [main] goes without its board.
+ * [art] stands over [main] where both fit above New list. Designer 13.12 (61):
+ * on a 320×640 phone they did not, and the hint ran under the button; there the
+ * art is left out. Never composed twice: only its placing depends on the room.
  */
 @Composable
 private fun CentredThenBelow(
@@ -135,42 +144,47 @@ private fun CentredThenBelow(
     gap: Dp,
     keep: Dp,
     modifier: Modifier,
-    main: @Composable (withBoard: Boolean) -> Unit,
+    art: @Composable () -> Unit,
+    main: @Composable () -> Unit,
     below: (@Composable () -> Unit)?,
 ) {
-    SubcomposeLayout(modifier) { constraints ->
+    Layout(
+        content = {
+            Box { art() }
+            Box { main() }
+            if (below != null) Box { below() }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val picture = measurables[0].measure(loose)
+        val words = measurables[1].measure(loose)
+        val under = measurables.getOrNull(2)?.measure(loose)
         val room = minHeight.roundToPx()
-        val full = subcompose(Part.Full) { Box { main(true) } }.single().measure(loose)
-        val top = if (full.height <= room) full else subcompose(Part.Short) { Box { main(false) } }.single().measure(loose)
-        val under = below?.let { subcompose(Part.Below) { Box { it() } }.single().measure(loose) }
+        val withArt = picture.height + words.height <= room
+        val topHeight = words.height + if (withArt) picture.height else 0
         val gapPx = gap.roundToPx()
         val kept = if (under == null && keep == 0.dp) 0 else gapPx + max(keep.roundToPx(), under?.height ?: 0)
-        val topY = max(0, min((room - top.height) / 2, room - top.height - kept))
-        val underY = topY + top.height + gapPx
+        val topY = max(0, min((room - topHeight) / 2, room - topHeight - kept))
+        val underY = topY + topHeight + gapPx
         val width = constraints.maxWidth
-        val height = max(room, if (under != null) underY + under.height else topY + top.height)
+        val height = max(room, if (under != null) underY + under.height else topY + topHeight)
         layout(width, height) {
-            top.place((width - top.width) / 2, topY)
+            if (withArt) picture.place((width - picture.width) / 2, topY)
+            words.place((width - words.width) / 2, topY + topHeight - words.height)
             under?.place((width - under.width) / 2, underY)
         }
     }
 }
 
-/** Board, copy and chips: one block. Given the window they stop being one: the chips spread into a line across it. */
-private enum class Part { Full, Short, Below }
-
+/** Copy and chips, under the board where it fits: one block. Given the window they stop being one: the chips spread into a line across it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Starters(onCreateNamedList: (title: String, category: String) -> Unit, withBoard: Boolean) {
+private fun Starters(onCreateNamedList: (title: String, category: String) -> Unit) {
     Column(
         modifier = Modifier.atMost(ContentWidth.Message),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (withBoard) {
-            MiniBoard()
-            Spacer(Modifier.height(28.dp))
-        }
         Text(
             text = stringResource(R.string.home_empty_title),
             style = MaterialTheme.typography.headlineSmall,
