@@ -221,7 +221,7 @@ private fun PageHeader(head: PageHead, modifier: Modifier = Modifier) {
                 head.overline?.let { Text(it, style = OverlineStyle, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Text(head.title, style = SectionTitleStyle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            head.onToggleFollow?.let { FollowToggle(following = head.following, onClick = it) }
+            head.onToggleFollow?.let { FollowToggle(following = head.following, onClick = it, onPicture = true) }
         }
     }
 }

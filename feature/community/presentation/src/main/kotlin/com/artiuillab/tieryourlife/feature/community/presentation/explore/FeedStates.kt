@@ -31,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -168,14 +169,20 @@ private val RegularMinWidth = 120.dp
 private val TopicHeight = 36.dp
 private val TopicMinWidth = 104.dp
 private val CompactHeight = 32.dp
+private const val PICTURE_WASH = 0.55f
+private const val PICTURE_EDGE = 0.8f
 
-/** Follow, tonal; Following, outlined with a check. Both answer at once; the caller reverts on failure. */
+/**
+ * Follow, tonal; Following, outlined with a check. Both answer at once; the caller reverts on failure.
+ * [onPicture]: over a section's or topic's photo, where the theme's colours mean nothing (CT-006).
+ */
 @Composable
 internal fun FollowToggle(
     following: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: FollowSize = FollowSize.Regular,
+    onPicture: Boolean = false,
 ) {
     val sized = modifier
         .height(size.height)
@@ -183,14 +190,19 @@ internal fun FollowToggle(
     val padding = PaddingValues(horizontal = if (size == FollowSize.Compact) 12.dp else 20.dp)
     val label = if (size == FollowSize.Regular) MaterialTheme.typography.titleSmall else Body13Style.copy(fontWeight = FontWeight.Medium)
     if (following) {
+        // On a photo: white on its own dark wash, like the header's arrow and the topics' pills.
+        val content = if (onPicture) Color.White else MaterialTheme.colorScheme.onSurface
         OutlinedButton(
             onClick = onClick,
             modifier = sized.testTag(ExploreTestTags.FOLLOWING_BUTTON),
             contentPadding = padding,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            border = BorderStroke(1.dp, if (onPicture) Color.White.copy(alpha = PICTURE_EDGE) else MaterialTheme.colorScheme.outlineVariant),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = if (onPicture) Color.Black.copy(alpha = PICTURE_WASH) else Color.Transparent,
+                contentColor = content,
+            ),
         ) {
-            CheckIcon(if (size == FollowSize.Compact) 16.dp else 18.dp, MaterialTheme.colorScheme.onSurfaceVariant)
+            CheckIcon(if (size == FollowSize.Compact) 16.dp else 18.dp, if (onPicture) content else MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.size(6.dp))
             Text(stringResource(R.string.explore_following), style = label, maxLines = 1)
         }
