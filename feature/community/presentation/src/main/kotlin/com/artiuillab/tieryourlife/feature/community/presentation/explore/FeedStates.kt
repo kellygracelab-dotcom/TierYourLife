@@ -188,7 +188,11 @@ internal fun FollowToggle(
             modifier = sized.testTag(ExploreTestTags.FOLLOWING_BUTTON),
             contentPadding = padding,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            // A section or topic photo can be any colour behind the label and check.
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
         ) {
             CheckIcon(if (size == FollowSize.Compact) 16.dp else 18.dp, MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.size(6.dp))
