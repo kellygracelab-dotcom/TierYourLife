@@ -1,2 +1,2 @@
-• The “Following” label and checkmark now stay visible over section and topic photos.
-• The button has a light background in light mode and a dark one in dark mode.
+• On Community boards, Share is next to the title.
+• Play is highlighted when you open a board. After you move a card or finish a game, you can save your version or view the author’s ranking.
