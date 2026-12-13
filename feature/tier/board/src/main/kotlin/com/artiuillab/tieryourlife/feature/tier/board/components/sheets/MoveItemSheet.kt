@@ -63,6 +63,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.forLetterOnButton
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
@@ -423,7 +424,7 @@ private fun MoveSheetThumbnail(item: TierItem) {
 
 @Composable
 private fun MoveSheetTierRow(tier: Tier, isCurrent: Boolean, onClick: (() -> Unit)?) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark)
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     val isDark = TierYourLifeMedia.current.isDark
     val rowBackground = if (isCurrent) {
         if (isDark) CurrentTierTintDark else CurrentTierTintLight

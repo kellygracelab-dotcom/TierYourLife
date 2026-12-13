@@ -93,14 +93,14 @@ fun PushAskSlot(title: String, ask: PushAsk, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PushAskCard(title: String, ask: PushAsk, modifier: Modifier = Modifier) {
+fun PushAskCard(title: String, ask: PushAsk, modifier: Modifier = Modifier, text: String? = null) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth().testTag(PushAskTestTags.CARD),
     ) {
         BoxWithConstraints(Modifier.padding(16.dp)) {
-            val text = stringResource(R.string.push_ask_text)
+            val text = text ?: stringResource(R.string.push_ask_text)
             val turnOn = stringResource(R.string.push_ask_turn_on)
             val notNow = stringResource(R.string.push_ask_not_now)
             val stacked = LocalDensity.current.fontScale >= LARGE_TYPE || maxWidth + 32.dp < NARROW

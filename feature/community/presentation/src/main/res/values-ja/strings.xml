@@ -367,9 +367,8 @@
     <string name="approvals_approved">承認しました。フィードに載りました。</string>
     <string name="approvals_remove">削除</string>
     <string name="admin_action_failed">完了できませんでした。何も変わっていません。もう一度お試しください。</string>
-    <string name="admin_notify_title">確認待ちのリストがあるときに通知を受け取る</string>
-    <string name="admin_notify_turn_on">オンにする</string>
-    <string name="admin_notify_not_now">今はしない</string>
+    <string name="admin_notify_title">確認待ちのリストがあるとお知らせ</string>
+    <string name="admin_notify_text">リスト、更新、通報が確認待ちのとき、まとめて1回お知らせします。</string>
     <string name="feed_badge_featured">おすすめ</string>
     <string name="search_notify_note">結果のなかった検索を読み、求められているリストを作ります。</string>
     <string name="search_notify_me">できたら知らせる</string>

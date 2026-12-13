@@ -383,9 +383,8 @@
     <string name="approvals_approved">Validée. Elle est dans le fil.</string>
     <string name="approvals_remove">Retirer</string>
     <string name="admin_action_failed">Ça n’a pas abouti. Rien n’a changé — réessayez.</string>
-    <string name="admin_notify_title">Soyez prévenu quand des listes vous attendent</string>
-    <string name="admin_notify_turn_on">Activer</string>
-    <string name="admin_notify_not_now">Pas maintenant</string>
+    <string name="admin_notify_title">Sachez quand des listes vous attendent</string>
+    <string name="admin_notify_text">Un seul récapitulatif quand des listes, des mises à jour ou des signalements vous attendent.</string>
     <string name="feed_badge_featured">À la une</string>
     <string name="search_notify_note">Nous lisons les recherches vides et faisons les listes que les gens demandent.</string>
     <string name="search_notify_me">Me prévenir quand elle sera faite</string>

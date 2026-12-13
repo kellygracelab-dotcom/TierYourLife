@@ -391,9 +391,8 @@
     <string name="approvals_approved">Zaakceptowano. Lista jest już w feedzie.</string>
     <string name="approvals_remove">Usuń</string>
     <string name="admin_action_failed">Nie udało się. Nic się nie zmieniło — spróbuj ponownie.</string>
-    <string name="admin_notify_title">Dostawaj powiadomienia, gdy czekają na ciebie listy</string>
-    <string name="admin_notify_turn_on">Włącz</string>
-    <string name="admin_notify_not_now">Nie teraz</string>
+    <string name="admin_notify_title">Wiedz, kiedy czekają na ciebie listy</string>
+    <string name="admin_notify_text">Jedno podsumowanie, gdy czekają na ciebie listy, aktualizacje lub zgłoszenia.</string>
     <string name="feed_badge_featured">Polecana</string>
     <string name="search_notify_note">Czytamy puste wyszukiwania i robimy listy, o które proszą ludzie.</string>
     <string name="search_notify_me">Powiadom mnie, gdy będzie gotowa</string>

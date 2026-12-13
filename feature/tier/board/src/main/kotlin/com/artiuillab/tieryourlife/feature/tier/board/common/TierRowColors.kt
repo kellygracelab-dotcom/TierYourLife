@@ -66,7 +66,8 @@ fun tierRowColors(colorLight: String, colorDark: String): TierRowColors {
  * Where the theme's letter falls short, as white does on A's orange and B's
  * gold, the band's words take the other letter, the dark theme's near-black
  * or white, if that reads better. The band keeps the author's colour; a lone
- * letter, large, keeps the theme's.
+ * letter, large, keeps the theme's on the board. Off it, in the game's result,
+ * the picker, Move to and the cover, every letter is held to 4.5 (Designer 13.12).
  */
 fun TierRowColors.forSmallText(): TierRowColors {
     val now = contrastRatio(onBand, band)

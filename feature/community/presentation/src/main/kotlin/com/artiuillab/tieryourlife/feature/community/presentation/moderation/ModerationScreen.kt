@@ -74,6 +74,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
 import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
 import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
+import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
+import com.artiuillab.tieryourlife.core.theme.ui.PushAskCard
 import com.artiuillab.tieryourlife.core.theme.ui.VisibilityIcon
 import com.artiuillab.tieryourlife.core.theme.ui.openNotificationSettings
 import com.artiuillab.tieryourlife.core.theme.ui.rememberTurnOnNotifications
@@ -369,31 +371,18 @@ private fun notifyAsk(asking: Boolean, onTurnOn: () -> Unit, onNotNow: () -> Uni
         null
     }
 
-/** «Get notified when lists wait for you», over the panes: the owner's, until it is on or put off. */
+/**
+ * «Know when lists wait for you», over the panes: the owner's, until it is on or put off.
+ * Designer 13.12 (65): the same card as after a publish and on a game's result.
+ */
 @Composable
 private fun NotifyAsk(onTurnOn: () -> Unit, onNotNow: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag(ModerationTestTags.NOTIFY_ASK),
-    ) {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)) {
-            Text(
-                stringResource(R.string.admin_notify_title),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.padding(end = 8.dp),
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onNotNow, modifier = Modifier.testTag(ModerationTestTags.NOTIFY_NOT_NOW)) {
-                    Text(stringResource(R.string.admin_notify_not_now))
-                }
-                TextButton(onClick = onTurnOn, modifier = Modifier.testTag(ModerationTestTags.NOTIFY_TURN_ON)) {
-                    Text(stringResource(R.string.admin_notify_turn_on))
-                }
-            }
-        }
-    }
+    PushAskCard(
+        title = stringResource(R.string.admin_notify_title),
+        ask = PushAsk(showing = true, grants = 0, onTurnOn = onTurnOn, onNotNow = onNotNow),
+        text = stringResource(R.string.admin_notify_text),
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
 }
 
 /** Asking the server again for what the open pane shows. */

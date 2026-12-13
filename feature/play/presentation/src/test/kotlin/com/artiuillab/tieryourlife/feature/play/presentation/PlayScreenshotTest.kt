@@ -26,6 +26,7 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ErrorResult
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.color.ThemeColour
 import com.artiuillab.tieryourlife.core.theme.testing.TestPictures
 import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
@@ -58,8 +59,8 @@ class PlayScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun capture(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
-        composeRule.setContent { TierYourLifeTheme(darkTheme = dark) { content() } }
+    private fun capture(name: String, dark: Boolean = false, colour: ThemeColour = ThemeColour.Lavender, content: @Composable () -> Unit) {
+        composeRule.setContent { TierYourLifeTheme(darkTheme = dark, colour = colour) { content() } }
         composeRule.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = OPTIONS)
     }
 
@@ -232,6 +233,18 @@ class PlayScreenshotTest {
     fun theGamesEnd_asksForNotifications_inTheWideDialog() = capture("play_ready_ask_wide") {
         Box(Modifier.width(560.dp)) { ReadyFrame(null, ask) }
     }
+
+    // Designer 13.12 (60): the preview's letters read at 4.5:1 or better, B's dark on its gold.
+    @Test
+    fun theGamesEnd_dark() = capture("play_ready_dark", dark = true) { ReadyFrame(null) }
+
+    @Test
+    fun theGamesEnd_inAColouredTheme() = capture("play_ready_coloured", colour = ThemeColour.FromHue(30)) { ReadyFrame(null) }
+
+    // (64) «+N» keeps one line in Ukrainian too; a card goes into the count where it must.
+    @Test
+    @Config(qualifiers = "+uk-w320dp-h640dp-xhdpi")
+    fun theGamesEnd_narrowUkrainian() = capture("play_ready_narrow_uk") { ReadyFrame(null) }
 
     @Test
     fun theGamesEnd_onSomeoneElsesList() = capture("play_ready") {

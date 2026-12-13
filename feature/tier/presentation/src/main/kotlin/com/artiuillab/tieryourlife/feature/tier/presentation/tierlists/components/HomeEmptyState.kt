@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -100,6 +101,13 @@ internal fun HomeEmptyState(
                 .padding(horizontal = 32.dp)
                 .padding(bottom = FAB_ROOM)
                 .testTag(TierListsTestTags.EMPTY_STATE),
+            art = {
+                // A picture only: its letters say nothing to TalkBack, placed or not.
+                Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+                    MiniBoard()
+                    Spacer(Modifier.height(28.dp))
+                }
+            },
             main = { Starters(onCreateNamedList) },
             // Under the starters and outside their centring: it arrives after they are on
             // screen, and must neither move them nor push them under New list (Codex AD22).
@@ -125,6 +133,10 @@ private val READY_LIST_ROOM = 172.dp
  * [below] under it whether that has come yet or not: what arrives late adds
  * height under the starters and never shifts them. Where even [main] alone
  * does not fit, it starts at the top and the rest scrolls.
+ *
+ * [art] stands over [main] where both fit above New list. Designer 13.12 (61):
+ * on a 320×640 phone they did not, and the hint ran under the button; there the
+ * art is left out. Never composed twice: only its placing depends on the room.
  */
 @Composable
 private fun CentredThenBelow(
@@ -132,34 +144,40 @@ private fun CentredThenBelow(
     gap: Dp,
     keep: Dp,
     modifier: Modifier,
+    art: @Composable () -> Unit,
     main: @Composable () -> Unit,
     below: (@Composable () -> Unit)?,
 ) {
     Layout(
         content = {
+            Box { art() }
             Box { main() }
             if (below != null) Box { below() }
         },
         modifier = modifier,
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val top = measurables[0].measure(loose)
-        val under = measurables.getOrNull(1)?.measure(loose)
+        val picture = measurables[0].measure(loose)
+        val words = measurables[1].measure(loose)
+        val under = measurables.getOrNull(2)?.measure(loose)
         val room = minHeight.roundToPx()
+        val withArt = picture.height + words.height <= room
+        val topHeight = words.height + if (withArt) picture.height else 0
         val gapPx = gap.roundToPx()
         val kept = if (under == null && keep == 0.dp) 0 else gapPx + max(keep.roundToPx(), under?.height ?: 0)
-        val topY = max(0, min((room - top.height) / 2, room - top.height - kept))
-        val underY = topY + top.height + gapPx
+        val topY = max(0, min((room - topHeight) / 2, room - topHeight - kept))
+        val underY = topY + topHeight + gapPx
         val width = constraints.maxWidth
-        val height = max(room, if (under != null) underY + under.height else topY + top.height)
+        val height = max(room, if (under != null) underY + under.height else topY + topHeight)
         layout(width, height) {
-            top.place((width - top.width) / 2, topY)
+            if (withArt) picture.place((width - picture.width) / 2, topY)
+            words.place((width - words.width) / 2, topY + topHeight - words.height)
             under?.place((width - under.width) / 2, underY)
         }
     }
 }
 
-/** Board, copy and chips: one block. Given the window they stop being one: the chips spread into a line across it. */
+/** Copy and chips, under the board where it fits: one block. Given the window they stop being one: the chips spread into a line across it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Starters(onCreateNamedList: (title: String, category: String) -> Unit) {
@@ -167,8 +185,6 @@ private fun Starters(onCreateNamedList: (title: String, category: String) -> Uni
         modifier = Modifier.atMost(ContentWidth.Message),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        MiniBoard()
-        Spacer(Modifier.height(28.dp))
         Text(
             text = stringResource(R.string.home_empty_title),
             style = MaterialTheme.typography.headlineSmall,

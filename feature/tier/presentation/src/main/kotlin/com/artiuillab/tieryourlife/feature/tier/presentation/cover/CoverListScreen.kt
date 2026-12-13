@@ -56,6 +56,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.CoverOpenIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CoverTarget
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
 import com.artiuillab.tieryourlife.core.theme.ui.ExpandLessIcon
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -145,7 +146,7 @@ fun CoverListScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CoverTierRow(tier: Tier, open: Boolean, onToggle: () -> Unit, onCard: (TierItem) -> Unit) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark)
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     if (tier.items.isEmpty()) {
         EmptyTierRow(tier)
         return
@@ -193,7 +194,7 @@ private fun CoverTierRow(tier: Tier, open: Boolean, onToggle: () -> Unit, onCard
 
 @Composable
 private fun EmptyTierRow(tier: Tier) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark)
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     Row(
         modifier = Modifier
             .fillMaxWidth()

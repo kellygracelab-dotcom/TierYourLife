@@ -20,6 +20,7 @@ import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.core.theme.ui.PushAskTestTags
 import com.artiuillab.tieryourlife.core.theme.ui.WAITING_BADGE
 import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
@@ -240,8 +241,9 @@ class ModerationLayoutTest {
     fun theOwnersCardOverThePanes_turnsOnOrIsPutOff() {
         setScreen(ask = true)
         composeRule.onNodeWithText(context.getString(R.string.admin_notify_title)).assertIsDisplayed()
-        composeRule.onNodeWithTag(ModerationTestTags.NOTIFY_TURN_ON).performClick()
-        composeRule.onNodeWithTag(ModerationTestTags.NOTIFY_NOT_NOW).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.admin_notify_text)).assertIsDisplayed()
+        composeRule.onNodeWithTag(PushAskTestTags.TURN_ON).performClick()
+        composeRule.onNodeWithTag(PushAskTestTags.NOT_NOW).performClick()
         assertEquals(1, turnedOn)
         assertEquals(1, putOff)
     }
@@ -250,7 +252,7 @@ class ModerationLayoutTest {
     @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
     fun withoutTheAsk_thereIsNoCard() {
         setScreen()
-        composeRule.onNodeWithTag(ModerationTestTags.NOTIFY_ASK).assertDoesNotExist()
+        composeRule.onNodeWithTag(PushAskTestTags.CARD).assertDoesNotExist()
     }
 
     // «Waiting for you» names the queue as the server does; the phone opens that pane.

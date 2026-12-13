@@ -407,9 +407,8 @@
     <string name="approvals_approved">تمت الموافقة. أصبحت في الموجز.</string>
     <string name="approvals_remove">إزالة</string>
     <string name="admin_action_failed">لم يكتمل ذلك. لم يتغيّر شيء، أعد المحاولة.</string>
-    <string name="admin_notify_title">احصل على إشعار عندما تنتظرك قوائم</string>
-    <string name="admin_notify_turn_on">تشغيل</string>
-    <string name="admin_notify_not_now">ليس الآن</string>
+    <string name="admin_notify_title">اعرف متى تنتظرك قوائم</string>
+    <string name="admin_notify_text">ملخص واحد عندما تنتظرك قوائم أو تحديثات أو بلاغات.</string>
     <string name="feed_badge_featured">مميّزة</string>
     <string name="search_notify_note">نقرأ عمليات البحث الفارغة ونصنع القوائم التي يطلبها الناس.</string>
     <string name="search_notify_me">أبلغني عند إنجازها</string>
