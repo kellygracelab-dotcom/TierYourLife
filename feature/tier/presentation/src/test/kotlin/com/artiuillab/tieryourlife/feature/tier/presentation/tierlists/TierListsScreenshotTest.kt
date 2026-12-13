@@ -96,6 +96,13 @@ class TierListsScreenshotTest {
         TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {})
     }
 
+    // Designer 13.12 (61): the hint under the starters stays clear of New list.
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun noListsYet_onTheSmallestPhone_light() = capture("lists_empty_ready_list_320x640_light") {
+        TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {})
+    }
+
     @Test
     fun lists_phonePortrait() = capture("lists_phone_portrait") { TierListsScreenContent(boards, onTierListClick = {}) }
 

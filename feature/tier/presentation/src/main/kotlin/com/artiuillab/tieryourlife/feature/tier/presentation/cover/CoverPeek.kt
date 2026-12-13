@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.CoverOpenIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -89,7 +90,7 @@ private fun PeekSheet(item: TierItem, tier: Tier, onOpenMain: (item: TierItem, t
     } else {
         stringResource(R.string.cover_card_position_plain, place, count)
     }
-    val band = tierRowColors(tier.colorLight, tier.colorDark)
+    val band = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     Column(
         modifier = Modifier
             .fillMaxWidth()

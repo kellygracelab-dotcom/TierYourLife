@@ -71,6 +71,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.ChevronDownIcon
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedDuels
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedMinutes
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import java.time.Instant
 import java.time.ZoneId
@@ -890,7 +891,7 @@ private fun GroupCell(group: CardGroup, checked: Boolean, onToggle: () -> Unit, 
         if (group.isPool) {
             PoolIcon(22.dp, MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            val colors = tierRowColors(group.colorLight, group.colorDark)
+            val colors = tierRowColors(group.colorLight, group.colorDark).forSmallText()
             Box(
                 Modifier
                     .size(22.dp)

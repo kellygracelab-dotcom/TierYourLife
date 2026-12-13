@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.color.ThemeColour
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
@@ -41,6 +42,7 @@ class ModerationScreenshotTest {
     private fun capture(
         name: String,
         dark: Boolean = false,
+        colour: ThemeColour = ThemeColour.Lavender,
         pane: AdminPane? = AdminPane.Reports,
         ask: Boolean = false,
         failed: FailedDecision? = null,
@@ -48,7 +50,7 @@ class ModerationScreenshotTest {
         composeRule.setContent {
             val window = LocalWindowInfo.current.containerSize
             val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
-            TierYourLifeTheme(darkTheme = dark) {
+            TierYourLifeTheme(darkTheme = dark, colour = colour) {
                 CompositionLocalProvider(
                     LocalWindowShape provides WindowShape.of(width, height),
                     LocalShortWindow provides WindowShape.isShort(height),
@@ -84,6 +86,14 @@ class ModerationScreenshotTest {
     @Test
     @Config(qualifiers = PORTRAIT)
     fun portrait_theOwnerIsAskedToBeNotified() = capture("moderation_notify_ask", pane = null, ask = true)
+
+    // Designer 13.12 (65): the same card as after a publish, with its own line.
+    @Test
+    fun portrait_theOwnerIsAskedToBeNotified_dark() = capture("moderation_notify_ask_dark", dark = true, pane = null, ask = true)
+
+    @Test
+    fun portrait_theOwnerIsAskedToBeNotified_coloured() =
+        capture("moderation_notify_ask_coloured", colour = ThemeColour.FromHue(30), pane = null, ask = true)
 
     @Test
     @Config(qualifiers = PORTRAIT)

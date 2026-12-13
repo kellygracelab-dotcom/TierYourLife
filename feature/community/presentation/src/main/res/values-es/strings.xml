@@ -383,9 +383,8 @@
     <string name="approvals_approved">Aprobada. Ya está en el feed.</string>
     <string name="approvals_remove">Quitar</string>
     <string name="admin_action_failed">No se completó. No cambió nada; inténtalo de nuevo.</string>
-    <string name="admin_notify_title">Recibe un aviso cuando haya listas esperándote</string>
-    <string name="admin_notify_turn_on">Activar</string>
-    <string name="admin_notify_not_now">Ahora no</string>
+    <string name="admin_notify_title">Entérate cuando haya listas esperándote</string>
+    <string name="admin_notify_text">Un resumen cuando te esperen listas, actualizaciones o denuncias.</string>
     <string name="feed_badge_featured">Destacada</string>
     <string name="search_notify_note">Leemos las búsquedas sin resultados y hacemos las listas que la gente pide.</string>
     <string name="search_notify_me">Avisarme cuando esté hecha</string>

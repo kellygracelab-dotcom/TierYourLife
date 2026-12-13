@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -100,7 +100,7 @@ internal fun HomeEmptyState(
                 .padding(horizontal = 32.dp)
                 .padding(bottom = FAB_ROOM)
                 .testTag(TierListsTestTags.EMPTY_STATE),
-            main = { Starters(onCreateNamedList) },
+            main = { withBoard -> Starters(onCreateNamedList, withBoard) },
             // Under the starters and outside their centring: it arrives after they are on
             // screen, and must neither move them nor push them under New list (Codex AD22).
             below = readyList?.let { ready ->
@@ -125,6 +125,9 @@ private val READY_LIST_ROOM = 172.dp
  * [below] under it whether that has come yet or not: what arrives late adds
  * height under the starters and never shifts them. Where even [main] alone
  * does not fit, it starts at the top and the rest scrolls.
+ *
+ * Designer 13.12 (61): on a 320×640 phone the starters ran under New list and
+ * hid the hint. Where they do not fit above it, [main] goes without its board.
  */
 @Composable
 private fun CentredThenBelow(
@@ -132,20 +135,15 @@ private fun CentredThenBelow(
     gap: Dp,
     keep: Dp,
     modifier: Modifier,
-    main: @Composable () -> Unit,
+    main: @Composable (withBoard: Boolean) -> Unit,
     below: (@Composable () -> Unit)?,
 ) {
-    Layout(
-        content = {
-            Box { main() }
-            if (below != null) Box { below() }
-        },
-        modifier = modifier,
-    ) { measurables, constraints ->
+    SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val top = measurables[0].measure(loose)
-        val under = measurables.getOrNull(1)?.measure(loose)
         val room = minHeight.roundToPx()
+        val full = subcompose(Part.Full) { Box { main(true) } }.single().measure(loose)
+        val top = if (full.height <= room) full else subcompose(Part.Short) { Box { main(false) } }.single().measure(loose)
+        val under = below?.let { subcompose(Part.Below) { Box { it() } }.single().measure(loose) }
         val gapPx = gap.roundToPx()
         val kept = if (under == null && keep == 0.dp) 0 else gapPx + max(keep.roundToPx(), under?.height ?: 0)
         val topY = max(0, min((room - top.height) / 2, room - top.height - kept))
@@ -160,15 +158,19 @@ private fun CentredThenBelow(
 }
 
 /** Board, copy and chips: one block. Given the window they stop being one: the chips spread into a line across it. */
+private enum class Part { Full, Short, Below }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Starters(onCreateNamedList: (title: String, category: String) -> Unit) {
+private fun Starters(onCreateNamedList: (title: String, category: String) -> Unit, withBoard: Boolean) {
     Column(
         modifier = Modifier.atMost(ContentWidth.Message),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        MiniBoard()
-        Spacer(Modifier.height(28.dp))
+        if (withBoard) {
+            MiniBoard()
+            Spacer(Modifier.height(28.dp))
+        }
         Text(
             text = stringResource(R.string.home_empty_title),
             style = MaterialTheme.typography.headlineSmall,

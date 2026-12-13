@@ -391,9 +391,8 @@
     <string name="approvals_approved">Одобрено. Список уже в ленте.</string>
     <string name="approvals_remove">Убрать</string>
     <string name="admin_action_failed">Не получилось. Ничего не изменилось — попробуйте ещё раз.</string>
-    <string name="admin_notify_title">Получайте уведомления, когда вас ждут списки</string>
-    <string name="admin_notify_turn_on">Включить</string>
-    <string name="admin_notify_not_now">Не сейчас</string>
+    <string name="admin_notify_title">Узнавайте, когда вас ждут списки</string>
+    <string name="admin_notify_text">Одна сводка, когда вас ждут списки, обновления или жалобы.</string>
     <string name="feed_badge_featured">Избранное</string>
     <string name="search_notify_note">Мы читаем пустые поиски и делаем списки, которых просят люди.</string>
     <string name="search_notify_me">Уведомить, когда будет готово</string>

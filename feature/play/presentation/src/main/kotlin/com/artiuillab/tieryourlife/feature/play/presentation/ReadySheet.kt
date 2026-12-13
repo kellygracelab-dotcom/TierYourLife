@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.play.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -25,10 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,6 +40,8 @@ import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.core.theme.ui.PushAskSlot
+import com.artiuillab.tieryourlife.feature.tier.board.common.TierRowColors
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
@@ -49,6 +54,9 @@ private const val TIERS_SHOWN = 3
 
 /** How many of a tier's pictures stand beside its letter. */
 private const val CARDS_SHOWN = 5
+private val BADGE_WIDTH = 40.dp
+private val TILE_WIDTH = 36.dp
+private val GAP = 6.dp
 
 /**
  * The game's end (artboard 35): the result in a few lines over the board —
@@ -155,11 +163,16 @@ internal fun ReadyContent(
 /** A tier's letter on its colour, and its first pictures beside it. */
 @Composable
 private fun ReadyTier(tier: Tier) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
+    BoxWithConstraints(Modifier.fillMaxWidth()) { TierLine(tier, colors, maxWidth) }
+}
+
+@Composable
+private fun TierLine(tier: Tier, colors: TierRowColors, maxWidth: Dp) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GAP)) {
         Box(
             Modifier
-                .size(width = 40.dp, height = 52.dp)
+                .size(width = BADGE_WIDTH, height = 52.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(colors.band),
             contentAlignment = Alignment.Center,
@@ -174,14 +187,33 @@ private fun ReadyTier(tier: Tier) {
                 modifier = Modifier.padding(horizontal = 2.dp),
             )
         }
-        tier.items.take(CARDS_SHOWN).forEach { item -> ItemTile(item = item, width = 36.dp, height = 52.dp, named = false) }
-        val hidden = tier.items.size - CARDS_SHOWN
+        val shown = cardsThatFit(tier.items.size, maxWidth)
+        tier.items.take(shown).forEach { item -> ItemTile(item = item, width = TILE_WIDTH, height = 52.dp, named = false) }
+        val hidden = tier.items.size - shown
         if (hidden > 0) {
             Text(
                 text = "+$hidden",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
+}
+
+/**
+ * Designer 13.12 (64): «+N» stays on one line. Where it would not fit beside the
+ * cards, as in Russian on a 320 dp phone, one more card goes into the count.
+ */
+@Composable
+private fun cardsThatFit(cards: Int, width: Dp): Int {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    fun counter(hidden: Int): Dp =
+        if (hidden <= 0) 0.dp else with(density) { measurer.measure("+$hidden", style, softWrap = false).size.width.toDp() } + GAP
+    var shown = minOf(cards, CARDS_SHOWN)
+    while (shown > 0 && BADGE_WIDTH + (TILE_WIDTH + GAP) * shown + counter(cards - shown) > width) shown--
+    return shown
 }
