@@ -281,16 +281,17 @@ private fun TopicTile(section: Section, topic: Topic, waiting: Boolean, modifier
 }
 
 /**
- * Designer 13.12 (62), as on the website: the picture clear down to 30 %, then a
- * soft shade, 0.22 black at 55 % and 0.62 at the bottom, with no hard edge. With
- * the name's shadow, white reads at 6.3:1 or better on a white picture. A
- * waiting topic is dimmed whole: it is not a place yet.
+ * Designer 13.12 (62), with the website's measured stops: clear to a quarter of
+ * the tile, then 0.4 black at 45 %, 0.58 at 56 % and 0.7 at the bottom, no hard
+ * edge. The audit's 0.22 at 55 % left 2.4 to 3.7:1 under the name on a white
+ * picture; the name starts at 65 % here, so white keeps 6:1 or better before its
+ * shadow. A waiting topic is dimmed whole: it is not a place yet.
  */
 private val NameShade = Brush.verticalGradient(
-    0f to Color.Black.copy(alpha = 0f),
-    0.3f to Color.Black.copy(alpha = 0f),
-    0.55f to Color.Black.copy(alpha = 0.22f),
-    1f to Color.Black.copy(alpha = 0.62f),
+    0.25f to Color.Black.copy(alpha = 0f),
+    0.45f to Color.Black.copy(alpha = 0.4f),
+    0.56f to Color.Black.copy(alpha = 0.58f),
+    1f to Color.Black.copy(alpha = 0.7f),
 )
 private val WaitingDim = Brush.verticalGradient(
     0f to Color.Black.copy(alpha = 0.45f),
