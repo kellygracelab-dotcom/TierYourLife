@@ -68,6 +68,10 @@ fun TierDetailScreen(
     val publication by viewModel.publicationState.collectAsStateWithLifecycle()
     val back = { viewModel.leave(onBack) }
     BackHandler(enabled = screen.untouchedDraft, onBack = back)
+    LifecycleResumeEffect(viewModel) {
+        viewModel.screenResumed()
+        onPauseOrDispose {}
+    }
     val state = screen.board
     val publish = screen.publish
     var incomingPoolCard by rememberSaveable(focusPoolCardId) { mutableStateOf(focusPoolCardId) }

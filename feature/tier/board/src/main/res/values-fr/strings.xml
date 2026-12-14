@@ -296,6 +296,8 @@
     <string name="update_sum_topic">Thème modifié</string>
     <string name="update_sum_tiers">Rangs modifiés</string>
     <string name="update_cards_left">Cartes restantes</string>
+    <string name="update_close">Fermer</string>
+    <string name="update_under_review_short">Mise à jour en vérification</string>
     <string name="update_view_differences">Différences</string>
     <string name="update_badge_from">de %1$s</string>
     <string name="update_more_changes">et %1$d de plus</string>

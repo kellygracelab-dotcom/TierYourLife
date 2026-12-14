@@ -204,20 +204,22 @@ class BackgroundPublishCarrierTest {
 
     // Codex AD04: tries have a pause, an end and a way on: offline after three reconnects, and Publish again.
     @Test
-    fun aConnectionThatKeepsFailing_endsOffline_afterThreeReconnects() = runTest {
+    fun aConnectionThatKeepsFailing_endsOffline_afterSixReconnects() = runTest {
         val h = Harness(this)
-        repeat(7) { h.community.answers += Result.failure(PublishRefused(PublishError.Offline)) }
+        repeat(10) { h.community.answers += Result.failure(PublishRefused(PublishError.Offline)) }
 
         h.carrier.send(CarryRequest(h.boards.board, OWNER))
         advanceTimeBy(17_100)
         assertEquals(4, h.community.sent.size)
-        repeat(3) {
+        repeat(6) { reconnect ->
             h.connection.back.emit(Unit)
-            advanceTimeBy(10_001)
+            // QA 15.12 (N4): back on line, it goes in two seconds, as the website's does.
+            advanceTimeBy(2_001)
+            assertEquals(5 + reconnect, h.community.sent.size)
         }
         advanceUntilIdle()
 
-        assertEquals(7, h.community.sent.size)
+        assertEquals(10, h.community.sent.size)
         assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.Offline), h.ended.single())
         assertTrue(h.carrier.going.value.isEmpty())
         assertFalse(h.carrier.stop(BOARD))

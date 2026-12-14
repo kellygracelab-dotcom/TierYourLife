@@ -262,6 +262,16 @@ class TierDetailViewModel @Inject constructor(
 
     fun nameFromSheet(title: String) = sheet.name(title)
 
+    private var syncing: Job? = null
+
+    /** Back on the board: what the website did meanwhile comes in, as on the boards screen (QA 15.12, N1). */
+    fun screenResumed() = syncHere()
+
+    private fun syncHere() {
+        if (syncing?.isActive == true) return
+        syncing = viewModelScope.launch { runSuspendCatching { boardSync.sync() } }
+    }
+
     /** Closed by hand: what it said of a refusal goes with it, rather than opening the settings after. */
     fun closePublishSheet() {
         sheet.close()
@@ -277,7 +287,7 @@ class TierDetailViewModel @Inject constructor(
                 if (report.carried > 0) reloadTierList() else readAwaitingApproval((board as? TierDetailUiState.Success)?.list)
             }
         }
-        viewModelScope.launch { runSuspendCatching { boardSync.sync() } }
+        syncHere()
         viewModelScope.launch {
             var observed: Account? = null
             accountRepository.account.collectLatest { account ->

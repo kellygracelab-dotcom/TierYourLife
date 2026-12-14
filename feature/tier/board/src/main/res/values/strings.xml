@@ -282,6 +282,8 @@
     <string name="update_sum_topic">Topic changed</string>
     <string name="update_sum_tiers">Tiers changed</string>
     <string name="update_cards_left">Cards left</string>
+    <string name="update_close">Close</string>
+    <string name="update_under_review_short">Update under review</string>
     <string name="update_view_differences">Differences</string>
     <string name="update_badge_from">from %1$s</string>
     <string name="update_more_changes" tools:ignore="PluralsCandidate">and %1$d more</string>

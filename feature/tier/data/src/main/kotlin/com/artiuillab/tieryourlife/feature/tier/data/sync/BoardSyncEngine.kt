@@ -874,6 +874,9 @@ internal fun keptPlay(stored: String?, json: Json): JsonElement? = stored?.let {
         .getOrNull()
 }
 
+private fun TierListEntity.publishedFromElsewhere(here: TierListEntity) =
+    publishedId != null && publishedId == here.publishedId && publishedRevision != null && publishedRevision != here.publishedRevision
+
 /**
  * What the account never holds stays as this phone had it: the topic, where a
  * copy came from, what was last published. Without this every pulled change
@@ -885,7 +888,9 @@ internal fun TierListEntity.keepingLocalFieldsOf(here: TierListEntity): TierList
 }
 
 private fun TierListEntity.keepingLocalOnlyFieldsOf(here: TierListEntity) = copy(
-    publishedFingerprint = here.publishedFingerprint,
+    // A base newer than ours came with the content another device published (QA 14.12, D-A3):
+    // what was sent from here says nothing of it, so the list is asked once, as for a board new here.
+    publishedFingerprint = here.publishedFingerprint.takeUnless { publishedFromElsewhere(here) },
     // The base belongs to the content it came with (Proxy 14.12): theirs, or none; ours could be newer than their content.
     publishedRevision = publishedRevision?.takeIf { publishedId != null },
     topicId = topicId ?: here.topicId,

@@ -81,6 +81,7 @@ import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
 import com.artiuillab.tieryourlife.core.theme.ui.ReplacingSnackbar
 import com.artiuillab.tieryourlife.core.theme.ui.text
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
 import com.artiuillab.tieryourlife.feature.tier.board.components.BoardIndex
 import com.artiuillab.tieryourlife.feature.tier.board.components.POOL_CARD
@@ -710,7 +711,7 @@ private fun TierScreenBody(
                 val reader = onReaderMoreClick
                 OwnBoardTopBar(
                     title = list.title,
-                    counts = if (reader != null) subtitle.orEmpty() else boardCounts(list, playButton),
+                    counts = if (reader != null) subtitle.orEmpty() else withReview(boardCounts(list, playButton), actions.updateReview),
                     countsLink = subtitleLink.takeIf { reader != null },
                     state = ownBarScroll.state,
                     onBack = onBack,
@@ -1194,3 +1195,8 @@ private fun publishButton(list: TierList, actions: TierDetailActions, narrow: Bo
         changedElsewhere = actions.changedElsewhere && kind == Publishing.Update,
     )
 }
+
+/** Beside the counts, an Update others see only after a check, as the website says it (QA 15.12, N2). */
+@Composable
+internal fun withReview(counts: String, review: UpdateReview?): String =
+    if (review == UpdateReview.Waiting) stringResource(R.string.board_header_counts, counts, stringResource(R.string.update_under_review_short)) else counts

@@ -14,11 +14,14 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowanc
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadRoom
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.SyncReport
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,6 +49,36 @@ class TierDetailAccountTest {
 
         val shown = viewModel.board.firstWithin { (it as? TierDetailUiState.Success)?.list?.title == "Sci-fi films, from the website" }
         assertTrue(shown is TierDetailUiState.Success)
+    }
+
+    // QA 15.12 (N1): a board left open while the website changed it asks the account again on coming back.
+    @Test
+    fun comingBackToTheBoard_runsASyncAgain_butNotTwoAtOnce() = runBlocking<Unit> {
+        val sync = RecordingBoardSync()
+        val viewModel = TierDetailViewModel(
+            FakeTierRepository(listWithOneCard()),
+            FakeCommunityRepositoryForDetail(),
+            FakeAccountRepository(FakeAccountRepository.signedIn),
+            savedStateHandle(),
+            sync,
+        )
+        viewModel.board.firstWithin { it is TierDetailUiState.Success }
+        sync.runs.firstWithin { it == 1 }
+
+        sync.hold.value = true
+        viewModel.screenResumed()
+        sync.runs.firstWithin { it == 2 }
+        viewModel.screenResumed()
+        delay(200)
+        assertEquals(2, sync.runs.value)
+
+        sync.hold.value = false
+        withTimeout(5_000) {
+            while (sync.runs.value < 3) {
+                viewModel.screenResumed()
+                delay(20)
+            }
+        }
     }
 
     // Proxy #174: past the day's limit the pictures stay here and go up tomorrow, which is said once.
@@ -91,8 +124,11 @@ private class RecordingBoardSync : BoardSync {
     override val finished: Flow<SyncReport> = reports
     val listening = reports.subscriptionCount
 
+    val hold = MutableStateFlow(false)
+
     override suspend fun sync(): SyncReport {
         runs.update { it + 1 }
+        hold.first { !it }
         return SyncReport(signedIn = true)
     }
 

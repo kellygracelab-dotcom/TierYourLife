@@ -312,6 +312,8 @@
     <string name="update_sum_topic">Zmieniono temat</string>
     <string name="update_sum_tiers">Zmieniono poziomy</string>
     <string name="update_cards_left">Pozostałe karty</string>
+    <string name="update_close">Zamknij</string>
+    <string name="update_under_review_short">Aktualizacja w sprawdzaniu</string>
     <string name="update_view_differences">Różnice</string>
     <string name="update_badge_from">z %1$s</string>
     <string name="update_more_changes">i jeszcze %1$d</string>
