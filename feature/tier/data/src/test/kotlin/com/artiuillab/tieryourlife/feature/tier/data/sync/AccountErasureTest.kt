@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.tier.data.repository.BoardOwnership
 import com.artiuillab.tieryourlife.feature.tier.data.repository.RoomTierRepository
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -250,8 +251,9 @@ class AccountErasureTest : SyncEngineBench() {
         var leaving: Deferred<*>? = null
         boards.onIndex = {
             boards.onIndex = {}
-            leaving = async { merge().signOutSettlingErase(signOut) }
-            yield()
+            // Undispatched: the sign-out asks the run to stop before this step returns. Dispatched to
+            // the test's own thread, it raced the run on another (2026-12-14, two red CI runs).
+            leaving = async(start = CoroutineStart.UNDISPATCHED) { merge().signOutSettlingErase(signOut) }
         }
 
         val report = engine.sync()
