@@ -5,6 +5,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -147,9 +149,11 @@ class UpdateCompareScreenshotTest {
     @Test
     fun differences_leaveOutTiersWithNone_andEmptyTiersAreNeverShown() {
         show(sciFi)
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).assertIsSelected()
         composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 0)).assertExists()
         composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertDoesNotExist()
         composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).assertIsNotSelected()
         composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertExists()
     }
 

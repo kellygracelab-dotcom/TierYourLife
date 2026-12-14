@@ -313,7 +313,6 @@
     <string name="update_sum_tiers">Уровни изменены</string>
     <string name="update_cards_left">Осталось карточек</string>
     <string name="update_view_differences">Отличия</string>
-    <string name="update_view_whole">Весь список</string>
     <string name="update_badge_from">из %1$s</string>
     <string name="update_more_changes">и ещё %1$d</string>
     <string name="update_show_all">Показать все</string>

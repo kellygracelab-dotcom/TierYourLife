@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
+import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
@@ -132,9 +133,14 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
                     Spacer(Modifier.weight(1f))
                 }
                 FilterChip(
-                    selected = whole,
+                    selected = !whole,
                     onClick = { whole = !whole },
-                    label = { Text(stringResource(if (whole) R.string.update_view_whole else R.string.update_view_differences)) },
+                    label = { Text(stringResource(R.string.update_view_differences)) },
+                    leadingIcon = if (whole) {
+                        null
+                    } else {
+                        { CheckIcon(18.dp, MaterialTheme.colorScheme.onSecondaryContainer) }
+                    },
                     modifier = Modifier.testTag(CompareTestTags.WHOLE_LIST),
                 )
             }
