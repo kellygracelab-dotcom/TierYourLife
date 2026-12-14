@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -97,6 +98,19 @@ class UpdateCompareScreenshotTest {
     fun withRoom_theTwoStandSideBySide() {
         show(sciFi)
         capture("compare_side_by_side")
+        levelTiers()
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+        capture("compare_side_by_side_whole")
+        levelTiers()
+    }
+
+    // Designer 14.12: each tier shown stands in both columns, level, even where one side has none of its cards.
+    private fun levelTiers() {
+        sciFi.comparison.tiers.indices.forEach { index ->
+            val sides = Side.entries.map { composeRule.onAllNodesWithTag(CompareTestTags.tier(it, index)).fetchSemanticsNodes() }
+            assertEquals("tier $index on both sides or neither", sides[0].size, sides[1].size)
+            if (sides[0].isNotEmpty()) assertEquals("tier $index level", sides[0].single().boundsInRoot.top, sides[1].single().boundsInRoot.top)
+        }
     }
 
     // The arrow on a card taken to another tier points the way the line reads.
