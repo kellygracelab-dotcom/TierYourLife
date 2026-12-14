@@ -313,8 +313,6 @@
     <string name="update_sum_tiers">Рівні змінено</string>
     <string name="update_cards_left">Залишилося карток</string>
     <string name="update_view_differences">Відмінності</string>
-    <string name="update_view_whole">Увесь список</string>
-    <string name="update_tier_same">%1$s, без відмінностей</string>
     <string name="update_badge_from">з %1$s</string>
     <string name="update_more_changes">і ще %1$d</string>
     <string name="update_show_all">Показати всі</string>

@@ -283,8 +283,6 @@
     <string name="update_sum_tiers">Tiers changed</string>
     <string name="update_cards_left">Cards left</string>
     <string name="update_view_differences">Differences</string>
-    <string name="update_view_whole">Whole list</string>
-    <string name="update_tier_same">%1$s, no differences</string>
     <string name="update_badge_from">from %1$s</string>
     <string name="update_more_changes" tools:ignore="PluralsCandidate">and %1$d more</string>
     <string name="update_show_all">Show all</string>

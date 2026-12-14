@@ -46,7 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
+import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
@@ -133,9 +133,14 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
                     Spacer(Modifier.weight(1f))
                 }
                 FilterChip(
-                    selected = whole,
+                    selected = !whole,
                     onClick = { whole = !whole },
-                    label = { Text(stringResource(if (whole) R.string.update_view_whole else R.string.update_view_differences)) },
+                    label = { Text(stringResource(R.string.update_view_differences)) },
+                    leadingIcon = if (whole) {
+                        null
+                    } else {
+                        { CheckIcon(18.dp, MaterialTheme.colorScheme.onSecondaryContainer) }
+                    },
                     modifier = Modifier.testTag(CompareTestTags.WHOLE_LIST),
                 )
             }
@@ -143,13 +148,9 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
             val columnWidth = if (besides) (room - 48.dp) / 2 else room - 32.dp
             val toggle: (String) -> Unit = { key -> opened.value = opened.value + key }
             if (besides) {
-                Row(Modifier.weight(1f).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Side.entries.forEach { shown ->
-                        Column(Modifier.weight(1f)) {
-                            SideLabel(shown, window)
-                            SideList(window, shown, whole, opened.value, toggle, columnWidth, Modifier.weight(1f))
-                        }
-                    }
+                Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                    Paired { shown -> SideLabel(shown, window) }
+                    PairedList(window, whole, opened.value, toggle, columnWidth, Modifier.weight(1f))
                 }
             } else {
                 SideList(window, side, whole, opened.value, toggle, columnWidth, Modifier.weight(1f).padding(horizontal = 16.dp))
@@ -257,7 +258,7 @@ private fun SideList(
     width: Dp,
     modifier: Modifier,
 ) {
-    val columns = maxOf(1, ((width - BAND_WIDTH - GAP + GAP) / (CARD_WIDTH + GAP)).toInt())
+    val columns = columnsIn(width)
     LazyColumn(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "title") { TitleLine(window, side) }
         window.comparison.tiers.forEachIndexed { index, tier ->
@@ -283,9 +284,10 @@ private fun TitleLine(window: CompareWindow, side: Side) {
 }
 
 /**
- * A tier with no differences folds into a line; one with them shows its
- * cards, marked. A long one, unless asked, shows two rows of its differences
- * and says how many more. Rows are lazy items, so 2,000 cards scroll.
+ * Designer 14.12: in Differences a tier with none is left out, so the first
+ * difference is at the top; an empty tier is never shown. One with them shows
+ * its cards, marked. A long one, unless asked, shows two rows of its
+ * differences and says how many more. Rows are lazy items, so 2,000 cards scroll.
  */
 private fun LazyListScope.tierRows(
     tier: TierComparison,
@@ -296,64 +298,94 @@ private fun LazyListScope.tierRows(
     onOpen: (String) -> Unit,
     columns: Int,
 ) {
-    val cards = if (side == Side.Published) tier.published else tier.yours
-    if (!whole && !tier.differs) {
-        item(key = "$index-folded") { FoldedTier(tier, cards.size, Modifier.testTag(CompareTestTags.tier(side, index))) }
-        return
-    }
-    val key = "${side.name}-$index"
-    val capacity = columns * TWO_ROWS
-    val marked = cards.filter { it.mark != null }
-    val cut = !whole && key !in opened && cards.size > capacity
-    val shown = if (cut) marked.take(capacity) else cards
-    shown.chunked(columns).forEachIndexed { row, chunk ->
-        item(key = "$key-$row") {
-            Row(
-                Modifier.then(if (row == 0) Modifier.testTag(CompareTestTags.tier(side, index)) else Modifier),
-                horizontalArrangement = Arrangement.spacedBy(GAP),
-            ) {
-                if (row == 0) Band(tier) else Spacer(Modifier.width(BAND_WIDTH))
-                chunk.forEach { MarkedCard(it) }
+    if (!tier.shown(whole)) return
+    val plan = planOf(tier, index, side, whole, opened, columns)
+    if (plan.rows.isEmpty()) return
+    plan.rows.indices.forEach { row -> item(key = "${plan.key}-$row") { SideRow(tier, index, side, plan, row) } }
+    if (plan.more > 0) item(key = "${plan.key}-more") { MoreButton(plan, side, index, onOpen) }
+}
+
+/**
+ * Side by side (Designer 14.12), each tier a line across both columns, as
+ * tall as its taller side: a tier one side has empty still stands there, its
+ * band and an empty row, so both sides read level.
+ */
+@Composable
+private fun PairedList(window: CompareWindow, whole: Boolean, opened: Set<String>, onOpen: (String) -> Unit, width: Dp, modifier: Modifier) {
+    val columns = columnsIn(width)
+    LazyColumn(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(key = "title") { Paired { side -> TitleLine(window, side) } }
+        window.comparison.tiers.forEachIndexed { index, tier ->
+            if (!tier.shown(whole)) return@forEachIndexed
+            val plans = Side.entries.associateWith { planOf(tier, index, it, whole, opened, columns) }
+            val lines = maxOf(1, plans.values.maxOf { it.rows.size })
+            repeat(lines) { row ->
+                item(key = "$index-$row") { Paired { side -> SideRow(tier, index, side, plans.getValue(side), row) } }
             }
-        }
-    }
-    if (shown.isEmpty()) item(key = "$key-band") { Band(tier) }
-    val more = marked.size - marked.count { it in shown }
-    if (cut && more > 0) {
-        item(key = "$key-more") {
-            TextButton(onClick = { onOpen(key) }, modifier = Modifier.testTag(CompareTestTags.showAll(side, index))) {
-                Text(
-                    stringResource(R.string.update_more_changes, more) + " · " + stringResource(R.string.update_show_all),
-                    style = MaterialTheme.typography.labelLarge,
-                )
+            if (plans.values.any { it.more > 0 }) {
+                item(key = "$index-more") {
+                    Paired { side -> plans.getValue(side).takeIf { it.more > 0 }?.let { MoreButton(it, side, index, onOpen) } }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun FoldedTier(tier: TierComparison, count: Int, modifier: Modifier) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
+private fun Paired(content: @Composable (Side) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Side.entries.forEach { side -> Box(Modifier.weight(1f)) { content(side) } }
+    }
+}
+
+/** Shown on either side: in Differences only with some, and never with no cards on both. */
+private fun TierComparison.shown(whole: Boolean) = (published.isNotEmpty() || yours.isNotEmpty()) && (whole || differs)
+
+private class SidePlan(val key: String, val rows: List<List<ComparedCard>>, val more: Int)
+
+private fun planOf(tier: TierComparison, index: Int, side: Side, whole: Boolean, opened: Set<String>, columns: Int): SidePlan {
+    val cards = if (side == Side.Published) tier.published else tier.yours
+    val key = "${side.name}-$index"
+    val cut = !whole && key !in opened && cards.size > columns * TWO_ROWS
+    val marked = if (cut) cards.filter { it.mark != null } else cards
+    val shown = if (cut) marked.take(columns * TWO_ROWS) else cards
+    return SidePlan(key, shown.chunked(columns), if (cut) marked.size - shown.size else 0)
+}
+
+/** A card takes its width, the room its badge stands out by, and a gap. */
+private fun columnsIn(width: Dp) = maxOf(1, ((width - BAND_WIDTH) / (CARD_WIDTH + BADGE_ROOM + GAP)).toInt())
+
+@Composable
+private fun SideRow(tier: TierComparison, index: Int, side: Side, plan: SidePlan, row: Int) {
+    val chunk = plan.rows.getOrNull(row)
+    if (chunk == null && row > 0) return
     Row(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.then(if (row == 0) Modifier.testTag(CompareTestTags.tier(side, index)) else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(GAP),
     ) {
-        if (tier.isPool) {
-            Text(stringResource(R.string.update_cards_left), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-        } else {
-            Box(Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(colors.band), contentAlignment = Alignment.Center) {
-                Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Clip)
-            }
-        }
+        if (row == 0) Band(tier) else Spacer(Modifier.width(BAND_WIDTH))
+        if (chunk == null) EmptyRow() else chunk.forEach { MarkedCard(it) }
+    }
+}
+
+/** Where a side has none of a tier's cards: a thin row, so the other side's cards have a place to be read against. */
+@Composable
+private fun EmptyRow() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(CARD_HEIGHT)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+    )
+}
+
+@Composable
+private fun MoreButton(plan: SidePlan, side: Side, index: Int, onOpen: (String) -> Unit) {
+    TextButton(onClick = { onOpen(plan.key) }, modifier = Modifier.testTag(CompareTestTags.showAll(side, index))) {
         Text(
-            stringResource(R.string.update_tier_same, pluralStringResource(R.plurals.board_cards_count, count, count)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(R.string.update_more_changes, plan.more) + " · " + stringResource(R.string.update_show_all),
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }
@@ -403,7 +435,7 @@ private fun MarkedCard(card: ComparedCard) {
     Box(Modifier.semantics { if (said != null) contentDescription = "${card.item.title}, $said" }) {
         Box(
             Modifier
-                .padding(top = 6.dp, end = 4.dp)
+                .padding(top = 6.dp, end = BADGE_ROOM)
                 .clip(RoundedCornerShape(8.dp))
                 .then(if (tone != null) Modifier.border(BorderStroke(2.dp, tone.edge), RoundedCornerShape(8.dp)) else Modifier),
         ) {
@@ -518,4 +550,5 @@ private val CARD_WIDTH = 56.dp
 private val CARD_HEIGHT = 64.dp
 private val BAND_WIDTH = 48.dp
 private val GAP = 6.dp
+private val BADGE_ROOM = 4.dp
 private const val TWO_ROWS = 2

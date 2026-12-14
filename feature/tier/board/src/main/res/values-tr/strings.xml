@@ -281,8 +281,6 @@
     <string name="update_sum_tiers">Seviyeler değişti</string>
     <string name="update_cards_left">Kalan kartlar</string>
     <string name="update_view_differences">Farklar</string>
-    <string name="update_view_whole">Tüm liste</string>
-    <string name="update_tier_same">%1$s, fark yok</string>
     <string name="update_badge_from">önce: %1$s</string>
     <string name="update_more_changes">ve %1$d tane daha</string>
     <string name="update_show_all">Tümünü göster</string>

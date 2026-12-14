@@ -5,8 +5,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -95,6 +98,19 @@ class UpdateCompareScreenshotTest {
     fun withRoom_theTwoStandSideBySide() {
         show(sciFi)
         capture("compare_side_by_side")
+        levelTiers()
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+        capture("compare_side_by_side_whole")
+        levelTiers()
+    }
+
+    // Designer 14.12: each tier shown stands in both columns, level, even where one side has none of its cards.
+    private fun levelTiers() {
+        sciFi.comparison.tiers.indices.forEach { index ->
+            val sides = Side.entries.map { composeRule.onAllNodesWithTag(CompareTestTags.tier(it, index)).fetchSemanticsNodes() }
+            assertEquals("tier $index on both sides or neither", sides[0].size, sides[1].size)
+            if (sides[0].isNotEmpty()) assertEquals("tier $index level", sides[0].single().boundsInRoot.top, sides[1].single().boundsInRoot.top)
+        }
     }
 
     // The arrow on a card taken to another tier points the way the line reads.
@@ -141,6 +157,29 @@ class UpdateCompareScreenshotTest {
         capture("compare_cards_left")
         composeRule.onNodeWithText("+ 1 added", substring = true).assertExists()
         composeRule.onNodeWithText("from Cards left", useUnmergedTree = true).assertExists()
+    }
+
+    // Designer 14.12: the first difference at the top; an empty tier in neither view.
+    @Test
+    fun differences_leaveOutTiersWithNone_andEmptyTiersAreNeverShown() {
+        show(sciFi)
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).assertIsSelected()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 0)).assertExists()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertDoesNotExist()
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).assertIsNotSelected()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertExists()
+    }
+
+    @Test
+    fun anEmptyTier_isNotShownEvenInTheWholeList() {
+        val withEmpty = TierList(3, "Films", listOf(tier("S", "#B03A32", "#F1948C", "Dune"), tier("E", "#2F6FA8", "#8DB8E3")))
+        val more = withEmpty.copy(tiers = listOf(tier("S", "#B03A32", "#F1948C", "Dune", "Moon"), tier("E", "#2F6FA8", "#8DB8E3")))
+        show(CompareWindow(compareLists(withEmpty, more, NameAndPicture()), withEmpty.title, more.title))
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 0)).assertExists()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertDoesNotExist()
     }
 
     @Test
