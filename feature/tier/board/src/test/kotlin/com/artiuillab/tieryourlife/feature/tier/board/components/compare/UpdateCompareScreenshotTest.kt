@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -185,6 +186,8 @@ class UpdateCompareScreenshotTest {
     @Test
     fun replaceAndKeepEditing_answer() {
         show(sciFi)
+        // QA 15.12 (N3): the ✕ is read aloud.
+        composeRule.onNodeWithTag(CompareTestTags.CLOSE).assertContentDescriptionEquals("Close")
         composeRule.onNodeWithTag(CompareTestTags.REPLACE).performClick()
         composeRule.onNodeWithTag(CompareTestTags.KEEP_EDITING).performClick()
         composeRule.onNodeWithTag(CompareTestTags.CLOSE).performClick()

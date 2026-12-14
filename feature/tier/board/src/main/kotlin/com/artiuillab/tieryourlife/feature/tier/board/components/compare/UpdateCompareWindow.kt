@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,7 +110,11 @@ enum class Side { Published, Yours }
 @Composable
 fun UpdateCompareWindow(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: () -> Unit) {
     Dialog(onDismissRequest = onKeepEditing, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize().testTag(CompareTestTags.WINDOW), color = MaterialTheme.colorScheme.surface) {
+        // A dialog is a window of its own: the app's tags-as-ids stop at its edge (QA 15.12, N3).
+        Surface(
+            Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag(CompareTestTags.WINDOW),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
             CompareContent(window, onReplace, onKeepEditing)
         }
     }
@@ -165,7 +170,8 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
 private fun Header(window: CompareWindow, onClose: () -> Unit) {
     Column(Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp)) {
         Row {
-            IconButton(onClick = onClose, modifier = Modifier.testTag(CompareTestTags.CLOSE)) {
+            val close = stringResource(R.string.update_close)
+            IconButton(onClick = onClose, modifier = Modifier.testTag(CompareTestTags.CLOSE).semantics { contentDescription = close }) {
                 ClearIcon(24.dp, MaterialTheme.colorScheme.onSurface)
             }
             Text(

@@ -268,9 +268,12 @@ class BackgroundPublishCarrier internal constructor(
     private companion object {
         const val EVENTS = 8
         val RETRIES_MS = listOf(2_000L, 5_000L, 10_000L)
-        const val AFTER_RECONNECT_MS = 10_000L
+
+        // Back on line, an Update goes within seconds, as the website's does (QA 15.12, N4: 14.8 s against 1.6 s);
+        // more, shorter tries give a network still settling as long as the three of 10 s did.
+        const val AFTER_RECONNECT_MS = 2_000L
         const val SLOW_MS = 60_000L
-        const val RECONNECTS = 3
+        const val RECONNECTS = 6
     }
 }
 

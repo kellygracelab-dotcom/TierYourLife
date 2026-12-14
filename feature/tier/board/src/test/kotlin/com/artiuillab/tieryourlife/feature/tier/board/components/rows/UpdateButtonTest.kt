@@ -3,14 +3,18 @@ package com.artiuillab.tieryourlife.feature.tier.board.components.rows
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.color.ThemeColour
+import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.withReview
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -99,5 +103,20 @@ class UpdateButtonTest {
 
     private companion object {
         const val ORANGE = 30
+    }
+
+    // QA 15.12 (N2): an Update waiting for a moderator says so beside the counts, as the website does.
+    @Test
+    fun anUpdateUnderReview_isSaidBesideTheCounts() {
+        composeRule.setContent {
+            TierYourLifeTheme {
+                Column {
+                    Text(withReview("31 cards", UpdateReview.Waiting))
+                    Text(withReview("12 cards", null))
+                }
+            }
+        }
+        composeRule.onNodeWithText("31 cards · Update under review").assertExists()
+        composeRule.onNodeWithText("12 cards").assertExists()
     }
 }

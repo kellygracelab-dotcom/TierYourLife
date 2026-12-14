@@ -63,6 +63,16 @@ class PulledBoardTest {
         assertEquals(null, another.publishedRevision)
     }
 
+    // QA 14.12 (D-A3): the website's Update came down with its base; what this phone sent says nothing of it.
+    @Test
+    fun `a newer base from the account drops what this phone last sent, the same base keeps it`() {
+        val mine = here.copy(publishedId = "pub-1", publishedRevision = 20)
+
+        assertEquals(null, pulled.copy(publishedId = "pub-1", publishedRevision = 21).keepingLocalFieldsOf(mine).publishedFingerprint)
+        assertEquals("sent-once", pulled.copy(publishedId = "pub-1", publishedRevision = 20).keepingLocalFieldsOf(mine).publishedFingerprint)
+        assertEquals("sent-once", pulled.copy(publishedId = "pub-1").keepingLocalFieldsOf(mine).publishedFingerprint)
+    }
+
     // Proxy 14.12: two contents made one keep the lower base; one side knowing none leaves none.
     @Test
     fun `a merge keeps the lower base`() {
