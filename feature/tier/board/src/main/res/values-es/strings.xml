@@ -295,6 +295,7 @@
     <string name="update_sum_cover">Portada cambiada</string>
     <string name="update_sum_topic">Tema cambiado</string>
     <string name="update_sum_tiers">Niveles cambiados</string>
+    <string name="update_cards_left">Por colocar</string>
     <string name="update_view_differences">Diferencias</string>
     <string name="update_view_whole">Lista completa</string>
     <string name="update_tier_same">%1$s, sin diferencias</string>

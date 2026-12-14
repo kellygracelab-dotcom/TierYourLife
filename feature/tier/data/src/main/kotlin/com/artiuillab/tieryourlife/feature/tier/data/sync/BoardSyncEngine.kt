@@ -121,8 +121,10 @@ class BoardSyncEngine @Inject constructor(
             val record = records[board.uid] ?: return@mapNotNull null
             "${board.uid}:star:${board.star.changedAt}".takeIf { board.star.isNewerThan(record.favouriteChangedAt) }
         }
+        // A base learned from an Update is due in the account at once: another device edits from it (QA 14.12).
+        val based = bases.behind(account, boards, records.keys).map { "${it.uid}:base:${it.publishedRevision}" }
         val here = boards.mapTo(mutableSetOf()) { it.uid }
-        (changed + starred + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
+        (changed + starred + based + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
     }
 
     /**

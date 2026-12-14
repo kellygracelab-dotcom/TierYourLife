@@ -73,9 +73,14 @@ class PublishedRevisionTest : SyncEngineBench() {
         val accounts = FakeAccountRepository(initial = FakeAccountRepository.signedIn)
         val uid = givenLocalBoard("Films", publishedId = "pub-1")
         engine(preferences = preferences, accounts = accounts, community = PubOneOut).sync()
+        val engine = engine(preferences = preferences, accounts = accounts, community = PubOneOut)
+        assertEquals(emptySet<String>(), engine.unsent())
         database.tierDao().setPublishedRevision(dao.boardByUid(uid)!!.id, 4)
+        // QA 14.12 (D-A1): a base learned here is something to send, so the edits watcher sends it at once.
+        assertEquals(setOf("$uid:base:4"), engine.unsent())
 
-        engine(preferences = preferences, accounts = accounts, community = PubOneOut).sync()
+        engine.sync()
+        assertEquals(emptySet<String>(), engine.unsent())
         assertEquals(4L, boards.server.getValue(uid).publishedRevision)
         assertEquals(4L, boards.kept.last().second.publishedRevision)
         val writes = boards.kept.size

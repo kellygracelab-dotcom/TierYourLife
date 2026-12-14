@@ -130,6 +130,19 @@ class UpdateCompareScreenshotTest {
         composeRule.onNodeWithTag(CompareTestTags.tier(Side.Yours, 0)).assertIsDisplayed()
     }
 
+    // QA 14.12 (D-A2): cards not placed are compared too, in a row of their own, last.
+    @Test
+    fun cardsLeft_areALastRow_andCount() {
+        val pool = { names: Array<String> -> Tier(-1, "", "#DAD7E0", "#46464F", names.map(::card), isPool = true) }
+        val before = TierList(4, "Films", listOf(tier("S", "#B03A32", "#F1948C", "Dune"), tier("A", "#C06A25", "#E9A867"), pool(arrayOf("Moon"))))
+        val after = TierList(4, "Films", listOf(pool(arrayOf("Solaris")), tier("S", "#B03A32", "#F1948C", "Dune"), tier("A", "#C06A25", "#E9A867", "Moon")))
+        show(CompareWindow(compareLists(before, after, NameAndPicture()), before.title, after.title))
+        composeRule.onNodeWithTag(CompareTestTags.YOURS).performClick()
+        capture("compare_cards_left")
+        composeRule.onNodeWithText("+ 1 added", substring = true).assertExists()
+        composeRule.onNodeWithText("from Cards left", useUnmergedTree = true).assertExists()
+    }
+
     @Test
     fun replaceAndKeepEditing_answer() {
         show(sciFi)

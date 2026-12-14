@@ -343,6 +343,7 @@
     <string name="update_sum_cover">تغيّر الغلاف</string>
     <string name="update_sum_topic">تغيّر الموضوع</string>
     <string name="update_sum_tiers">تغيّرت المستويات</string>
+    <string name="update_cards_left">البطاقات المتبقية</string>
     <string name="update_view_differences">الاختلافات</string>
     <string name="update_view_whole">القائمة كاملة</string>
     <string name="update_tier_same">%1$s، بلا اختلافات</string>

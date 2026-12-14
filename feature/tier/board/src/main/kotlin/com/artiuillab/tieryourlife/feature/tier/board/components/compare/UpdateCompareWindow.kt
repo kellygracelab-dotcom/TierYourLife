@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -342,8 +343,12 @@ private fun FoldedTier(tier: TierComparison, count: Int, modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(colors.band), contentAlignment = Alignment.Center) {
-            Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Clip)
+        if (tier.isPool) {
+            Text(stringResource(R.string.update_cards_left), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        } else {
+            Box(Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(colors.band), contentAlignment = Alignment.Center) {
+                Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Clip)
+            }
         }
         Text(
             stringResource(R.string.update_tier_same, pluralStringResource(R.plurals.board_cards_count, count, count)),
@@ -353,8 +358,29 @@ private fun FoldedTier(tier: TierComparison, count: Int, modifier: Modifier) {
     }
 }
 
+/** The cards not yet placed: a tier name of the app's own, as on the board. */
+@Composable
+private fun named(tier: String?): String = tier ?: stringResource(R.string.update_cards_left)
+
+@Composable
+private fun PoolBand() {
+    Box(
+        Modifier.size(BAND_WIDTH, CARD_HEIGHT).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            stringResource(R.string.update_cards_left),
+            modifier = Modifier.padding(4.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
 @Composable
 private fun Band(tier: TierComparison) {
+    if (tier.isPool) return PoolBand()
     val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     Box(
         Modifier.size(BAND_WIDTH, CARD_HEIGHT).clip(RoundedCornerShape(8.dp)).background(colors.band),
@@ -393,8 +419,8 @@ private fun Badge(mark: CardMark, tone: Tone, modifier: Modifier) {
         CardMark.Added -> "+"
         CardMark.Removed -> "−"
         CardMark.Reordered -> "⇅"
-        is CardMark.MovedFrom -> stringResource(R.string.update_badge_from, mark.tier)
-        is CardMark.MovedTo -> towards(mark.tier)
+        is CardMark.MovedFrom -> stringResource(R.string.update_badge_from, named(mark.tier))
+        is CardMark.MovedTo -> towards(named(mark.tier))
     }
     val round = mark == CardMark.Added || mark == CardMark.Removed || mark == CardMark.Reordered
     Box(
@@ -417,8 +443,8 @@ private fun said(mark: CardMark): String = when (mark) {
     CardMark.Added -> stringResource(R.string.update_a11y_added)
     CardMark.Removed -> stringResource(R.string.update_a11y_removed)
     CardMark.Reordered -> stringResource(R.string.update_a11y_moved_within)
-    is CardMark.MovedFrom -> stringResource(R.string.update_a11y_moved_from, mark.tier)
-    is CardMark.MovedTo -> stringResource(R.string.update_a11y_moved_to, mark.tier)
+    is CardMark.MovedFrom -> stringResource(R.string.update_a11y_moved_from, named(mark.tier))
+    is CardMark.MovedTo -> stringResource(R.string.update_a11y_moved_to, named(mark.tier))
 }
 
 @Composable

@@ -295,6 +295,7 @@
     <string name="update_sum_cover">Couverture changée</string>
     <string name="update_sum_topic">Thème modifié</string>
     <string name="update_sum_tiers">Rangs modifiés</string>
+    <string name="update_cards_left">Cartes restantes</string>
     <string name="update_view_differences">Différences</string>
     <string name="update_view_whole">Liste entière</string>
     <string name="update_tier_same">%1$s, sans différence</string>

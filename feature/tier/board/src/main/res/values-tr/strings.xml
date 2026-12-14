@@ -279,6 +279,7 @@
     <string name="update_sum_cover">Kapak değişti</string>
     <string name="update_sum_topic">Konu değişti</string>
     <string name="update_sum_tiers">Seviyeler değişti</string>
+    <string name="update_cards_left">Kalan kartlar</string>
     <string name="update_view_differences">Farklar</string>
     <string name="update_view_whole">Tüm liste</string>
     <string name="update_tier_same">%1$s, fark yok</string>

@@ -263,6 +263,7 @@
     <string name="update_sum_cover">カバーを変更</string>
     <string name="update_sum_topic">トピックを変更</string>
     <string name="update_sum_tiers">ティアを変更</string>
+    <string name="update_cards_left">残りのカード</string>
     <string name="update_view_differences">違い</string>
     <string name="update_view_whole">リスト全体</string>
     <string name="update_tier_same">%1$s、違いなし</string>

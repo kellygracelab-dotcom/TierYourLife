@@ -311,6 +311,7 @@
     <string name="update_sum_cover">Обложка изменена</string>
     <string name="update_sum_topic">Тема изменена</string>
     <string name="update_sum_tiers">Уровни изменены</string>
+    <string name="update_cards_left">Осталось карточек</string>
     <string name="update_view_differences">Отличия</string>
     <string name="update_view_whole">Весь список</string>
     <string name="update_tier_same">%1$s, без отличий</string>

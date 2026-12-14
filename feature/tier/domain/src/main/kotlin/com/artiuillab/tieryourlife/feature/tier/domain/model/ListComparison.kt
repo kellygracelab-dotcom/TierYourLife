@@ -21,13 +21,17 @@ data class ListComparison(
 
 enum class ListField { Title, Cover, Topic, Tiers }
 
-/** A tier as each side has it; a tier only one side has is empty on the other. */
+/**
+ * A tier as each side has it; a tier only one side has is empty on the other.
+ * The cards not yet placed are the last one, [isPool], where either side has some.
+ */
 data class TierComparison(
     val label: String,
     val colorLight: String,
     val colorDark: String,
     val published: List<ComparedCard>,
     val yours: List<ComparedCard>,
+    val isPool: Boolean = false,
 ) {
     val differs: Boolean get() = published.any { it.mark != null } || yours.any { it.mark != null } || published.size != yours.size
 }
@@ -41,11 +45,11 @@ sealed interface CardMark {
     /** In «Published» only. */
     data object Removed : CardMark
 
-    /** On «Published»: where «Yours» put it. */
-    data class MovedTo(val tier: String) : CardMark
+    /** On «Published»: where «Yours» put it; null for the cards not placed. */
+    data class MovedTo(val tier: String?) : CardMark
 
-    /** On «Yours»: where «Published» had it. */
-    data class MovedFrom(val tier: String) : CardMark
+    /** On «Yours»: where «Published» had it; null for the cards not placed. */
+    data class MovedFrom(val tier: String?) : CardMark
 
     /** The same tier, another place in it. */
     data object Reordered : CardMark
@@ -66,8 +70,9 @@ class NameAndPicture(private val pictureOf: (TierItem) -> String? = PictureIdent
 }
 
 /**
- * [published] against [yours]; only the ranked tiers count, as only they are
- * published. Tiers pair by their place, as the list's tiers do.
+ * [published] against [yours], the cards not placed too, as both publish them
+ * (QA 14.12: a card added there unplaced is a card added). Tiers pair by their
+ * place, as the list's tiers do; the unplaced cards come last.
  */
 fun compareLists(
     published: TierList,
@@ -75,15 +80,32 @@ fun compareLists(
     key: CardKey,
     fields: Set<ListField> = fieldsThatDiffer(published, yours),
 ): ListComparison {
-    val theirs = published.tiers.filterNot { it.isPool }
-    val mine = yours.tiers.filterNot { it.isPool }
-    val whereTheirs = placesOf(theirs, key)
-    val whereMine = placesOf(mine, key)
-    val count = maxOf(theirs.size, mine.size)
-    val tiers = (0 until count).map { index ->
-        val before = theirs.getOrNull(index)
-        val after = mine.getOrNull(index)
-        val named = after ?: before!!
+    val theirRanked = published.tiers.filterNot { it.isPool }
+    val myRanked = yours.tiers.filterNot { it.isPool }
+    val ranked = maxOf(theirRanked.size, myRanked.size)
+    val sides = Sides(
+        theirs = sides(theirRanked, published.tiers.filter { it.isPool }, ranked),
+        mine = sides(myRanked, yours.tiers.filter { it.isPool }, ranked),
+        ranked = ranked,
+        key = key,
+    )
+    val tiers = (0 until if (sides.pooled) ranked + 1 else ranked).map(sides::compare)
+    val reshaped = theirRanked.size != myRanked.size || theirRanked.zip(myRanked).any { (a, b) -> a.label != b.label }
+    return ListComparison(tiers, if (reshaped) fields + ListField.Tiers else fields)
+}
+
+/** Both sides' tiers, the cards left last at [ranked], and where each card stands. */
+private class Sides(val theirs: List<Tier?>, val mine: List<Tier?>, val ranked: Int, key: CardKey) {
+    private val whereTheirs = placesOf(theirs.map { it ?: NONE }, key)
+    private val whereMine = placesOf(mine.map { it ?: NONE }, key)
+    val pooled = theirs[ranked]?.items.orEmpty().isNotEmpty() || mine[ranked]?.items.orEmpty().isNotEmpty()
+
+    private fun labelOf(tiers: List<Tier?>, at: Int) = if (at == ranked) null else tiers[at]!!.label
+
+    fun compare(index: Int): TierComparison {
+        val before = theirs[index]
+        val after = mine[index]
+        val named = after ?: before ?: NONE
         val publishedMarks = arrayOfNulls<CardMark>(before?.items?.size ?: 0)
         val yourMarks = arrayOfNulls<CardMark>(after?.items?.size ?: 0)
         // Cards both sides keep in this tier, in your order, with their published place.
@@ -93,7 +115,7 @@ fun compareLists(
             val there = whereTheirs.byKey[k]?.getOrNull(n)
             yourMarks[position] = when {
                 there == null -> CardMark.Added
-                there.tier != index -> CardMark.MovedFrom(theirs[there.tier].label)
+                there.tier != index -> CardMark.MovedFrom(labelOf(theirs, there.tier))
                 else -> null.also { stayed += position to there.position }
             }
         }
@@ -102,7 +124,7 @@ fun compareLists(
             val there = whereMine.byKey[k]?.getOrNull(n)
             publishedMarks[position] = when {
                 there == null -> CardMark.Removed
-                there.tier != index -> CardMark.MovedTo(mine[there.tier].label)
+                there.tier != index -> CardMark.MovedTo(labelOf(mine, there.tier))
                 else -> null
             }
         }
@@ -115,16 +137,15 @@ fun compareLists(
                 publishedMarks[theirPlace] = CardMark.Reordered
             }
         }
-        TierComparison(
+        return TierComparison(
             label = named.label,
             colorLight = named.colorLight,
             colorDark = named.colorDark,
             published = before?.items.orEmpty().mapIndexed { i, item -> ComparedCard(item, publishedMarks[i]) },
             yours = after?.items.orEmpty().mapIndexed { i, item -> ComparedCard(item, yourMarks[i]) },
+            isPool = index == ranked,
         )
     }
-    val reshaped = theirs.size != mine.size || theirs.zip(mine).any { (a, b) -> a.label != b.label }
-    return ListComparison(tiers, if (reshaped) fields + ListField.Tiers else fields)
 }
 
 /** The indexes of one longest strictly rising run in [values], in O(n log n). */
@@ -159,6 +180,12 @@ fun fieldsThatDiffer(published: TierList, yours: TierList): Set<ListField> = bui
     if (yours.coverImageUrls.isEmpty() && PictureIdentity.of(published.coverImageUrl) != PictureIdentity.of(yours.coverImageUrl)) add(ListField.Cover)
     if (published.topicId != yours.topicId && yours.topicId != null) add(ListField.Topic)
 }
+
+/** A side's ranked tiers padded to [ranked], then its cards not placed, all in one. */
+private fun sides(ranked: List<Tier>, pools: List<Tier>, count: Int): List<Tier?> =
+    List(count) { ranked.getOrNull(it) } + pools.firstOrNull()?.copy(items = pools.flatMap { it.items })
+
+private val NONE = Tier(id = 0, label = "", colorLight = "", colorDark = "", items = emptyList())
 
 private data class Place(val tier: Int, val position: Int)
 

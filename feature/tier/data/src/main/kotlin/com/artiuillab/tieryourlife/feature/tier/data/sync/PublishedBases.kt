@@ -27,6 +27,10 @@ internal class PublishedBases(private val preferences: AppPreferences) {
         base?.let { preferences.setSentBase(account, uid, it) }
     }
 
+    /** Boards the account keeps whose base there is not this one's. */
+    fun behind(account: String, boards: List<TierListEntity>, kept: Set<String>): List<TierListEntity> =
+        boards.filter { board -> board.uid in kept && of(board).let { it != null && it != preferences.sentBase(account, board.uid) } }
+
     /**
      * Boards whose base is newer than the account's and that are otherwise as
      * the account has them go up alone; a board with an edit of its own takes
@@ -41,9 +45,8 @@ internal class PublishedBases(private val preferences: AppPreferences) {
         send: suspend (TierListEntity, BoardSyncEntity) -> Unit,
     ): Int {
         val agreed = records.associateBy { it.listUid }
-        val behind = boards.filter { board -> board.uid in agreed && of(board).let { it != null && it != preferences.sentBase(account, board.uid) } }
         var refused = 0
-        for (board in behind) {
+        for (board in behind(account, boards, agreed.keys)) {
             if (!carryOn()) break
             val record = agreed.getValue(board.uid)
             if (fingerprintOf(board) == record.fingerprint) {

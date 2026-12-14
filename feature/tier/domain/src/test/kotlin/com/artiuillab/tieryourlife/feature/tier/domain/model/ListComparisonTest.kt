@@ -10,6 +10,7 @@ class ListComparisonTest {
     private var nextId = 1L
     private fun card(name: String, picture: String? = null) = TierItem(nextId++, name, picture)
     private fun tier(label: String, vararg cards: TierItem) = Tier(label.hashCode().toLong(), label, "#B03A32", "#F1948C", cards.toList())
+    private fun pool(vararg cards: TierItem) = Tier(-1, "", "#DAD7E0", "#DAD7E0", cards.toList(), isPool = true)
     private fun list(vararg tiers: Tier, title: String = "Sci-fi films") = TierList(1, title, tiers.toList())
     private val byName = NameAndPicture()
 
@@ -39,6 +40,45 @@ class ListComparisonTest {
         assertEquals(CardMark.MovedFrom("B"), s.yours.first { it.item.title == "The Matrix" }.mark)
         assertEquals(CardMark.MovedTo("S"), compared.tiers[1].published.first { it.item.title == "The Matrix" }.mark)
         assertFalse(compared.same)
+    }
+
+    // QA 14.12 (D-A2): cards not placed are published too, so they are compared, as the website does.
+    @Test
+    fun cardsNotPlaced_areComparedInARowOfTheirOwn_last() {
+        val published = list(tier("S", card("Dune")), pool(card("Moon")))
+        val yours = list(tier("S", card("Dune")), pool(card("Moon"), card("Solaris")))
+
+        val compared = compareLists(published, yours, byName)
+
+        assertEquals(1, compared.added)
+        assertFalse(compared.same)
+        val row = compared.tiers.last()
+        assertTrue(row.isPool)
+        assertEquals(CardMark.Added, row.yours.first { it.item.title == "Solaris" }.mark)
+        assertEquals(2, compared.tiers.size)
+    }
+
+    @Test
+    fun aCardPlacedFromTheCardsLeft_movesFromNoTier() {
+        val published = list(tier("S", card("Dune")), tier("A"), pool(card("Moon")))
+        val yours = list(tier("S", card("Dune")), tier("A", card("Moon")), pool())
+
+        val compared = compareLists(published, yours, byName)
+
+        assertEquals(Triple(0, 0, 1), Triple(compared.added, compared.removed, compared.moved))
+        assertEquals(CardMark.MovedFrom(null), compared.tiers[1].yours.single().mark)
+        assertEquals(CardMark.MovedTo("A"), compared.tiers.last().published.single().mark)
+    }
+
+    @Test
+    fun noCardsLeftOnEitherSide_isNoRow() {
+        val published = list(tier("S", card("Dune")), pool())
+        val yours = list(tier("S", card("Dune")))
+
+        val compared = compareLists(published, yours, byName)
+
+        assertTrue(compared.same)
+        assertEquals(1, compared.tiers.size)
     }
 
     // One card taken out high up shifts every place below it; those cards did not move.
@@ -97,13 +137,16 @@ class ListComparisonTest {
         assertFalse(compared.same)
     }
 
+    // The board keeps its cards left first; the published list has them last. Either way they are one row.
     @Test
-    fun thePool_isNotPartOfThePublishedList() {
-        val pool = Tier(-1, "Unranked", "#DAD7E0", "#46464F", listOf(card("Waiting")), isPool = true)
+    fun aCardLeftOnlyHere_isAdded_whereverTheBoardKeepsItsPool() {
         val published = list(tier("S", card("Dune")))
-        val yours = TierList(1, "Sci-fi films", listOf(tier("S", card("Dune")), pool))
+        val yours = TierList(1, "Sci-fi films", listOf(pool(card("Waiting")), tier("S", card("Dune"))))
 
-        assertTrue(compareLists(published, yours, byName).same)
+        val compared = compareLists(published, yours, byName)
+
+        assertEquals(1, compared.added)
+        assertEquals(listOf(false, true), compared.tiers.map { it.isPool })
     }
 
     @Test

@@ -281,6 +281,7 @@
     <string name="update_sum_cover">Cover changed</string>
     <string name="update_sum_topic">Topic changed</string>
     <string name="update_sum_tiers">Tiers changed</string>
+    <string name="update_cards_left">Cards left</string>
     <string name="update_view_differences">Differences</string>
     <string name="update_view_whole">Whole list</string>
     <string name="update_tier_same">%1$s, no differences</string>
