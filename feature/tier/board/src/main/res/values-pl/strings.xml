@@ -313,6 +313,7 @@
     <string name="update_sum_tiers">Zmieniono poziomy</string>
     <string name="update_view_differences">Różnice</string>
     <string name="update_view_whole">Cała lista</string>
+    <string name="update_tier_same">%1$s, bez różnic</string>
     <string name="update_badge_from">z %1$s</string>
     <string name="update_more_changes">i jeszcze %1$d</string>
     <string name="update_show_all">Pokaż wszystkie</string>

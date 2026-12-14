@@ -345,6 +345,7 @@
     <string name="update_sum_tiers">تغيّرت المستويات</string>
     <string name="update_view_differences">الاختلافات</string>
     <string name="update_view_whole">القائمة كاملة</string>
+    <string name="update_tier_same">%1$s، بلا اختلافات</string>
     <string name="update_badge_from">من %1$s</string>
     <string name="update_more_changes">و%1$d أخرى</string>
     <string name="update_show_all">عرض الكل</string>

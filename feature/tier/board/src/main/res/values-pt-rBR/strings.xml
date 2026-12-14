@@ -297,6 +297,7 @@
     <string name="update_sum_tiers">Níveis alterados</string>
     <string name="update_view_differences">Diferenças</string>
     <string name="update_view_whole">Lista inteira</string>
+    <string name="update_tier_same">%1$s, sem diferenças</string>
     <string name="update_badge_from">de %1$s</string>
     <string name="update_more_changes">e mais %1$d</string>
     <string name="update_show_all">Mostrar tudo</string>
