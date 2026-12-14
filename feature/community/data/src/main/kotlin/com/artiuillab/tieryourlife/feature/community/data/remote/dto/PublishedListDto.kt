@@ -157,6 +157,10 @@ data class PublishedListDto(
     /** A house list's cover credit; only the list's own page carries it. */
     val coverAttribution: CoverAttributionDto? = null,
     val listSource: ListSourceDto? = null,
+    /** The list's revision; on an Update's refusal, the version to replace. */
+    val revision: Long? = null,
+    /** Read by its author: the list is their Update still waiting for staff. */
+    val updateUnderReview: Boolean = false,
 )
 
 @Serializable
@@ -185,6 +189,8 @@ data class PublishListRequestDto(
     val sourceVersion: Long? = null,
     /** On an Update, the list's revision this board last heard; a newer one is refused, nothing written. */
     val baseRevision: Long? = null,
+    /** One per press of Update; the same press sent again carries the same, and is written once. */
+    val updateKey: String? = null,
 )
 
 @Serializable
@@ -214,6 +220,8 @@ data class PublishedIdDto(
     val updateUnderReview: Boolean = false,
     /** The list's revision now: the next baseRevision. */
     val revision: Long? = null,
+    /** An Update's outcome: "updated", or "unchanged" when the list said this already and nothing was written. */
+    val outcome: String? = null,
 )
 
 @Serializable

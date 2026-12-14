@@ -67,11 +67,12 @@ class ListComparisonTest {
     // A poster refresh changes the address, not the card.
     @Test
     fun aPictureAtANewAddress_isTheSameCard_whenItsIdentityIsTheSame() {
-        val identity = NameAndPicture { url -> url.substringAfterLast('/').substringBefore('?') }
-        val published = list(tier("S", card("Dune", "https://cdn-a/p/dune.webp?v=1")))
-        val yours = list(tier("S", card("Dune", "https://cdn-b/p/dune.webp?v=2")))
+        val poster = "https://image.tmdb.org/t/p/w500/dune.jpg"
+        val copy = "https://firebasestorage.googleapis.com/v0/b/x/o/published%2Fabc%2F${PictureIdentity.of(poster)}.jpg?alt=media"
+        val published = list(tier("S", card("Dune", copy)))
+        val yours = list(tier("S", card("Dune", "https://image.tmdb.org/t/p/w342/dune.jpg")))
 
-        assertTrue(compareLists(published, yours, identity).same)
+        assertTrue(compareLists(published, yours, byName).same)
     }
 
     @Test

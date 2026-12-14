@@ -215,12 +215,17 @@ interface AppPreferences {
     fun hideOriginalLink(boardUid: String) = Unit
 
     /**
-     * Boards, by uid, whose Update was refused because their list was updated
-     * on another device since (QA A-Z2): until one goes, Update asks first.
+     * Boards, by uid, whose Update was refused because their list was changed
+     * somewhere else since their base: a dot on Update until one goes.
      */
     fun updateGoesOver(boardUid: String): Boolean = false
 
     fun setUpdateGoesOver(boardUid: String, goesOver: Boolean) = Unit
+
+    /** The published list's revision this phone last gave the account with a board, so a newer one goes up by itself. */
+    fun sentBase(account: String, boardUid: String): Long? = null
+
+    fun setSentBase(account: String, boardUid: String, revision: Long?) = Unit
 
     /** Lines of cards the pool docked under the rows shows on a tablet held upright. */
     fun poolDockRows(): Int = DEFAULT_POOL_DOCK_ROWS

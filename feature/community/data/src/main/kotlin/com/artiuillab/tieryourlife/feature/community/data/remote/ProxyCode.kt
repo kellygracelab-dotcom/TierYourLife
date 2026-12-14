@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote
 
 import com.artiuillab.tieryourlife.core.network.networkJson
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.HttpException
@@ -15,6 +16,8 @@ private data class CodedRefusalDto(
     @SerialName("error") val error: String? = null,
     @SerialName("because") val because: String? = null,
     @SerialName("revision") val revision: Long? = null,
+    @SerialName("outcome") val outcome: String? = null,
+    @SerialName("published") val published: PublishedListDto? = null,
 )
 
 /**
@@ -38,6 +41,12 @@ internal fun Throwable.proxyBecause(): String? = codedRefusal()?.because
 
 /** The revision a `409 LIST_CHANGED` says the list has now; only an Update's carries one. */
 internal fun Throwable.proxyRevision(): Long? = codedRefusal()?.revision
+
+/** An Update's `409 LIST_CHANGED`: "conflict" or "baseUnknown"; null from a server before 14.12.2026. */
+internal fun Throwable.proxyOutcome(): String? = codedRefusal()?.outcome
+
+/** The list as its author sees it now, which an Update's `409 LIST_CHANGED` carries since 14.12.2026. */
+internal fun Throwable.proxyPublished(): PublishedListDto? = codedRefusal()?.published
 
 /** The refusal in words, which is all that tells one `413 TOO_LARGE` limit from another. */
 internal fun Throwable.proxyError(): String? = codedRefusal()?.error

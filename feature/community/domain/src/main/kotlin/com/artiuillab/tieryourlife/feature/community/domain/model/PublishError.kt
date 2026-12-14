@@ -1,5 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.domain.model
 
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+
 /** Why a list could not be published, in terms a screen can explain. */
 sealed interface PublishError {
     data object NotSignedIn : PublishError
@@ -10,7 +12,11 @@ sealed interface PublishError {
 
     /** New lists can be published again after this server timestamp; removing a list does not return a slot. */
     data class WeeklyLimit(val retryAtMillis: Long) : PublishError
+    /** The list was written since the version this board was edited from: another device, a tab, staff or the house. */
     data object ChangedElsewhere : PublishError
+
+    /** The board does not know which version it was edited from, and says something else than the list. */
+    data object BaseUnknown : PublishError
     data object SourceChanged : PublishError
 
     /** The board came from somebody else's list and differs from it: it goes out only as a ranking in that list's Rankings. */
@@ -82,4 +88,17 @@ class PublishRefused(
     val error: PublishError,
     /** With [PublishError.ChangedElsewhere] from an Update: the revision the list has now. */
     val revision: Long? = null,
+    /** With [PublishError.ChangedElsewhere] or [PublishError.BaseUnknown]: the list as its author sees it now, to compare. */
+    val published: PublishedVersion? = null,
 ) : Exception(error.toString())
+
+/**
+ * The published list as an Update's refusal shows it (Proxy, «An Update's
+ * outcome»): ranked tiers and the cards in them, as a board. [waitingForReview]:
+ * it is an Update of the author's still waiting for staff.
+ */
+data class PublishedVersion(
+    val list: TierList,
+    val revision: Long,
+    val waitingForReview: Boolean = false,
+)

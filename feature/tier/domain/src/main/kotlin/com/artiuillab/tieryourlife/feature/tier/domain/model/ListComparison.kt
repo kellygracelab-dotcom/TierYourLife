@@ -56,11 +56,11 @@ fun interface CardKey {
     fun of(item: TierItem): String
 }
 
-/** A card's name, folded, and its picture's lasting identity when it has one. */
-class NameAndPicture(private val pictureOf: (String) -> String? = { null }) : CardKey {
+/** A card's name, folded, and what its picture is, as the server tells ([PictureIdentity]). */
+class NameAndPicture(private val pictureOf: (TierItem) -> String? = PictureIdentity::of) : CardKey {
     override fun of(item: TierItem): String {
         val name = item.title.trim().lowercase()
-        val picture = item.imageUrl?.let(pictureOf)
+        val picture = pictureOf(item)
         return if (picture == null) name else "$name\u0000$picture"
     }
 }
@@ -155,7 +155,8 @@ internal fun longestRising(values: List<Int>): Set<Int> {
 
 fun fieldsThatDiffer(published: TierList, yours: TierList): Set<ListField> = buildSet {
     if (published.title.trim() != yours.title.trim()) add(ListField.Title)
-    if (published.coverImageUrl != yours.coverImageUrl || published.coverImageUrls != yours.coverImageUrls) add(ListField.Cover)
+    // A collage the published side does not show is not compared: only the one picture both say.
+    if (yours.coverImageUrls.isEmpty() && PictureIdentity.of(published.coverImageUrl) != PictureIdentity.of(yours.coverImageUrl)) add(ListField.Cover)
     if (published.topicId != yours.topicId && yours.topicId != null) add(ListField.Topic)
 }
 

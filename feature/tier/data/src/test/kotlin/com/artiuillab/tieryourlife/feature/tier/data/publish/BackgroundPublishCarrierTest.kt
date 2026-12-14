@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Carried
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CarryRequest
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
@@ -230,7 +231,7 @@ class BackgroundPublishCarrierTest {
         h.carrier.send(CarryRequest(h.boards.board, OWNER))
         advanceUntilIdle()
 
-        assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.ListGone), h.ended.single())
+        assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.ListGone, sent = h.boards.board), h.ended.single())
         assertTrue(h.boards.published.isEmpty())
         // Marketing 12.12, rule 3: no review card in a sitting where a publish failed.
         assertFalse(h.sitting.calm())
@@ -258,7 +259,7 @@ class BackgroundPublishCarrierTest {
         h.carrier.send(CarryRequest(h.boards.board, OWNER))
         advanceUntilIdle()
 
-        assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.ChangedElsewhere), h.ended.single())
+        assertEquals(Carried.Refused(BOARD, update = true, reason = PublishError.ChangedElsewhere, sent = h.boards.board), h.ended.single())
         assertTrue(h.boards.published.isEmpty())
         assertEquals(listOf(BOARD to 8L), h.boards.revisions)
         assertEquals(1, h.community.sent.size)
@@ -267,6 +268,40 @@ class BackgroundPublishCarrierTest {
         h.carrier.send(CarryRequest(h.boards.board, OWNER))
         advanceUntilIdle()
         assertTrue(h.preferences.updatesGoingOver.isEmpty())
+    }
+
+    // Proxy 14.12: the server shows the list. The board keeps its base, so the next Update asks again; only a dot says so.
+    @Test
+    fun aListShownChanged_keepsTheBase_andMarksTheBoard() = runTest {
+        val h = Harness(this)
+        val shown = PublishedVersion(films().copy(title = "Films, theirs"), revision = 9)
+        h.community.answers += Result.failure(PublishRefused(PublishError.ChangedElsewhere, revision = 9, published = shown))
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+
+        val ended = h.ended.single() as Carried.Refused
+        assertEquals(shown, ended.published)
+        assertTrue(h.boards.revisions.isEmpty())
+        assertEquals(setOf("board-uid"), h.preferences.updatesGoingOver)
+    }
+
+    // One press, however often it is sent; Replace is a press of its own, over the revision it was shown.
+    @Test
+    fun aPress_keepsItsKeyAcrossTries_andReplaceSendsTheShownRevision() = runTest {
+        val h = Harness(this)
+        h.community.answers += Result.failure(PublishRefused(PublishError.Offline))
+        h.community.answers += Result.success(Published("pub-1", "fp", revision = 10))
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        advanceUntilIdle()
+        h.carrier.send(CarryRequest(h.boards.board, OWNER, replacing = 9))
+        advanceUntilIdle()
+
+        val (first, again, replace) = h.community.keys
+        assertEquals(first, again)
+        assertTrue(replace != first)
+        assertEquals(9L, h.community.sent.last().publishedRevision)
     }
 
     // A copied list that changed says nothing about our own list's revision.
@@ -374,6 +409,12 @@ class BackgroundPublishCarrierTest {
         val sent = mutableListOf<TierList>()
         val answers = ArrayDeque<Result<Published>>()
         var waitFor: CompletableDeferred<Result<Published>>? = null
+        val keys = mutableListOf<String?>()
+        override suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> {
+            keys += updateKey
+            return publishOwned(list, expectedOwnerUid)
+        }
+
         override suspend fun publishOwned(list: TierList, expectedOwnerUid: String): Result<Published> {
             sent += list
             waitFor?.let { return it.await() }

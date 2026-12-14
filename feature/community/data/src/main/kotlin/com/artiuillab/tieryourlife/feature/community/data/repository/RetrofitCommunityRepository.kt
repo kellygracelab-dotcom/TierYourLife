@@ -364,12 +364,15 @@ class RetrofitCommunityRepository @Inject constructor(
 
     override suspend fun publishOwned(list: TierList, expectedOwnerUid: String): Result<Published> = publishForOwner(list, expectedOwnerUid)
 
-    private suspend fun publishForOwner(list: TierList, expectedOwnerUid: String?): Result<Published> = try {
+    override suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> =
+        publishForOwner(list, expectedOwnerUid, updateKey)
+
+    private suspend fun publishForOwner(list: TierList, expectedOwnerUid: String?, updateKey: String? = null): Result<Published> = try {
         // The server copies pictures out of this account's folder, so they
         // must be there first. Sent now rather than by the background trickle:
         // publishing is a button somebody pressed.
         if (expectedOwnerUid == null) throw ExpectedUserMismatch()
-        val owned = ownedPublication(list, expectedOwnerUid, { me }, pictures, api)
+        val owned = ownedPublication(list, expectedOwnerUid, { me }, pictures, api, updateKey)
         val answer = owned.answer
         val learned = list.topicToLearn(answer)?.let { id -> nameOfTopic(id) }
         val recorded = if (learned == null) list else list.copy(topicName = learned)
@@ -378,7 +381,7 @@ class RetrofitCommunityRepository @Inject constructor(
         throw e
     } catch (e: Exception) {
         Timber.w(e, "Publishing failed")
-        Result.failure(if (e is PublishRefused) e else PublishRefused(e.asPublishError(), e.proxyRevision()))
+        Result.failure(if (e is PublishRefused) e else PublishRefused(e.asPublishError(), e.proxyRevision(), e.publishedNow(me)))
     }
 
     /** Null when it cannot be read: the board then holds the id alone, as before. */
@@ -512,8 +515,10 @@ internal fun PublishedIdDto.toPublished(fingerprint: String) = Published(
     awaitingApproval = awaitingApproval,
     updateUnderReview = updateUnderReview && !ranking,
     revision = revision,
+    unchanged = outcome == UNCHANGED,
 )
 
+private const val UNCHANGED = "unchanged"
 private const val TOO_MANY_FOLLOWING = "TOO_MANY_FOLLOWING"
 private const val BAD_NAME = "BAD_NAME"
 private const val HTTP_NOT_FOUND = 404

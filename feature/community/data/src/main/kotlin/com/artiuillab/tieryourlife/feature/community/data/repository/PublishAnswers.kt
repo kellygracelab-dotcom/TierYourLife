@@ -13,6 +13,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.isWebPicturesTo
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyDetail
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyError
+import com.artiuillab.tieryourlife.feature.community.data.remote.proxyOutcome
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyRevision
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -31,7 +32,11 @@ internal fun Throwable.asPublishError(): PublishError = when {
         HTTP_CONFLICT -> when (proxyCode()) {
             PUBLICATION_CHANGED -> PublishError.ChangedElsewhere
             // With a revision it is our own list that moved on; without, the one it was copied from.
-            "LIST_CHANGED" -> if (proxyRevision() != null) PublishError.ChangedElsewhere else PublishError.SourceChanged
+            "LIST_CHANGED" -> when {
+                proxyOutcome() == BASE_UNKNOWN -> PublishError.BaseUnknown
+                proxyRevision() != null -> PublishError.ChangedElsewhere
+                else -> PublishError.SourceChanged
+            }
             TOO_MANY_PENDING_TOPICS -> PublishError.TooManyPendingTopics
             RANK_INSTEAD -> PublishError.RankInstead
             TOO_MANY_LISTS -> publicationQuotaRefusal()
@@ -94,6 +99,7 @@ internal fun Throwable.isCursorGone(): Boolean =
 internal fun TierList.topicToLearn(answer: PublishedIdDto): String? =
     answer.topicId?.takeIf { !answer.ranking && it != topicId && newTopicName == null }
 
+private const val BASE_UNKNOWN = "baseUnknown"
 private const val TOO_MANY_PENDING_TOPICS = "TOO_MANY_PENDING_TOPICS"
 private const val TOO_MANY_LISTS = "TOO_MANY_LISTS"
 private const val RANK_INSTEAD = "RANK_INSTEAD"
