@@ -17,12 +17,13 @@ class PictureIdentityTest {
     fun aCopyKnowsTheAddressItCameFrom() {
         val copy = TierItem(1, "Dune", "https://example.invalid/published/l/w-0123456789abcdef0123456789abcdef.jpg")
         val withOrigin = copy.copy(attribution = PictureAttribution(source = "tmdb", originalUrl = "https://image.tmdb.org/t/p/w500/x.jpg"))
-        assertEquals(PictureIdentity.of("https://image.tmdb.org/t/p/original/x.jpg"), PictureIdentity.of(withOrigin))
+        assertEquals(PictureIdentity.of("https://image.tmdb.org/t/p/w500/x.jpg"), PictureIdentity.of(withOrigin))
     }
 
     @Test
-    fun postersAtAnotherSize_areTheSame_andOtherPosters_areNot() {
-        assertEquals(PictureIdentity.of("https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg"), PictureIdentity.of("https://images.igdb.com/igdb/image/upload/t_1080p/co1.jpg"))
+    fun aPosterAndTheCopyMadeOfIt_areOne_andOtherPosters_areNot() {
+        val poster = "https://image.tmdb.org/t/p/w500/a.jpg"
+        assertEquals(PictureIdentity.of(poster), PictureIdentity.of("https://example.invalid/published/l/${PictureIdentity.of(poster)}.jpg"))
         assertNotEquals(PictureIdentity.of("https://image.tmdb.org/t/p/w500/a.jpg"), PictureIdentity.of("https://image.tmdb.org/t/p/w500/b.jpg"))
     }
 

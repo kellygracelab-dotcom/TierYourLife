@@ -70,7 +70,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 @HiltViewModel
@@ -146,6 +145,10 @@ class TierDetailViewModel @Inject constructor(
 
     private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding)
 
+    private val moments = UpdateMoments(viewModelScope, community, repository) { done ->
+        updatePublish { it.copy(done = done, changedElsewhere = it.changedElsewhere && done == null) }
+    }
+
     /** With none given, a publish lives as long as this screen does. */
     private val carrier = publishCarrier ?: InlinePublishCarrier(viewModelScope, community, record)
 
@@ -214,11 +217,14 @@ class TierDetailViewModel @Inject constructor(
     fun dismissPublication() = publication.dismissPreview()
     fun dismissPublicationError() = publication.dismissError()
     fun updateOverElsewhere() = publication.updateOverElsewhere()
-    fun replacePublished() = publication.replacePublished()
+
+    /** The published list beside the board, after the server said it changed elsewhere. */
+    val comparison get() = publication.comparison.window
+    fun replacePublished() = publication.comparison.replace()
 
     /** The comparison closed by any of its ways: the dot says the rest. */
     fun keepEditing() {
-        publication.keepEditing()
+        publication.comparison.close()
         readAwaitingApproval((board as? TierDetailUiState.Success)?.list)
     }
     fun dismissRankingOffer() = publication.dismissOffer()
@@ -351,52 +357,11 @@ class TierDetailViewModel @Inject constructor(
         val wasOut = list.publishedId != null || list.rankingOf != null
         if (!wasOut) usage.step(UsageStep.Published)
         if (list.publishedId != null && !published.ranking) {
-            showDone(if (published.unchanged) UpdateDone.UpToDate else UpdateDone.Updated)
+            moments.done(if (published.unchanged) UpdateDone.UpToDate else UpdateDone.Updated)
             picturesDroppedMessage(published.droppedPictures)?.let { messages.send(it) }
             return
         }
         messages.send(publishedMessage(published, wasOut = wasOut))
-    }
-
-    private var doneShown: Job? = null
-
-    private fun showDone(done: UpdateDone) {
-        doneShown?.cancel()
-        updatePublish { it.copy(done = done, changedElsewhere = false) }
-        doneShown = viewModelScope.launch {
-            delay(DONE_SHOWN_MS)
-            updatePublish { it.copy(done = null) }
-        }
-    }
-
-    /**
-     * A board out as a list that does not know its base (moved between
-     * phones before the account kept it, Proxy 14.12) asks once, quietly: an
-     * Update with no base is answered «unchanged» with the base to keep when
-     * the board says what the list says, and is never written. Anything else
-     * is kept to itself until its author presses Update.
-     */
-    private fun learnBase(list: TierList) {
-        val owner = (accountRepository.current() as? Account.SignedIn)?.recordKey ?: return
-        if (list.publishedId == null || list.publishedRevision != null || list.uid.isBlank() || !asked.add(list.uid)) return
-        if (list.id in carrier.going.value) return
-        viewModelScope.launch {
-            val base = runSuspendCatching { community.learnBase(list, owner) }.getOrNull() ?: return@launch
-            // The account's copy takes it up with the next sync: a base newer than the one it holds goes up alone.
-            runSuspendCatching { repository.setPublishedRevision(list.id, base) }.onFailure { Timber.w(it, "Keeping the learned base failed") }
-        }
-    }
-
-    /** Held for a moderator says more than where the copy went, and has nothing to view yet. */
-    private fun publishedMessage(published: Published, wasOut: Boolean): UserMessage = when {
-        published.underReview -> picturesDroppedMessage(published.droppedPictures) ?: UserMessage.PublishedUnderReview
-        else -> UserMessage.Published(
-            updated = wasOut,
-            ranking = published.ranking,
-            droppedPictures = published.droppedPictures,
-            awaitingApproval = published.awaitingApproval,
-            updateUnderReview = published.updateUnderReview,
-        )
     }
 
     /** Finishes the publish that asked for it: a tap becoming two is smaller than a tap that only refuses. */
@@ -784,7 +749,7 @@ class TierDetailViewModel @Inject constructor(
                 TierDetailUiState.NotFound
             }
             if (list != null) publication.loaded(list, afterGame)
-            if (list != null) learnBase(list)
+            if (list != null) moments.learnBase(list, owner, list.id in carrier.going.value)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -810,7 +775,14 @@ internal fun publishErrorOf(failure: Throwable, public: Boolean): PublishError =
     else -> PublishError.NotTakenDown
 }
 
-private const val DONE_SHOWN_MS = 2_000L
-
-/** Boards whose base was asked for in this process: once is enough. */
-private val asked: MutableSet<String> = ConcurrentHashMap.newKeySet()
+/** Held for a moderator says more than where the copy went, and has nothing to view yet. */
+private fun publishedMessage(published: Published, wasOut: Boolean): UserMessage = when {
+    published.underReview -> picturesDroppedMessage(published.droppedPictures) ?: UserMessage.PublishedUnderReview
+    else -> UserMessage.Published(
+        updated = wasOut,
+        ranking = published.ranking,
+        droppedPictures = published.droppedPictures,
+        awaitingApproval = published.awaitingApproval,
+        updateUnderReview = published.updateUnderReview,
+    )
+}

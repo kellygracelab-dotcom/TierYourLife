@@ -7,18 +7,14 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
-import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Carried
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CarryRequest
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
-import com.artiuillab.tieryourlife.feature.tier.board.components.compare.CompareWindow
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.fixedInSettings
-import com.artiuillab.tieryourlife.feature.tier.domain.model.NameAndPicture
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
-import com.artiuillab.tieryourlife.feature.tier.domain.model.compareLists
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.BoardPublicationState
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.PublicationPreview
@@ -32,7 +28,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /** A server decision belongs to one immutable board snapshot and one account, never to the next edit. */
@@ -56,8 +51,8 @@ internal class BoardPublicationController(
     /** Where the comparison is worked out: once, off the main thread. */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    /** The version the comparison shows, which Replace goes over. */
-    private var shown: PublishedVersion? = null
+    /** The published list beside the board, when the server showed it. */
+    val comparison = UpdateComparison(carrier, current, ::owner, compute)
 
     private val mutable = MutableStateFlow(BoardPublicationState())
     val state = mutable.asStateFlow()
@@ -77,7 +72,7 @@ internal class BoardPublicationController(
         actionJob?.cancel()
         checked = null
         error(null)
-        shown = null
+        comparison.close()
         mutable.value = BoardPublicationState()
         busy(false, null)
     }
@@ -207,43 +202,6 @@ internal class BoardPublicationController(
         action(pending = true) { perform(list, true, null, who, it) }
     }
 
-    /**
-     * «Replace published version»: the board as it is now, over the version
-     * the author was shown and nothing newer. The window stays until the
-     * answer: closed when it went, shown again when the list moved on since.
-     */
-    fun replacePublished() {
-        val version = shown ?: return
-        val window = mutable.value.compare ?: return
-        val list = current() ?: return
-        val who = owner() ?: return
-        if (window.replacing || list.id in carrier.going.value) return
-        mutable.value = mutable.value.copy(compare = window.copy(replacing = true))
-        carrier.send(CarryRequest(list, who, replacing = version.revision))
-    }
-
-    /** Closed, by any of its ways: nothing is decided and nothing sent. The dot on Update stays. */
-    fun keepEditing() {
-        shown = null
-        mutable.value = mutable.value.copy(compare = null)
-    }
-
-    private suspend fun compare(version: PublishedVersion, sent: TierList?, unknownBase: Boolean, again: Boolean) {
-        val yours = current() ?: sent ?: return
-        val comparison = withContext(compute) { compareLists(version.list, yours, NameAndPicture()) }
-        shown = version
-        mutable.value = mutable.value.copy(
-            compare = CompareWindow(
-                comparison = comparison,
-                publishedTitle = version.list.title,
-                yourTitle = yours.title,
-                unknownBase = unknownBase,
-                changedAgain = again,
-                waitingForReview = version.waitingForReview,
-            ),
-        )
-    }
-
     fun dismissOffer() {
         mutable.value = mutable.value.copy(offer = null)
     }
@@ -368,7 +326,7 @@ internal class BoardPublicationController(
         if (event.boardId != current()?.id) return
         when (event) {
             is Carried.Out -> {
-                keepEditing()
+                comparison.close()
                 recorded(event.sent, event.published)
                 reload()
             }
@@ -381,17 +339,17 @@ internal class BoardPublicationController(
         val elsewhere = event.reason == PublishError.ChangedElsewhere || event.reason == PublishError.BaseUnknown
         when {
             elsewhere && version != null ->
-                compare(version, event.sent, unknownBase = event.reason == PublishError.BaseUnknown, again = event.replacing)
+                comparison.show(version, event.sent, unknownBase = event.reason == PublishError.BaseUnknown, again = event.replacing)
             event.update && event.reason == PublishError.Offline -> {
-                keepEditing()
+                comparison.close()
                 couldNotCheck()
             }
             event.update && event.reason == PublishError.Unknown -> {
-                keepEditing()
+                comparison.close()
                 couldNotUpdate()
             }
             else -> {
-                keepEditing()
+                comparison.close()
                 fail(event.reason)
             }
         }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="ai_chip">Generate</string>
     <string name="category_anime">Anime</string>
     <string name="category_film_tv">Film &amp; TV</string>
@@ -273,9 +273,10 @@
     <string name="update_col_published">Published</string>
     <string name="update_col_yours">Yours</string>
     <string name="update_col_under_review">Under review</string>
-    <string name="update_sum_added">%1$d added</string>
-    <string name="update_sum_removed">%1$d removed</string>
-    <string name="update_sum_moved">%1$d moved</string>
+    <!-- Marketing 14.12: a label and its number, the same for any count in every language; no plurals needed. -->
+    <string name="update_sum_added" tools:ignore="PluralsCandidate">%1$d added</string>
+    <string name="update_sum_removed" tools:ignore="PluralsCandidate">%1$d removed</string>
+    <string name="update_sum_moved" tools:ignore="PluralsCandidate">%1$d moved</string>
     <string name="update_sum_title">Title changed</string>
     <string name="update_sum_cover">Cover changed</string>
     <string name="update_sum_topic">Topic changed</string>
@@ -284,7 +285,7 @@
     <string name="update_view_whole">Whole list</string>
     <string name="update_tier_same">%1$s, no differences</string>
     <string name="update_badge_from">from %1$s</string>
-    <string name="update_more_changes">and %1$d more</string>
+    <string name="update_more_changes" tools:ignore="PluralsCandidate">and %1$d more</string>
     <string name="update_show_all">Show all</string>
     <string name="update_a11y_added">added</string>
     <string name="update_a11y_removed">removed</string>

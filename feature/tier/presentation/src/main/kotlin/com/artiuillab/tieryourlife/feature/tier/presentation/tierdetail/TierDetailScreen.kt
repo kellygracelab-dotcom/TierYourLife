@@ -178,7 +178,7 @@ fun TierDetailScreen(
         onSignIn = onSignIn,
     )
 
-    publication.compare?.let { window ->
+    viewModel.comparison.collectAsStateWithLifecycle().value?.let { window ->
         UpdateCompareWindow(window, onReplace = viewModel::replacePublished, onKeepEditing = viewModel::keepEditing)
     }
 

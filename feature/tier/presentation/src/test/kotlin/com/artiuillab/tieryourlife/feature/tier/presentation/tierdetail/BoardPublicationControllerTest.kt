@@ -410,7 +410,7 @@ class BoardPublicationControllerTest {
         h.controller.setPublic(true)
         advanceUntilIdle()
         assertEquals(PublishError.ChangedElsewhere, h.controller.state.value.error)
-        assertNull(h.controller.state.value.compare)
+        assertNull(h.controller.comparison.window.value)
         assertEquals(1, h.community.published.size)
 
         h.community.publishResult = Result.success(Published("existing", "fp"))
@@ -430,7 +430,7 @@ class BoardPublicationControllerTest {
         h.controller.setPublic(true)
         advanceUntilIdle()
 
-        val window = h.controller.state.value.compare!!
+        val window = h.controller.comparison.window.value!!
         assertNull(h.controller.state.value.error)
         assertEquals("Films, from the web", window.publishedTitle)
         assertTrue(window.waitingForReview)
@@ -438,11 +438,11 @@ class BoardPublicationControllerTest {
         assertEquals(setOf("board-uid"), h.goingOver)
 
         h.community.publishResult = Result.success(Published("existing", "fp", revision = 10))
-        h.controller.replacePublished()
-        assertTrue(h.controller.state.value.compare!!.replacing)
+        h.controller.comparison.replace()
+        assertTrue(h.controller.comparison.window.value!!.replacing)
         advanceUntilIdle()
 
-        assertNull(h.controller.state.value.compare)
+        assertNull(h.controller.comparison.window.value)
         assertEquals(9L, h.community.published.last().publishedRevision)
         assertTrue(h.goingOver.isEmpty())
     }
@@ -456,15 +456,15 @@ class BoardPublicationControllerTest {
         h.controller.setPublic(true)
         advanceUntilIdle()
         h.community.publishResult = Result.failure(shown(11))
-        h.controller.replacePublished()
+        h.controller.comparison.replace()
         advanceUntilIdle()
 
-        val window = h.controller.state.value.compare!!
+        val window = h.controller.comparison.window.value!!
         assertTrue(window.changedAgain)
         assertFalse(window.replacing)
 
-        h.controller.keepEditing()
-        assertNull(h.controller.state.value.compare)
+        h.controller.comparison.close()
+        assertNull(h.controller.comparison.window.value)
         assertEquals(setOf("board-uid"), h.goingOver)
     }
 
@@ -476,7 +476,7 @@ class BoardPublicationControllerTest {
         h.controller.setPublic(true)
         advanceUntilIdle()
 
-        assertTrue(h.controller.state.value.compare!!.unknownBase)
+        assertTrue(h.controller.comparison.window.value!!.unknownBase)
     }
 
     // No connection: nothing was checked or sent, and a line says so with Try again.
@@ -489,7 +489,7 @@ class BoardPublicationControllerTest {
 
         assertEquals(1, h.couldNotCheck)
         assertNull(h.controller.state.value.error)
-        assertNull(h.controller.state.value.compare)
+        assertNull(h.controller.comparison.window.value)
     }
 
     private fun elsewhere() = copy().copy(uid = "board-uid", publishedId = "existing", takenFrom = null, originVersion = null)

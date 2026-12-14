@@ -70,7 +70,7 @@ class ListComparisonTest {
         val poster = "https://image.tmdb.org/t/p/w500/dune.jpg"
         val copy = "https://firebasestorage.googleapis.com/v0/b/x/o/published%2Fabc%2F${PictureIdentity.of(poster)}.jpg?alt=media"
         val published = list(tier("S", card("Dune", copy)))
-        val yours = list(tier("S", card("Dune", "https://image.tmdb.org/t/p/w342/dune.jpg")))
+        val yours = list(tier("S", card("Dune", poster)))
 
         assertTrue(compareLists(published, yours, byName).same)
     }

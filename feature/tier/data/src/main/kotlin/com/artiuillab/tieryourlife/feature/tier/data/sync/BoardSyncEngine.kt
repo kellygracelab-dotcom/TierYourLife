@@ -90,6 +90,7 @@ class BoardSyncEngine @Inject constructor(
 
     private val agreements = Agreements(dao, images, agreed)
     private val behind = PublishedBehind(dao, images, community)
+    private val bases = PublishedBases(preferences)
 
     /**
      * One run at a time. The list screen and a returning connection both start
@@ -410,30 +411,13 @@ class BoardSyncEngine @Inject constructor(
         }
     }
 
-    /**
-     * An Update's base is in no fingerprint either: it moves when the list is
-     * published, not when the board is edited. A newer one than the account
-     * was given goes up alone, so another phone edits from it; a board with an
-     * edit of its own takes it up with that edit.
-     */
-    private suspend fun settleBases(account: String): Int {
-        val records = dao.syncRecordsOf(account).associateBy { it.listUid }
-        var refused = 0
-        val behind = dao.boardsOf(account).filter { board ->
-            val base = board.publishedRevision?.takeIf { board.publishedId != null && board.deletedAt == null }
-            board.uid in records && base != null && base != preferences.sentBase(account, board.uid)
-        }
-        for (board in behind) {
-            if (lock.stopAsked || signedInAs() != account) break
-            val record = records.getValue(board.uid)
-            if (fingerprintOf(board) != record.fingerprint) continue
-            runSuspendCatching { send(account, board.uid, basedOn = record.revision, starOnly = true) }.onFailure { failure ->
-                refused++
-                Timber.w(failure, "Board sync: the base of %s did not go through", board.uid)
-            }
-        }
-        return refused
-    }
+    private suspend fun settleBases(account: String): Int = bases.settle(
+        account,
+        dao.boardsOf(account),
+        dao.syncRecordsOf(account),
+        ::fingerprintOf,
+        carryOn = { !lock.stopAsked && signedInAs() == account },
+    ) { board, record -> send(account, board.uid, basedOn = record.revision, starOnly = true) }
 
     private suspend fun carry(step: SyncStep, fingerprints: Map<String, String>, account: String) {
         when (step) {
@@ -519,7 +503,7 @@ class BoardSyncEngine @Inject constructor(
         if (answer.isSuccessful) {
             val kept = answer.body() ?: error("The account kept $uid but named no revision")
             remember(account, uid, kept.revision, fingerprint, accountStar = board.star.changedAt, side = BoardSide(board, tiers, items))
-            baseSent(account, board)
+            bases.sent(account, board)
             return sendCopies(account, kept, fingerprint, learned)
         }
         // Thrown rather than logged and returned: the run counts it as refused,
@@ -546,14 +530,9 @@ class BoardSyncEngine @Inject constructor(
         if (!second.isSuccessful) throw refused(second, refusalOf(second), board.title, tiers.size)
         second.body()?.let { kept ->
             remember(account, uid, kept.revision, fingerprint, accountStar = board.star.changedAt, side = BoardSide(board, tiers, items))
-            baseSent(account, board)
+            bases.sent(account, board)
             sendCopies(account, kept, fingerprint, learned)
         }
-    }
-
-    /** What the account holds now: the base a write carried. One that said none leaves the account's as it was. */
-    private fun baseSent(account: String, board: TierListEntity) {
-        board.publishedRevision?.takeIf { board.publishedId != null }?.let { preferences.setSentBase(account, board.uid, it) }
     }
 
     /** [board] and [theirs] agree but for the star: each takes the later one, and a later one here goes up again. */
@@ -571,7 +550,7 @@ class BoardSyncEngine @Inject constructor(
         if (!answer.isSuccessful) throw refused(answer, refusalOf(answer), board.title, again.tiers.size)
         val kept = answer.body() ?: error("The account kept ${board.uid} but named no revision")
         remember(account, board.uid, kept.revision, fingerprint, accountStar = here.changedAt)
-        baseSent(account, board)
+        bases.sent(account, board)
     }
 
     /**
@@ -663,7 +642,7 @@ class BoardSyncEngine @Inject constructor(
                 return@together
             }
             dao.replaceContents(incoming.toEntity(existing.id, existing.uid, images::pathFor).keepingLocalFieldsOf(now), incoming.tiers(images::pathFor))
-            incoming.publishedRevision?.let { preferences.setSentBase(account, incoming.uid, it) }
+            bases.arrived(account, incoming.uid, incoming.publishedRevision)
             val stored = dao.boardByUid(incoming.uid) ?: return@together
             remember(account, incoming.uid, incoming.revision, fingerprintOf(stored), incoming.fingerprint, incoming.favouriteChangedAt)
         }
@@ -699,7 +678,7 @@ class BoardSyncEngine @Inject constructor(
                 tiers = incoming.tiers(images::pathFor, fresh),
             )
             if (asCopy) return@together
-            incoming.publishedRevision?.let { preferences.setSentBase(account, uid, it) }
+            bases.arrived(account, uid, incoming.publishedRevision)
             val stored = dao.boardByUid(uid) ?: return@together
             remember(account, uid, incoming.revision, fingerprintOf(stored), incoming.fingerprint, incoming.favouriteChangedAt)
         }

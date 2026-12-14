@@ -6,10 +6,11 @@ import java.security.MessageDigest
 /**
  * What a picture is rather than where it is, as the server tells (Proxy,
  * «The same by meaning»): a catalogue address and every copy of it, named
- * `w-` and the first 32 hex of the address's SHA-256, are one picture; a
- * TMDB or IGDB poster at another size is the same poster; our own pictures
- * are their file without an attempt's `_p_{uuid}`. A card that keeps the
- * address its copy came from is known by that address.
+ * `w-` and the first 32 hex of the address's SHA-256, are one picture; our
+ * own pictures are their file without an attempt's `_p_{uuid}`. A card that
+ * keeps the address its copy came from is known by that address. A poster at
+ * another size is left to the server: the copy is named by the address as it
+ * was sent, so a size of our own choosing would part a poster from its copy.
  */
 object PictureIdentity {
 
@@ -18,16 +19,13 @@ object PictureIdentity {
     fun of(url: String?): String? {
         val address = url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val file = fileOf(address)
-        COPY.matchEntire(file.substringBeforeLast('.'))?.let { return "w-" + it.groupValues[1] }
-        if (!address.startsWith("http")) return "own:" + ownName(file)
-        if (OURS.any { it in address }) return "own:" + ownName(file)
-        return "w-" + sha256(sized(address)).take(HEX)
+        val copy = COPY.matchEntire(file.substringBeforeLast('.'))
+        return when {
+            copy != null -> "w-" + copy.groupValues[1]
+            !address.startsWith("http") || OURS.any { it in address } -> "own:" + ownName(file)
+            else -> "w-" + sha256(address).take(HEX)
+        }
     }
-
-    /** One size for every size of a catalogue poster. */
-    private fun sized(address: String): String = address
-        .replace(TMDB_SIZE, "/t/p/$TMDB_KEPT/")
-        .replace(IGDB_SIZE, "/t_$IGDB_KEPT/")
 
     private fun fileOf(address: String): String {
         val path = address.substringBefore('?').substringBefore('#')
@@ -41,11 +39,7 @@ object PictureIdentity {
         MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     private const val HEX = 32
-    private const val TMDB_KEPT = "w780"
-    private const val IGDB_KEPT = "1080p"
     private val COPY = Regex("w-([0-9a-f]{32})")
     private val ATTEMPT = Regex("_p_[0-9A-Za-z-]{8,}$")
-    private val TMDB_SIZE = Regex("/t/p/[a-z0-9_]+/")
-    private val IGDB_SIZE = Regex("/t_[a-z0-9_]+/")
     private val OURS = listOf("firebasestorage.googleapis.com", "storage.googleapis.com", "tieryourlife.web.app/img/", "tieryourlife.firebaseapp.com/img/")
 }
