@@ -29,6 +29,8 @@ private const val KEY_LAST_SYNCED_AT = "last_synced_at"
 private const val KEY_CONFLICTS_SEEN = "conflicts_seen"
 private const val KEY_ORIGINAL_LINKS_HIDDEN = "original_links_hidden"
 private const val KEY_UPDATES_GOING_OVER = "updates_going_over"
+private const val KEY_SENT_BASES = "sent_bases"
+private const val BASE_SEPARATOR = "|"
 private const val KEY_BOARD_REFUSAL = "board_refusal"
 private const val KEY_ERASURE_UNDER_WAY = "erasure_under_way"
 private const val KEY_LAST_SIGNED_IN = "last_signed_in"
@@ -382,6 +384,18 @@ class SharedPreferencesAppPreferences @Inject constructor(
     override fun setUpdateGoesOver(boardUid: String, goesOver: Boolean) {
         val now = stored(KEY_UPDATES_GOING_OVER)
         if ((boardUid in now) != goesOver) prefs.edit { putStringSet(KEY_UPDATES_GOING_OVER, if (goesOver) now + boardUid else now - boardUid) }
+    }
+
+    override fun sentBase(account: String, boardUid: String): Long? {
+        val prefix = "$account$BASE_SEPARATOR$boardUid$BASE_SEPARATOR"
+        return stored(KEY_SENT_BASES).firstOrNull { it.startsWith(prefix) }?.removePrefix(prefix)?.toLongOrNull()
+    }
+
+    override fun setSentBase(account: String, boardUid: String, revision: Long?) {
+        val prefix = "$account$BASE_SEPARATOR$boardUid$BASE_SEPARATOR"
+        val now = stored(KEY_SENT_BASES)
+        val next = now.filterNot { it.startsWith(prefix) }.toSet() + listOfNotNull(revision?.let { "$prefix$it" })
+        if (next != now) prefs.edit { putStringSet(KEY_SENT_BASES, next) }
     }
 
     override fun markConflictSeen(listUid: String) {

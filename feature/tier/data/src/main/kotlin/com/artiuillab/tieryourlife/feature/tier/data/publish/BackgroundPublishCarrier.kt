@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
+import com.artiuillab.tieryourlife.feature.community.domain.repository.newUpdateKey
 import com.artiuillab.tieryourlife.feature.tier.data.sync.Connection
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
@@ -149,7 +150,16 @@ class BackgroundPublishCarrier internal constructor(
             backup.drop(note.boardId)
             return
         }
-        val trip = synchronized(trips) { trips[note.boardId] ?: start(CarryRequest(board, note.owner, note.originVersion, note.categoryIfNone)) }
+        val trip = synchronized(trips) {
+            trips[note.boardId] ?: start(
+                CarryRequest(
+                    board, note.owner, note.originVersion, note.categoryIfNone,
+                    // The same press as before the app was closed: written once, however often it is sent.
+                    updateKey = note.updateKey ?: newUpdateKey(),
+                    replacing = note.replacing,
+                ),
+            )
+        }
         trip.job.join()
     }
 
@@ -162,7 +172,13 @@ class BackgroundPublishCarrier internal constructor(
         }
         var ending: Carried? = null
         try {
-            backup.keep(BackupNote(id, request.owner, fingerprintOf(request.board), request.originVersion, request.categoryIfNone))
+            backup.keep(
+                BackupNote(
+                    id, request.owner, fingerprintOf(request.board), request.originVersion, request.categoryIfNone,
+                    updateKey = request.updateKey,
+                    replacing = request.replacing,
+                ),
+            )
             ending = attempts(trip)
         } finally {
             slow.cancel()
@@ -184,7 +200,7 @@ class BackgroundPublishCarrier internal constructor(
         while (ending == null && !trip.stopping && signedInAs(request.owner)) {
             trip.unanswered = true
             trip.onTheWire = true
-            val answer = community.publishOwned(request.sending, request.owner)
+            val answer = community.publishOwned(request.sending, request.owner, request.updateKey)
             trip.onTheWire = false
             ending = endingOf(request, answer)
             trip.unanswered = ending == null
@@ -203,8 +219,13 @@ class BackgroundPublishCarrier internal constructor(
         }
         runSuspendCatching { record.refused(request.sending, answer.exceptionOrNull()) }
             .onFailure { Timber.w(it, "Recording a refused publish failed") }
-        val reason = (answer.exceptionOrNull() as? PublishRefused)?.error ?: PublishError.Unknown
-        return if (reason == PublishError.Offline) null else Carried.Refused(id, request.board.publishedId != null, reason)
+        val refusal = answer.exceptionOrNull() as? PublishRefused
+        val reason = refusal?.error ?: PublishError.Unknown
+        return if (reason == PublishError.Offline) {
+            null
+        } else {
+            Carried.Refused(id, request.board.publishedId != null, reason, refusal?.published, request.sending, request.replacing != null)
+        }
     }
 
     /** Null once it is time to try again; an offline ending when the tries are used up. */
@@ -260,6 +281,8 @@ data class BackupNote(
     val fingerprint: String,
     val originVersion: Long?,
     val categoryIfNone: String?,
+    val updateKey: String? = null,
+    val replacing: Long? = null,
 )
 
 /** Keeps a trip until it ends, so the system finishes it if the app is closed meanwhile. */

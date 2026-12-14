@@ -11,6 +11,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
@@ -229,18 +230,19 @@ class TierDetailViewModelTest {
     }
 
     @Test
-    fun setPublic_saysPublished_thenUpdatedOnceItWasOut() = runBlocking {
-        for ((publishedId, updated) in listOf(null to false, "p-1" to true)) {
-            val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent")))
-            val viewModel = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = publishedId), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
-            viewModel.board.firstWithin { it is TierDetailUiState.Success }
-            val said = async { viewModel.userMessages.first() }
+    fun setPublic_saysPublished_andAnUpdateSaysItOnItsButton() = runBlocking<Unit> {
+        val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent")))
+        val first = TierDetailViewModel(FakeTierRepository(listWithOneCard()), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        first.board.firstWithin { it is TierDetailUiState.Success }
+        val said = async { first.userMessages.first() }
+        first.publishAfterPreview()
+        first.screen.firstWithin { !it.publish.publishing }
+        assertEquals(UserMessage.Published(updated = false), said.await())
 
-            viewModel.publishAfterPreview()
-            viewModel.screen.firstWithin { !it.publish.publishing }
-
-            assertEquals(UserMessage.Published(updated = updated), said.await())
-        }
+        val again = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        again.board.firstWithin { it is TierDetailUiState.Success }
+        again.publishAfterPreview()
+        again.screen.firstWithin { !it.publish.publishing && it.publish.done == UpdateDone.Updated }
     }
 
     @Test
@@ -567,9 +569,10 @@ class TierDetailViewModelTest {
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.publishAfterPreview()
-        viewModel.screen.firstWithin { !it.publish.publishing }
+        // The trip's end and its reason come on their own ways: wait for both.
+        val shown = viewModel.screen.firstWithin { !it.publish.publishing && it.publish.error != null }
 
-        assertEquals(PublishError.TooManyLists, viewModel.screen.value.publish.error)
+        assertEquals(PublishError.TooManyLists, shown.publish.error)
     }
 
     // Turning it off has to reach the server as well: a list that vanishes only

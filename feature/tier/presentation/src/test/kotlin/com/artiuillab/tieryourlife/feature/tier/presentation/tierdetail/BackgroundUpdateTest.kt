@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Carrying
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -42,11 +43,31 @@ class BackgroundUpdateTest {
         h.update()
         assertEquals("Films", h.carrier.sent.single().board.title)
 
-        val said = async { h.viewModel.userMessages.first() }
         h.carrier.end(Carried.Out(BOARD, h.carrier.sent.single().board, Published("p-1", "sent")))
 
-        assertEquals(UserMessage.Published(updated = true), said.await())
-        h.viewModel.screen.firstWithin { !it.publish.publishing }
+        // Designer 14.12: said on the button, for a moment, rather than in a snackbar.
+        h.viewModel.screen.firstWithin { !it.publish.publishing && it.publish.done == UpdateDone.Updated }
+    }
+
+    @Test
+    fun anUpdateTheListAlreadyHad_saysUpToDate() = runBlocking<Unit> {
+        val h = harness()
+        h.update()
+
+        h.carrier.end(Carried.Out(BOARD, h.carrier.sent.single().board, Published("p-1", "sent", unchanged = true)))
+
+        h.viewModel.screen.firstWithin { it.publish.done == UpdateDone.UpToDate }
+    }
+
+    @Test
+    fun withNoConnectionToCheck_saysTheChangesAreSafe() = runBlocking<Unit> {
+        val h = harness()
+        h.update()
+        val said = async { h.viewModel.userMessages.firstWithin { true } }
+
+        h.carrier.end(Carried.Refused(BOARD, update = true, reason = PublishError.Offline))
+
+        assertEquals(UserMessage.CouldNotCheck, said.await())
     }
 
     @Test

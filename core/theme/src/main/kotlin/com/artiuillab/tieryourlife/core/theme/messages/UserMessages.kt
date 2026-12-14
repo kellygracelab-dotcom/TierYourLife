@@ -52,6 +52,9 @@ sealed interface UserMessage {
 
     /** An Update the server turned down: the list is safe here, and Try again sends it once more. */
     data object CouldNotUpdate : UserMessage
+
+    /** An Update that could not reach the server to be checked: nothing went, the board is safe. Stays until answered. */
+    data object CouldNotCheck : UserMessage
 }
 
 /** Null when nothing was left out, which is also what an answer without the field means. */

@@ -71,7 +71,8 @@ internal class Agreements(
             val ours = sideOf(here)
             val result = (if (base != null) merger.merge(base, ours, sideOf(theirs)) else merger.mergeGameOnly(ours, sideOf(theirs))) ?: return@together
             val star = laterStar(here.star, theirs.star)
-            dao.replaceContents(result.board.copy(favouritedAt = star.at, favouriteChangedAt = star.changedAt), result.tiers)
+            val board = result.board.copy(favouritedAt = star.at, favouriteChangedAt = star.changedAt, publishedRevision = lowerBase(here, sideOf(theirs).board))
+            dao.replaceContents(board, result.tiers)
             merged = true
         }
         Timber.i(if (merged) "A board changed on both sides is merged" else "A board changed on both sides keeps both")

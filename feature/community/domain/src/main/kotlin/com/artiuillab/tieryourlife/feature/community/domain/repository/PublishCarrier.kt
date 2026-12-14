@@ -1,9 +1,11 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import java.util.UUID
 
 /**
  * A tap on Publish or Update, carried on while the board stays open and
@@ -37,11 +39,22 @@ data class CarryRequest(
     val owner: String,
     val originVersion: Long? = null,
     val categoryIfNone: String? = null,
+    /** One per press, kept by every try of it: the server writes a press once. */
+    val updateKey: String = newUpdateKey(),
+    /** «Replace published version»: the revision the author saw and chose to go over. */
+    val replacing: Long? = null,
 ) {
     /** What goes out. */
     val sending: TierList
-        get() = board.copy(originVersion = originVersion ?: board.originVersion, category = board.category ?: categoryIfNone)
+        get() = board.copy(
+            originVersion = originVersion ?: board.originVersion,
+            category = board.category ?: categoryIfNone,
+            publishedRevision = replacing ?: board.publishedRevision,
+        )
 }
+
+/** Letters, digits and dashes, as the server takes them. */
+fun newUpdateKey(): String = UUID.randomUUID().toString()
 
 /** [slow]: over a minute, and still going. [offline]: tried and failed for want of a connection, and waiting for one. */
 data class Carrying(val update: Boolean, val slow: Boolean = false, val offline: Boolean = false)
@@ -53,5 +66,15 @@ sealed interface Carried {
     data class Out(override val boardId: Long, val sent: TierList, val published: Published) : Carried
 
     /** Refused for good: nothing was lost, the board says Update again. */
-    data class Refused(override val boardId: Long, val update: Boolean, val reason: PublishError) : Carried
+    data class Refused(
+        override val boardId: Long,
+        val update: Boolean,
+        val reason: PublishError,
+        /** The list as it is now, when the server showed it: the board and it are compared before anything goes. */
+        val published: PublishedVersion? = null,
+        /** The board as it went. */
+        val sent: TierList? = null,
+        /** The refused press was «Replace published version». */
+        val replacing: Boolean = false,
+    ) : Carried
 }

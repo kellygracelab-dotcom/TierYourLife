@@ -200,6 +200,21 @@ interface CommunityRepository {
     /** An explicit public action remains bound to the account that confirmed it. */
     suspend fun publishOwned(list: TierList, expectedOwnerUid: String): Result<Published> = publish(list)
 
+    /**
+     * [publishOwned] with the press it answers: one [updateKey] per press of
+     * Update, the same when that press is sent again, so the server writes it once.
+     */
+    suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> =
+        publishOwned(list, expectedOwnerUid)
+
+    /**
+     * The base of a list out without one, asked quietly (Proxy 14.12): an
+     * Update with no base is answered «unchanged», with the revision to keep,
+     * when the board says what the list says, and is never written. Null for
+     * anything else, which waits for its author's own Update.
+     */
+    suspend fun learnBase(list: TierList, expectedOwnerUid: String): Long? = null
+
     suspend fun unpublish(publishedId: String): Result<Unit>
 
     /**
@@ -256,4 +271,6 @@ data class Published(
     val updateUnderReview: Boolean = false,
     /** The list's revision now, the board's next baseRevision; null from a server that does not say. */
     val revision: Long? = null,
+    /** The list already said what was sent: nothing was written, and the board is up to date. */
+    val unchanged: Boolean = false,
 )

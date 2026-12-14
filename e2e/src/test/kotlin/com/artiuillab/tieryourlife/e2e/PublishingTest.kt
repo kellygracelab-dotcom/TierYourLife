@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.core.network.networkJson
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
+import com.artiuillab.tieryourlife.feature.community.domain.repository.newUpdateKey
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -98,6 +100,55 @@ class PublishingTest {
         val refused = phone.community.publish(older).exceptionOrNull() as? PublishRefused
 
         assertEquals(PublishError.ChangedElsewhere, refused?.error)
+    }
+
+    /** Proxy 14.12: what is published already is not written again, and says the base to keep. */
+    @Test
+    fun anUpdateWithNothingNew_isUnchanged() = runBlocking<Unit> {
+        val phone = phone()
+        val id = phone.newBoard("Nothing new")
+        val published = phone.publish(id)
+
+        val again = phone.community.publishOwned(phone.board(id), phone.expectedUser.uid, newUpdateKey()).getOrThrow()
+
+        assertTrue(again.unchanged)
+        assertEquals(published.revision, again.revision)
+    }
+
+    /** Proxy 14.12: changed elsewhere, the refusal shows the list as it is; Replace goes over exactly that. */
+    @Test
+    fun aConflict_showsThePublishedList_andReplaceGoesOverIt() = runBlocking<Unit> {
+        val phone = phone()
+        val id = phone.newBoard("Two phones")
+        phone.publish(id)
+        val older = phone.board(id)
+        phone.boards.renameTierList(id, "Changed on the other phone")
+        phone.publish(id)
+        val mine = older.copy(title = "Mine, edited meanwhile")
+
+        val refused = phone.community.publishOwned(mine, phone.expectedUser.uid, newUpdateKey()).exceptionOrNull() as PublishRefused
+        val shown = checkNotNull(refused.published)
+        assertEquals(PublishError.ChangedElsewhere, refused.error)
+        assertEquals("Changed on the other phone", shown.list.title)
+
+        val replaced = phone.community.publishOwned(mine.copy(publishedRevision = shown.revision), phone.expectedUser.uid, newUpdateKey()).getOrThrow()
+
+        assertFalse(replaced.unchanged)
+        assertEquals("Mine, edited meanwhile", phone.community.open(replaced.id).getOrThrow().summary.title)
+    }
+
+    /** No base, and something to change: compared first, never written blind. */
+    @Test
+    fun anUpdateWithNoBase_isAskedToCompare() = runBlocking<Unit> {
+        val phone = phone()
+        val id = phone.newBoard("No base")
+        phone.publish(id)
+        val unknown = phone.board(id).copy(title = "No base, renamed", publishedRevision = null)
+
+        val refused = phone.community.publishOwned(unknown, phone.expectedUser.uid, newUpdateKey()).exceptionOrNull() as PublishRefused
+
+        assertEquals(PublishError.BaseUnknown, refused.error)
+        assertEquals("No base", checkNotNull(refused.published).list.title)
     }
 
     @Test

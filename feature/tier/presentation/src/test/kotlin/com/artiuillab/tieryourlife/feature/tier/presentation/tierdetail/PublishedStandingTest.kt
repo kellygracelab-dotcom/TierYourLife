@@ -36,12 +36,10 @@ class PublishedStandingTest {
         val accounts = FakeAccountRepository(FakeAccountRepository.signedIn)
         val viewModel = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), held, accounts, savedStateHandle(), preferences = preferences)
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
-        val said = async { viewModel.userMessages.first() }
-
         viewModel.publishAfterPreview()
-        viewModel.screen.firstWithin { !it.publish.publishing }
+        // Designer 14.12: the button runs as usual; the title's line says it waits for staff.
+        viewModel.screen.firstWithin { !it.publish.publishing && it.publish.done != null }
 
-        assertEquals(UserMessage.Published(updated = true, updateUnderReview = true), said.await())
         assertEquals(UpdateReview.Waiting, viewModel.screen.value.publish.updateReview)
         assertEquals(setOf("p-1"), preferences.updatesUnderReview())
 

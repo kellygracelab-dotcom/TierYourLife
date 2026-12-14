@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
 
 /** Everything the board screen draws, as one value. */
@@ -41,4 +42,8 @@ data class PublishState(
     val updateReview: UpdateReview? = null,
     /** A publish on its way failed for want of a connection, and goes once one is back. */
     val waitingForConnection: Boolean = false,
+    /** What the last Update came to, said on the button for a moment (Designer 14.12). */
+    val done: UpdateDone? = null,
+    /** The list was changed somewhere else since this board's base: a dot on Update. */
+    val changedElsewhere: Boolean = false,
 )
