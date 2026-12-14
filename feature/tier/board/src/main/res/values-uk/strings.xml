@@ -324,4 +324,7 @@
     <string name="update_act_replace">Замінити опубліковану версію</string>
     <string name="update_replace_note">Усі побачать ваш список замість опублікованого. Скасувати це не можна.</string>
     <string name="update_changed_again">Він щойно знову змінився. Подивіться ще раз.</string>
+    <string name="update_btn_updated">Оновлено</string>
+    <string name="update_btn_up_to_date">Уже оновлено</string>
+    <string name="update_check_failed">Не вдалося перевірити список. Ваші зміни збережено.</string>
 </resources>

@@ -356,4 +356,7 @@
     <string name="update_act_replace">استبدال النسخة المنشورة</string>
     <string name="update_replace_note">سيرى الجميع قائمتك بدلًا من المنشورة. لا يمكن التراجع عن ذلك.</string>
     <string name="update_changed_again">تغيّرت مرة أخرى للتو. ألقِ نظرة ثانية.</string>
+    <string name="update_btn_updated">تم التحديث</string>
+    <string name="update_btn_up_to_date">محدّثة</string>
+    <string name="update_check_failed">تعذّر التحقق من القائمة. تغييراتك محفوظة.</string>
 </resources>

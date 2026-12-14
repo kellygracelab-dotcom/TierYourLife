@@ -324,4 +324,7 @@
     <string name="update_act_replace">Zastąp opublikowaną wersję</string>
     <string name="update_replace_note">Wszyscy zobaczą twoją listę zamiast opublikowanej. Tego nie da się cofnąć.</string>
     <string name="update_changed_again">Właśnie znów się zmieniła. Spójrz jeszcze raz.</string>
+    <string name="update_btn_updated">Zaktualizowano</string>
+    <string name="update_btn_up_to_date">Aktualna</string>
+    <string name="update_check_failed">Nie udało się sprawdzić listy. Twoje zmiany są bezpieczne.</string>
 </resources>

@@ -82,6 +82,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Withdrawal
 import com.artiuillab.tieryourlife.feature.community.domain.model.isOwnList
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.newUpdateKey
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -366,6 +367,9 @@ class RetrofitCommunityRepository @Inject constructor(
 
     override suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> =
         publishForOwner(list, expectedOwnerUid, updateKey)
+
+    override suspend fun learnBase(list: TierList, expectedOwnerUid: String): Long? =
+        publishForOwner(list.copy(publishedRevision = null), expectedOwnerUid, newUpdateKey()).getOrNull()?.takeIf { it.unchanged }?.revision
 
     private suspend fun publishForOwner(list: TierList, expectedOwnerUid: String?, updateKey: String? = null): Result<Published> = try {
         // The server copies pictures out of this account's folder, so they

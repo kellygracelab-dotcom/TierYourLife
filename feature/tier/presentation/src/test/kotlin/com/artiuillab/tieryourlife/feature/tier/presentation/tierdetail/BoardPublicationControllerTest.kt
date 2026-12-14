@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.community.domain.repository.InlinePublishCarrier
@@ -401,34 +402,97 @@ class BoardPublicationControllerTest {
         assertTrue(h.community.published.isEmpty())
     }
 
-    // QA A-Z2: refused because another device updated the list since, a second Update went over that version
-    // unseen. Now each Update asks first, and only the dialog's Update goes over it.
+    // An older server says only that the list changed: the dialog says so, and its Update goes over it.
     @Test
-    fun anUpdateRefusedAsChangedElsewhere_asksAgain_andOnlyTheDialogGoesOver() = runTest {
-        val h = Harness(this, copy().copy(uid = "board-uid", publishedId = "existing", takenFrom = null, originVersion = null))
+    fun anUpdateRefusedAsChangedElsewhere_withNothingShown_asksInTheDialog() = runTest {
+        val h = Harness(this, elsewhere())
         h.community.publishResult = Result.failure(PublishRefused(PublishError.ChangedElsewhere, revision = 8))
         h.controller.setPublic(true)
         advanceUntilIdle()
         assertEquals(PublishError.ChangedElsewhere, h.controller.state.value.error)
+        assertNull(h.controller.state.value.compare)
         assertEquals(1, h.community.published.size)
 
-        h.controller.dismissError()
         h.community.publishResult = Result.success(Published("existing", "fp"))
-        h.controller.setPublic(true)
-        advanceUntilIdle()
-        assertEquals(PublishError.ChangedElsewhere, h.controller.state.value.error)
-        assertEquals(1, h.community.published.size)
-
         h.controller.updateOverElsewhere()
         advanceUntilIdle()
         assertNull(h.controller.state.value.error)
         assertEquals(2, h.community.published.size)
         assertTrue(h.goingOver.isEmpty())
+    }
 
+    // Proxy 14.12: the server shows the list. Both versions side by side; nothing goes until Replace.
+    @Test
+    fun anUpdateRefusedWithTheListShown_opensTheComparison_andReplaceGoesOverWhatWasShown() = runTest {
+        val h = Harness(this, elsewhere())
+        val theirs = elsewhere().copy(title = "Films, from the web")
+        h.community.publishResult = Result.failure(PublishRefused(PublishError.ChangedElsewhere, 9, PublishedVersion(theirs, revision = 9, waitingForReview = true)))
         h.controller.setPublic(true)
         advanceUntilIdle()
-        assertEquals(3, h.community.published.size)
+
+        val window = h.controller.state.value.compare!!
+        assertNull(h.controller.state.value.error)
+        assertEquals("Films, from the web", window.publishedTitle)
+        assertTrue(window.waitingForReview)
+        assertFalse(window.unknownBase || window.changedAgain || window.replacing)
+        assertEquals(setOf("board-uid"), h.goingOver)
+
+        h.community.publishResult = Result.success(Published("existing", "fp", revision = 10))
+        h.controller.replacePublished()
+        assertTrue(h.controller.state.value.compare!!.replacing)
+        advanceUntilIdle()
+
+        assertNull(h.controller.state.value.compare)
+        assertEquals(9L, h.community.published.last().publishedRevision)
+        assertTrue(h.goingOver.isEmpty())
     }
+
+    // Changed again while the author looked: the window shows the newer one and says so; nothing was written.
+    @Test
+    fun aReplaceRefusedAgain_showsTheNewerList_asChangedAgain() = runTest {
+        val h = Harness(this, elsewhere())
+        val shown = { revision: Long -> PublishRefused(PublishError.ChangedElsewhere, revision, PublishedVersion(elsewhere(), revision)) }
+        h.community.publishResult = Result.failure(shown(9))
+        h.controller.setPublic(true)
+        advanceUntilIdle()
+        h.community.publishResult = Result.failure(shown(11))
+        h.controller.replacePublished()
+        advanceUntilIdle()
+
+        val window = h.controller.state.value.compare!!
+        assertTrue(window.changedAgain)
+        assertFalse(window.replacing)
+
+        h.controller.keepEditing()
+        assertNull(h.controller.state.value.compare)
+        assertEquals(setOf("board-uid"), h.goingOver)
+    }
+
+    // A board that moved between phones before the account kept its base: compare first, as the Designer asked.
+    @Test
+    fun anUnknownBase_comparesBeforeAnything() = runTest {
+        val h = Harness(this, elsewhere())
+        h.community.publishResult = Result.failure(PublishRefused(PublishError.BaseUnknown, 9, PublishedVersion(elsewhere(), 9)))
+        h.controller.setPublic(true)
+        advanceUntilIdle()
+
+        assertTrue(h.controller.state.value.compare!!.unknownBase)
+    }
+
+    // No connection: nothing was checked or sent, and a line says so with Try again.
+    @Test
+    fun anUpdateWithNoConnection_saysItCouldNotCheck() = runTest {
+        val h = Harness(this, elsewhere())
+        h.community.publishResult = Result.failure(PublishRefused(PublishError.Offline))
+        h.controller.setPublic(true)
+        advanceUntilIdle()
+
+        assertEquals(1, h.couldNotCheck)
+        assertNull(h.controller.state.value.error)
+        assertNull(h.controller.state.value.compare)
+    }
+
+    private fun elsewhere() = copy().copy(uid = "board-uid", publishedId = "existing", takenFrom = null, originVersion = null)
 
     @Test
     fun sourceCanChangeAgainAfterPreview_andServerRefusalStaysVisible() = runTest {
@@ -486,6 +550,7 @@ class BoardPublicationControllerTest {
         var categoryRequests = 0
         var withdrawals = 0
         var recorded = 0
+        var couldNotCheck = 0
         val errors = mutableListOf<PublishError?>()
 
         /** Each end of the checks the screen heard of, with whether the sheet's state still said busy then. */
@@ -506,7 +571,8 @@ class BoardPublicationControllerTest {
             },
             reload = { visible = repository.board },
             carrier = carrier,
-            goesOver = { it.uid in goingOver },
+            couldNotCheck = { couldNotCheck++ },
+            compute = UnconfinedTestDispatcher(scope.testScheduler),
         )
 
         init {

@@ -30,6 +30,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
@@ -69,6 +70,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 @HiltViewModel
@@ -133,6 +135,7 @@ class TierDetailViewModel @Inject constructor(
 
     /** As the last check of what is published said; a run of sync asks again. */
     private fun readAwaitingApproval(list: TierList?) {
+        updatePublish { it.copy(changedElsewhere = list?.publishedId != null && preferences?.updateGoesOver(list.uid) == true) }
         val id = list?.publishedId
         awaitingApproval = id != null && id in preferences?.awaitingApproval().orEmpty()
         updateReview = id?.let { UpdateReview.of(it in preferences?.updatesUnderReview().orEmpty(), preferences?.refusedUpdates()?.get(it)) }
@@ -141,13 +144,10 @@ class TierDetailViewModel @Inject constructor(
     private fun updatePublish(change: (PublishState) -> PublishState) =
         _screen.update { it.copy(publish = change(it.publish)) }
 
+    private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding)
+
     /** With none given, a publish lives as long as this screen does. */
-    private val carrier = publishCarrier
-        ?: InlinePublishCarrier(
-            viewModelScope,
-            community,
-            RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding),
-        )
+    private val carrier = publishCarrier ?: InlinePublishCarrier(viewModelScope, community, record)
 
     private fun storeStanding(published: Published) {
         preferences?.notePublished(published.id, published.awaitingApproval, published.updateUnderReview)
@@ -206,7 +206,7 @@ class TierDetailViewModel @Inject constructor(
         reload = ::reloadTierList,
         carrier = carrier,
         couldNotUpdate = { messages.send(UserMessage.CouldNotUpdate) },
-        goesOver = { list -> preferences?.updateGoesOver(list.uid) == true },
+        couldNotCheck = { messages.send(UserMessage.CouldNotCheck) },
     )
     internal val publicationState = publication.state
 
@@ -214,6 +214,13 @@ class TierDetailViewModel @Inject constructor(
     fun dismissPublication() = publication.dismissPreview()
     fun dismissPublicationError() = publication.dismissError()
     fun updateOverElsewhere() = publication.updateOverElsewhere()
+    fun replacePublished() = publication.replacePublished()
+
+    /** The comparison closed by any of its ways: the dot says the rest. */
+    fun keepEditing() {
+        publication.keepEditing()
+        readAwaitingApproval((board as? TierDetailUiState.Success)?.list)
+    }
     fun dismissRankingOffer() = publication.dismissOffer()
     fun shareRankingOffer(onSignIn: () -> Unit) = publication.shareOffer(onSignIn)
     fun recheckOriginal() = publication.recheckOriginal()
@@ -335,11 +342,49 @@ class TierDetailViewModel @Inject constructor(
         announcePublished(list, published)
     }
 
-    /** Out: the sheet has done its work, and the snackbar says the rest. */
+    /**
+     * Out: the sheet has done its work, and the snackbar says the rest. An
+     * Update says it on its button (Designer 14.12): ✓ Updated, or Up to date
+     * when the list said so already; only pictures left out still need words.
+     */
     private suspend fun announcePublished(list: TierList, published: Published) {
         val wasOut = list.publishedId != null || list.rankingOf != null
         if (!wasOut) usage.step(UsageStep.Published)
+        if (list.publishedId != null && !published.ranking) {
+            showDone(if (published.unchanged) UpdateDone.UpToDate else UpdateDone.Updated)
+            picturesDroppedMessage(published.droppedPictures)?.let { messages.send(it) }
+            return
+        }
         messages.send(publishedMessage(published, wasOut = wasOut))
+    }
+
+    private var doneShown: Job? = null
+
+    private fun showDone(done: UpdateDone) {
+        doneShown?.cancel()
+        updatePublish { it.copy(done = done, changedElsewhere = false) }
+        doneShown = viewModelScope.launch {
+            delay(DONE_SHOWN_MS)
+            updatePublish { it.copy(done = null) }
+        }
+    }
+
+    /**
+     * A board out as a list that does not know its base (moved between
+     * phones before the account kept it, Proxy 14.12) asks once, quietly: an
+     * Update with no base is answered «unchanged» with the base to keep when
+     * the board says what the list says, and is never written. Anything else
+     * is kept to itself until its author presses Update.
+     */
+    private fun learnBase(list: TierList) {
+        val owner = (accountRepository.current() as? Account.SignedIn)?.recordKey ?: return
+        if (list.publishedId == null || list.publishedRevision != null || list.uid.isBlank() || !asked.add(list.uid)) return
+        if (list.id in carrier.going.value) return
+        viewModelScope.launch {
+            val base = runSuspendCatching { community.learnBase(list, owner) }.getOrNull() ?: return@launch
+            // The account's copy takes it up with the next sync: a base newer than the one it holds goes up alone.
+            runSuspendCatching { repository.setPublishedRevision(list.id, base) }.onFailure { Timber.w(it, "Keeping the learned base failed") }
+        }
     }
 
     /** Held for a moderator says more than where the copy went, and has nothing to view yet. */
@@ -739,6 +784,7 @@ class TierDetailViewModel @Inject constructor(
                 TierDetailUiState.NotFound
             }
             if (list != null) publication.loaded(list, afterGame)
+            if (list != null) learnBase(list)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -763,3 +809,8 @@ internal fun publishErrorOf(failure: Throwable, public: Boolean): PublishError =
     failure is IOException -> PublishError.Offline
     else -> PublishError.NotTakenDown
 }
+
+private const val DONE_SHOWN_MS = 2_000L
+
+/** Boards whose base was asked for in this process: once is enough. */
+private val asked: MutableSet<String> = ConcurrentHashMap.newKeySet()

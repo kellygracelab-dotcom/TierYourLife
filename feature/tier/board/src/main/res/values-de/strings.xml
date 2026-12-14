@@ -292,4 +292,7 @@
     <string name="update_act_replace">Veröffentlichte Version ersetzen</string>
     <string name="update_replace_note">Alle sehen dann deine Liste statt der veröffentlichten. Das lässt sich nicht rückgängig machen.</string>
     <string name="update_changed_again">Sie wurde gerade noch einmal geändert. Sieh sie dir noch einmal an.</string>
+    <string name="update_btn_updated">Aktualisiert</string>
+    <string name="update_btn_up_to_date">Aktuell</string>
+    <string name="update_check_failed">Die Liste konnte nicht geprüft werden. Deine Änderungen sind sicher.</string>
 </resources>

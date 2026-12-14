@@ -324,4 +324,7 @@
     <string name="update_act_replace">Заменить опубликованную версию</string>
     <string name="update_replace_note">Все увидят ваш список вместо опубликованного. Отменить это нельзя.</string>
     <string name="update_changed_again">Он только что снова изменился. Посмотрите ещё раз.</string>
+    <string name="update_btn_updated">Обновлено</string>
+    <string name="update_btn_up_to_date">Уже обновлён</string>
+    <string name="update_check_failed">Не удалось проверить список. Ваши изменения сохранены.</string>
 </resources>

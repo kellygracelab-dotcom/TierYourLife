@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 
@@ -22,6 +23,10 @@ data class TierDetailActions(
     val onSetPublic: (Boolean) -> Unit = {},
     /** True only where the published copy is known to differ from the board. */
     val publishedIsBehind: Boolean = false,
+    /** What the last Update came to, for a moment after it. */
+    val updateDone: UpdateDone? = null,
+    /** The list was changed somewhere else since this board's base: a dot on Update. */
+    val changedElsewhere: Boolean = false,
     /** Out, and in the feed only once approved. */
     val awaitingApproval: Boolean = false,
     /** What staff make of the author's last Update; others see the approved list meanwhile. */

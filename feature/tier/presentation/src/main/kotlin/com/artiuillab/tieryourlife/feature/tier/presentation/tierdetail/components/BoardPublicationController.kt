@@ -7,25 +7,32 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Carried
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CarryRequest
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.tier.board.components.compare.CompareWindow
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.fixedInSettings
+import com.artiuillab.tieryourlife.feature.tier.domain.model.NameAndPicture
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.compareLists
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.BoardPublicationState
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.PublicationPreview
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.RankingOffer
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.publishErrorOf
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /** A server decision belongs to one immutable board snapshot and one account, never to the next edit. */
@@ -44,9 +51,14 @@ internal class BoardPublicationController(
     private val carrier: PublishCarrier,
     /** An Update the server turned down for no reason a screen can name: said in one line, with Try again. */
     private val couldNotUpdate: suspend () -> Unit = {},
-    /** The board's next Update would go over a version sent from another device since: it asks first (QA A-Z2). */
-    private val goesOver: (TierList) -> Boolean = { false },
+    /** An Update that could not reach the server: nothing went, and the board is as it was. */
+    private val couldNotCheck: suspend () -> Unit = {},
+    /** Where the comparison is worked out: once, off the main thread. */
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
+    /** The version the comparison shows, which Replace goes over. */
+    private var shown: PublishedVersion? = null
+
     private val mutable = MutableStateFlow(BoardPublicationState())
     val state = mutable.asStateFlow()
     private var generation = 0
@@ -65,6 +77,7 @@ internal class BoardPublicationController(
         actionJob?.cancel()
         checked = null
         error(null)
+        shown = null
         mutable.value = BoardPublicationState()
         busy(false, null)
     }
@@ -139,7 +152,6 @@ internal class BoardPublicationController(
         val refusal = when {
             public && list.tiers.none { it.items.isNotEmpty() } -> PublishError.NothingToPublish
             accounts.current() !is Account.SignedIn -> PublishError.NotSignedIn
-            public && list.publishedId != null && goesOver(list) -> PublishError.ChangedElsewhere
             else -> null
         }
         when {
@@ -193,6 +205,43 @@ internal class BoardPublicationController(
         dismissError()
         val who = owner()
         action(pending = true) { perform(list, true, null, who, it) }
+    }
+
+    /**
+     * «Replace published version»: the board as it is now, over the version
+     * the author was shown and nothing newer. The window stays until the
+     * answer: closed when it went, shown again when the list moved on since.
+     */
+    fun replacePublished() {
+        val version = shown ?: return
+        val window = mutable.value.compare ?: return
+        val list = current() ?: return
+        val who = owner() ?: return
+        if (window.replacing || list.id in carrier.going.value) return
+        mutable.value = mutable.value.copy(compare = window.copy(replacing = true))
+        carrier.send(CarryRequest(list, who, replacing = version.revision))
+    }
+
+    /** Closed, by any of its ways: nothing is decided and nothing sent. The dot on Update stays. */
+    fun keepEditing() {
+        shown = null
+        mutable.value = mutable.value.copy(compare = null)
+    }
+
+    private suspend fun compare(version: PublishedVersion, sent: TierList?, unknownBase: Boolean, again: Boolean) {
+        val yours = current() ?: sent ?: return
+        val comparison = withContext(compute) { compareLists(version.list, yours, NameAndPicture()) }
+        shown = version
+        mutable.value = mutable.value.copy(
+            compare = CompareWindow(
+                comparison = comparison,
+                publishedTitle = version.list.title,
+                yourTitle = yours.title,
+                unknownBase = unknownBase,
+                changedAgain = again,
+                waitingForReview = version.waitingForReview,
+            ),
+        )
     }
 
     fun dismissOffer() {
@@ -319,10 +368,32 @@ internal class BoardPublicationController(
         if (event.boardId != current()?.id) return
         when (event) {
             is Carried.Out -> {
+                keepEditing()
                 recorded(event.sent, event.published)
                 reload()
             }
-            is Carried.Refused -> if (event.update && event.reason == PublishError.Unknown) couldNotUpdate() else fail(event.reason)
+            is Carried.Refused -> refused(event)
+        }
+    }
+
+    private suspend fun refused(event: Carried.Refused) {
+        val version = event.published
+        val elsewhere = event.reason == PublishError.ChangedElsewhere || event.reason == PublishError.BaseUnknown
+        when {
+            elsewhere && version != null ->
+                compare(version, event.sent, unknownBase = event.reason == PublishError.BaseUnknown, again = event.replacing)
+            event.update && event.reason == PublishError.Offline -> {
+                keepEditing()
+                couldNotCheck()
+            }
+            event.update && event.reason == PublishError.Unknown -> {
+                keepEditing()
+                couldNotUpdate()
+            }
+            else -> {
+                keepEditing()
+                fail(event.reason)
+            }
         }
     }
 

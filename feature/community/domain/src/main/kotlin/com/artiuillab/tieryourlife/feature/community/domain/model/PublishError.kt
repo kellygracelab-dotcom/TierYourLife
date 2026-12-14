@@ -12,6 +12,7 @@ sealed interface PublishError {
 
     /** New lists can be published again after this server timestamp; removing a list does not return a slot. */
     data class WeeklyLimit(val retryAtMillis: Long) : PublishError
+
     /** The list was written since the version this board was edited from: another device, a tab, staff or the house. */
     data object ChangedElsewhere : PublishError
 

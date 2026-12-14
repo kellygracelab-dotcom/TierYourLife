@@ -292,4 +292,7 @@
     <string name="update_act_replace">Yayımlanan sürümü değiştir</string>
     <string name="update_replace_note">Herkes yayımlanan yerine sizin listenizi görecek. Bu geri alınamaz.</string>
     <string name="update_changed_again">Az önce yine değişti. Bir daha bakın.</string>
+    <string name="update_btn_updated">Güncellendi</string>
+    <string name="update_btn_up_to_date">Güncel</string>
+    <string name="update_check_failed">Liste kontrol edilemedi. Değişiklikleriniz güvende.</string>
 </resources>

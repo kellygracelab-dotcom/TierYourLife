@@ -308,4 +308,7 @@
     <string name="update_act_replace">Substituir a versão publicada</string>
     <string name="update_replace_note">Todos vão ver a sua lista no lugar da publicada. Não dá para desfazer.</string>
     <string name="update_changed_again">Ela acabou de mudar de novo. Olhe outra vez.</string>
+    <string name="update_btn_updated">Atualizada</string>
+    <string name="update_btn_up_to_date">Em dia</string>
+    <string name="update_check_failed">Não foi possível verificar a lista. Suas alterações estão seguras.</string>
 </resources>

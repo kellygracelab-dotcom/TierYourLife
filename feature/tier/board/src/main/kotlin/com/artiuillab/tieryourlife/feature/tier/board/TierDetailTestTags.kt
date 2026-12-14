@@ -75,6 +75,7 @@ object TierDetailTestTags {
     const val AWAITING_APPROVAL = "tier_detail_awaiting_approval"
     const val UPDATE_REVIEW = "tier_detail_update_review"
     const val PUBLISH_PROGRESS = "tier_detail_publish_progress"
+    const val PUBLISH_DOT = "tier_detail_publish_dot"
     const val NAMES_ON_CARDS = "tier_detail_names_on_cards"
     const val READER_ACTIONS = "tier_detail_reader_actions"
     const val NAME_STRIP = "tier_detail_name_strip"

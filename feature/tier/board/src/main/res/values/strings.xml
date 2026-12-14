@@ -293,4 +293,7 @@
     <string name="update_act_replace">Replace published version</string>
     <string name="update_replace_note">Everyone will see your list instead. This can’t be undone.</string>
     <string name="update_changed_again">It changed again just now. Have another look.</string>
+    <string name="update_btn_updated">Updated</string>
+    <string name="update_btn_up_to_date">Up to date</string>
+    <string name="update_check_failed">Couldn’t check the list. Your changes are safe.</string>
 </resources>

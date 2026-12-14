@@ -276,4 +276,7 @@
     <string name="update_act_replace">公開中のバージョンを置き換える</string>
     <string name="update_replace_note">全員に、公開中のものではなく自分のリストが表示されます。元に戻せません。</string>
     <string name="update_changed_again">たった今また変更されました。もう一度確認してください。</string>
+    <string name="update_btn_updated">更新しました</string>
+    <string name="update_btn_up_to_date">最新です</string>
+    <string name="update_check_failed">リストを確認できませんでした。変更は残っています。</string>
 </resources>

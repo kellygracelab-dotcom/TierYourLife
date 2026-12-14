@@ -65,6 +65,7 @@ class ReplacingSnackbar(private val host: SnackbarHostState, private val scope: 
         message: String,
         actionLabel: String? = null,
         duration: SnackbarDuration = SnackbarDuration.Short,
+        withDismissAction: Boolean = false,
         onResult: (SnackbarResult) -> Unit = {},
     ) {
         showing?.cancel()
@@ -72,7 +73,7 @@ class ReplacingSnackbar(private val host: SnackbarHostState, private val scope: 
         val ended = { onResult(SnackbarResult.Dismissed) }
         replaced = ended
         showing = scope.launch {
-            val result = host.showSnackbar(message = message, actionLabel = actionLabel, duration = duration)
+            val result = host.showSnackbar(message = message, actionLabel = actionLabel, withDismissAction = withDismissAction, duration = duration)
             if (replaced === ended) replaced = null
             onResult(result)
         }

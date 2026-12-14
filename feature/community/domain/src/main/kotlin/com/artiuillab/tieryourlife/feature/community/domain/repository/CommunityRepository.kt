@@ -207,6 +207,14 @@ interface CommunityRepository {
     suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> =
         publishOwned(list, expectedOwnerUid)
 
+    /**
+     * The base of a list out without one, asked quietly (Proxy 14.12): an
+     * Update with no base is answered «unchanged», with the revision to keep,
+     * when the board says what the list says, and is never written. Null for
+     * anything else, which waits for its author's own Update.
+     */
+    suspend fun learnBase(list: TierList, expectedOwnerUid: String): Long? = null
+
     suspend fun unpublish(publishedId: String): Result<Unit>
 
     /**

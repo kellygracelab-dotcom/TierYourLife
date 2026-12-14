@@ -106,6 +106,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PoolColumn
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PoolSheet
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ProvideTextCardFitters
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishButton
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedPoolSection
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
@@ -436,6 +437,13 @@ private fun TierScreenBody(
                 val canView = viewPublished != null || actions.onSeeInCommunity != null
                 snackbar.show(message.text(resources), openLabel.takeIf { canView }) {
                     if (it == SnackbarResult.ActionPerformed) viewPublished?.invoke()
+                }
+                return@collect
+            }
+            if (message == UserMessage.CouldNotCheck) {
+                // Designer 14.12: nothing went unchecked; it stays until Try again or its ✕.
+                snackbar.show(resources.getString(R.string.update_check_failed), tryAgainLabel, SnackbarDuration.Indefinite, withDismissAction = true) {
+                    if (it == SnackbarResult.ActionPerformed) onUpdatePublished()
                 }
                 return@collect
             }
@@ -1171,7 +1179,9 @@ private val BAR_BESIDE_PUBLISH = 48.dp * 3 + 16.dp + 56.dp
 
 private fun publishButton(list: TierList, actions: TierDetailActions, narrow: Boolean, room: Dp): PublishButton? {
     val onPublish = actions.onPublish ?: return null
-    val kind = publishingOf(list, actions.publishedIsBehind) ?: return null
+    // Out and as sent: for a moment after an Update the button says how it went, then gives way to Share.
+    val done = actions.updateDone?.takeIf { !actions.publishing && !actions.publishedIsBehind && list.isPublic }
+    val kind = publishingOf(list, actions.publishedIsBehind) ?: Publishing.Update.takeIf { done != null } ?: return null
     return PublishButton(
         kind = kind,
         primary = everyCardPlaced(list),
@@ -1180,5 +1190,7 @@ private fun publishButton(list: TierList, actions: TierDetailActions, narrow: Bo
         busy = actions.publishing,
         onClick = { onPublish(kind) },
         waiting = actions.waitingForConnection,
+        done = done,
+        changedElsewhere = actions.changedElsewhere && kind == Publishing.Update,
     )
 }

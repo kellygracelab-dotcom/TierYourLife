@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.LocalNetworkReturns
+import com.artiuillab.tieryourlife.feature.tier.board.components.compare.UpdateCompareWindow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberNetworkReturns
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalPictureLost
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
@@ -112,6 +113,8 @@ fun TierDetailScreen(
                 categoryWanted = publish.categoryWanted,
                 onSetPublic = viewModel::setPublic,
                 publishedIsBehind = publish.publishedIsBehind,
+                updateDone = publish.done,
+                changedElsewhere = publish.changedElsewhere,
                 awaitingApproval = publish.awaitingApproval,
                 updateReview = publish.updateReview,
                 waitingForConnection = publish.waitingForConnection,
@@ -174,6 +177,10 @@ fun TierDetailScreen(
         onUpdateOverElsewhere = viewModel::updateOverElsewhere,
         onSignIn = onSignIn,
     )
+
+    publication.compare?.let { window ->
+        UpdateCompareWindow(window, onReplace = viewModel::replacePublished, onKeepEditing = viewModel::keepEditing)
+    }
 
     if (loadedList != null) {
         BoardPublishSheet(viewModel, loadedList, publish.publishing, publish.error, onProposeSection, onChooseCover, screen.signedIn, onSignIn)
