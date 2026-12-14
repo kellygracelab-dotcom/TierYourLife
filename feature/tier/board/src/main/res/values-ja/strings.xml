@@ -266,7 +266,6 @@
     <string name="update_cards_left">残りのカード</string>
     <string name="update_view_differences">違い</string>
     <string name="update_view_whole">リスト全体</string>
-    <string name="update_tier_same">%1$s、違いなし</string>
     <string name="update_badge_from">%1$sから</string>
     <string name="update_more_changes">ほか%1$d件</string>
     <string name="update_show_all">すべて表示</string>

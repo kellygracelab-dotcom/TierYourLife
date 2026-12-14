@@ -282,7 +282,6 @@
     <string name="update_cards_left">Verbleibende Karten</string>
     <string name="update_view_differences">Unterschiede</string>
     <string name="update_view_whole">Ganze Liste</string>
-    <string name="update_tier_same">%1$s, keine Unterschiede</string>
     <string name="update_badge_from">aus %1$s</string>
     <string name="update_more_changes">und %1$d weitere</string>
     <string name="update_show_all">Alle anzeigen</string>

@@ -46,7 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -283,8 +282,9 @@ private fun TitleLine(window: CompareWindow, side: Side) {
 }
 
 /**
- * A tier with no differences folds into a line; one with them shows its
- * cards, marked. A long one, unless asked, shows two rows of its differences
+ * Designer 14.12: in Differences a tier with none is left out, so the first
+ * difference is at the top; an empty tier is never shown. One with them shows
+ * its cards, marked. A long one, unless asked, shows two rows of its differences
  * and says how many more. Rows are lazy items, so 2,000 cards scroll.
  */
 private fun LazyListScope.tierRows(
@@ -297,10 +297,7 @@ private fun LazyListScope.tierRows(
     columns: Int,
 ) {
     val cards = if (side == Side.Published) tier.published else tier.yours
-    if (!whole && !tier.differs) {
-        item(key = "$index-folded") { FoldedTier(tier, cards.size, Modifier.testTag(CompareTestTags.tier(side, index))) }
-        return
-    }
+    if (cards.isEmpty() || (!whole && !tier.differs)) return
     val key = "${side.name}-$index"
     val capacity = columns * TWO_ROWS
     val marked = cards.filter { it.mark != null }
@@ -317,7 +314,6 @@ private fun LazyListScope.tierRows(
             }
         }
     }
-    if (shown.isEmpty()) item(key = "$key-band") { Band(tier) }
     val more = marked.size - marked.count { it in shown }
     if (cut && more > 0) {
         item(key = "$key-more") {
@@ -332,32 +328,6 @@ private fun LazyListScope.tierRows(
 }
 
 @Composable
-private fun FoldedTier(tier: TierComparison, count: Int, modifier: Modifier) {
-    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (tier.isPool) {
-            Text(stringResource(R.string.update_cards_left), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-        } else {
-            Box(Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(colors.band), contentAlignment = Alignment.Center) {
-                Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Clip)
-            }
-        }
-        Text(
-            stringResource(R.string.update_tier_same, pluralStringResource(R.plurals.board_cards_count, count, count)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 /** The cards not yet placed: a tier name of the app's own, as on the board. */
 @Composable
 private fun named(tier: String?): String = tier ?: stringResource(R.string.update_cards_left)

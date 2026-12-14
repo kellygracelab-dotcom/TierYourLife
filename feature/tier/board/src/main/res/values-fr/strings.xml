@@ -298,7 +298,6 @@
     <string name="update_cards_left">Cartes restantes</string>
     <string name="update_view_differences">Différences</string>
     <string name="update_view_whole">Liste entière</string>
-    <string name="update_tier_same">%1$s, sans différence</string>
     <string name="update_badge_from">de %1$s</string>
     <string name="update_more_changes">et %1$d de plus</string>
     <string name="update_show_all">Tout afficher</string>
