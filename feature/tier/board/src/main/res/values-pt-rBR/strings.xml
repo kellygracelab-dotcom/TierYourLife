@@ -304,6 +304,8 @@
     <string name="update_a11y_added">adicionada</string>
     <string name="update_a11y_removed">removida</string>
     <string name="update_a11y_moved_from">movida de %1$s</string>
+    <string name="update_a11y_moved_to">movida para %1$s</string>
+    <string name="update_a11y_moved_within">movida dentro do nível</string>
     <string name="update_act_keep">Continuar editando</string>
     <string name="update_act_replace">Substituir a versão publicada</string>
     <string name="update_replace_note">Todos vão ver a sua lista no lugar da publicada. Não dá para desfazer.</string>

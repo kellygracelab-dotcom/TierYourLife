@@ -290,6 +290,8 @@
     <string name="update_a11y_added">added</string>
     <string name="update_a11y_removed">removed</string>
     <string name="update_a11y_moved_from">moved from %1$s</string>
+    <string name="update_a11y_moved_to">moved to %1$s</string>
+    <string name="update_a11y_moved_within">moved within the tier</string>
     <string name="update_act_keep">Keep editing</string>
     <string name="update_act_replace">Replace published version</string>
     <string name="update_replace_note">Everyone will see your list instead. This can’t be undone.</string>

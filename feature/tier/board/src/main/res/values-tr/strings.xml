@@ -288,6 +288,8 @@
     <string name="update_a11y_added">eklendi</string>
     <string name="update_a11y_removed">kaldırıldı</string>
     <string name="update_a11y_moved_from">taşındı, önce: %1$s</string>
+    <string name="update_a11y_moved_to">taşındı, şimdi: %1$s</string>
+    <string name="update_a11y_moved_within">aynı seviye içinde taşındı</string>
     <string name="update_act_keep">Düzenlemeye devam et</string>
     <string name="update_act_replace">Yayımlanan sürümü değiştir</string>
     <string name="update_replace_note">Herkes yayımlanan yerine sizin listenizi görecek. Bu geri alınamaz.</string>

@@ -56,3 +56,13 @@ internal class PublishedBases(private val preferences: AppPreferences) {
         return refused
     }
 }
+
+/**
+ * Two contents made one: the lower base (Proxy 14.12). An older base only
+ * costs a comparison; one newer than the content could put the board over a
+ * version nobody saw. A side that knows none makes the board know none.
+ */
+internal fun lowerBase(ours: TierListEntity, theirs: TierListEntity): Long? {
+    val bases = listOf(ours.publishedRevision, theirs.publishedRevision)
+    return if (ours.publishedId == null || ours.publishedId != theirs.publishedId || null in bases) null else bases.filterNotNull().min()
+}

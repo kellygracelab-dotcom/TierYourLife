@@ -320,6 +320,8 @@
     <string name="update_a11y_added">dodano</string>
     <string name="update_a11y_removed">usunięto</string>
     <string name="update_a11y_moved_from">przeniesiono z %1$s</string>
+    <string name="update_a11y_moved_to">przeniesiono do %1$s</string>
+    <string name="update_a11y_moved_within">przeniesiono w obrębie poziomu</string>
     <string name="update_act_keep">Edytuj dalej</string>
     <string name="update_act_replace">Zastąp opublikowaną wersję</string>
     <string name="update_replace_note">Wszyscy zobaczą twoją listę zamiast opublikowanej. Tego nie da się cofnąć.</string>

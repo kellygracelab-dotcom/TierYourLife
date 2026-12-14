@@ -304,6 +304,8 @@
     <string name="update_a11y_added">ajoutée</string>
     <string name="update_a11y_removed">retirée</string>
     <string name="update_a11y_moved_from">déplacée depuis %1$s</string>
+    <string name="update_a11y_moved_to">déplacée vers %1$s</string>
+    <string name="update_a11y_moved_within">déplacée dans le même rang</string>
     <string name="update_act_keep">Continuer à modifier</string>
     <string name="update_act_replace">Remplacer la version publiée</string>
     <string name="update_replace_note">Tout le monde verra votre liste à la place. C’est irréversible.</string>

@@ -272,6 +272,8 @@
     <string name="update_a11y_added">追加</string>
     <string name="update_a11y_removed">削除</string>
     <string name="update_a11y_moved_from">%1$sから移動</string>
+    <string name="update_a11y_moved_to">%1$sへ移動</string>
+    <string name="update_a11y_moved_within">同じティア内で移動</string>
     <string name="update_act_keep">編集を続ける</string>
     <string name="update_act_replace">公開中のバージョンを置き換える</string>
     <string name="update_replace_note">全員に、公開中のものではなく自分のリストが表示されます。元に戻せません。</string>

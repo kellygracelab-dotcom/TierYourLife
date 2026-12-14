@@ -49,9 +49,9 @@ class PublishedRevisionTest : SyncEngineBench() {
         assertNull(dao.boardByUid(uid)!!.publishedRevision)
     }
 
-    // A sync that brings the board down again keeps what only this phone knows of its list.
+    // Proxy 14.12: the base belongs to the content; content from elsewhere with none leaves the board with none.
     @Test
-    fun aBoardFromTheAccount_keepsTheRevisionHeardHere() = runBlocking {
+    fun aBoardFromTheAccount_withNoBase_leavesNone() = runBlocking {
         val preferences = FakeAppPreferences().apply { setBackUpBoards(someone, true) }
         val accounts = FakeAccountRepository(initial = FakeAccountRepository.signedIn)
         val uid = givenLocalBoard("Films", publishedId = "pub-1")
@@ -63,7 +63,7 @@ class PublishedRevisionTest : SyncEngineBench() {
 
         assertEquals("Films, renamed elsewhere", dao.boardByUid(uid)!!.title)
         assertEquals("pub-1", dao.boardByUid(uid)!!.publishedId)
-        assertEquals(4L, dao.boardByUid(uid)!!.publishedRevision)
+        assertNull(dao.boardByUid(uid)!!.publishedRevision)
     }
 
     // Proxy 14.12: a base learned here goes up alone, so another phone edits from it; once, not every run.

@@ -320,6 +320,8 @@
     <string name="update_a11y_added">додано</string>
     <string name="update_a11y_removed">видалено</string>
     <string name="update_a11y_moved_from">перенесено з %1$s</string>
+    <string name="update_a11y_moved_to">перенесено до %1$s</string>
+    <string name="update_a11y_moved_within">перенесено в межах рівня</string>
     <string name="update_act_keep">Продовжити редагування</string>
     <string name="update_act_replace">Замінити опубліковану версію</string>
     <string name="update_replace_note">Усі побачать ваш список замість опублікованого. Скасувати це не можна.</string>

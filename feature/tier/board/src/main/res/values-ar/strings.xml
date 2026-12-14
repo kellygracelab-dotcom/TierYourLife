@@ -352,6 +352,8 @@
     <string name="update_a11y_added">أُضيفت</string>
     <string name="update_a11y_removed">حُذفت</string>
     <string name="update_a11y_moved_from">نُقلت من %1$s</string>
+    <string name="update_a11y_moved_to">نُقلت إلى %1$s</string>
+    <string name="update_a11y_moved_within">نُقلت داخل المستوى نفسه</string>
     <string name="update_act_keep">متابعة التعديل</string>
     <string name="update_act_replace">استبدال النسخة المنشورة</string>
     <string name="update_replace_note">سيرى الجميع قائمتك بدلًا من المنشورة. لا يمكن التراجع عن ذلك.</string>

@@ -884,8 +884,8 @@ internal fun TierListEntity.keepingLocalFieldsOf(here: TierListEntity): TierList
 
 private fun TierListEntity.keepingLocalOnlyFieldsOf(here: TierListEntity) = copy(
     publishedFingerprint = here.publishedFingerprint,
-    // The base belongs to the content it came with: theirs when they said one, ours for the same list when they did not.
-    publishedRevision = publishedRevision ?: here.publishedRevision.takeIf { publishedId == here.publishedId },
+    // The base belongs to the content it came with (Proxy 14.12): theirs, or none; ours could be newer than their content.
+    publishedRevision = publishedRevision?.takeIf { publishedId != null },
     topicId = topicId ?: here.topicId,
     topicName = here.topicName.takeIf { (topicId ?: here.topicId) == here.topicId },
     newTopicName = here.newTopicName,

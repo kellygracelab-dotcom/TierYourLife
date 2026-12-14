@@ -416,9 +416,9 @@ private fun towards(tier: String): String = if (LocalLayoutDirection.current == 
 private fun said(mark: CardMark): String = when (mark) {
     CardMark.Added -> stringResource(R.string.update_a11y_added)
     CardMark.Removed -> stringResource(R.string.update_a11y_removed)
-    CardMark.Reordered -> "⇅"
+    CardMark.Reordered -> stringResource(R.string.update_a11y_moved_within)
     is CardMark.MovedFrom -> stringResource(R.string.update_a11y_moved_from, mark.tier)
-    is CardMark.MovedTo -> towards(mark.tier)
+    is CardMark.MovedTo -> stringResource(R.string.update_a11y_moved_to, mark.tier)
 }
 
 @Composable

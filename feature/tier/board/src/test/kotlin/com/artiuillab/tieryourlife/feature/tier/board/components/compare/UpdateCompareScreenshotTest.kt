@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.compare
 
+import android.content.Context
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -8,11 +9,14 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.color.ThemeColour
+import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.domain.model.NameAndPicture
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -99,7 +103,9 @@ class UpdateCompareScreenshotTest {
     fun arabic_readsRightToLeft() {
         show(sciFi, direction = LayoutDirection.Rtl)
         capture("compare_published_ar")
-        composeRule.onNodeWithContentDescription("The Matrix, ← S", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("← S", useUnmergedTree = true).assertExists()
+        val movedTo = ApplicationProvider.getApplicationContext<Context>().getString(R.string.update_a11y_moved_to, "S")
+        composeRule.onNodeWithContentDescription("The Matrix, $movedTo", substring = true).assertExists()
     }
 
     @Test
