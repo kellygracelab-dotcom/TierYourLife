@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,8 +40,13 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBarState
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -86,11 +93,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.tips.Tip
 import com.artiuillab.tieryourlife.core.theme.tips.tipAnchor
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
+import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CloudOffIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CloudUploadIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
@@ -343,12 +352,21 @@ data class PublishButton(
     val onClick: () -> Unit,
     /** On its way, held up for want of a connection. */
     val waiting: Boolean = false,
+    /** What the last Update came to, for a moment after it: nothing to tap then. */
+    val done: UpdateDone? = null,
+    /** The list was changed somewhere else since this board's base: a dot, and a word on a long press. */
+    val changedElsewhere: Boolean = false,
 )
+
+/** An Update's outcome on its button (Designer 14.12): ✓ Updated, or Up to date when the list said so already. */
+enum class UpdateDone { Updated, UpToDate }
 
 /** What the button says: what it will do, or what it is doing. */
 fun PublishButton.label(): Int = when {
     busy && waiting -> R.string.board_waiting_for_connection
     busy -> sendingLabel(kind)
+    done == UpdateDone.Updated -> R.string.update_btn_updated
+    done == UpdateDone.UpToDate -> R.string.update_btn_up_to_date
     else -> publishLabel(kind)
 }
 
@@ -422,57 +440,124 @@ private fun ShareLinkAction(onClick: () -> Unit, worded: Boolean) {
 /** Publish in a folded bar: its icon, or its progress while it goes. */
 @Composable
 private fun PublishIconAction(publish: PublishButton) {
-    val label = stringResource(publish.label())
+    val label = said(publish)
     val tint = if (publish.primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    IconButton(
-        onClick = publish.onClick,
-        enabled = !publish.busy,
-        modifier = Modifier
-            .size(48.dp)
-            .semantics { contentDescription = label }
-            .testTag(TierDetailTestTags.PUBLISH),
-    ) {
-        when {
-            publish.busy && publish.waiting -> CloudOffIcon(24.dp, tint)
-            publish.busy -> CircularProgressIndicator(Modifier.size(20.dp).testTag(TierDetailTestTags.PUBLISH_PROGRESS), color = tint, strokeWidth = 2.dp)
-            else -> PublishingIcon(publish.kind, tint, 24.dp)
+    ChangedElsewhereHint(publish) {
+        IconButton(
+            onClick = { if (publish.done == null) publish.onClick() },
+            enabled = !publish.busy,
+            modifier = Modifier
+                .size(48.dp)
+                .semantics { contentDescription = label }
+                .testTag(TierDetailTestTags.PUBLISH),
+        ) {
+            Box {
+                when {
+                    publish.busy && publish.waiting -> CloudOffIcon(24.dp, tint)
+                    publish.busy -> CircularProgressIndicator(Modifier.size(20.dp).testTag(TierDetailTestTags.PUBLISH_PROGRESS), color = tint, strokeWidth = 2.dp)
+                    publish.done != null -> CheckIcon(24.dp, tint)
+                    else -> PublishingIcon(publish.kind, tint, 24.dp)
+                }
+                if (publish.showsDot) ChangedDot(Modifier.align(Alignment.TopEnd))
+            }
         }
     }
+}
+
+private val PublishButton.showsDot: Boolean get() = changedElsewhere && !busy && done == null
+
+/** The button's words, with the dot's when it shows: a screen reader hears what the eye sees. */
+@Composable
+private fun said(publish: PublishButton): String {
+    val label = stringResource(publish.label())
+    return if (publish.showsDot) label + ", " + stringResource(R.string.update_conflict_title) else label
+}
+
+/** Long-pressed, the dot says what it means; with no dot there is nothing to say. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChangedElsewhereHint(publish: PublishButton, content: @Composable () -> Unit) {
+    if (!publish.showsDot) return content()
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+        tooltip = { PlainTooltip { Text(stringResource(R.string.update_conflict_title)) } },
+        state = rememberTooltipState(),
+    ) { content() }
+}
+
+/** Gold of the tiers' palette; dark enough beside a light button in the dark theme. */
+@Composable
+private fun ChangedDot(modifier: Modifier = Modifier) {
+    val dark = TierYourLifeMedia.current.isDark
+    Box(
+        modifier
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(if (dark) Color(0xFF7A5200) else Color(0xFFF2C14E))
+            .testTag(TierDetailTestTags.PUBLISH_DOT),
+    )
 }
 
 @Composable
 private fun PublishAction(publish: PublishButton) {
     // While it goes, the button says so in place and takes no second tap.
-    val label = stringResource(publish.label())
+    val label = said(publish)
     val modifier = Modifier
         .padding(horizontal = 4.dp)
         .semantics { contentDescription = label }
         .testTag(TierDetailTestTags.PUBLISH)
     val content: @Composable RowScope.() -> Unit = {
-        if (publish.busy && publish.waiting) {
-            CloudOffIcon(16.dp, LocalContentColor.current)
-        } else if (publish.busy) {
-            CircularProgressIndicator(Modifier.size(16.dp).testTag(TierDetailTestTags.PUBLISH_PROGRESS), color = LocalContentColor.current, strokeWidth = 2.dp)
-        } else {
-            PublishingIcon(publish.kind, LocalContentColor.current)
+        val gap = if (publish.narrow) 6.dp else 8.dp
+        val style = if (publish.narrow) MaterialTheme.typography.labelLarge.copy(lineHeight = 16.sp) else MaterialTheme.typography.labelLarge
+        // An Update keeps one width through Updating, Updated and Up to date: an icon's room and the longest word, in the reader's language.
+        Box(Modifier.clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+            if (publish.kind == Publishing.Update) {
+                Row(Modifier.graphicsLayer { alpha = 0f }) {
+                    Spacer(Modifier.width(16.dp + gap))
+                    Box { UPDATE_WORDS.forEach { words -> Text(stringResource(words), style = style, maxLines = 1) } }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                when {
+                    publish.busy && publish.waiting -> CloudOffIcon(16.dp, LocalContentColor.current)
+                    publish.busy -> CircularProgressIndicator(Modifier.size(16.dp).testTag(TierDetailTestTags.PUBLISH_PROGRESS), color = LocalContentColor.current, strokeWidth = 2.dp)
+                    publish.done == UpdateDone.Updated -> CheckIcon(16.dp, LocalContentColor.current)
+                    publish.done == UpdateDone.UpToDate -> Unit
+                    else -> PublishingIcon(publish.kind, LocalContentColor.current)
+                }
+                if (publish.done != UpdateDone.UpToDate) Spacer(Modifier.width(gap))
+                Text(stringResource(publish.label()), style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
-        Spacer(Modifier.width(if (publish.narrow) 6.dp else 8.dp))
-        Text(
-            label,
-            style = if (publish.narrow) MaterialTheme.typography.labelLarge.copy(lineHeight = 16.sp) else MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
+        if (publish.showsDot) {
+            Spacer(Modifier.width(8.dp))
+            ChangedDot()
+        }
     }
     val padding = if (publish.narrow) PaddingValues(start = 10.dp, top = 4.dp, end = 12.dp, bottom = 4.dp) else PaddingValues(start = 12.dp, end = 16.dp)
     val sized = modifier.heightIn(min = 36.dp).widthIn(max = publish.room)
-    if (publish.primary) {
-        Button(onClick = publish.onClick, enabled = !publish.busy, modifier = sized, contentPadding = padding, content = content)
-    } else {
-        FilledTonalButton(onClick = publish.onClick, enabled = !publish.busy, modifier = sized, contentPadding = padding, content = content)
+    // Nothing to tap once it is out: the moment after says what happened, and then it gives way.
+    val onClick = { if (publish.done == null) publish.onClick() }
+    ChangedElsewhereHint(publish) {
+        when {
+            publish.done == UpdateDone.UpToDate -> FilledTonalButton(
+                onClick = onClick,
+                modifier = sized,
+                contentPadding = padding,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+                content = content,
+            )
+            publish.done == UpdateDone.Updated -> FilledTonalButton(onClick = onClick, modifier = sized, contentPadding = padding, content = content)
+            publish.primary -> Button(onClick = onClick, enabled = !publish.busy, modifier = sized, contentPadding = padding, content = content)
+            else -> FilledTonalButton(onClick = onClick, enabled = !publish.busy, modifier = sized, contentPadding = padding, content = content)
+        }
     }
 }
+
+private val UPDATE_WORDS = listOf(R.string.board_publish_update, R.string.board_updating, R.string.update_btn_updated, R.string.update_btn_up_to_date)
 
 /** The one wording for publishing, in the bar and in the board's settings alike. */
 fun publishLabel(kind: Publishing): Int = when (kind) {

@@ -220,6 +220,8 @@ abstract class SyncEngineBench {
                 title = request.title,
                 favouritedAt = if (sent != null) (request.favouritedAt as? JsonPrimitive)?.longOrNull else stored?.favouritedAt,
                 favouriteChangedAt = sent ?: stored?.favouriteChangedAt,
+                // As the proxy: a write that names no base keeps the one stored.
+                publishedRevision = request.publishedRevision ?: stored?.publishedRevision,
             )
             val shown = request.items.mapNotNull { it.imageUrl } + listOfNotNull(request.coverImageUrl) + request.coverImageUrls
             return Response.success(KeptBoardRevisionDto(uid, revision, copies.filterKeys { it in shown }))

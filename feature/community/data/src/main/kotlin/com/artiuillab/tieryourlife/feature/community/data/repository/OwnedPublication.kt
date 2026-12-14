@@ -24,12 +24,14 @@ internal suspend fun ownedPublication(
     currentOwner: () -> String?,
     pictures: OwnPictures,
     api: CommunityApi,
+    updateKey: String? = null,
 ): OwnedAnswer {
     requirePublicationOwner(expectedOwnerUid, currentOwner())
     val uploaded = list.uploadedPublicationRequest(pictures)
     requirePublicationOwner(expectedOwnerUid, currentOwner())
     val actor = ExpectedUser(expectedOwnerUid)
-    val answer = sendOut(list.publishedId, uploaded.request, { api.publishOwned(it, actor) }, { id, body -> api.republishOwned(id, body, actor) })
+    val request = uploaded.request.copy(updateKey = updateKey?.takeIf { list.publishedId != null })
+    val answer = sendOut(list.publishedId, request, { api.publishOwned(it, actor) }, { id, body -> api.republishOwned(id, body, actor) })
     return OwnedAnswer(answer, uploaded.everyPictureSent)
 }
 

@@ -47,13 +47,14 @@ class InlinePublishCarrier(
     private suspend fun carry(request: CarryRequest, update: Boolean): Carried {
         val id = request.board.id
         unanswered += id
-        val published = community.publishOwned(request.sending, request.owner).getOrElse { failure ->
+        val published = community.publishOwned(request.sending, request.owner, request.updateKey).getOrElse { failure ->
             val reason = (failure as? PublishRefused)?.error ?: PublishError.Unknown
             if (reason != PublishError.Offline) unanswered -= id
             runCatching { record.refused(request.sending, failure) }
                 .exceptionOrNull()
                 ?.let { if (it is CancellationException) throw it }
-            return Carried.Refused(id, update, reason)
+            val refusal = failure as? PublishRefused
+            return Carried.Refused(id, update, reason, published = refusal?.published, sent = request.sending, replacing = request.replacing != null)
         }
         unanswered -= id
         // Out all the same if the board could not take it down: the next check of what is published catches it up.

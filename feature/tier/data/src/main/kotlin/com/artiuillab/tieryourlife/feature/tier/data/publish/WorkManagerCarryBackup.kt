@@ -73,6 +73,8 @@ private const val OWNER = "owner"
 private const val FINGERPRINT = "fingerprint"
 private const val ORIGIN_VERSION = "originVersion"
 private const val CATEGORY_IF_NONE = "categoryIfNone"
+private const val UPDATE_KEY = "updateKey"
+private const val REPLACING = "replacing"
 
 internal fun BackupNote.toData(): Data = workDataOf(
     BOARD to boardId,
@@ -80,6 +82,8 @@ internal fun BackupNote.toData(): Data = workDataOf(
     FINGERPRINT to fingerprint,
     ORIGIN_VERSION to originVersion,
     CATEGORY_IF_NONE to categoryIfNone,
+    UPDATE_KEY to updateKey,
+    REPLACING to replacing,
 )
 
 internal fun Data.toNote(): BackupNote? {
@@ -89,6 +93,10 @@ internal fun Data.toNote(): BackupNote? {
     return if (board == 0L || owner == null || fingerprint == null) {
         null
     } else {
-        BackupNote(board, owner, fingerprint, keyValueMap[ORIGIN_VERSION] as? Long, getString(CATEGORY_IF_NONE))
+        BackupNote(
+            board, owner, fingerprint, keyValueMap[ORIGIN_VERSION] as? Long, getString(CATEGORY_IF_NONE),
+            updateKey = getString(UPDATE_KEY),
+            replacing = keyValueMap[REPLACING] as? Long,
+        )
     }
 }

@@ -986,7 +986,7 @@ private fun PublishError.messageRes(): Int = when (this) {
     PublishError.NothingToPublish -> R.string.list_settings_public_needs_items
     PublishError.TooManyLists -> R.string.list_settings_public_too_many
     is PublishError.WeeklyLimit -> ThemeR.string.publication_limit_until
-    PublishError.ChangedElsewhere -> R.string.list_settings_public_changed_elsewhere
+    PublishError.ChangedElsewhere, PublishError.BaseUnknown -> R.string.list_settings_public_changed_elsewhere
     PublishError.SourceChanged -> ThemeR.string.source_changed
     PublishError.TooManyPendingTopics -> R.string.list_settings_public_too_many_topics
     PublishError.TopicUnavailable -> R.string.list_settings_public_topic_unavailable

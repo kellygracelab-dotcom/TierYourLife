@@ -21,7 +21,9 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.Publicat
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.RankingOffer
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.publishErrorOf
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,9 +46,14 @@ internal class BoardPublicationController(
     private val carrier: PublishCarrier,
     /** An Update the server turned down for no reason a screen can name: said in one line, with Try again. */
     private val couldNotUpdate: suspend () -> Unit = {},
-    /** The board's next Update would go over a version sent from another device since: it asks first (QA A-Z2). */
-    private val goesOver: (TierList) -> Boolean = { false },
+    /** An Update that could not reach the server: nothing went, and the board is as it was. */
+    private val couldNotCheck: suspend () -> Unit = {},
+    /** Where the comparison is worked out: once, off the main thread. */
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
+    /** The published list beside the board, when the server showed it. */
+    val comparison = UpdateComparison(carrier, current, ::owner, compute)
+
     private val mutable = MutableStateFlow(BoardPublicationState())
     val state = mutable.asStateFlow()
     private var generation = 0
@@ -65,6 +72,7 @@ internal class BoardPublicationController(
         actionJob?.cancel()
         checked = null
         error(null)
+        comparison.close()
         mutable.value = BoardPublicationState()
         busy(false, null)
     }
@@ -139,7 +147,6 @@ internal class BoardPublicationController(
         val refusal = when {
             public && list.tiers.none { it.items.isNotEmpty() } -> PublishError.NothingToPublish
             accounts.current() !is Account.SignedIn -> PublishError.NotSignedIn
-            public && list.publishedId != null && goesOver(list) -> PublishError.ChangedElsewhere
             else -> null
         }
         when {
@@ -319,10 +326,32 @@ internal class BoardPublicationController(
         if (event.boardId != current()?.id) return
         when (event) {
             is Carried.Out -> {
+                comparison.close()
                 recorded(event.sent, event.published)
                 reload()
             }
-            is Carried.Refused -> if (event.update && event.reason == PublishError.Unknown) couldNotUpdate() else fail(event.reason)
+            is Carried.Refused -> refused(event)
+        }
+    }
+
+    private suspend fun refused(event: Carried.Refused) {
+        val version = event.published
+        val elsewhere = event.reason == PublishError.ChangedElsewhere || event.reason == PublishError.BaseUnknown
+        when {
+            elsewhere && version != null ->
+                comparison.show(version, event.sent, unknownBase = event.reason == PublishError.BaseUnknown, again = event.replacing)
+            event.update && event.reason == PublishError.Offline -> {
+                comparison.close()
+                couldNotCheck()
+            }
+            event.update && event.reason == PublishError.Unknown -> {
+                comparison.close()
+                couldNotUpdate()
+            }
+            else -> {
+                comparison.close()
+                fail(event.reason)
+            }
         }
     }
 

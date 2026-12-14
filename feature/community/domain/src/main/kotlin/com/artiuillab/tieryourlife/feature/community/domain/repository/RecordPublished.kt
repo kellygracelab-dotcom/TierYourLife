@@ -15,7 +15,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 class RecordPublished(
     private val boards: TierRepository,
     private val community: CommunityRepository,
-    /** Whether the board's next Update would go over a version from another device, by the board's uid. */
+    /** Whether the list was changed somewhere else since this board's base, by the board's uid: a dot on Update. */
     private val goesOver: (String, Boolean) -> Unit = { _, _ -> },
     /** What the answer said of a list's standing: approval before the feed, an Update waiting for staff. */
     private val standing: (Published) -> Unit = {},
@@ -45,17 +45,29 @@ class RecordPublished(
 
     /**
      * An Update refused because the list moved on since this board last heard
-     * of it (Codex AD07): the board keeps all it has, and learns the revision,
-     * so the author's next Update replaces it on purpose. Until then each
-     * Update asks first (QA A-Z2), rather than going over it unseen.
+     * of it (Codex AD07). The board keeps all it has, and its base: closing the
+     * comparison decides nothing, and the next Update asks again. It only
+     * marks the board, a dot on Update. A server that did not show the list
+     * (before Proxy #261) leaves the old way: the revision is learned, and the
+     * author's next Update replaces it on purpose.
      */
     suspend fun refused(sent: TierList, failure: Throwable?) {
         val refusal = failure as? PublishRefused ?: return
-        val revision = refusal.revision ?: return
-        if (refusal.error == PublishError.ChangedElsewhere && sent.publishedId != null) {
-            boards.setPublishedRevision(sent.id, revision)
-            if (sent.uid.isNotBlank()) goesOver(sent.uid, true)
+        if (sent.publishedId == null) return
+        val shown = refusal.published != null
+        when {
+            refusal.error == PublishError.BaseUnknown && shown -> mark(sent)
+            refusal.error != PublishError.ChangedElsewhere -> Unit
+            shown -> mark(sent)
+            else -> refusal.revision?.let { revision ->
+                boards.setPublishedRevision(sent.id, revision)
+                mark(sent)
+            }
         }
+    }
+
+    private fun mark(sent: TierList) {
+        if (sent.uid.isNotBlank()) goesOver(sent.uid, true)
     }
 
     private suspend fun waitingName(list: TierList, topicId: String): String? {

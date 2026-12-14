@@ -90,6 +90,7 @@ class BoardSyncEngine @Inject constructor(
 
     private val agreements = Agreements(dao, images, agreed)
     private val behind = PublishedBehind(dao, images, community)
+    private val bases = PublishedBases(preferences)
 
     /**
      * One run at a time. The list screen and a returning connection both start
@@ -120,8 +121,10 @@ class BoardSyncEngine @Inject constructor(
             val record = records[board.uid] ?: return@mapNotNull null
             "${board.uid}:star:${board.star.changedAt}".takeIf { board.star.isNewerThan(record.favouriteChangedAt) }
         }
+        // A base learned from an Update is due in the account at once: another device edits from it (QA 14.12).
+        val based = bases.behind(account, boards, records.keys).map { "${it.uid}:base:${it.publishedRevision}" }
         val here = boards.mapTo(mutableSetOf()) { it.uid }
-        (changed + starred + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
+        (changed + starred + based + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
     }
 
     /**
@@ -164,7 +167,7 @@ class BoardSyncEngine @Inject constructor(
             .onFailure { failure -> Timber.w(failure, "Pictures did not go up") }
 
         val (carried, refusedBoards, refusedBoard) = carryAll(steps, fingerprints, account)
-        val refused = refusedBoards + if (lock.stopAsked) 0 else settleStars(account, stars)
+        val refused = refusedBoards + (if (lock.stopAsked) 0 else settleStars(account, stars)) + (if (lock.stopAsked) 0 else settleBases(account))
         // A run that failed only on the connection says nothing about a board refused before.
         when {
             refusedBoard != null -> preferences.setBoardRefusal(account, refusedBoard.encoded())
@@ -410,6 +413,14 @@ class BoardSyncEngine @Inject constructor(
         }
     }
 
+    private suspend fun settleBases(account: String): Int = bases.settle(
+        account,
+        dao.boardsOf(account),
+        dao.syncRecordsOf(account),
+        ::fingerprintOf,
+        carryOn = { !lock.stopAsked && signedInAs() == account },
+    ) { board, record -> send(account, board.uid, basedOn = record.revision, starOnly = true) }
+
     private suspend fun carry(step: SyncStep, fingerprints: Map<String, String>, account: String) {
         when (step) {
             is SyncStep.Create -> send(account, step.uid, basedOn = null)
@@ -494,6 +505,7 @@ class BoardSyncEngine @Inject constructor(
         if (answer.isSuccessful) {
             val kept = answer.body() ?: error("The account kept $uid but named no revision")
             remember(account, uid, kept.revision, fingerprint, accountStar = board.star.changedAt, side = BoardSide(board, tiers, items))
+            bases.sent(account, board)
             return sendCopies(account, kept, fingerprint, learned)
         }
         // Thrown rather than logged and returned: the run counts it as refused,
@@ -520,6 +532,7 @@ class BoardSyncEngine @Inject constructor(
         if (!second.isSuccessful) throw refused(second, refusalOf(second), board.title, tiers.size)
         second.body()?.let { kept ->
             remember(account, uid, kept.revision, fingerprint, accountStar = board.star.changedAt, side = BoardSide(board, tiers, items))
+            bases.sent(account, board)
             sendCopies(account, kept, fingerprint, learned)
         }
     }
@@ -539,6 +552,7 @@ class BoardSyncEngine @Inject constructor(
         if (!answer.isSuccessful) throw refused(answer, refusalOf(answer), board.title, again.tiers.size)
         val kept = answer.body() ?: error("The account kept ${board.uid} but named no revision")
         remember(account, board.uid, kept.revision, fingerprint, accountStar = here.changedAt)
+        bases.sent(account, board)
     }
 
     /**
@@ -630,6 +644,7 @@ class BoardSyncEngine @Inject constructor(
                 return@together
             }
             dao.replaceContents(incoming.toEntity(existing.id, existing.uid, images::pathFor).keepingLocalFieldsOf(now), incoming.tiers(images::pathFor))
+            bases.arrived(account, incoming.uid, incoming.publishedRevision)
             val stored = dao.boardByUid(incoming.uid) ?: return@together
             remember(account, incoming.uid, incoming.revision, fingerprintOf(stored), incoming.fingerprint, incoming.favouriteChangedAt)
         }
@@ -665,6 +680,7 @@ class BoardSyncEngine @Inject constructor(
                 tiers = incoming.tiers(images::pathFor, fresh),
             )
             if (asCopy) return@together
+            bases.arrived(account, uid, incoming.publishedRevision)
             val stored = dao.boardByUid(uid) ?: return@together
             remember(account, uid, incoming.revision, fingerprintOf(stored), incoming.fingerprint, incoming.favouriteChangedAt)
         }
@@ -756,6 +772,8 @@ class BoardSyncEngine @Inject constructor(
             coverFocus = board.coverFocus()?.let { CoverFocusDto(it.x, it.y, it.zoom) },
             authorName = board.authorName,
             publishedId = board.publishedId,
+            publishedRevision = board.publishedRevision?.takeIf { board.publishedId != null },
+            topicId = board.topicId,
             takenFrom = board.takenFrom,
             origin = board.takenFrom?.let { listId -> board.originVersion?.let { KeptOriginDto(listId, it) } },
             rankingChoice = RankingChoice.fromWire(board.rankingChoice)?.wireName,
@@ -868,9 +886,10 @@ internal fun TierListEntity.keepingLocalFieldsOf(here: TierListEntity): TierList
 
 private fun TierListEntity.keepingLocalOnlyFieldsOf(here: TierListEntity) = copy(
     publishedFingerprint = here.publishedFingerprint,
-    publishedRevision = here.publishedRevision,
-    topicId = here.topicId,
-    topicName = here.topicName,
+    // The base belongs to the content it came with (Proxy 14.12): theirs, or none; ours could be newer than their content.
+    publishedRevision = publishedRevision?.takeIf { publishedId != null },
+    topicId = topicId ?: here.topicId,
+    topicName = here.topicName.takeIf { (topicId ?: here.topicId) == here.topicId },
     newTopicName = here.newTopicName,
     takenFrom = takenFrom ?: here.takenFrom,
     originVersion = originVersion ?: here.originVersion,
@@ -890,6 +909,8 @@ internal fun KeptBoardDto.toEntity(id: Long, uid: String, pathFor: (String) -> S
     deletedAt = deletedAt,
     displayMode = displayMode,
     publishedId = publishedId,
+    publishedRevision = publishedRevision?.takeIf { publishedId != null },
+    topicId = topicId,
     authorName = authorName,
     category = category,
     // As a card's picture: the path it will live at once fetched.

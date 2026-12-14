@@ -32,6 +32,10 @@ data class KeptBoardDto(
     val coverFocus: CoverFocusDto? = null,
     val authorName: String? = null,
     val publishedId: String? = null,
+    /** The published list's revision this board's content was last sent at or read from: an Update's base. Absent when unknown. */
+    val publishedRevision: Long? = null,
+    /** The community topic the published list is filed under. Absent when unknown. */
+    val topicId: String? = null,
     val takenFrom: String? = null,
     val origin: KeptOriginDto? = null,
     val rankingChoice: String? = null,
@@ -148,6 +152,10 @@ data class KeepBoardRequestDto(
     val coverFocus: CoverFocusDto? = null,
     val authorName: String? = null,
     val publishedId: String? = null,
+    /** The published list's revision this board's content was last sent at or read from: an Update's base. Absent when unknown. */
+    val publishedRevision: Long? = null,
+    /** The community topic the published list is filed under. Absent when unknown. */
+    val topicId: String? = null,
     val takenFrom: String? = null,
     val origin: KeptOriginDto? = null,
     val rankingChoice: String? = null,

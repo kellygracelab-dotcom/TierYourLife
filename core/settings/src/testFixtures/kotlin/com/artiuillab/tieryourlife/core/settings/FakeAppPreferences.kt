@@ -190,6 +190,14 @@ class FakeAppPreferences(
 
     val updatesGoingOver = mutableSetOf<String>()
 
+    val sentBases = mutableMapOf<Pair<String, String>, Long>()
+
+    override fun sentBase(account: String, boardUid: String): Long? = sentBases[account to boardUid]
+
+    override fun setSentBase(account: String, boardUid: String, revision: Long?) {
+        if (revision == null) sentBases -= account to boardUid else sentBases[account to boardUid] = revision
+    }
+
     override fun updateGoesOver(boardUid: String): Boolean = boardUid in updatesGoingOver
 
     override fun setUpdateGoesOver(boardUid: String, goesOver: Boolean) {

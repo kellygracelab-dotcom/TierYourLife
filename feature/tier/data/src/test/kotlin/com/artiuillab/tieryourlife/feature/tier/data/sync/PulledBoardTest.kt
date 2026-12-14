@@ -47,6 +47,33 @@ class PulledBoardTest {
         assertEquals(1_793_146_000_000, earlier.favouritedAt)
     }
 
+    // Proxy 14.12: the base belongs to the content it came with.
+    @Test
+    fun `a pulled base and topic win, and an account that says none leaves none`() {
+        val mine = here.copy(publishedId = "pub-1", publishedRevision = 4)
+        val theirs = pulled.copy(publishedId = "pub-1", publishedRevision = 7, topicId = "t-2").keepingLocalFieldsOf(mine)
+        val silent = pulled.copy(publishedId = "pub-1").keepingLocalFieldsOf(mine)
+        val another = pulled.copy(publishedId = "pub-2").keepingLocalFieldsOf(mine)
+
+        assertEquals(7L, theirs.publishedRevision)
+        assertEquals("t-2", theirs.topicId)
+        assertEquals(null, theirs.topicName)
+        assertEquals(null, silent.publishedRevision)
+        assertEquals("Sci-fi", silent.topicName)
+        assertEquals(null, another.publishedRevision)
+    }
+
+    // Proxy 14.12: two contents made one keep the lower base; one side knowing none leaves none.
+    @Test
+    fun `a merge keeps the lower base`() {
+        val ours = here.copy(publishedId = "pub-1", publishedRevision = 6)
+        val theirs = pulled.copy(publishedId = "pub-1", publishedRevision = 4)
+
+        assertEquals(4L, lowerBase(ours, theirs))
+        assertEquals(null, lowerBase(ours, theirs.copy(publishedRevision = null)))
+        assertEquals(null, lowerBase(ours, theirs.copy(publishedId = "pub-2")))
+    }
+
     @Test
     fun `what the account carries comes from the account`() {
         val kept = pulled.keepingLocalFieldsOf(here)

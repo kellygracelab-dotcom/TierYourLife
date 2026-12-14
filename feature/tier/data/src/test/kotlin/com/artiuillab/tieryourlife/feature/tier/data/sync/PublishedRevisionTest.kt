@@ -49,9 +49,9 @@ class PublishedRevisionTest : SyncEngineBench() {
         assertNull(dao.boardByUid(uid)!!.publishedRevision)
     }
 
-    // A sync that brings the board down again keeps what only this phone knows of its list.
+    // Proxy 14.12: the base belongs to the content; content from elsewhere with none leaves the board with none.
     @Test
-    fun aBoardFromTheAccount_keepsTheRevisionHeardHere() = runBlocking {
+    fun aBoardFromTheAccount_withNoBase_leavesNone() = runBlocking {
         val preferences = FakeAppPreferences().apply { setBackUpBoards(someone, true) }
         val accounts = FakeAccountRepository(initial = FakeAccountRepository.signedIn)
         val uid = givenLocalBoard("Films", publishedId = "pub-1")
@@ -63,7 +63,46 @@ class PublishedRevisionTest : SyncEngineBench() {
 
         assertEquals("Films, renamed elsewhere", dao.boardByUid(uid)!!.title)
         assertEquals("pub-1", dao.boardByUid(uid)!!.publishedId)
-        assertEquals(4L, dao.boardByUid(uid)!!.publishedRevision)
+        assertNull(dao.boardByUid(uid)!!.publishedRevision)
+    }
+
+    // Proxy 14.12: a base learned here goes up alone, so another phone edits from it; once, not every run.
+    @Test
+    fun aBaseLearnedHere_goesUpAlone_once() = runBlocking {
+        val preferences = FakeAppPreferences().apply { setBackUpBoards(someone, true) }
+        val accounts = FakeAccountRepository(initial = FakeAccountRepository.signedIn)
+        val uid = givenLocalBoard("Films", publishedId = "pub-1")
+        engine(preferences = preferences, accounts = accounts, community = PubOneOut).sync()
+        val engine = engine(preferences = preferences, accounts = accounts, community = PubOneOut)
+        assertEquals(emptySet<String>(), engine.unsent())
+        database.tierDao().setPublishedRevision(dao.boardByUid(uid)!!.id, 4)
+        // QA 14.12 (D-A1): a base learned here is something to send, so the edits watcher sends it at once.
+        assertEquals(setOf("$uid:base:4"), engine.unsent())
+
+        engine.sync()
+        assertEquals(emptySet<String>(), engine.unsent())
+        assertEquals(4L, boards.server.getValue(uid).publishedRevision)
+        assertEquals(4L, boards.kept.last().second.publishedRevision)
+        val writes = boards.kept.size
+
+        engine(preferences = preferences, accounts = accounts, community = PubOneOut).sync()
+        assertEquals(writes, boards.kept.size)
+    }
+
+    // The base belongs to the content it came with: another phone's edit brings its own.
+    @Test
+    fun aBoardFromTheAccount_bringsItsBase() = runBlocking {
+        val preferences = FakeAppPreferences().apply { setBackUpBoards(someone, true) }
+        val accounts = FakeAccountRepository(initial = FakeAccountRepository.signedIn)
+        val uid = givenLocalBoard("Films", publishedId = "pub-1")
+        engine(preferences = preferences, accounts = accounts, community = PubOneOut).sync()
+        database.tierDao().setPublishedRevision(dao.boardByUid(uid)!!.id, 4)
+        boards.server[uid] = theirBoard(uid, title = "Films, updated elsewhere", revision = 5, fingerprint = "theirs-5")
+            .copy(publishedId = "pub-1", publishedRevision = 6)
+
+        engine(preferences = preferences, accounts = accounts, community = PubOneOut).sync()
+
+        assertEquals(6L, dao.boardByUid(uid)!!.publishedRevision)
     }
 
     /** The account has pub-1 out, so the board's tie to it stands. */

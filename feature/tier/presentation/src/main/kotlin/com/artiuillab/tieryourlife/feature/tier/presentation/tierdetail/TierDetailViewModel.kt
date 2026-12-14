@@ -30,6 +30,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
@@ -133,6 +134,7 @@ class TierDetailViewModel @Inject constructor(
 
     /** As the last check of what is published said; a run of sync asks again. */
     private fun readAwaitingApproval(list: TierList?) {
+        updatePublish { it.copy(changedElsewhere = list?.publishedId != null && preferences?.updateGoesOver(list.uid) == true) }
         val id = list?.publishedId
         awaitingApproval = id != null && id in preferences?.awaitingApproval().orEmpty()
         updateReview = id?.let { UpdateReview.of(it in preferences?.updatesUnderReview().orEmpty(), preferences?.refusedUpdates()?.get(it)) }
@@ -141,13 +143,14 @@ class TierDetailViewModel @Inject constructor(
     private fun updatePublish(change: (PublishState) -> PublishState) =
         _screen.update { it.copy(publish = change(it.publish)) }
 
+    private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding)
+
+    private val moments = UpdateMoments(viewModelScope, community, repository) { done ->
+        updatePublish { it.copy(done = done, changedElsewhere = it.changedElsewhere && done == null) }
+    }
+
     /** With none given, a publish lives as long as this screen does. */
-    private val carrier = publishCarrier
-        ?: InlinePublishCarrier(
-            viewModelScope,
-            community,
-            RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding),
-        )
+    private val carrier = publishCarrier ?: InlinePublishCarrier(viewModelScope, community, record)
 
     private fun storeStanding(published: Published) {
         preferences?.notePublished(published.id, published.awaitingApproval, published.updateUnderReview)
@@ -206,7 +209,7 @@ class TierDetailViewModel @Inject constructor(
         reload = ::reloadTierList,
         carrier = carrier,
         couldNotUpdate = { messages.send(UserMessage.CouldNotUpdate) },
-        goesOver = { list -> preferences?.updateGoesOver(list.uid) == true },
+        couldNotCheck = { messages.send(UserMessage.CouldNotCheck) },
     )
     internal val publicationState = publication.state
 
@@ -214,6 +217,16 @@ class TierDetailViewModel @Inject constructor(
     fun dismissPublication() = publication.dismissPreview()
     fun dismissPublicationError() = publication.dismissError()
     fun updateOverElsewhere() = publication.updateOverElsewhere()
+
+    /** The published list beside the board, after the server said it changed elsewhere. */
+    val comparison get() = publication.comparison.window
+    fun replacePublished() = publication.comparison.replace()
+
+    /** The comparison closed by any of its ways: the dot says the rest. */
+    fun keepEditing() {
+        publication.comparison.close()
+        readAwaitingApproval((board as? TierDetailUiState.Success)?.list)
+    }
     fun dismissRankingOffer() = publication.dismissOffer()
     fun shareRankingOffer(onSignIn: () -> Unit) = publication.shareOffer(onSignIn)
     fun recheckOriginal() = publication.recheckOriginal()
@@ -335,23 +348,20 @@ class TierDetailViewModel @Inject constructor(
         announcePublished(list, published)
     }
 
-    /** Out: the sheet has done its work, and the snackbar says the rest. */
+    /**
+     * Out: the sheet has done its work, and the snackbar says the rest. An
+     * Update says it on its button (Designer 14.12): ✓ Updated, or Up to date
+     * when the list said so already; only pictures left out still need words.
+     */
     private suspend fun announcePublished(list: TierList, published: Published) {
         val wasOut = list.publishedId != null || list.rankingOf != null
         if (!wasOut) usage.step(UsageStep.Published)
+        if (list.publishedId != null && !published.ranking) {
+            moments.done(if (published.unchanged) UpdateDone.UpToDate else UpdateDone.Updated)
+            picturesDroppedMessage(published.droppedPictures)?.let { messages.send(it) }
+            return
+        }
         messages.send(publishedMessage(published, wasOut = wasOut))
-    }
-
-    /** Held for a moderator says more than where the copy went, and has nothing to view yet. */
-    private fun publishedMessage(published: Published, wasOut: Boolean): UserMessage = when {
-        published.underReview -> picturesDroppedMessage(published.droppedPictures) ?: UserMessage.PublishedUnderReview
-        else -> UserMessage.Published(
-            updated = wasOut,
-            ranking = published.ranking,
-            droppedPictures = published.droppedPictures,
-            awaitingApproval = published.awaitingApproval,
-            updateUnderReview = published.updateUnderReview,
-        )
     }
 
     /** Finishes the publish that asked for it: a tap becoming two is smaller than a tap that only refuses. */
@@ -739,6 +749,7 @@ class TierDetailViewModel @Inject constructor(
                 TierDetailUiState.NotFound
             }
             if (list != null) publication.loaded(list, afterGame)
+            if (list != null) moments.learnBase(list, owner, list.id in carrier.going.value)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -762,4 +773,16 @@ internal fun publishErrorOf(failure: Throwable, public: Boolean): PublishError =
     public -> PublishError.Unknown
     failure is IOException -> PublishError.Offline
     else -> PublishError.NotTakenDown
+}
+
+/** Held for a moderator says more than where the copy went, and has nothing to view yet. */
+private fun publishedMessage(published: Published, wasOut: Boolean): UserMessage = when {
+    published.underReview -> picturesDroppedMessage(published.droppedPictures) ?: UserMessage.PublishedUnderReview
+    else -> UserMessage.Published(
+        updated = wasOut,
+        ranking = published.ranking,
+        droppedPictures = published.droppedPictures,
+        awaitingApproval = published.awaitingApproval,
+        updateUnderReview = published.updateUnderReview,
+    )
 }
