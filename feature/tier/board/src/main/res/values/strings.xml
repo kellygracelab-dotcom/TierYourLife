@@ -266,4 +266,50 @@
     <string name="rename_card_title">Rename card</string>
     <string name="rename_card_field">Card name</string>
     <string name="rename_card_save">Save</string>
+    <!-- Update against the published list (Designer 14.12); drafts until Marketing's final words. -->
+    <string name="compare_title">Changed somewhere else</string>
+    <string name="compare_body">Compare the published list with yours and choose which to keep.</string>
+    <string name="compare_unknown_title">Check before you update</string>
+    <string name="compare_unknown_body">We can’t tell if the published version changed while you were editing. Compare the two first.</string>
+    <string name="compare_published">Published</string>
+    <string name="compare_yours">Yours</string>
+    <plurals name="compare_added">
+        <item quantity="one">+ %d added</item>
+        <item quantity="other">+ %d added</item>
+    </plurals>
+    <plurals name="compare_removed">
+        <item quantity="one">− %d removed</item>
+        <item quantity="other">− %d removed</item>
+    </plurals>
+    <plurals name="compare_moved">
+        <item quantity="one">⇅ %d moved</item>
+        <item quantity="other">⇅ %d moved</item>
+    </plurals>
+    <string name="compare_field_title">Title</string>
+    <string name="compare_field_cover">Cover</string>
+    <string name="compare_field_topic">Topic</string>
+    <string name="compare_field_tiers">Tiers</string>
+    <plurals name="compare_no_differences">
+        <item quantity="one">%d card, no differences</item>
+        <item quantity="other">%d cards, no differences</item>
+    </plurals>
+    <plurals name="compare_more_changes">
+        <item quantity="one">and %1$d more change in %2$s</item>
+        <item quantity="other">and %1$d more changes in %2$s</item>
+    </plurals>
+    <string name="compare_show_all">Show all</string>
+    <string name="compare_only_differences">Only differences</string>
+    <string name="compare_whole_list">Whole list</string>
+    <string name="compare_replace">Replace published version</string>
+    <string name="compare_keep_editing">Keep editing</string>
+    <string name="compare_replace_note">Replacing shows your version to everyone. The published one can’t be brought back.</string>
+    <string name="compare_changed_again">The published version changed again. Take another look.</string>
+    <string name="compare_waiting_review">Waiting for review</string>
+    <string name="compare_badge_from">from %s</string>
+    <string name="compare_badge_to">→ %s</string>
+    <string name="compare_mark_added">added</string>
+    <string name="compare_mark_removed">removed</string>
+    <string name="compare_mark_moved_from">moved from %s</string>
+    <string name="compare_mark_moved_to">moved to %s</string>
+    <string name="compare_mark_reordered">moved</string>
 </resources>
