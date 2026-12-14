@@ -1,12 +1,16 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.compare
 
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.LayoutDirection
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.color.ThemeColour
 import com.artiuillab.tieryourlife.feature.tier.domain.model.NameAndPicture
@@ -36,10 +40,17 @@ class UpdateCompareScreenshotTest {
     private var replaced = 0
     private var kept = 0
 
-    private fun show(window: CompareWindow, dark: Boolean = false, colour: ThemeColour = ThemeColour.Lavender) {
+    private fun show(
+        window: CompareWindow,
+        dark: Boolean = false,
+        colour: ThemeColour = ThemeColour.Lavender,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+    ) {
         composeRule.setContent {
-            TierYourLifeTheme(darkTheme = dark, colour = colour) {
-                Surface { CompareContent(window, onReplace = { replaced++ }, onKeepEditing = { kept++ }) }
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                TierYourLifeTheme(darkTheme = dark, colour = colour) {
+                    Surface { CompareContent(window, onReplace = { replaced++ }, onKeepEditing = { kept++ }) }
+                }
             }
         }
     }
@@ -82,9 +93,24 @@ class UpdateCompareScreenshotTest {
         capture("compare_side_by_side")
     }
 
+    // The arrow on a card taken to another tier points the way the line reads.
+    @Test
+    @Config(qualifiers = "ar-w411dp-h891dp-xhdpi")
+    fun arabic_readsRightToLeft() {
+        show(sciFi, direction = LayoutDirection.Rtl)
+        capture("compare_published_ar")
+        composeRule.onNodeWithContentDescription("The Matrix, ← S", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun underReview_namesThePublishedSideSo() {
+        show(sciFi.copy(waitingForReview = true))
+        composeRule.onNodeWithTag(CompareTestTags.PUBLISHED).assertTextEquals("Under review")
+    }
+
     @Test
     fun unknownBase_andChangedAgain() {
-        show(sciFi.copy(unknownBase = true, changedAgain = true, waitingForReview = true))
+        show(sciFi.copy(unknownBase = true, changedAgain = true))
         capture("compare_unknown_changed_again")
         composeRule.onNodeWithTag(CompareTestTags.CHANGED_AGAIN).assertIsDisplayed()
     }

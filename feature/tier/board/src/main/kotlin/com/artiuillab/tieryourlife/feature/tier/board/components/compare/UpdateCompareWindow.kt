@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -124,7 +126,7 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
             Header(window, onKeepEditing)
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!besides) {
-                    SideSwitch(side, onSide = { side = it }, modifier = Modifier.weight(1f))
+                    SideSwitch(side, window.waitingForReview, onSide = { side = it }, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                 } else {
                     Spacer(Modifier.weight(1f))
@@ -132,7 +134,7 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
                 FilterChip(
                     selected = whole,
                     onClick = { whole = !whole },
-                    label = { Text(stringResource(if (whole) R.string.compare_whole_list else R.string.compare_only_differences)) },
+                    label = { Text(stringResource(if (whole) R.string.update_view_whole else R.string.update_view_differences)) },
                     modifier = Modifier.testTag(CompareTestTags.WHOLE_LIST),
                 )
             }
@@ -160,19 +162,20 @@ fun CompareContent(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
 @Composable
 private fun Header(window: CompareWindow, onClose: () -> Unit) {
     Column(Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row {
             IconButton(onClick = onClose, modifier = Modifier.testTag(CompareTestTags.CLOSE)) {
                 ClearIcon(24.dp, MaterialTheme.colorScheme.onSurface)
             }
             Text(
-                stringResource(if (window.unknownBase) R.string.compare_unknown_title else R.string.compare_title),
-                style = MaterialTheme.typography.titleLarge,
+                stringResource(if (window.unknownBase) R.string.update_unknown_title else R.string.update_conflict_title),
+                modifier = Modifier.padding(top = 10.dp),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
         Column(Modifier.padding(start = 12.dp)) {
             Text(
-                stringResource(if (window.unknownBase) R.string.compare_unknown_body else R.string.compare_body),
+                stringResource(if (window.unknownBase) R.string.update_unknown_body else R.string.update_conflict_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -188,18 +191,18 @@ private fun Header(window: CompareWindow, onClose: () -> Unit) {
 private fun Summary(comparison: ListComparison) {
     val marks = markColors()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (comparison.added > 0) Pill(pluralStringResource(R.plurals.compare_added, comparison.added, comparison.added), marks.added)
-        if (comparison.removed > 0) Pill(pluralStringResource(R.plurals.compare_removed, comparison.removed, comparison.removed), marks.removed)
-        if (comparison.moved > 0) Pill(pluralStringResource(R.plurals.compare_moved, comparison.moved, comparison.moved), marks.moved)
+        if (comparison.added > 0) Pill("+ " + stringResource(R.string.update_sum_added, comparison.added), marks.added)
+        if (comparison.removed > 0) Pill("− " + stringResource(R.string.update_sum_removed, comparison.removed), marks.removed)
+        if (comparison.moved > 0) Pill("⇅ " + stringResource(R.string.update_sum_moved, comparison.moved), marks.moved)
         comparison.fields.forEach { field -> Pill(stringResource(field.label()), marks.field) }
     }
 }
 
 private fun ListField.label() = when (this) {
-    ListField.Title -> R.string.compare_field_title
-    ListField.Cover -> R.string.compare_field_cover
-    ListField.Topic -> R.string.compare_field_topic
-    ListField.Tiers -> R.string.compare_field_tiers
+    ListField.Title -> R.string.update_sum_title
+    ListField.Cover -> R.string.update_sum_cover
+    ListField.Topic -> R.string.update_sum_topic
+    ListField.Tiers -> R.string.update_sum_tiers
 }
 
 @Composable
@@ -216,7 +219,7 @@ private fun Pill(text: String, tone: Tone) {
 }
 
 @Composable
-private fun SideSwitch(side: Side, onSide: (Side) -> Unit, modifier: Modifier) {
+private fun SideSwitch(side: Side, waiting: Boolean, onSide: (Side) -> Unit, modifier: Modifier) {
     SingleChoiceSegmentedButtonRow(modifier) {
         Side.entries.forEachIndexed { index, each ->
             SegmentedButton(
@@ -225,29 +228,22 @@ private fun SideSwitch(side: Side, onSide: (Side) -> Unit, modifier: Modifier) {
                 shape = SegmentedButtonDefaults.itemShape(index, Side.entries.size),
                 icon = {},
                 modifier = Modifier.testTag(if (each == Side.Published) CompareTestTags.PUBLISHED else CompareTestTags.YOURS),
-            ) { Text(stringResource(each.label()), maxLines = 1) }
+            ) { Text(stringResource(each.label(waiting)), maxLines = 1) }
         }
     }
 }
 
-private fun Side.label() = if (this == Side.Published) R.string.compare_published else R.string.compare_yours
+private fun Side.label(waiting: Boolean) = when {
+    this == Side.Yours -> R.string.update_col_yours
+    waiting -> R.string.update_col_under_review
+    else -> R.string.update_col_published
+}
 
 @Composable
 private fun SideLabel(side: Side, window: CompareWindow) {
     Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(side.label()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        if (side == Side.Published && window.waitingForReview) WaitingLabel()
+        Text(stringResource(side.label(window.waitingForReview)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
     }
-}
-
-@Composable
-private fun WaitingLabel() {
-    Spacer(Modifier.width(8.dp))
-    Text(
-        stringResource(R.string.compare_waiting_review),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
@@ -273,9 +269,6 @@ private fun SideList(
 private fun TitleLine(window: CompareWindow, side: Side) {
     val changed = ListField.Title in window.comparison.fields
     Column {
-        if (side == Side.Published && window.waitingForReview) {
-            Text(stringResource(R.string.compare_waiting_review), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         Text(
             if (side == Side.Published) window.publishedTitle else window.yourTitle,
             modifier = Modifier
@@ -329,7 +322,7 @@ private fun LazyListScope.tierRows(
         item(key = "$key-more") {
             TextButton(onClick = { onOpen(key) }, modifier = Modifier.testTag(CompareTestTags.showAll(side, index))) {
                 Text(
-                    pluralStringResource(R.plurals.compare_more_changes, more, more, tier.label) + " · " + stringResource(R.string.compare_show_all),
+                    stringResource(R.string.update_more_changes, more) + " · " + stringResource(R.string.update_show_all),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -353,7 +346,7 @@ private fun FoldedTier(tier: TierComparison, count: Int, modifier: Modifier) {
             Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Clip)
         }
         Text(
-            pluralStringResource(R.plurals.compare_no_differences, count, count),
+            stringResource(R.string.update_tier_same, pluralStringResource(R.plurals.board_cards_count, count, count)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -400,8 +393,8 @@ private fun Badge(mark: CardMark, tone: Tone, modifier: Modifier) {
         CardMark.Added -> "+"
         CardMark.Removed -> "−"
         CardMark.Reordered -> "⇅"
-        is CardMark.MovedFrom -> stringResource(R.string.compare_badge_from, mark.tier)
-        is CardMark.MovedTo -> stringResource(R.string.compare_badge_to, mark.tier)
+        is CardMark.MovedFrom -> stringResource(R.string.update_badge_from, mark.tier)
+        is CardMark.MovedTo -> towards(mark.tier)
     }
     val round = mark == CardMark.Added || mark == CardMark.Removed || mark == CardMark.Reordered
     Box(
@@ -417,12 +410,15 @@ private fun Badge(mark: CardMark, tone: Tone, modifier: Modifier) {
 }
 
 @Composable
+private fun towards(tier: String): String = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "← $tier" else "→ $tier"
+
+@Composable
 private fun said(mark: CardMark): String = when (mark) {
-    CardMark.Added -> stringResource(R.string.compare_mark_added)
-    CardMark.Removed -> stringResource(R.string.compare_mark_removed)
-    CardMark.Reordered -> stringResource(R.string.compare_mark_reordered)
-    is CardMark.MovedFrom -> stringResource(R.string.compare_mark_moved_from, mark.tier)
-    is CardMark.MovedTo -> stringResource(R.string.compare_mark_moved_to, mark.tier)
+    CardMark.Added -> stringResource(R.string.update_a11y_added)
+    CardMark.Removed -> stringResource(R.string.update_a11y_removed)
+    CardMark.Reordered -> "⇅"
+    is CardMark.MovedFrom -> stringResource(R.string.update_a11y_moved_from, mark.tier)
+    is CardMark.MovedTo -> towards(mark.tier)
 }
 
 @Composable
@@ -431,7 +427,7 @@ private fun Footer(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (window.changedAgain) {
             Text(
-                stringResource(R.string.compare_changed_again),
+                stringResource(R.string.update_changed_again),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
@@ -442,15 +438,15 @@ private fun Footer(window: CompareWindow, onReplace: () -> Unit, onKeepEditing: 
                 color = markColors().moved.text,
             )
         }
-        Text(stringResource(R.string.compare_replace_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.update_replace_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val replace: @Composable (Modifier) -> Unit = { m ->
             Button(onClick = onReplace, enabled = !window.replacing, modifier = m.heightIn(min = 48.dp).testTag(CompareTestTags.REPLACE)) {
-                Text(stringResource(R.string.compare_replace))
+                Text(stringResource(R.string.update_act_replace))
             }
         }
         val keep: @Composable (Modifier) -> Unit = { m ->
             OutlinedButton(onClick = onKeepEditing, modifier = m.heightIn(min = 48.dp).testTag(CompareTestTags.KEEP_EDITING)) {
-                Text(stringResource(R.string.compare_keep_editing))
+                Text(stringResource(R.string.update_act_keep))
             }
         }
         if (besides) {
