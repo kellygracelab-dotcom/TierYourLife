@@ -130,6 +130,27 @@ class UpdateCompareScreenshotTest {
         composeRule.onNodeWithTag(CompareTestTags.tier(Side.Yours, 0)).assertIsDisplayed()
     }
 
+    // Designer 14.12: the first difference at the top; an empty tier in neither view.
+    @Test
+    fun differences_leaveOutTiersWithNone_andEmptyTiersAreNeverShown() {
+        show(sciFi)
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 0)).assertExists()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertDoesNotExist()
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertExists()
+    }
+
+    @Test
+    fun anEmptyTier_isNotShownEvenInTheWholeList() {
+        val withEmpty = TierList(3, "Films", listOf(tier("S", "#B03A32", "#F1948C", "Dune"), tier("E", "#2F6FA8", "#8DB8E3")))
+        val more = withEmpty.copy(tiers = listOf(tier("S", "#B03A32", "#F1948C", "Dune", "Moon"), tier("E", "#2F6FA8", "#8DB8E3")))
+        show(CompareWindow(compareLists(withEmpty, more, NameAndPicture()), withEmpty.title, more.title))
+        composeRule.onNodeWithTag(CompareTestTags.WHOLE_LIST).performClick()
+
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 0)).assertExists()
+        composeRule.onNodeWithTag(CompareTestTags.tier(Side.Published, 1)).assertDoesNotExist()
+    }
+
     @Test
     fun replaceAndKeepEditing_answer() {
         show(sciFi)
