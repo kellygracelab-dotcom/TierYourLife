@@ -21,6 +21,9 @@ interface Connection {
 
     /** An unknown network is treated as metered on purpose: guessing wrong the other way spends somebody's money. */
     fun unmetered(): Boolean
+
+    /** Some network is there now; whether it reaches the server is another matter. */
+    fun online(): Boolean = true
 }
 
 @Singleton
@@ -44,6 +47,12 @@ class SystemConnection @Inject constructor(
             .build()
         manager.registerNetworkCallback(request, callback)
         awaitClose { manager.unregisterNetworkCallback(callback) }
+    }
+
+    override fun online(): Boolean {
+        val manager = context.getSystemService<ConnectivityManager>() ?: return false
+        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     override fun unmetered(): Boolean {

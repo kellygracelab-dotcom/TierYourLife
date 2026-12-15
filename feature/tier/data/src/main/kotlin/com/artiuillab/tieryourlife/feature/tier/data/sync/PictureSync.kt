@@ -1,6 +1,8 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.PictureSyncEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.image.MAX_ACCOUNT_PICTURE_BYTES
@@ -11,7 +13,9 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.PictureRestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -94,7 +98,8 @@ class PictureSync @Inject constructor(
 
         withinToday(pictureIds.filterNot { it in sent }).forEach { pictureId ->
             val bytes = images.read(pictureId) ?: return@forEach
-            if (vault.put(account, pictureId, bytes)) {
+            val went = withTimeoutOrNull(sendNowWithinMs) { vault.put(account, pictureId, bytes) } ?: throw pictureStuck()
+            if (went) {
                 dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
                 sent += pictureId
             } else {
@@ -103,6 +108,17 @@ class PictureSync @Inject constructor(
         }
         return pictureIds.filterTo(mutableSetOf()) { it in sent }
     }
+
+    /**
+     * Storage tries one upload for ten minutes, and Update said nothing all that while (QA 15.12, N5).
+     * Without a network it is a lost connection, which the publish waits out and sends again with the
+     * same key; with one, Update says it could not, and the board keeps its edits for another try.
+     */
+    private fun pictureStuck(): Exception =
+        if (connection.online()) PublishRefused(PublishError.Unknown) else IOException("A picture waits for a connection")
+
+    /** How long a publish waits for one picture. Shorter in tests. */
+    internal var sendNowWithinMs: Long = SEND_NOW_WITHIN_MS
 
     /** A picture the server put in the account's folder, onto this phone; already up there, so never sent back. */
     suspend fun bringHome(account: String, pictureId: String): String? {
@@ -165,3 +181,5 @@ class PictureSync @Inject constructor(
         }
     }
 }
+
+private const val SEND_NOW_WITHIN_MS = 45_000L
