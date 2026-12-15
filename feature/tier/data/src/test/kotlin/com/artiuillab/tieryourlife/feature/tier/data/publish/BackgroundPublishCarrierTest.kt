@@ -70,6 +70,29 @@ class BackgroundPublishCarrierTest {
         assertEquals(listOf(BOARD), h.backup.dropped.distinct())
     }
 
+    // QA 15.12 (D-A5): with no network at all it says Waiting for connection at once, and goes with the same key when one is back.
+    @Test
+    fun noNetworkAtAll_waitsForOneAtOnce_thenGoesWithTheSameKey() = runTest {
+        val h = Harness(this)
+        h.connection.online = false
+        h.community.answers += Result.failure(PublishRefused(PublishError.Offline))
+
+        h.carrier.send(CarryRequest(h.boards.board, OWNER))
+        runCurrent()
+        assertEquals(1, h.community.sent.size)
+        assertTrue(h.carrier.going.value.getValue(BOARD).offline)
+
+        advanceTimeBy(600_000)
+        assertEquals(1, h.community.sent.size)
+
+        h.connection.online = true
+        h.connection.back.emit(Unit)
+        advanceUntilIdle()
+        assertEquals(2, h.community.sent.size)
+        assertEquals(1, h.community.keys.distinct().size)
+        assertTrue(h.ended.single() is Carried.Out)
+    }
+
     @Test
     fun overAMinute_itSaysSo_andIsNoErrorYet() = runTest {
         val h = Harness(this)
@@ -433,8 +456,10 @@ class BackgroundPublishCarrierTest {
 
     private class Reconnecting : Connection {
         val back = MutableSharedFlow<Unit>()
+        var online = true
         override val available: Flow<Unit> = back
         override fun unmetered(): Boolean = true
+        override fun online(): Boolean = online
     }
 
     private class Backup : CarryBackup {
