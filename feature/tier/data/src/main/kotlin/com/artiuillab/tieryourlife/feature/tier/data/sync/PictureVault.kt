@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 import timber.log.Timber
 import javax.inject.Inject
@@ -33,7 +34,16 @@ class PictureVault @Inject constructor(
 
     override suspend fun put(owner: String, pictureId: String, bytes: ByteArray): Boolean {
         val reference = referenceTo(owner, pictureId) ?: return false
-        return runSuspendCatching { reference.putBytes(bytes, pictureMetadata()).await() }
+        val upload = reference.putBytes(bytes, pictureMetadata())
+        return runSuspendCatching {
+            // A publish that stopped waiting stops the upload too, rather than leave it retrying.
+            try {
+                upload.await()
+            } catch (stopped: CancellationException) {
+                upload.cancel()
+                throw stopped
+            }
+        }
             .onFailure { Timber.w(it, "Uploading a picture failed") }
             .isSuccess
     }

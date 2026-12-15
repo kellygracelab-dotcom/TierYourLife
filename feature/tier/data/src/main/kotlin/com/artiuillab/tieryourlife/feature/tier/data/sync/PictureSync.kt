@@ -11,6 +11,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.PictureRestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -92,17 +93,25 @@ class PictureSync @Inject constructor(
         if (pictureIds.isEmpty()) return emptySet()
         val sent = dao.sentPictureIds(account).toMutableSet()
 
-        withinToday(pictureIds.filterNot { it in sent }).forEach { pictureId ->
-            val bytes = images.read(pictureId) ?: return@forEach
-            if (vault.put(account, pictureId, bytes)) {
+        // Storage tries one upload for ten minutes, and Update said nothing all that while (QA 15.12, N5):
+        // a picture that cannot go up soon goes with the next sync, and the list goes now without it.
+        var outOfTime = false
+        for (pictureId in withinToday(pictureIds.filterNot { it in sent })) {
+            val bytes = images.read(pictureId)
+            val went = if (bytes == null || outOfTime) false else withTimeoutOrNull(sendNowWithinMs) { vault.put(account, pictureId, bytes) }
+            outOfTime = outOfTime || went == null
+            if (went == true) {
                 dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
                 sent += pictureId
-            } else {
+            } else if (bytes != null) {
                 Timber.d("Picture %s did not go up before publishing", pictureId)
             }
         }
         return pictureIds.filterTo(mutableSetOf()) { it in sent }
     }
+
+    /** How long a publish waits for one picture; the rest are not tried once one runs out. Shorter in tests. */
+    internal var sendNowWithinMs: Long = SEND_NOW_WITHIN_MS
 
     /** A picture the server put in the account's folder, onto this phone; already up there, so never sent back. */
     suspend fun bringHome(account: String, pictureId: String): String? {
@@ -165,3 +174,5 @@ class PictureSync @Inject constructor(
         }
     }
 }
+
+private const val SEND_NOW_WITHIN_MS = 45_000L
