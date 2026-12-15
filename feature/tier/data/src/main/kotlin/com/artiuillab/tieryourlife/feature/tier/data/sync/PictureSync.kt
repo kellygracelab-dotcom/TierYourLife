@@ -1,6 +1,8 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.PictureSyncEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.image.MAX_ACCOUNT_PICTURE_BYTES
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -93,24 +96,28 @@ class PictureSync @Inject constructor(
         if (pictureIds.isEmpty()) return emptySet()
         val sent = dao.sentPictureIds(account).toMutableSet()
 
-        // Storage tries one upload for ten minutes, and Update said nothing all that while (QA 15.12, N5):
-        // a picture that cannot go up soon goes with the next sync, and the list goes now without it.
-        var outOfTime = false
-        for (pictureId in withinToday(pictureIds.filterNot { it in sent })) {
-            val bytes = images.read(pictureId)
-            val went = if (bytes == null || outOfTime) false else withTimeoutOrNull(sendNowWithinMs) { vault.put(account, pictureId, bytes) }
-            outOfTime = outOfTime || went == null
-            if (went == true) {
+        withinToday(pictureIds.filterNot { it in sent }).forEach { pictureId ->
+            val bytes = images.read(pictureId) ?: return@forEach
+            val went = withTimeoutOrNull(sendNowWithinMs) { vault.put(account, pictureId, bytes) } ?: throw pictureStuck()
+            if (went) {
                 dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
                 sent += pictureId
-            } else if (bytes != null) {
+            } else {
                 Timber.d("Picture %s did not go up before publishing", pictureId)
             }
         }
         return pictureIds.filterTo(mutableSetOf()) { it in sent }
     }
 
-    /** How long a publish waits for one picture; the rest are not tried once one runs out. Shorter in tests. */
+    /**
+     * Storage tries one upload for ten minutes, and Update said nothing all that while (QA 15.12, N5).
+     * Without a network it is a lost connection, which the publish waits out and sends again with the
+     * same key; with one, Update says it could not, and the board keeps its edits for another try.
+     */
+    private fun pictureStuck(): Exception =
+        if (connection.online()) PublishRefused(PublishError.Unknown) else IOException("A picture waits for a connection")
+
+    /** How long a publish waits for one picture. Shorter in tests. */
     internal var sendNowWithinMs: Long = SEND_NOW_WITHIN_MS
 
     /** A picture the server put in the account's folder, onto this phone; already up there, so never sent back. */
