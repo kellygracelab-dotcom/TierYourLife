@@ -231,7 +231,8 @@ class BackgroundPublishCarrier internal constructor(
     /** Null once it is time to try again; an offline ending when the tries are used up. */
     private suspend fun waitToTryAgain(request: CarryRequest, tried: Int): Carried? {
         val id = request.board.id
-        val pause = pauses.retries.getOrNull(tried)
+        // With no network at all the short tries only keep «Updating…» up; it waits for one at once (QA 15.12, D-A5).
+        val pause = pauses.retries.getOrNull(tried)?.takeIf { connection.online() }
         when {
             pause != null -> delay(pause)
             tried >= pauses.retries.size + pauses.reconnects ->

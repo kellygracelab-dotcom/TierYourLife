@@ -13,5 +13,13 @@ object PictureVaultModule {
 
     @Provides
     @Singleton
-    fun provideFirebaseStorage(): FirebaseStorage = FirebaseStorage.getInstance()
+    fun provideFirebaseStorage(): FirebaseStorage = FirebaseStorage.getInstance().withBoundedRetries()
 }
+
+/**
+ * Storage keeps retrying a failing upload for ten minutes, and a cancelled one did not always stop
+ * (QA 15.12, D-A4: 534 tries after Update had given up). A minute is enough to ride out a blip.
+ */
+internal fun FirebaseStorage.withBoundedRetries(): FirebaseStorage = apply { maxUploadRetryTimeMillis = UPLOAD_RETRIES_MS }
+
+internal const val UPLOAD_RETRIES_MS = 60_000L
