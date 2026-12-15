@@ -38,10 +38,12 @@ class PictureSendNowWaitTest : SyncEngineBench() {
         override suspend fun get(owner: String, pictureId: String): ByteArray? = null
     }
 
-    private class Network(private val there: Boolean) : Connection {
+    /** Online as long as [answers] last says, one answer per question. */
+    private class Network(vararg answers: Boolean) : Connection {
+        private val left = ArrayDeque(answers.toList())
         override val available: Flow<Unit> = emptyFlow()
         override fun unmetered() = true
-        override fun online() = there
+        override fun online() = if (left.size > 1) left.removeFirst() else left.first()
     }
 
     private val account = (FakeAccountRepository.signedIn as Account.SignedIn).recordKey
@@ -58,7 +60,7 @@ class PictureSendNowWaitTest : SyncEngineBench() {
     @Test
     fun onANetwork_aStuckPicture_saysUpdateCouldNotGo_soon() = runBlocking<Unit> {
         val startedAt = System.currentTimeMillis()
-        val (vault, failure) = sendStuck(Network(there = true))
+        val (vault, failure) = sendStuck(Network(true))
 
         assertEquals(PublishError.Unknown, (failure as PublishRefused).error)
         assertEquals(listOf("first"), vault.tried)
@@ -67,10 +69,19 @@ class PictureSendNowWaitTest : SyncEngineBench() {
     }
 
     @Test
-    fun withoutANetwork_aStuckPicture_isALostConnection_whichIsWaitedOut() = runBlocking<Unit> {
-        val (vault, failure) = sendStuck(Network(there = false))
+    fun aNetworkLostDuringTheUpload_isALostConnection_whichIsWaitedOut() = runBlocking<Unit> {
+        val (vault, failure) = sendStuck(Network(true, false))
 
         assertTrue(failure is IOException)
         assertEquals(1, vault.cancelled)
+    }
+
+    // QA 15.12 (D-A5): with no network each try waited the whole 45 s before saying so.
+    @Test
+    fun withoutANetwork_noPictureIsTried_andItIsALostConnectionAtOnce() = runBlocking<Unit> {
+        val (vault, failure) = sendStuck(Network(false))
+
+        assertTrue(failure is IOException)
+        assertTrue(vault.tried.isEmpty())
     }
 }

@@ -98,6 +98,8 @@ class PictureSync @Inject constructor(
 
         withinToday(pictureIds.filterNot { it in sent }).forEach { pictureId ->
             val bytes = images.read(pictureId) ?: return@forEach
+            // Storage would keep trying for the whole wait with no network at all (QA 15.12, D-A5).
+            if (!connection.online()) throw noConnection()
             val went = withTimeoutOrNull(sendNowWithinMs) { vault.put(account, pictureId, bytes) } ?: throw pictureStuck()
             if (went) {
                 dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
@@ -114,8 +116,9 @@ class PictureSync @Inject constructor(
      * Without a network it is a lost connection, which the publish waits out and sends again with the
      * same key; with one, Update says it could not, and the board keeps its edits for another try.
      */
-    private fun pictureStuck(): Exception =
-        if (connection.online()) PublishRefused(PublishError.Unknown) else IOException("A picture waits for a connection")
+    private fun pictureStuck(): Exception = if (connection.online()) PublishRefused(PublishError.Unknown) else noConnection()
+
+    private fun noConnection() = IOException("A picture waits for a connection")
 
     /** How long a publish waits for one picture. Shorter in tests. */
     internal var sendNowWithinMs: Long = SEND_NOW_WITHIN_MS
