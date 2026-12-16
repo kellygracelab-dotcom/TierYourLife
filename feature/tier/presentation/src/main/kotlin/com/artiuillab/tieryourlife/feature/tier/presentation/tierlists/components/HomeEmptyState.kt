@@ -279,7 +279,13 @@ private fun MiniBoard() {
     }
 }
 
-private fun Color.isDark(): Boolean = (red * 0.299f + green * 0.587f + blue * 0.114f) < 0.5f
+private fun Color.isDark(): Boolean = (red * LUMA_RED + green * LUMA_GREEN + blue * LUMA_BLUE) < HALF
+
+// Rec. 601 luma.
+private const val LUMA_RED = 0.299f
+private const val LUMA_GREEN = 0.587f
+private const val LUMA_BLUE = 0.114f
+private const val HALF = 0.5f
 
 @Preview(showBackground = true, heightDp = 700)
 @Composable

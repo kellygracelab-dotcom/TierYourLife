@@ -53,7 +53,6 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.componen
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.publishedByAnotherAccount
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -747,7 +746,7 @@ class TierDetailViewModel @Inject constructor(
         val revision = ++loadRevision
         val owner = (accountRepository.current() as? Account.SignedIn)?.recordKey
         val hasVisibleList = board is TierDetailUiState.Success
-        try {
+        runSuspendCatching {
             val list = repository.getTierListById(tierListId)
             if (changesInFlight > 0 || revision != loadRevision || owner != (accountRepository.current() as? Account.SignedIn)?.recordKey) return
             board = if (list != null) {
@@ -760,9 +759,7 @@ class TierDetailViewModel @Inject constructor(
             }
             if (list != null) publication.loaded(list, afterGame)
             if (list != null) moments.learnBase(list, owner, list.id in carrier.going.value)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.onFailure { e ->
             if (revision != loadRevision || owner != (accountRepository.current() as? Account.SignedIn)?.recordKey) return
             Timber.w(e, "Loading the tier list failed")
             if (hasVisibleList) {

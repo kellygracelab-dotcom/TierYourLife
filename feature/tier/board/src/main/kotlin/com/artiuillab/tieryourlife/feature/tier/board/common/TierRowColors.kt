@@ -22,7 +22,7 @@ const val ROW_HOVER_TINT_ALPHA = 0.24f
 
 fun parseTierColor(hex: String, fallback: Color = Color.Unspecified): Color {
     val body = hex.removePrefix("#").let { if (it.equals(OLD_B_LIGHT, ignoreCase = true)) B_LIGHT else it }
-    if (body.length != 6 && body.length != 8) return fallback
+    if (body.length != RGB_DIGITS && body.length != ARGB_DIGITS) return fallback
 
     var value = 0L
     for (char in body) {
@@ -32,10 +32,10 @@ fun parseTierColor(hex: String, fallback: Color = Color.Unspecified): Color {
             in 'A'..'F' -> char - 'A' + 10
             else -> return fallback
         }
-        value = value * 16 + digit
+        value = value * HEX_BASE + digit
     }
 
-    return if (body.length == 6) Color(value or 0xFF000000L) else Color(value)
+    return if (body.length == RGB_DIGITS) Color(value or OPAQUE) else Color(value)
 }
 
 fun rowTintFor(band: Color, surface: Color, alpha: Float = ROW_TINT_ALPHA): Color =
@@ -113,3 +113,8 @@ private const val FLARE = 0.05f
 private const val DARKEN_STEP = 0.02f
 private const val DARKEN_STEPS = 50
 private const val BYTE = 255f
+
+private const val RGB_DIGITS = 6
+private const val ARGB_DIGITS = 8
+private const val HEX_BASE = 16
+private const val OPAQUE = 0xFF000000L

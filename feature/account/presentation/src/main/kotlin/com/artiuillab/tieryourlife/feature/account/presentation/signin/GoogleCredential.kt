@@ -5,10 +5,10 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
+import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.signin.GoogleWebClientId
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,22 +34,21 @@ class CredentialManagerGoogleCredential @Inject constructor(
 ) : GoogleCredential {
 
     override suspend fun request(context: Context): GoogleCredentialResult {
-        return try {
+        return runSuspendCatching {
             val response = CredentialManager.create(context).getCredential(
                 context = context,
                 request = googleButtonSignInRequest(webClientId),
             )
-            val credential = GoogleIdTokenCredential.createFrom(response.credential.data)
-            GoogleCredentialResult.Token(credential.idToken)
-        } catch (_: GetCredentialCancellationException) {
-            GoogleCredentialResult.Cancelled
-        } catch (_: NoCredentialException) {
-            GoogleCredentialResult.NoGoogleAccount
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.w(e, "The account picker failed")
-            GoogleCredentialResult.Unavailable
+            GoogleCredentialResult.Token(GoogleIdTokenCredential.createFrom(response.credential.data).idToken)
+        }.getOrElse { e ->
+            when (e) {
+                is GetCredentialCancellationException -> GoogleCredentialResult.Cancelled
+                is NoCredentialException -> GoogleCredentialResult.NoGoogleAccount
+                else -> {
+                    Timber.w(e, "The account picker failed")
+                    GoogleCredentialResult.Unavailable
+                }
+            }
         }
     }
 }

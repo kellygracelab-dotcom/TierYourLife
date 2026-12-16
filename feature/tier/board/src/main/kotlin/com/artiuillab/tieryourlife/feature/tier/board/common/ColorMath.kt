@@ -15,24 +15,24 @@ data class Hsl(val hue: Float, val saturation: Float, val lightness: Float) {
             lightness + saturation - lightness * saturation
         }
         val p = 2f * lightness - q
-        val h = hue / 360f
+        val h = hue / FULL_TURN
 
         fun hueToChannel(t: Float): Float {
             var tt = t
             if (tt < 0f) tt += 1f
             if (tt > 1f) tt -= 1f
             return when {
-                tt < 1f / 6f -> p + (q - p) * 6f * tt
+                tt < 1f / SIXTHS -> p + (q - p) * SIXTHS * tt
                 tt < 1f / 2f -> q
-                tt < 2f / 3f -> p + (q - p) * (2f / 3f - tt) * 6f
+                tt < 2f / THIRDS -> p + (q - p) * (2f / THIRDS - tt) * SIXTHS
                 else -> p
             }
         }
 
         return Color(
-            red = hueToChannel(h + 1f / 3f),
+            red = hueToChannel(h + 1f / THIRDS),
             green = hueToChannel(h),
-            blue = hueToChannel(h - 1f / 3f),
+            blue = hueToChannel(h - 1f / THIRDS),
         )
     }
 
@@ -56,12 +56,12 @@ fun Color.toHsl(): Hsl {
 
     val delta = maxC - minC
     val saturation = if (lightness < 0.5f) delta / (maxC + minC) else delta / (2f - maxC - minC)
-    val hue = 60f * when (maxC) {
-        r -> ((g - b) / delta) + (if (g < b) 6f else 0f)
+    val hue = SEXTANT * when (maxC) {
+        r -> ((g - b) / delta) + (if (g < b) SIXTHS else 0f)
         g -> (b - r) / delta + 2f
-        else -> (r - g) / delta + 4f
+        else -> (r - g) / delta + GREEN_TO_BLUE
     }
-    return Hsl(hue = (hue + 360f) % 360f, saturation = saturation, lightness = lightness)
+    return Hsl(hue = (hue + FULL_TURN) % FULL_TURN, saturation = saturation, lightness = lightness)
 }
 
 fun hexToHsl(hex: String): Hsl = parseTierColor(hex, fallback = Color.Gray).toHsl()
@@ -71,13 +71,30 @@ fun contrastRatio(foreground: Color, background: Color): Double {
     val l2 = relativeLuminance(background)
     val lighter = max(l1, l2)
     val darker = min(l1, l2)
-    return (lighter + 0.05) / (darker + 0.05)
+    return (lighter + FLARE) / (darker + FLARE)
 }
 
 private fun relativeLuminance(color: Color): Double {
     fun channel(component: Float): Double {
         val c = component.toDouble()
-        return if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+        return if (c <= SRGB_LINEAR_UNTIL) c / SRGB_LINEAR_SLOPE else ((c + SRGB_OFFSET) / SRGB_SCALE).pow(SRGB_GAMMA)
     }
-    return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
+    return RED_WEIGHT * channel(color.red) + GREEN_WEIGHT * channel(color.green) + BLUE_WEIGHT * channel(color.blue)
 }
+
+private const val FULL_TURN = 360f
+private const val SEXTANT = 60f
+private const val SIXTHS = 6f
+private const val THIRDS = 3f
+private const val GREEN_TO_BLUE = 4f
+
+// WCAG 2 relative luminance and contrast ratio.
+private const val FLARE = 0.05
+private const val SRGB_LINEAR_UNTIL = 0.03928
+private const val SRGB_LINEAR_SLOPE = 12.92
+private const val SRGB_OFFSET = 0.055
+private const val SRGB_SCALE = 1.055
+private const val SRGB_GAMMA = 2.4
+private const val RED_WEIGHT = 0.2126
+private const val GREEN_WEIGHT = 0.7152
+private const val BLUE_WEIGHT = 0.0722

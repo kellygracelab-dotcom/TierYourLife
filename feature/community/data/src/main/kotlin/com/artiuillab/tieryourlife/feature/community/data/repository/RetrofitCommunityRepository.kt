@@ -90,7 +90,6 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.cardTitleAsRead
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 import com.google.firebase.auth.FirebaseAuth
-import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 import timber.log.Timber
 import javax.inject.Inject
@@ -200,21 +199,17 @@ class RetrofitCommunityRepository @Inject constructor(
         }
     }
 
-    override suspend fun proposalRefusal(): Result<ProposalError?> = try {
+    override suspend fun proposalRefusal(): Result<ProposalError?> = runSuspendCatching {
         Result.success(api.proposalAllowance().refusalError())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Asking whether a proposal would be taken failed")
         Result.failure(ProposalRefused(e.proposalError()))
     }
 
-    override suspend fun proposeSection(proposal: SectionProposal): Result<Section> = try {
+    override suspend fun proposeSection(proposal: SectionProposal): Result<Section> = runSuspendCatching {
         val request = SectionProposalDto(name = proposal.name.trim(), icon = proposal.icon, pictureId = proposal.pictureId, fileUnder = proposal.fileUnder)
         Result.success(sectionFrom(api.proposeSection(request), me).copy(mine = true))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Proposing a section failed")
         Result.failure(ProposalRefused(e.proposalError()))
     }
@@ -288,14 +283,12 @@ class RetrofitCommunityRepository @Inject constructor(
         RankingsPage(rankings = page.rankings.map { it.toDomain() }, nextCursor = page.nextCursor)
     }
 
-    override suspend fun showBoardInRankings(board: TierList, listId: String, expectedOwnerUid: String): Result<ShownRanking> = try {
+    override suspend fun showBoardInRankings(board: TierList, listId: String, expectedOwnerUid: String): Result<ShownRanking> = runSuspendCatching {
         requirePublicationOwner(expectedOwnerUid, me)
         val source = api.open(listId)
         val request = board.rankingRequest(source.items.size, source.tiers.size, board.originVersion ?: source.updatedAt, pictures)
         Result.success(rankingForOwner(listId, request, expectedOwnerUid, { me }, api).toShown())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Showing a board in Rankings failed")
         Result.failure(PublishRefused(e.boardRankingError()))
     }
@@ -304,12 +297,10 @@ class RetrofitCommunityRepository @Inject constructor(
         api.deleteMyRanking(listId)
     }
 
-    override suspend fun likeRanking(listId: String, uid: String, like: Boolean): Result<Boolean> = try {
+    override suspend fun likeRanking(listId: String, uid: String, like: Boolean): Result<Boolean> = runSuspendCatching {
         val answer = if (like) api.likeRanking(listId, uid) else api.unlikeRanking(listId, uid)
         Result.success(answer.likedByMe)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Liking a ranking failed")
         Result.failure(LikeRefused(e.likeRefusal()))
     }
@@ -329,14 +320,12 @@ class RetrofitCommunityRepository @Inject constructor(
         version: Long?,
         expectedOwnerUid: String?,
         board: TierList?,
-    ): Result<ShownRanking> = try {
+    ): Result<ShownRanking> = runSuspendCatching {
         val request = ShowRankingRequestDto(arrangement, rows, tierLabels, version)
             .keepingAdded(board, { api.myRanking(listId) }, pictures)
         val answer = rankingForOwner(listId, request, expectedOwnerUid, { me }, api)
         Result.success(answer.toShown())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Showing a ranking failed")
         Result.failure(RankingRefused(e.rankingRefusal()))
     }
@@ -353,11 +342,9 @@ class RetrofitCommunityRepository @Inject constructor(
         }
     }
 
-    override suspend fun classifyPublication(list: TierList): Result<PublicationKind> = try {
+    override suspend fun classifyPublication(list: TierList): Result<PublicationKind> = runSuspendCatching {
         Result.success(publicationPreflight(list, api, pictures))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Result.failure(PublishRefused(e.asPublishError()))
     }
 
@@ -371,7 +358,7 @@ class RetrofitCommunityRepository @Inject constructor(
     override suspend fun learnBase(list: TierList, expectedOwnerUid: String): Long? =
         publishForOwner(list.copy(publishedRevision = null), expectedOwnerUid, newUpdateKey()).getOrNull()?.takeIf { it.unchanged }?.revision
 
-    private suspend fun publishForOwner(list: TierList, expectedOwnerUid: String?, updateKey: String? = null): Result<Published> = try {
+    private suspend fun publishForOwner(list: TierList, expectedOwnerUid: String?, updateKey: String? = null): Result<Published> = runSuspendCatching {
         // The server copies pictures out of this account's folder, so they
         // must be there first. Sent now rather than by the background trickle:
         // publishing is a button somebody pressed.
@@ -381,9 +368,7 @@ class RetrofitCommunityRepository @Inject constructor(
         val learned = list.topicToLearn(answer)?.let { id -> nameOfTopic(id) }
         val recorded = if (learned == null) list else list.copy(topicName = learned)
         Result.success(answer.toPublished(owned.fingerprintOf(recorded, pictures::pictureIdOf)).copy(topicName = learned))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Publishing failed")
         Result.failure(if (e is PublishRefused) e else PublishRefused(e.asPublishError(), e.proxyRevision(), e.publishedNow(me)))
     }
