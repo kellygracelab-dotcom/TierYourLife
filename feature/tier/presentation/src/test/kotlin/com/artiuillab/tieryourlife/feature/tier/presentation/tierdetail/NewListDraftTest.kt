@@ -1,19 +1,24 @@
 package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 
-import androidx.lifecycle.SavedStateHandle
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
-import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
-import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.core.usage.RecordingUsage
+import com.artiuillab.tieryourlife.core.usage.UsageFeature
+import com.artiuillab.tieryourlife.core.usage.UsageStep
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -22,80 +27,85 @@ class NewListDraftTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    @Test
-    fun backFromANewListLeftAsItCame_removesIt_thenGoesBack() = runBlocking {
-        val repository = FakeTierRepository(untitled())
-        val viewModel = opened(repository, fresh = true)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-        viewModel.goBack()
+    @After
+    fun stop() = scope.cancel()
+
+    @Test
+    fun aNewListLeftAsItCame_isDiscarded_andTheWayOutGoesOn() = runBlocking<Unit> {
+        val board = emptyBoard()
+        val repository = FakeTierRepository(board)
+        val draft = NewListDraft(1, repository, RecordingUsage(), scope, MutableStateFlow(TierDetailScreenState(untouchedDraft = true))) { board }
+        draft.shown(board)
+
+        val left = CompletableDeferred<Unit>()
+        draft.leave { left.complete(Unit) }
+        withTimeout(WAIT_MS) { left.await() }
 
         assertEquals(listOf("discarded 1"), repository.drafts)
     }
 
     @Test
-    fun theFirstRealChange_keepsTheNewList_andBackLeavesItBe() = runBlocking {
-        val repository = FakeTierRepository(untitled())
-        val viewModel = opened(repository, fresh = true)
+    fun theFirstRealChange_keepsIt_once_andCountsTheBoard() = runBlocking<Unit> {
+        val made = emptyBoard()
+        val renamed = made.copy(title = "Films")
+        val screen = MutableStateFlow(TierDetailScreenState(untouchedDraft = true))
+        val usage = RecordingUsage()
+        val repository = FakeTierRepository(made)
+        val draft = NewListDraft(1, repository, usage, scope, screen) { renamed }
+        draft.shown(made)
+        // The database stamping a time is not a change.
+        draft.shown(made.copy(editedAt = 5L))
+        assertTrue(screen.value.untouchedDraft)
 
-        viewModel.renameTierList("Films")
-        viewModel.screen.firstWithin { !it.untouchedDraft }
-        viewModel.goBack()
+        draft.shown(renamed)
+        draft.shown(renamed.copy(title = "Films 2"))
+        val left = CompletableDeferred<Unit>()
+        draft.leave { left.complete(Unit) }
+        withTimeout(WAIT_MS) { left.await() }
 
+        assertFalse(screen.value.untouchedDraft)
         assertEquals(listOf("kept 1"), repository.drafts)
+        assertEquals(listOf(UsageStep.FirstBoard), usage.steps)
+        assertEquals(listOf(UsageFeature.BoardTier.wire), usage.counted)
     }
 
     @Test
-    fun aChangeMadeOnAnotherScreen_keepsTheNewListOnTheWayOut() = runBlocking {
-        val repository = FakeTierRepository(untitled())
-        val viewModel = opened(repository, fresh = true)
-
-        repository.setCategory(1, "film-tv")
-        viewModel.goBack()
-
-        assertEquals(listOf("kept 1"), repository.drafts)
-    }
-
-    @Test
-    fun aBoardOpenedFromTheList_isNeverADraft() = runBlocking {
-        val repository = FakeTierRepository(untitled())
-        val viewModel = opened(repository, fresh = false)
-
-        assertFalse(viewModel.screen.value.untouchedDraft)
+    fun aBoardThatIsNoDraft_isLeftAtOnce_untouched() = runBlocking<Unit> {
+        val repository = FakeTierRepository(emptyBoard())
+        val draft = NewListDraft(1, repository, RecordingUsage(), scope, MutableStateFlow(TierDetailScreenState())) { null }
         var left = false
-        viewModel.leave { left = true }
 
-        assertEquals(true, left)
+        draft.leave { left = true }
+
+        assertTrue(left)
         assertEquals(emptyList<String>(), repository.drafts)
     }
 
-    /**
-     * Back, pressed on the main thread as a phone presses it. From the test's own
-     * thread it could land between the board being marked kept and the keeping
-     * starting, and go back before the list was kept.
-     */
-    private suspend fun TierDetailViewModel.goBack() {
+    @Test
+    fun changedOnlyInTheDatabase_isKeptOnTheWayOut() = runBlocking<Unit> {
+        val made = emptyBoard()
+        val repository = FakeTierRepository(made)
+        val screen = MutableStateFlow(TierDetailScreenState(untouchedDraft = true))
+        val draft = NewListDraft(1, repository, RecordingUsage(), scope, screen) { made }
+        draft.shown(made)
+        // A card added by a game or the picker landed, the screen not yet showing it.
+        repository.arrive { it.copy(title = "Changed meanwhile") }
+
         val left = CompletableDeferred<Unit>()
-        withContext(Dispatchers.Main) { leave { left.complete(Unit) } }
-        withTimeout(5_000) { left.await() }
+        draft.leave { left.complete(Unit) }
+        withTimeout(WAIT_MS) { left.await() }
+
+        screen.firstWithin { !it.untouchedDraft }
+        assertEquals(listOf("kept 1"), repository.drafts)
     }
 
-    private suspend fun opened(repository: FakeTierRepository, fresh: Boolean): TierDetailViewModel {
-        val viewModel = testTierDetailViewModel(
-            repository,
-            FakeCommunityRepositoryForDetail(),
-            FakeAccountRepository(),
-            SavedStateHandle(mapOf("tierListId" to 1L, "fresh" to fresh)),
-        )
-        viewModel.board.firstWithin { it is TierDetailUiState.Success }
-        return viewModel
-    }
-
-    private fun untitled() = TierList(
+    private fun emptyBoard() = TierList(
         id = 1,
-        title = "Untitled",
-        tiers = listOf(
-            Tier(id = 10, label = "S", colorLight = "#B03A32", colorDark = "#F1948C", items = emptyList()),
-            Tier(id = 11, label = "Unranked", colorLight = "#000000", colorDark = "#000000", items = emptyList(), isPool = true),
-        ),
+        title = "New list",
+        tiers = listOf(Tier(id = 10, label = "Pool", colorLight = "#000000", colorDark = "#000000", items = emptyList(), isPool = true)),
     )
 }
+
+private const val WAIT_MS = 5_000L
