@@ -458,15 +458,19 @@ class BoardSyncEngine @Inject constructor(
         val refusal = refusalOf(answer)
         val theirs = refusal?.board?.takeIf { answer.code() == HTTP_CONFLICT } ?: throw refused(answer, refusal, board.title, tiers.size)
 
-        when (conflictAnswer(theirs, fingerprint, starOnly, merged)) {
+        val settled = when (conflictAnswer(theirs, fingerprint, starOnly, merged)) {
             ConflictAnswer.OursCameBack -> {
                 val again = request(board, tiers, items, fingerprint, basedOn = theirs.revision).coverAsLearned(learned)
-                return keepTheLaterStar(account, board, theirs, fingerprint, again)
+                keepTheLaterStar(account, board, theirs, fingerprint, again)
+                true
             }
-            ConflictAnswer.LeaveForNextRun -> return
-            ConflictAnswer.TryMerge -> if (agreements.merge(account, theirs, ::settleText)) return send(account, uid, basedOn = theirs.revision, merged = true)
-            ConflictAnswer.KeepBoth -> Unit
+            ConflictAnswer.LeaveForNextRun -> true
+            ConflictAnswer.TryMerge -> agreements.merge(account, theirs, ::settleText).also { merges ->
+                if (merges) send(account, uid, basedOn = theirs.revision, merged = true)
+            }
+            ConflictAnswer.KeepBoth -> false
         }
+        if (settled) return
 
         // Thrown away elsewhere meanwhile: ours was being sent because it
         // changed here, and that outweighs the delete.
