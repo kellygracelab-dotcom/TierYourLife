@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:TierDetailScreenContent.kt:@Composable private fun TierScreenBody</ID>
+    <ID>CyclomaticComplexMethod:TierScreenBody.kt:@Composable internal fun TierScreenBody</ID>
     <ID>CyclomaticComplexMethod:TierRow.kt:@Composable fun TierRow</ID>
     <ID>CyclomaticComplexMethod:TrashTarget.kt:@Composable fun TrashTarget</ID>
     <ID>TooManyFunctions:TierDetailTestTags.kt:TierDetailTestTags</ID>

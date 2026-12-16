@@ -1,26 +1,15 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
-import android.content.res.Resources
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,59 +18,36 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
-import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
-import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorLine
-import com.artiuillab.tieryourlife.feature.community.presentation.components.ListActionsSheet
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
-import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportDialog
-import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportReceipt
-import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
-import com.artiuillab.tieryourlife.feature.community.presentation.components.file
-import com.artiuillab.tieryourlife.feature.community.presentation.follow.sentenceFor
 import com.artiuillab.tieryourlife.feature.tier.board.BoardBar
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
-import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
-import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
-import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.AboutTheCover
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
-import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
-import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
-import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.filter
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
-import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 private const val PHASE_FADE_MILLIS = 220
 
@@ -488,371 +454,6 @@ fun CommunityListScreenContent(
     }
 }
 
-/** Where a card let go on one's own list can be moved instead: its board, here or still to be got back. */
-private fun ownBoardOpener(loaded: CommunityListUiState.Success?, onOpenBoard: (ListNotice.OpenBoard) -> Unit, onOwnBoard: () -> Unit): OwnBoardOpener? {
-    loaded?.takeIf { it.own } ?: return null
-    loaded.ownBoardId?.let { id -> return OwnBoardOpener(R.string.community_open_own_board) { onOpenBoard(ListNotice.OpenBoard(id)) } }
-    return when (loaded.ownBoardAction) {
-        OwnBoardAction.Restore -> OwnBoardOpener(R.string.community_restore_from_trash, onOwnBoard)
-        OwnBoardAction.GetBack -> OwnBoardOpener(R.string.community_get_back_as_board, onOwnBoard)
-        null -> null
-    }
-}
-
-private class OwnBoardOpener(val label: Int, val open: () -> Unit)
-
-/** Taking one's own ranking out of the list's Rankings, asked first: the board on this phone stays. */
-@Composable
-private fun RemoveRankingDialog(visible: Boolean, hasCopy: Boolean, onDismiss: () -> Unit, onRemove: () -> Unit) {
-    if (!visible) return
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag(CommunityListTestTags.REMOVE_RANKING_DIALOG),
-        title = { Text(stringResource(R.string.community_remove_ranking_title)) },
-        text = { Text(stringResource(if (hasCopy) R.string.community_remove_ranking_body else R.string.reader_remove_public_only)) },
-        confirmButton = {
-            TextButton(onClick = onRemove, modifier = Modifier.testTag(CommunityListTestTags.REMOVE_RANKING_CONFIRM)) {
-                Text(stringResource(R.string.community_remove_ranking_confirm))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(ThemeR.string.action_cancel)) } },
-    )
-}
-
-/** Who made a house list's cover, while the menu's line for it is open. */
-@Composable
-private fun CoverSheet(title: String, cover: CoverCredit?, onDismiss: () -> Unit) {
-    cover ?: return
-    AdaptiveSheet(onDismiss = onDismiss, width = SheetWidth.Choosing) {
-        AboutTheCover(title, cover.imageUrl, cover.attribution, onDismiss = onDismiss)
-    }
-}
-
-/**
- * The list's menu: the readers' rankings first, on any list. Then its author,
- * Hide and Report on somebody else's list, and once the reader has arranged
- * their own half, showing it to others. On their own list: their public
- * lists, and taking it down unless the board it was opened from does that.
- * Each closes the menu first.
- */
-@Composable
-private fun ListMenu(
-    onAddCards: (() -> Unit)?,
-    onAddTier: (() -> Unit)?,
-    loaded: CommunityListUiState.Success,
-    onDismiss: () -> Unit,
-    onOpenAuthor: () -> Unit,
-    onHide: () -> Unit,
-    onReport: () -> Unit,
-    onSaveCopy: () -> Unit,
-    onShare: () -> Unit,
-    onOpenRankings: () -> Unit,
-    onStartFromScratch: () -> Unit,
-    onBackToTheirs: () -> Unit,
-    onAboutCover: () -> Unit,
-    own: OwnListCallbacks,
-) {
-    fun closing(action: () -> Unit): () -> Unit = {
-        onDismiss()
-        action()
-    }
-    val mine = loaded.own
-    ListActionsSheet(
-        title = loaded.list.title,
-        onAddCards = onAddCards?.let(::closing),
-        onAddTier = onAddTier?.let(::closing),
-        authorName = loaded.namedAuthor,
-        authorPhotoUrl = loaded.authorPhotoUrl,
-        onDismiss = onDismiss,
-        onOpenAuthor = closing(onOpenAuthor).takeUnless { loaded.namedAuthor == null || mine },
-        onHide = closing(onHide).takeUnless { mine },
-        onReport = closing(onReport).takeUnless { mine },
-        readerSave = closing(onSaveCopy).takeUnless { mine || loaded.saving || loaded.arriving },
-        saveLabel = loaded.saveLabel,
-        readerShare = closing(onShare).takeUnless { mine || loaded.arriving },
-        // The board's own Public switch does it there, and keeps the board in step.
-        onTakeDown = closing(own.onTakeDown).takeIf { mine && !loaded.fromBoard },
-        onOpenRankings = closing(onOpenRankings),
-        rankingCount = loaded.rankingCount,
-        // Neither asks first: each says what it did, with Undo.
-        onBackToTheirs = closing(onBackToTheirs).takeIf { loaded.twoHalves && loaded.arranged && !loaded.arriving },
-        theirsName = loaded.theirsName,
-        onStartFromScratch = closing(onStartFromScratch).takeIf { !loaded.own && !loaded.arriving && loaded.minePlaced },
-        onAboutCover = closing(onAboutCover).takeIf { loaded.cover != null },
-    )
-}
-
-/**
- * What went wrong, what became of a ranking the reader asked to show, and a
- * version started from Theirs, with Undo. A guest can go and sign in from it;
- * their own list taken down leaves the page, and its board found here replaces it.
- */
-@Composable
-private fun ListSnackbar(
-    host: SnackbarHostState,
-    /** The Rankings sheet's own, while it is up: the page's would be under it. */
-    sheetHost: () -> SnackbarHostState?,
-    userMessages: Flow<UserMessage>,
-    rankingNotices: Flow<RankingNotice>,
-    listNotices: Flow<ListNotice>,
-    onSignIn: () -> Unit,
-    onUndoStartFromTheirs: (Long) -> Unit,
-    onFinishStartFromTheirs: (Long) -> Unit,
-    onTakenDown: () -> Unit,
-    onOpenBoard: (ListNotice.OpenBoard) -> Unit,
-    ownBoard: OwnBoardOpener? = null,
-) {
-    val resources = LocalResources.current
-    val currentOwnBoard by rememberUpdatedState(ownBoard)
-    val signIn by rememberUpdatedState(onSignIn)
-    val undo by rememberUpdatedState(onUndoStartFromTheirs)
-    val finishUndo by rememberUpdatedState(onFinishStartFromTheirs)
-    val leave by rememberUpdatedState(onTakenDown)
-    val openBoard by rememberUpdatedState(onOpenBoard)
-    val onTop by rememberUpdatedState(sheetHost)
-    LaunchedEffect(userMessages) {
-        userMessages.collect {
-            val text = when (it) {
-                is UserMessage.BoardFull -> {
-                    val message = if (it.someWentIn) ThemeR.string.snack_board_full_some else ThemeR.string.snack_board_full
-                    (onTop() ?: host).showSnackbar(resources.getString(message, it.most))
-                    return@collect
-                }
-                UserMessage.TargetIsStaff -> ThemeR.string.snack_target_is_staff
-                UserMessage.ReportsToday -> ThemeR.string.snack_reports_today
-                else -> ThemeR.string.snack_action_failed
-            }
-            (onTop() ?: host).showSnackbar(resources.getString(text))
-        }
-    }
-    RankingNoticeSnackbars(rankingNotices, { onTop() ?: host }, signIn)
-    LaunchedEffect(listNotices) {
-        var shownUndo: Long? = null
-        listNotices.filter { it.needsSnackbar(finishUndo) }.filter { notice ->
-            val current = notice !is ListNotice.TheirsUndoDismissed || notice.undoId == shownUndo
-            if (current) shownUndo = (notice as? ListNotice.Undoable)?.undoId
-            current
-        }.collectLatest { notice ->
-            when (notice) {
-                ListNotice.TakenDown -> leave()
-                is ListNotice.OpenBoard -> openBoard(notice)
-                ListNotice.SignInToFollow -> signIn()
-                ListNotice.MovesOnItsBoard -> {
-                    val opener = currentOwnBoard
-                    host.currentSnackbarData?.dismiss()
-                    val answer = host.showSnackbar(
-                        message = resources.getString(R.string.community_own_moves_on_board),
-                        actionLabel = opener?.let { resources.getString(it.label) },
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (answer == SnackbarResult.ActionPerformed) opener?.open?.invoke()
-                }
-                is ListNotice.FollowRefused -> host.showSnackbar(resources.sentenceFor(notice.refusal))
-                is ListNotice.TheirsUndoDismissed -> Unit
-                is ListNotice.Undoable -> {
-                    host.currentSnackbarData?.dismiss()
-                    try {
-                        val answer = host.showSnackbar(
-                            message = resources.replaced(notice),
-                            actionLabel = resources.getString(R.string.community_action_undo),
-                            duration = SnackbarDuration.Long,
-                        )
-                        if (answer == SnackbarResult.ActionPerformed) undo(notice.undoId)
-                    } finally {
-                        finishUndo(notice.undoId)
-                    }
-                }
-            }
-        }
-    }
-    SnackbarHost(host, Modifier.fillMaxSize().wrapContentHeight(Alignment.Bottom).navigationBarsPadding())
-}
-
-/** What became of the reader's ranking, said on whichever snackbar host is on top. */
-@Composable
-private fun RankingNoticeSnackbars(rankingNotices: Flow<RankingNotice>, hostOnTop: () -> SnackbarHostState, onSignIn: () -> Unit) {
-    val resources = LocalResources.current
-    val currentSignIn by rememberUpdatedState(onSignIn)
-    LaunchedEffect(rankingNotices) {
-        rankingNotices.collect { notice ->
-            val target = hostOnTop()
-            when (notice) {
-                RankingNotice.Shown -> target.showSnackbar(resources.getString(R.string.community_ranking_shown))
-                RankingNotice.ListChanged -> target.showSnackbar(resources.getString(R.string.community_ranking_list_changed))
-                RankingNotice.Banned -> target.showSnackbar(resources.getString(R.string.community_ranking_banned))
-                RankingNotice.OwnList -> target.showSnackbar(resources.getString(R.string.community_ranking_own_list))
-                RankingNotice.ListGone -> target.showSnackbar(resources.getString(R.string.community_ranking_list_gone))
-                RankingNotice.BadTierNames -> target.showSnackbar(resources.getString(R.string.community_ranking_bad_tier_names))
-                RankingNotice.CardsDontMatch -> target.showSnackbar(resources.getString(R.string.community_ranking_cards_dont_match))
-                RankingNotice.NotAccepted -> target.showSnackbar(resources.getString(R.string.community_ranking_not_accepted))
-                RankingNotice.TooManyWebPictures -> target.showSnackbar(resources.getString(ThemeR.string.refusal_too_many_web_pictures))
-                RankingNotice.WebPicturesToday -> target.showSnackbar(resources.getString(ThemeR.string.refusal_web_pictures_today))
-                RankingNotice.RulesNotAccepted -> target.showSnackbar(resources.getString(ThemeR.string.refusal_rules_not_accepted))
-                RankingNotice.SignInFirst -> {
-                    val answer = target.showSnackbar(
-                        message = resources.getString(R.string.community_sign_in_to_show_ranking),
-                        actionLabel = resources.getString(R.string.community_action_sign_in),
-                    )
-                    if (answer == SnackbarResult.ActionPerformed) currentSignIn()
-                }
-                RankingNotice.SignInToLike -> {
-                    val answer = target.showSnackbar(
-                        message = resources.getString(R.string.community_sign_in_to_like),
-                        actionLabel = resources.getString(R.string.community_action_sign_in),
-                    )
-                    if (answer == SnackbarResult.ActionPerformed) currentSignIn()
-                }
-                RankingNotice.TooManyLikes -> target.showSnackbar(resources.getString(R.string.community_too_many_likes))
-            }
-        }
-    }
-}
-
-/** A first move is already identified above the tiers and has a persistent Undo. */
-private fun ListNotice.needsSnackbar(finishUndo: (Long) -> Unit): Boolean {
-    if (this !is ListNotice.StartedFromTheirs || replaced) return true
-    finishUndo(undoId)
-    return false
-}
-
-private fun Resources.replaced(notice: ListNotice.Undoable): String {
-    if (notice is ListNotice.StartedFromScratch) return getString(R.string.community_started_from_scratch)
-    notice as ListNotice.StartedFromTheirs
-    val name = notice.name
-    return when {
-        notice.replaced && name != null -> getString(R.string.community_replaced_yours, name)
-        notice.replaced -> getString(R.string.community_replaced_yours_unnamed)
-        name != null -> getString(R.string.community_started_from_theirs, name)
-        else -> getString(R.string.community_started_from_theirs_unnamed)
-    }
-}
-
-/** "Anime · 25 cards" under the title: where the list is filed and how many cards it holds. */
-@Composable
-private fun sectionAndCards(loaded: CommunityListUiState.Success): String {
-    val cards = loaded.list.tiers.sumOf { it.items.size }
-    val count = pluralStringResource(BoardR.plurals.board_cards_count, cards, cards)
-    val section = loaded.section?.let { sectionLabel(it) } ?: return count
-    return stringResource(BoardR.string.board_header_counts, section, count)
-}
-
-/** "4 rankings — see how others placed them" after the section and cards, on someone else's list that others have ranked. */
-@Composable
-private fun rankingsLink(loaded: CommunityListUiState.Success, onOpen: () -> Unit): SubtitleLink? {
-    return if (loaded.own) null else SubtitleLink(stringResource(R.string.community_rankings_title), onOpen)
-}
-
-/** Under the title: the author and the list this one was changed from. */
-@Composable
-private fun UnderTheTitle(
-    loaded: CommunityListUiState.Success,
-    onOpenList: (String) -> Unit,
-    onSeeTheirs: () -> Unit,
-) {
-    // One of the app's own lists has no line to pin here; somebody's anonymous one has a line that leads nowhere.
-    if (loaded.own) {
-        OwnListLine(loaded)
-    }
-    val basedOn = loaded.basedOn
-    if (basedOn != null) {
-        BasedOnLine(basedOn = basedOn, onOpen = { onOpenList(basedOn.id) })
-    }
-    loaded.source?.let { SourceLine(it) }
-    YourVersionLine(loaded, onSeeTheirs)
-}
-
-/**
- * What the reader does with the board, in the pool sheet's strip: whose
- * arrangement is on screen, the save (or the copy once there is one), and
- * under them the sentence that explains the button.
- */
-@Composable
-private fun ReaderStrip(
-    state: CommunityListUiState.Success,
-    lifted: Boolean,
-    onShow: (Showing) -> Unit,
-    onOwnBoard: () -> Unit,
-    onShareLink: () -> Unit,
-    onTurnGame: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-    ) {
-        // Someone else's list has Save and Share under its title, in the bar.
-        if (state.own) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Spacer(Modifier.weight(1f))
-                ShareLinkButton(onClick = onShareLink)
-                OwnBoardButton(state = state, onClick = onOwnBoard)
-            }
-        }
-        // The caption above the tiers identifies this view. Keep the way back within reach.
-        if (state.peeking) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Spacer(Modifier.weight(1f))
-                BackToYoursButton(onClick = { onShow(Showing.Mine) })
-            }
-            return@Column
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                if (state.foldsToRankIt && !lifted) {
-                    RankItYourselfLine()
-                } else if ((!state.nothingToSaveYet || lifted) && !state.statusAboveTiers) {
-                    Text(
-                        text = statusText(state, lifted),
-                        modifier = Modifier
-                            .padding(top = 4.dp)
-                            .testTag(CommunityListTestTags.STATUS),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            GameStepButton(state, onTurnGame)
-        }
-    }
-}
-
-/**
- * Undo after a game, and Redo after that: the board before the game and its
- * result, for as long as nothing else changes on the board. It stays on the
- * page, so an offer opening over the board takes nothing away.
- */
-@Composable
-private fun GameStepButton(state: CommunityListUiState.Success, onTurnGame: () -> Unit) {
-    val step = state.gameStep ?: GameStep.Undo.takeIf { state.unsaved } ?: return
-    TextButton(
-        onClick = onTurnGame,
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = Modifier
-            .height(GAME_STEP_HEIGHT)
-            .testTag(CommunityListTestTags.GAME_STEP),
-    ) {
-        Text(stringResource(if (step == GameStep.Undo) R.string.community_action_undo else R.string.community_action_redo), maxLines = 1)
-    }
-}
-
-private val GAME_STEP_HEIGHT = 32.dp
-
-/**
- * Theirs with nothing left unranked and nothing of the reader's yet: the
- * folded pool has one thing to say, that the cards are there to be moved.
- */
-internal val CommunityListUiState.Success.foldsToRankIt: Boolean
-    get() = !own &&
-        showing == Showing.Theirs &&
-        !arranged &&
-        savedId == null &&
-        shown.tiers.firstOrNull { it.isPool }?.items.isNullOrEmpty()
-
 private enum class Phase { Loading, Ready, Error, Gone }
 
 private val CommunityListUiState.phase: Phase
@@ -862,165 +463,3 @@ private val CommunityListUiState.phase: Phase
         CommunityListUiState.Error -> Phase.Error
         CommunityListUiState.Gone -> Phase.Gone
     }
-
-private val previewList = TierList(
-    id = 0,
-    title = "Every A24 film",
-    tiers = listOf(
-        Tier(id = 1, label = "S", colorLight = "#B03A32", colorDark = "#F1948C", items = emptyList()),
-        Tier(
-            id = -1,
-            label = "Unranked",
-            colorLight = "#DAD7E0",
-            colorDark = "#46464F",
-            isPool = true,
-            items = listOf(TierItem(1, "Hereditary", null), TierItem(2, "Moonlight", null)),
-        ),
-    ),
-    authorName = "Olena M.",
-)
-
-@Preview(showBackground = true, showSystemUi = true, device = "id:pixel_9")
-@Composable
-private fun CommunityListPreview() = TierYourLifeTheme {
-    CommunityListScreenContent(
-        state = CommunityListUiState.Success(list = previewList, authorName = "Olena M."),
-        onBack = {},
-        onMoveItem = { _, _, _ -> },
-        onSave = {},
-        onRetry = {},
-    )
-}
-
-@Preview(showBackground = true, showSystemUi = true, device = "id:pixel_9")
-@Composable
-private fun CommunityListArrangedDarkPreview() = TierYourLifeTheme(true) {
-    CommunityListScreenContent(
-        state = CommunityListUiState.Success(list = previewList, authorName = "Olena M.", arranged = true),
-        onBack = {},
-        onMoveItem = { _, _, _ -> },
-        onSave = {},
-        onRetry = {},
-    )
-}
-
-/** What the reader's copy is, in the words of the strip's sentence. */
-private val CommunityListUiState.Success.statusRes: Int
-    get() = when {
-        own -> R.string.community_own_list_line
-        unsaved -> R.string.community_version_unsaved
-        savedId != null -> R.string.community_saved_to_your_lists
-        arranged -> R.string.community_not_saved_yet
-        // "Someone else's" would name an owner a list without an author does not have.
-        editorial -> R.string.community_rank_it_your_way
-        else -> R.string.community_someone_elses
-    }
-
-/** A card dropped on their placing, before the reader has a version, starts one. */
-private val CommunityListUiState.Success.dropStartsYours: Boolean
-    get() = !own && showing == Showing.Theirs && !peeking
-
-/** The strip's sentence; while a card is in the air on Theirs, what dropping it does. */
-@Composable
-private fun statusText(state: CommunityListUiState.Success, lifted: Boolean): String {
-    if (!lifted || !state.dropStartsYours) return stringResource(state.statusRes)
-    val name = state.theirsName
-    return if (name != null) {
-        stringResource(R.string.community_drop_to_start_yours, name)
-    } else {
-        stringResource(R.string.community_drop_to_start_yours_unnamed)
-    }
-}
-
-/** The same sentence, small, under the side pool's title, and a game's Undo under it. */
-@Composable
-private fun ReaderStatusLine(state: CommunityListUiState.Success, lifted: Boolean, onTurnGame: () -> Unit, saidAbove: Boolean) {
-    if (state.peeking || (state.nothingToSaveYet && !lifted)) return
-    Column {
-        // Beside the rows the line above the tiers already says it is unsaved; said once (reader brief 09.12).
-        if (!(saidAbove && state.statusAboveTiers)) {
-            Text(
-                text = statusText(state, lifted),
-                modifier = Modifier.testTag(CommunityListTestTags.STATUS),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        GameStepButton(state, onTurnGame)
-    }
-}
-
-private fun ListPreview?.picturesWhile(arriving: Boolean): List<String> = if (arriving) this?.previewImages.orEmpty() else emptyList()
-
-/** Reporting a reader's placing from the rankings sheet, and hiding its author without leaving the list. */
-class RankingReports(
-    val onReport: (Ranking, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _ -> },
-    val onHideAuthor: (uid: String, name: String) -> Unit = { _, _ -> },
-)
-
-/** A reader's placing reported from the rankings sheet, and the receipt once the server took it. */
-@Composable
-private fun RankingReport(target: Ranking?, onDismiss: () -> Unit, reports: RankingReports) {
-    val receipt = remember { mutableStateOf<ReportReceipt<Ranking>?>(null) }
-    target?.let { ranking ->
-        ReportDialog(
-            title = stringResource(R.string.report_ranking),
-            onDismiss = onDismiss,
-            onSend = { reason, note ->
-                onDismiss()
-                receipt.file(ranking) { filed -> reports.onReport(ranking, reason, note, filed) }
-            },
-        )
-    }
-    receipt.value?.let { filed ->
-        ReportSentDialog(
-            authorName = filed.about.authorName,
-            sent = filed.sent,
-            title = stringResource(R.string.report_filed_title),
-            onDismiss = { receipt.value = null },
-            onHideAuthor = {
-                receipt.value = null
-                reports.onHideAuthor(filed.about.uid, filed.about.authorName)
-            },
-        )
-    }
-}
-
-/** The list reported from its menu; once the server took it, the reader is back where they came from after reading the receipt. */
-@Composable
-private fun ListReport(
-    asking: Boolean,
-    onDismiss: () -> Unit,
-    authorName: String?,
-    onReport: (ReportReason, String?, OnFiled) -> Unit,
-    onBack: () -> Unit,
-    onHideAuthor: () -> Unit,
-) {
-    val receipt = remember { mutableStateOf<ReportReceipt<Unit>?>(null) }
-    if (asking) {
-        ReportDialog(
-            onDismiss = onDismiss,
-            onSend = { reason, note ->
-                onDismiss()
-                receipt.file(Unit) { filed -> onReport(reason, note, filed) }
-            },
-        )
-    }
-    // Backing out only once the reader has read it: the list is already gone from their feed.
-    receipt.value?.let { filed ->
-        ReportSentDialog(
-            authorName = authorName,
-            sent = filed.sent,
-            onDismiss = {
-                receipt.value = null
-                if (filed.sent) onBack()
-            },
-            onHideAuthor = {
-                receipt.value = null
-                onHideAuthor()
-            },
-        )
-    }
-}
