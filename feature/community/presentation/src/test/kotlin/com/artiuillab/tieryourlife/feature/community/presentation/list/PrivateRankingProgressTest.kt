@@ -191,7 +191,7 @@ class PrivateRankingProgressTest {
         community: CommunityRepository = TestCommunity(),
         accounts: FakeAccountRepository = FakeAccountRepository(),
         drafts: com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts,
-    ) = CommunityListViewModel(
+    ) = testCommunityListViewModel(
         community, RecordingTierRepository(), FakeAppPreferences(), SavedStateHandle(mapOf("publishedId" to "abc")),
         accounts, FakeOpenedLists(), FollowAfterSignIn(accounts), drafts,
     ).also { made += it }

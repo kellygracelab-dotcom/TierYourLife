@@ -58,7 +58,7 @@ class ListSourceLineTest {
     private val opened = mutableListOf<String>()
 
     private fun showPage(list: PublishedList) {
-        val viewModel = CommunityListViewModel(
+        val viewModel = testCommunityListViewModel(
             community = object : FakeCommunityRepository() {
                 override suspend fun open(id: String): Result<PublishedList> = Result.success(list)
             },

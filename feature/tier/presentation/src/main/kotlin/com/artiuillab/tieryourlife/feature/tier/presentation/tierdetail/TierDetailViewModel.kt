@@ -77,13 +77,13 @@ class TierDetailViewModel @Inject constructor(
     private val community: CommunityRepository,
     private val accountRepository: AccountRepository,
     private val savedStateHandle: SavedStateHandle,
-    private val boardSync: BoardSync = BoardSync.None,
-    private val reviewMoments: ReviewMoments = ReviewMoments.None,
-    private val uploads: UploadAllowance = UploadAllowance.None,
-    private val usage: Usage = Usage.None,
-    private val preferences: AppPreferences? = null,
-    publishCarrier: PublishCarrier? = null,
-    private val pushAsks: PushAsks = PushAsks.None,
+    private val boardSync: BoardSync,
+    private val reviewMoments: ReviewMoments,
+    private val uploads: UploadAllowance,
+    private val usage: Usage,
+    private val preferences: AppPreferences,
+    publishCarrier: PublishCarrier?,
+    private val pushAsks: PushAsks,
 ) : ViewModel() {
 
     private val tierListId = savedStateHandle.tierDetailRoute().tierListId
@@ -133,16 +133,16 @@ class TierDetailViewModel @Inject constructor(
 
     /** As the last check of what is published said; a run of sync asks again. */
     private fun readAwaitingApproval(list: TierList?) {
-        updatePublish { it.copy(changedElsewhere = list?.publishedId != null && preferences?.updateGoesOver(list.uid) == true) }
+        updatePublish { it.copy(changedElsewhere = list?.publishedId != null && preferences.updateGoesOver(list.uid)) }
         val id = list?.publishedId
-        awaitingApproval = id != null && id in preferences?.awaitingApproval().orEmpty()
-        updateReview = id?.let { UpdateReview.of(it in preferences?.updatesUnderReview().orEmpty(), preferences?.refusedUpdates()?.get(it)) }
+        awaitingApproval = id != null && id in preferences.awaitingApproval()
+        updateReview = id?.let { UpdateReview.of(it in preferences.updatesUnderReview(), preferences.refusedUpdates()[it]) }
     }
 
     private fun updatePublish(change: (PublishState) -> PublishState) =
         _screen.update { it.copy(publish = change(it.publish)) }
 
-    private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences?.setUpdateGoesOver(uid, over) }, standing = ::storeStanding)
+    private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences.setUpdateGoesOver(uid, over) }, standing = ::storeStanding)
 
     private val moments = UpdateMoments(viewModelScope, community, repository) { done ->
         updatePublish { it.copy(done = done, changedElsewhere = it.changedElsewhere && done == null) }
@@ -152,7 +152,7 @@ class TierDetailViewModel @Inject constructor(
     private val carrier = publishCarrier ?: InlinePublishCarrier(viewModelScope, community, record)
 
     private fun storeStanding(published: Published) {
-        preferences?.notePublished(published.id, published.awaitingApproval, published.updateUnderReview)
+        preferences.notePublished(published.id, published.awaitingApproval, published.updateUnderReview)
     }
 
     // The publish button's state, from the checks before a publish and from the carrier after.
@@ -523,7 +523,7 @@ class TierDetailViewModel @Inject constructor(
                 messages.send(UserMessage.PublishedListStillPublic)
                 return@launch
             }
-            val somebodyElses = preferences?.let { publishedByAnotherAccount(accountRepository, it) }.orEmpty()
+            val somebodyElses = publishedByAnotherAccount(accountRepository, preferences)
             val out = list.rankingOf != null || list.publishedId != null
             if (out && list.publishedId !in somebodyElses) {
                 if (takeDown(list).isFailure) {

@@ -24,7 +24,7 @@ class PlayPushAskTest {
     @Test
     fun aSecondResult_onTheInstallDay_mayAsk() = runBlocking {
         val asks = FakePushAsks(AskRecord(finished = 1, installDay = 1), today = 1)
-        val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), pushAsks = asks).apply {
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), pushAsks = asks).apply {
             clock = { 1_800_000_000_000L }
             seeds = { 7 }
             offer(PlayRequest.ownBoard(unranked))

@@ -17,7 +17,6 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCa
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StartedSync
-import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGames
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
@@ -59,10 +58,10 @@ class TierListsViewModel @Inject constructor(
     private val boardSync: BoardSync,
     private val pictures: PictureRestore,
     private val owner: BoardOwner,
-    private val drafts: RankingDrafts = RankingDrafts.None,
-    private val games: SavedGames = NoSavedGames,
-    private val startedSync: StartedSync = StartedSync.None,
-    private val carrier: PublishCarrier? = null,
+    private val drafts: RankingDrafts,
+    private val games: SavedGames,
+    private val startedSync: StartedSync,
+    private val carrier: PublishCarrier?,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<TierListsUiState>(TierListsUiState.Loading)
@@ -549,13 +548,3 @@ private const val MAX_STARTED = 3
 
 /** Enough cards that the Play tip has something to say on the ready list too (PARITY 4.9). */
 private const val READY_LIST_FROM = 8
-
-/** For tests that leave games out: none is ever put down. */
-private object NoSavedGames : SavedGames {
-    override suspend fun load(key: String): SavedGame? = null
-    override suspend fun save(key: String, game: SavedGame) = false
-    override suspend fun discard(key: String) = Unit
-    override suspend fun keys(): Set<String> = emptySet()
-    override suspend fun lastKind(): GameKind? = null
-    override suspend fun rememberKind(kind: GameKind) = Unit
-}

@@ -45,7 +45,7 @@ class TierDetailViewModelTest {
     @Test
     fun addManualItem_withTitleOnly_addsToThePoolWithNoImage() = runBlocking {
         val repository = FakeTierRepository(pool())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
         viewModel.addManualItem("Dune", photoUris = emptyList())
         val state = viewModel.board.firstWithin {
@@ -61,7 +61,7 @@ class TierDetailViewModelTest {
     @Test
     fun addManualItem_withAPhoto_passesTheGalleryUriForAnOwnedCopy() = runBlocking {
         val repository = FakeTierRepository(pool())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
         viewModel.addManualItem("Dune", photoUris = listOf("content://gallery/42"))
         viewModel.board.firstWithin {
@@ -76,7 +76,7 @@ class TierDetailViewModelTest {
     @Test
     fun addManualItem_withSeveralPhotos_addsOneItemPerPhoto() = runBlocking {
         val repository = FakeTierRepository(pool())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         val picked = listOf("content://gallery/1", "content://gallery/2", "content://gallery/3")
 
         viewModel.addManualItem("", photoUris = picked)
@@ -92,7 +92,7 @@ class TierDetailViewModelTest {
     @Test
     fun reorderTiers_emitsTheNewOrderSynchronously_beforeTheRepositoryResponds() = runBlocking {
         val repository = FakeTierRepository(rankedList())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.reorderTiers(listOf(20L, 10L))
@@ -112,7 +112,7 @@ class TierDetailViewModelTest {
     fun setPublic_publishesTheListAndRemembersWhereItLanded() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -131,7 +131,7 @@ class TierDetailViewModelTest {
     @Test
     fun aNewPublicationGoesOutOnTheTap() = runBlocking {
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(FakeTierRepository(listWithOneCard()), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(FakeTierRepository(listWithOneCard()), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.setPublic(true)
@@ -154,7 +154,7 @@ class TierDetailViewModelTest {
         val repository = FakeTierRepository(sourceCopy)
         val community = FakeCommunityRepositoryForDetail(publicationKind = PublicationKind.Ranking("src-1", 10))
         val accounts = FakeAccountRepository(FakeAccountRepository.signedIn)
-        val viewModel = TierDetailViewModel(repository, community, accounts, savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, accounts, savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         assertNull(viewModel.publicationState.value.offer)
 
@@ -169,7 +169,7 @@ class TierDetailViewModelTest {
         assertEquals((1L..20L).toList(), saved.tiers.first().items.map(TierItem::id))
         assertTrue(community.published.isEmpty())
 
-        val reopened = TierDetailViewModel(repository, community, accounts, savedStateHandle())
+        val reopened = testTierDetailViewModel(repository, community, accounts, savedStateHandle())
         reopened.board.firstWithin { it is TierDetailUiState.Success }
         assertNull(reopened.publicationState.value.offer)
     }
@@ -199,7 +199,7 @@ class TierDetailViewModelTest {
     fun setPublic_forgetsATopicTheServerWillNotTake() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard().copy(topicId = "t9", topicName = "Old word"))
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.failure(PublishRefused(PublishError.TopicUnavailable)))
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.publishAfterPreview()
@@ -214,7 +214,7 @@ class TierDetailViewModelTest {
     fun setPublic_answeredAsARanking_marksTheBoardAsOne_andSaysSo() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard().copy(takenFrom = "src-1"))
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("src-1", "sent", ranking = true)))
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         val said = async { viewModel.userMessages.first() }
 
@@ -232,14 +232,14 @@ class TierDetailViewModelTest {
     @Test
     fun setPublic_saysPublished_andAnUpdateSaysItOnItsButton() = runBlocking<Unit> {
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent")))
-        val first = TierDetailViewModel(FakeTierRepository(listWithOneCard()), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val first = testTierDetailViewModel(FakeTierRepository(listWithOneCard()), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         first.board.firstWithin { it is TierDetailUiState.Success }
         val said = async { first.userMessages.first() }
         first.publishAfterPreview()
         first.screen.firstWithin { !it.publish.publishing }
         assertEquals(UserMessage.Published(updated = false), said.await())
 
-        val again = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val again = testTierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         again.board.firstWithin { it is TierDetailUiState.Success }
         again.publishAfterPreview()
         again.screen.firstWithin { !it.publish.publishing && it.publish.done == UpdateDone.Updated }
@@ -249,7 +249,7 @@ class TierDetailViewModelTest {
     fun setPublic_heldForAModerator_saysItWaits() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent", underReview = true)))
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         val said = async { viewModel.userMessages.first() }
 
@@ -264,7 +264,7 @@ class TierDetailViewModelTest {
     fun setPublic_withPicturesFromOtherSitesLeftOut_saysHowMany() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent", droppedPictures = 3)))
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         val said = async { viewModel.userMessages.first() }
 
@@ -278,7 +278,7 @@ class TierDetailViewModelTest {
     fun setPublic_withNoPicturesLeftOut_saysOnlyThatItIsOut() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent")))
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.publishAfterPreview()
@@ -292,7 +292,7 @@ class TierDetailViewModelTest {
     fun setPublic_heldRanking_saysItWaitsRatherThanOutAsARanking() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard().copy(takenFrom = "src-1"))
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("src-1", "sent", ranking = true, underReview = true)))
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         val said = async { viewModel.userMessages.first() }
 
@@ -306,7 +306,7 @@ class TierDetailViewModelTest {
     fun setPublic_off_takesARankingDownFromTheListItAnswers() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard().copy(takenFrom = "src-1", rankingOf = "src-1"))
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.setPublic(false)
@@ -329,7 +329,7 @@ class TierDetailViewModelTest {
             publishResult = Result.success(Published("published-1", "sent", topicId = "t1")),
             topicStatus = status,
         )
-        val viewModel = TierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, community, FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         viewModel.publishAfterPreview()
         viewModel.screen.firstWithin {
@@ -347,7 +347,7 @@ class TierDetailViewModelTest {
     @Test
     fun setPublic_marksTheListPublished_beforeTheSwitchStopsPending() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -369,7 +369,7 @@ class TierDetailViewModelTest {
 
     @Test
     fun setPublic_neverSendsTheScreenBackThroughLoading() = runBlocking {
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard()),
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -394,7 +394,7 @@ class TierDetailViewModelTest {
     @Test
     fun setPublic_withoutACategory_asksForOneRatherThanPublishing() = runBlocking {
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard().copy(category = null)),
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -412,7 +412,7 @@ class TierDetailViewModelTest {
     @Test
     fun backingOutOfTheCategorySheet_leavesTheListAlone() = runBlocking {
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard().copy(category = null)),
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -431,7 +431,7 @@ class TierDetailViewModelTest {
     fun setCategory_isRememberedAndUnblocksPublishing() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard().copy(category = null))
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -453,7 +453,7 @@ class TierDetailViewModelTest {
     fun aSectionOfSomebodysOwn_isKeptAndPublishedByItsId() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard().copy(category = null))
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -473,7 +473,7 @@ class TierDetailViewModelTest {
     @Test
     fun choosingTheCategoryItAskedFor_publishesWithIt() = runBlocking {
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard().copy(category = null)),
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -499,7 +499,7 @@ class TierDetailViewModelTest {
     @Test
     fun choosingACategoryOnItsOwn_publishesNothing() = runBlocking {
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard().copy(category = null)),
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -517,7 +517,7 @@ class TierDetailViewModelTest {
     // it has to survive the reload that follows one.
     @Test
     fun aServerRefusal_survivesTheNextEdit() = runBlocking {
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard()),
             FakeCommunityRepositoryForDetail(
                 publishResult = Result.failure(PublishRefused(PublishError.TooManyLists)),
@@ -541,7 +541,7 @@ class TierDetailViewModelTest {
     @Test
     fun setPublic_onAnEmptyList_explainsRatherThanAskingTheServer() = runBlocking {
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(pool()),
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -560,7 +560,7 @@ class TierDetailViewModelTest {
         val community = FakeCommunityRepositoryForDetail(
             publishResult = Result.failure(PublishRefused(PublishError.TooManyLists)),
         )
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard()),
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -581,7 +581,7 @@ class TierDetailViewModelTest {
     fun setPublic_false_takesTheSnapshotDownAndForgetsItsId() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard(), publishedId = "published-1")
         val community = FakeCommunityRepositoryForDetail()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -600,7 +600,7 @@ class TierDetailViewModelTest {
     @Test
     fun deleteItem_takesTheCardOffTheBoard() = runBlocking {
         val repository = FakeTierRepository(rankedListWithCards())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.deleteItem(101)
@@ -612,7 +612,7 @@ class TierDetailViewModelTest {
     @Test
     fun undo_putsTheCardBackInItsTierAtItsPlace() = runBlocking {
         val repository = FakeTierRepository(rankedListWithCards())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.deleteItem(101)
@@ -633,7 +633,7 @@ class TierDetailViewModelTest {
     @Test
     fun anUndoLetGo_givesUpTheCardsPictureAndCannotBringItBack() = runBlocking {
         val repository = FakeTierRepository(rankedListWithCards())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         viewModel.deleteItem(101)
@@ -649,7 +649,7 @@ class TierDetailViewModelTest {
     @Test
     fun movingTheLastPoolCardWaitsForItsSavedBoardBeforeFolding() = runBlocking {
         val repository = FakeTierRepository(rankedListWithCards().withItemMoved(102, 30, 0))
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
         withContext(Dispatchers.Main) { viewModel.moveItem(102, 10, 2) }
@@ -665,7 +665,7 @@ class TierDetailViewModelTest {
     @Test
     fun movesInQuickSuccession_keepEveryCardWhereItWasDropped_andReadTheBoardBackOnce() = runBlocking {
         val repository = FakeTierRepository(rankedListWithCards())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         val readsAtOpen = repository.boardReads.value
 
@@ -685,7 +685,7 @@ class TierDetailViewModelTest {
     @Test
     fun opening_aBoard_readsOnlyThatBoard_andTheLibraryOnlyWhenTheColumnBesideItShows() = runBlocking {
         val repository = FakeTierRepository(rankedListWithCards())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         viewModel.loadTierList()
         viewModel.board.firstWithin { it is TierDetailUiState.Success }

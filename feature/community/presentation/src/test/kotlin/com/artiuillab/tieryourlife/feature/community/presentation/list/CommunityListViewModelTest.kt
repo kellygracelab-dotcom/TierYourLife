@@ -665,7 +665,7 @@ class CommunityListViewModelTest {
         openedLists: FakeOpenedLists = FakeOpenedLists(),
         drafts: com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts = com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts.None,
         reviewMoments: ReviewMoments = ReviewMoments.None,
-    ) = CommunityListViewModel(
+    ) = testCommunityListViewModel(
         community = community,
         tiers = tiers,
         preferences = preferences,

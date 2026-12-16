@@ -59,7 +59,7 @@ class PlayReviewMomentTest {
     }
 
     private fun viewModel(moments: ReviewMoments) =
-        PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), reviewMoments = moments).apply {
+        testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), reviewMoments = moments).apply {
             clock = { 1_800_000_000_000L }
             seeds = { 7 }
             offer(PlayRequest.ownBoard(unranked))

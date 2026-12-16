@@ -507,7 +507,7 @@ class PlayViewModelTest {
         games: SavedGames = FakeSavedGames(),
         boards: MovingTierRepository = MovingTierRepository(unranked),
         request: PlayRequest = PlayRequest.ownBoard(unranked),
-    ) = PlayViewModel(games, boards).apply {
+    ) = testPlayViewModel(games, boards).apply {
         clock = { NOW }
         seeds = { 7 }
         offer(request)

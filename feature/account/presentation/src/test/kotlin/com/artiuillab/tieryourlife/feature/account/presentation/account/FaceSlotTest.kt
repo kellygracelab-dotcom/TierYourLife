@@ -234,7 +234,7 @@ class FaceSlotTest {
         publishedLists: OwnLists = FakeOwnLists(),
         slot: FakeFacePhotoSlot = this.slot,
         community: FakeCommunityRepository = this.community,
-    ) = AccountViewModel(
+    ) = testAccountViewModel(
         repository,
         FakeGenerationCredits(),
         publishedLists,

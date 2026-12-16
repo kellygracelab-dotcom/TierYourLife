@@ -47,7 +47,7 @@ class CommunityListRepublishedTest {
         community: CommunityRepository = TestCommunity(),
         tiers: RecordingTierRepository = RecordingTierRepository(),
         accounts: FakeAccountRepository = FakeAccountRepository(),
-    ) = CommunityListViewModel(
+    ) = testCommunityListViewModel(
         community = community,
         tiers = tiers,
         preferences = FakeAppPreferences(),

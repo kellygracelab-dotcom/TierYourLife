@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
+import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
@@ -18,12 +19,15 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushAsks
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushSettings
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -81,7 +85,12 @@ class PublicationPreviewUiTest {
                 return Result.success(Published("independent", "snapshot"))
             }
         }
-        compose.runOnUiThread { vm = TierDetailViewModel(boards, service, accounts, SavedStateHandle(mapOf("tierListId" to 1L))) }
+        compose.runOnUiThread {
+            vm = TierDetailViewModel(
+            boards, service, accounts, SavedStateHandle(mapOf("tierListId" to 1L)),
+            BoardSync.None, ReviewMoments.None, UploadAllowance.None, Usage.None, FakeAppPreferences(), null, PushAsks.None,
+        )
+        }
         val links = OriginalLinkViewModel(FakeAppPreferences())
         lateinit var asks: PushAskViewModel
         compose.runOnUiThread { asks = PushAskViewModel(FakePushSettings(), FakePushAsks(), Usage.None) }

@@ -51,7 +51,7 @@ class ReadyListTest {
         updatedAtMillis = 0L,
     )
 
-    private fun viewModel(community: Popular, lists: List<TierList> = emptyList()) = TierListsViewModel(
+    private fun viewModel(community: Popular, lists: List<TierList> = emptyList()) = testTierListsViewModel(
         repository = FakeTierRepository(lists),
         community = community,
         preferences = FakeAppPreferences(),

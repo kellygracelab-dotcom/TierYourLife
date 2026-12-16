@@ -46,7 +46,7 @@ class AccountViewModel @Inject constructor(
     facePhotoSlot: FacePhotoSlot,
     private val thePerson: ThePerson,
     preferences: AppPreferences,
-    private val usage: Usage = Usage.None,
+    private val usage: Usage,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(

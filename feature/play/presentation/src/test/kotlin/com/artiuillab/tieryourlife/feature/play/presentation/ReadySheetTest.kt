@@ -102,7 +102,7 @@ class ReadySheetTest {
     @Test
     fun theLastAnswer_opensTheWindow_andSeeMyListClosesPlay() {
         val unranked = board(1L to emptyList(), 2L to emptyList(), POOL to (1L..6L).toList())
-        val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
         var closed = 0
         composeRule.setContent {
             TierYourLifeTheme {

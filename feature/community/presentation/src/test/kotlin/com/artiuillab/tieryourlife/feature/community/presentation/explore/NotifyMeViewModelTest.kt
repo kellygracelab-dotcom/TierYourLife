@@ -22,7 +22,7 @@ class NotifyMeViewModelTest {
     @Test
     fun aRefusedPermission_keepsNothing_andSaysSo() {
         val waits = FakeSearchWaits()
-        val notifyMe = NotifyMeViewModel(waits, FakePushSettings(PushState(allowed = false)))
+        val notifyMe = testNotifyMeViewModel(waits, FakePushSettings(PushState(allowed = false)))
         notifyMe.notify("ramen", allowed = false)
         assertEquals(NotifyProblem("ramen", NotifyProblem.Kind.Off), notifyMe.problem.value)
         assertTrue(waits.asked.isEmpty())
@@ -30,7 +30,7 @@ class NotifyMeViewModelTest {
 
     @Test
     fun theChannelOffInTheSystem_isOffToo() {
-        val notifyMe = NotifyMeViewModel(FakeSearchWaits(), FakePushSettings(PushState(allowed = true, blocked = setOf(PushChannel.AskedFor))))
+        val notifyMe = testNotifyMeViewModel(FakeSearchWaits(), FakePushSettings(PushState(allowed = true, blocked = setOf(PushChannel.AskedFor))))
         notifyMe.notify("ramen", allowed = true)
         assertEquals(NotifyProblem.Kind.Off, notifyMe.problem.value?.kind)
         assertEquals(PushChannel.AskedFor.id, notifyMe.blockedChannel())
@@ -40,7 +40,7 @@ class NotifyMeViewModelTest {
     fun thePressIsTheConsent_itTurnsListsYouAskedForOn_andTheSearchWaits(): Unit = runBlocking {
         val waits = FakeSearchWaits()
         val push = FakePushSettings(PushState(allowed = true, chosen = emptySet()))
-        val notifyMe = NotifyMeViewModel(waits, push)
+        val notifyMe = testNotifyMeViewModel(waits, push)
         notifyMe.notify("ramen", allowed = true)
         notifyMe.waiting.firstWithin { "ramen" in it }
         assertTrue(PushChannel.AskedFor in push.state.value.chosen)
@@ -52,7 +52,7 @@ class NotifyMeViewModelTest {
 
     @Test
     fun tooManyWaitsIsSaid(): Unit = runBlocking {
-        val notifyMe = NotifyMeViewModel(FakeSearchWaits(WaitAnswer.TooMany), FakePushSettings())
+        val notifyMe = testNotifyMeViewModel(FakeSearchWaits(WaitAnswer.TooMany), FakePushSettings())
         notifyMe.notify("ramen", allowed = true)
         notifyMe.problem.firstWithin { it?.kind == NotifyProblem.Kind.TooMany }
     }
@@ -61,7 +61,7 @@ class NotifyMeViewModelTest {
     @Test
     fun theSearchMoment_countsThePressTheDialogAndItsAnswer() {
         val usage = RecordingUsage()
-        val notifyMe = NotifyMeViewModel(FakeSearchWaits(), FakePushSettings(PushState(allowed = false)), usage)
+        val notifyMe = testNotifyMeViewModel(FakeSearchWaits(), FakePushSettings(PushState(allowed = false)), usage)
         notifyMe.pressed()
         notifyMe.asked()
         notifyMe.notify("a", allowed = false)

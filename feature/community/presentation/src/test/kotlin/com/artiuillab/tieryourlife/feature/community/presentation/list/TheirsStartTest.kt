@@ -280,7 +280,7 @@ class TheirsStartTest {
     /** What a move or an undo may change; the readers' rankings beside it arrive on their own time. */
     private fun CommunityListUiState.boards() = (this as CommunityListUiState.Success).let { Boards(it.showing, it.list, it.mine, it.arranged, it.unsaved) }
 
-    private fun viewModel(community: CommunityRepository, tiers: RecordingTierRepository = RecordingTierRepository()) = CommunityListViewModel(
+    private fun viewModel(community: CommunityRepository, tiers: RecordingTierRepository = RecordingTierRepository()) = testCommunityListViewModel(
         community, tiers, FakeAppPreferences(), SavedStateHandle(mapOf("publishedId" to "abc")),
         FakeAccountRepository(), FakeOpenedLists(), FollowAfterSignIn(FakeAccountRepository()), RankingDrafts.None,
     ).also { made += it }

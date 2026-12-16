@@ -60,7 +60,7 @@ class PlayUsageTest {
     }
 
     private fun viewModel(usage: RecordingUsage) =
-        PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), usage = usage).apply {
+        testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), usage = usage).apply {
             clock = { 1_800_000_000_000L }
             seeds = { 7 }
             offer(PlayRequest.ownBoard(unranked))
