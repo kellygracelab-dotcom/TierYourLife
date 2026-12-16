@@ -14,7 +14,6 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -61,28 +60,23 @@ class FirebaseAccountRepository @Inject constructor(
             // Taken before anything is attempted: if the sign-in becomes a switch
             // of identity, this is the only proof left that the guest was this person.
             val guestToken = runSuspendCatching { guest.getIdToken(false).await().token }.getOrNull()
-            try {
+            val failure = runSuspendCatching {
                 guest.linkWithCredential(credential).await()
                 adoptGoogleProfile()
-                return SignInOutcome.Success
-            } catch (e: FirebaseAuthUserCollisionException) {
-                Timber.i(e, "Google account already in use; signing into it instead")
+            }.exceptionOrNull() ?: return SignInOutcome.Success
+            if (failure is FirebaseAuthUserCollisionException) {
+                Timber.i(failure, "Google account already in use; signing into it instead")
                 return signInToExisting(credential, guestToken)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.w(e, "Could not link the Google account")
-                return SignInOutcome.Failed
             }
+            Timber.w(failure, "Could not link the Google account")
+            return SignInOutcome.Failed
         }
 
-        return try {
+        return runSuspendCatching {
             val result = auth.signInWithCredential(credential).await()
             adoptGoogleProfile()
             outcomeWithoutAGuest(isNewUser = result.additionalUserInfo?.isNewUser)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.getOrElse { e ->
             Timber.w(e, "Could not sign in with Google")
             SignInOutcome.Failed
         }
@@ -91,16 +85,14 @@ class FirebaseAccountRepository @Inject constructor(
     private suspend fun signInToExisting(
         credential: AuthCredential,
         guestToken: String?,
-    ): SignInOutcome = try {
+    ): SignInOutcome = runSuspendCatching {
         auth.signInWithCredential(credential).await()
         adoptGoogleProfile()
         // The guest is gone from this phone but not from the ledger; the last
         // moment anybody can say whose balance it was.
         val carried = guestToken != null && guestCredits.carryOver(guestToken)
         SignInOutcome.SignedInToExistingAccount(guestCreditsLost = !carried)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "Could not sign into the existing Google account")
         SignInOutcome.Failed
     }
@@ -110,19 +102,13 @@ class FirebaseAccountRepository @Inject constructor(
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return false
 
-        return try {
+        return runSuspendCatching {
             user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(trimmed).build()).await()
             // The published author comes off the ID token, which only carries the
             // new name once Firebase mints a fresh one.
             user.getIdToken(true).await()
             profileEdits.tryEmit(Unit)
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.w(e, "Could not save the display name")
-            false
-        }
+        }.onFailure { Timber.w(it, "Could not save the display name") }.isSuccess
     }
 
     /** In the Firebase profile, so it reaches the proxy in the ID token. */
@@ -130,47 +116,31 @@ class FirebaseAccountRepository @Inject constructor(
         val user = auth.currentUser ?: return false
         val uri = photoUrl?.takeIf { it.startsWith("https://") }?.toUri()
 
-        return try {
+        return runSuspendCatching {
             user.updateProfile(UserProfileChangeRequest.Builder().setPhotoUri(uri).build()).await()
             user.getIdToken(true).await()
             profileEdits.tryEmit(Unit)
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.w(e, "Could not save the profile photo")
-            false
-        }
+        }.onFailure { Timber.w(it, "Could not save the profile photo") }.isSuccess
     }
 
     override suspend fun currentAccountExists(): Boolean? {
         val user = auth.currentUser ?: return null
-        return try {
-            user.reload().await()
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            existenceAfter((e as? FirebaseAuthInvalidUserException)?.errorCode)
-        }
+        return runSuspendCatching { user.reload().await() }
+            .fold(onSuccess = { true }, onFailure = { e -> existenceAfter((e as? FirebaseAuthInvalidUserException)?.errorCode) })
     }
 
     /** The cached user keeps the face it signed in with until reloaded: one worn on the site meanwhile (19.11). */
     override suspend fun refreshProfile() {
         val user = auth.currentUser?.takeUnless { it.isAnonymous } ?: return
         val before = user.toAccount()
-        try {
+        runSuspendCatching {
             user.reload().await()
             val reloaded = auth.currentUser ?: return
             if (reloaded.toAccount() == before) return
             // The published author comes off the ID token, which carries the new face only once minted again.
             reloaded.getIdToken(true).await()
             profileEdits.tryEmit(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.i(e, "The profile is read again next time")
-        }
+        }.onFailure { Timber.i(it, "The profile is read again next time") }
     }
 
     override suspend fun signOut() {
@@ -194,7 +164,7 @@ class FirebaseAccountRepository @Inject constructor(
         val photo = user.photoUrl ?: google.photoUrl
         if (user.displayName == name && user.photoUrl == photo) return
 
-        try {
+        runSuspendCatching {
             user.updateProfile(
                 UserProfileChangeRequest.Builder()
                     .setDisplayName(name)
@@ -203,11 +173,7 @@ class FirebaseAccountRepository @Inject constructor(
             ).await()
             user.getIdToken(true).await()
             profileEdits.tryEmit(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.w(e, "Could not copy the Google profile across")
-        }
+        }.onFailure { Timber.w(it, "Could not copy the Google profile across") }
     }
 }
 

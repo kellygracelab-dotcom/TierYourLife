@@ -1,6 +1,6 @@
 package com.artiuillab.tieryourlife.core.theme.messages
 
-import kotlinx.coroutines.CancellationException
+import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -72,12 +72,10 @@ class UserMessages {
 }
 
 suspend fun UserMessages.guard(operation: String, block: suspend () -> Unit): Boolean {
-    return try {
+    return runSuspendCatching {
         block()
         true
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.getOrElse { e ->
         Timber.w(e, "$operation failed")
         send(UserMessage.ActionFailed)
         false
@@ -85,11 +83,9 @@ suspend fun UserMessages.guard(operation: String, block: suspend () -> Unit): Bo
 }
 
 suspend fun logFailures(operation: String, block: suspend () -> Unit) {
-    try {
+    runSuspendCatching {
         block()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
+    }.onFailure { e ->
         Timber.w(e, "$operation failed")
     }
 }

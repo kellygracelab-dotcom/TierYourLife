@@ -32,7 +32,6 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.PictureRestore
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.publishedByAnotherAccount
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -220,7 +219,7 @@ class TierListsViewModel @Inject constructor(
             _state.value = TierListsUiState.Loading
         }
 
-        try {
+        runSuspendCatching {
             lastLoadedLists = repository.getTierListSummaries()
             started = startedLists()
             loaded = true
@@ -228,9 +227,7 @@ class TierListsViewModel @Inject constructor(
             if (lastLoadedLists.isEmpty() && started.isEmpty()) findReadyList()
             keepBoards()
             startedSync.request()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.onFailure { e ->
             Timber.w(e, "Loading tier lists failed")
             if (!hasVisibleList) {
                 _state.value = TierListsUiState.Error

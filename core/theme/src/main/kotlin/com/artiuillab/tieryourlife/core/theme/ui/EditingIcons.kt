@@ -248,7 +248,7 @@ fun DrawScope.drawSparkle(
     innerRadius: Float = 3.6f,
 ) {
     val path = Path()
-    for (index in 0 until 8) {
+    for (index in 0 until STAR_POINTS) {
         val angleDegrees = -90.0 + index * 45.0
         val radius = if (index % 2 == 0) outerRadius else innerRadius
         val angleRadians = Math.toRadians(angleDegrees)
@@ -282,3 +282,6 @@ fun ShareIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
     drawLine(color, left, bottom, stroke, StrokeCap.Round)
     for (node in listOf(right, left, bottom)) drawCircle(color, radius = 2.6f * scale, center = node)
 }
+
+/** A five-pointed star drawn as eight alternate outer and inner points. */
+private const val STAR_POINTS = 8

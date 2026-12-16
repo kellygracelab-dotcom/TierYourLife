@@ -152,7 +152,10 @@ internal fun SwitchRow(
 
 /** Whole megabytes above a megabyte: nobody reads the decimal. */
 internal fun readableSize(bytes: Long): String = when {
-    bytes >= 1024L * 1024L -> "${bytes / (1024L * 1024L)} MB"
-    bytes > 0 -> "${(bytes + 1023) / 1024} KB"
+    bytes >= MEGABYTE -> "${bytes / MEGABYTE} MB"
+    bytes > 0 -> "${(bytes + KILOBYTE - 1) / KILOBYTE} KB"
     else -> "0 KB"
 }
+
+private const val KILOBYTE = 1024L
+private const val MEGABYTE = KILOBYTE * KILOBYTE
