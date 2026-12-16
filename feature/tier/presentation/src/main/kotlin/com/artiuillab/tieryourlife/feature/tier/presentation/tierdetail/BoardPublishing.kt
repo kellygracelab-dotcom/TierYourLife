@@ -186,6 +186,28 @@ internal class BoardPublishing(
         dropSettledError(list)
         if (list.publishedId != null) refreshStanding(list)
         readStanding(list)
+        list.topicId?.takeIf { list.topicName == null && list.newTopicName == null }?.let(::learnTopicName)
+    }
+
+    private var topicNameAsked: String? = null
+
+    /**
+     * A board restored from the account knows its topic by id alone: the
+     * account keeps no name, and List settings said None (QA 16.12). Asked
+     * once a screen, quietly: the board stands without it.
+     */
+    private fun learnTopicName(topicId: String) {
+        if (topicNameAsked == topicId) return
+        topicNameAsked = topicId
+        scope.launch {
+            val name = runSuspendCatching { community.topic(topicId).getOrThrow().name }
+                .onFailure { Timber.w(it, "Reading the topic's name failed") }
+                .getOrNull()?.takeIf { it.isNotBlank() } ?: return@launch
+            val board = shown()?.takeIf { it.topicId == topicId && it.topicName == null && it.newTopicName == null } ?: return@launch
+            runSuspendCatching { repository.setTopic(tierListId, topicId, name, null) }
+                .onFailure { Timber.w(it, "Keeping the topic's name failed") }
+                .onSuccess { edit { if (it.topicId == board.topicId) it.copy(topicName = name) else it } }
+        }
     }
 
     /** The board as just shown, for the controller's offers and the Update's base. */

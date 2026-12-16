@@ -21,12 +21,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -142,6 +144,36 @@ class BoardPublishingTest {
         assertEquals(UserMessage.PublishedListStillPublic, withTimeout(WAIT_MS) { said.await() })
         assertFalse(gone)
         assertEquals(emptyList<Long>(), h.repository.deletedLists)
+    }
+
+    // Restored on a fresh install: the account kept the topic's id but never its name (QA 16.12).
+    @Test
+    fun aBoardRestoredWithATopic_learnsTheTopicsName_andKeepsIt() = runBlocking<Unit> {
+        val h = Harness(list = boardWithOneCard().copy(topicId = "t1", topicName = null), publishedId = "p-1")
+
+        withContext(Dispatchers.Main) { h.publishing.read(h.board) }
+        withTimeout(WAIT_MS) { while (h.repository.topicsSet.isEmpty()) delay(10) }
+        withContext(Dispatchers.Main) { h.publishing.read(h.board) }
+
+        assertEquals(listOf(listOf(1L, "t1", "Oscars 2025", null)), h.repository.topicsSet)
+        assertEquals("Oscars 2025", h.board.topicName)
+        assertEquals("t1", h.board.topicId)
+    }
+
+    @Test
+    fun aBoardThatNamesItsTopic_orWaitsOnANewOne_asksNothing() = runBlocking<Unit> {
+        val named = Harness(list = boardWithOneCard().copy(topicId = "t1", topicName = "Studio Ghibli"))
+        val waiting = Harness(list = boardWithOneCard().copy(topicId = "t1", topicName = null, newTopicName = "Ghibli films"))
+
+        withContext(Dispatchers.Main) {
+            named.publishing.read(named.board)
+            waiting.publishing.read(waiting.board)
+        }
+        withContext(Dispatchers.Main) { yield() }
+
+        assertTrue(named.repository.topicsSet.isEmpty())
+        assertTrue(waiting.repository.topicsSet.isEmpty())
+        assertEquals("Studio Ghibli", named.board.topicName)
     }
 
     @Test
