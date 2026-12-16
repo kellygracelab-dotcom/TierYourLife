@@ -7,35 +7,20 @@ import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
-import com.artiuillab.tieryourlife.feature.tier.data.local.dao.IncomingTier
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.Library
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.BoardSyncEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierItemEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.image.TierImageStore
-import com.artiuillab.tieryourlife.feature.tier.data.mapper.coverFocus
-import com.artiuillab.tieryourlife.feature.tier.data.mapper.focus
-import com.artiuillab.tieryourlife.feature.tier.data.mapper.toCoverImageUrls
-import com.artiuillab.tieryourlife.feature.tier.data.mapper.toDomain
-import com.artiuillab.tieryourlife.feature.tier.data.mapper.toStoredCoverImageUrls
 import com.artiuillab.tieryourlife.feature.tier.data.remote.api.BoardRemoval
 import com.artiuillab.tieryourlife.feature.tier.data.remote.api.BoardsApi
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.BoardConflictDto
-import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.CoverFocusDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeepBoardRequestDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptBoardDto
 import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptBoardRevisionDto
-import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptItemDto
-import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptOriginDto
-import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.KeptTierDto
-import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.toDomain
-import com.artiuillab.tieryourlife.feature.tier.data.remote.dto.toDto
 import com.artiuillab.tieryourlife.feature.tier.data.repository.BoardOwnership
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
-import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
-import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
-import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BackupRefusal
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.LocalBoard
@@ -57,10 +42,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
-import retrofit2.HttpException
 import retrofit2.Response
 import timber.log.Timber
 import java.util.UUID
@@ -109,22 +90,9 @@ class BoardSyncEngine @Inject constructor(
         val account = ownership.current()
         if (account.isNullOrBlank() || ownership.holding || !preferences.backUpBoards(account)) return@withContext emptySet()
         val records = dao.syncRecordsOf(account).associateBy { it.listUid }
-        val agreed = records.mapValues { it.value.fingerprint }
         val library = dao.libraryOf(account)
         val boards = library.boards
-        val fingerprints = fingerprintsOf(library)
-        val changed = boards.mapNotNull { board ->
-            val now = fingerprints.getValue(board.uid)
-            "${board.uid}:$now".takeIf { agreed[board.uid] != now }
-        }
-        val starred = boards.mapNotNull { board ->
-            val record = records[board.uid] ?: return@mapNotNull null
-            "${board.uid}:star:${board.star.changedAt}".takeIf { board.star.isNewerThan(record.favouriteChangedAt) }
-        }
-        // A base learned from an Update is due in the account at once: another device edits from it (QA 14.12).
-        val based = bases.behind(account, boards, records.keys).map { "${it.uid}:base:${it.publishedRevision}" }
-        val here = boards.mapTo(mutableSetOf()) { it.uid }
-        (changed + starred + based + agreed.keys.filterNot { it in here }.map { "$it:gone" }).toSet()
+        unsentMarks(boards, records, fingerprintsOf(library), based = bases.behind(account, boards, records.keys))
     }
 
     /**
@@ -185,27 +153,14 @@ class BoardSyncEngine @Inject constructor(
         return SyncReport(signedIn = true, carried = carried, refused = refused)
     }
 
-    /** Written down as it stands: every unchanged board was remembered again on each run (Codex AD32). */
     private fun agreesAlready(account: String, step: SyncStep.Remember, fingerprint: String?, record: BoardSyncEntity?): Boolean =
-        record != null &&
-            fingerprint != null &&
-            record.revision == step.revision &&
-            record.fingerprint == fingerprint &&
-            record.remoteFingerprint == fingerprint &&
-            agreements.standsFor(account, step.uid)
+        writtenDownAsItStands(step, fingerprint, record) && agreements.standsFor(account, step.uid)
 
     private data class Carried(val carried: Int, val refused: Int, val refusal: BackupRefusal?)
 
-    /**
-     * A Forget of a uid another owner holds here goes last: its record was
-     * left when this account's copy came down beside that board, and the
-     * copy's Create is what stands in for it in the account. With that Create
-     * refused, the old uid stays there until a run gets the copy up.
-     */
     private suspend fun carryAll(steps: List<SyncStep>, fingerprints: Map<String, String>, account: String): Carried {
         val othersHere = dao.allBoards().filter { it.ownerUid != account }.mapTo(mutableSetOf()) { it.uid }
-        val (replaced, rest) = steps.partition { it is SyncStep.Forget && it.uid in othersHere }
-        val ordered = rest + replaced
+        val (ordered, replaced) = carryingOrder(steps, othersHere)
         var carried = 0
         var refused = 0
         var refusal: BackupRefusal? = null
@@ -234,12 +189,6 @@ class BoardSyncEngine @Inject constructor(
         return Carried(carried, refused, refusal)
     }
 
-    /** On its own copy; a copy from before copies were named after their uid cannot be told, so on any. */
-    private fun waitsOnACreate(account: String, uid: String, createsFailed: Set<String>, boardsHere: Set<String>): Boolean {
-        val standIn = standInFor(account, uid)
-        return if (standIn in boardsHere) standIn in createsFailed else createsFailed.isNotEmpty()
-    }
-
     private suspend fun afterTheBoards(account: String) {
         runSuspendCatching { pictures.pull(account, wantedPictures(account), wantedCovers(account), stopped = { lock.stopAsked }) }
             .onFailure { failure -> Timber.w(failure, "Pictures did not come down") }
@@ -259,10 +208,7 @@ class BoardSyncEngine @Inject constructor(
         val account = signedInAs() ?: return
         val boards = dao.boardsOf(account)
         val claimed = boards.mapNotNullTo(mutableSetOf()) { it.publishedId }
-        // A board was ever published only with a section chosen.
-        val unlinked = boards
-            .filter { it.publishedId == null && it.rankingOf == null && it.deletedAt == null && it.category != null }
-            .mapTo(mutableSetOf()) { it.uid }
+        val unlinked = unlinkedBoards(boards)
         val published = if (claimed.isEmpty() && unlinked.isEmpty()) {
             emptyList()
         } else {
@@ -401,15 +347,14 @@ class BoardSyncEngine @Inject constructor(
     }
 
     private suspend fun settleStar(account: String, board: TierListEntity, record: BoardSyncEntity, there: BoardStar) {
-        val here = board.star
-        val star = laterStar(here, there)
-        if (star != here) dao.replaceStar(board.id, star.at, star.changedAt, board.favouritedAt, board.favouriteChangedAt)
-        val known = listOfNotNull(record.favouriteChangedAt, there.changedAt).maxOrNull()
+        val settled = starAgreement(board.star, there, record.favouriteChangedAt)
+        val star = settled.star
+        if (star != board.star) dao.replaceStar(board.id, star.at, star.changedAt, board.favouritedAt, board.favouriteChangedAt)
         when {
             // An edit since goes up with its own step next run, the star with it.
-            star.isNewerThan(known) && fingerprintOf(board) == record.fingerprint ->
+            settled.goesUp && fingerprintOf(board) == record.fingerprint ->
                 send(account, board.uid, basedOn = record.revision, starOnly = true)
-            known != record.favouriteChangedAt -> dao.remember(record.copy(favouriteChangedAt = known))
+            settled.known != record.favouriteChangedAt -> dao.remember(record.copy(favouriteChangedAt = settled.known))
         }
     }
 
@@ -513,17 +458,15 @@ class BoardSyncEngine @Inject constructor(
         val refusal = refusalOf(answer)
         val theirs = refusal?.board?.takeIf { answer.code() == HTTP_CONFLICT } ?: throw refused(answer, refusal, board.title, tiers.size)
 
-        // Our own board coming back: the last write's answer never arrived.
-        // Same content, so take the missed number and stop -- otherwise a
-        // kill at the wrong moment leaves a copy of your own board every time.
-        // Or the same board with only the star moved on elsewhere.
-        if (!theirs.deleted && theirs.fingerprint != null && theirs.fingerprint == fingerprint) {
-            val again = request(board, tiers, items, fingerprint, basedOn = theirs.revision).coverAsLearned(learned)
-            return keepTheLaterStar(account, board, theirs, fingerprint, again)
+        when (conflictAnswer(theirs, fingerprint, starOnly, merged)) {
+            ConflictAnswer.OursCameBack -> {
+                val again = request(board, tiers, items, fingerprint, basedOn = theirs.revision).coverAsLearned(learned)
+                return keepTheLaterStar(account, board, theirs, fingerprint, again)
+            }
+            ConflictAnswer.LeaveForNextRun -> return
+            ConflictAnswer.TryMerge -> if (agreements.merge(account, theirs, ::settleText)) return send(account, uid, basedOn = theirs.revision, merged = true)
+            ConflictAnswer.KeepBoth -> Unit
         }
-        // Edited elsewhere since: the next run takes that first, and a star is no reason for a second board.
-        if (starOnly) return
-        if (!merged && agreements.merge(account, theirs, ::settleText)) return send(account, uid, basedOn = theirs.revision, merged = true)
 
         // Thrown away elsewhere meanwhile: ours was being sent because it
         // changed here, and that outweighs the delete.
@@ -540,13 +483,14 @@ class BoardSyncEngine @Inject constructor(
     /** [board] and [theirs] agree but for the star: each takes the later one, and a later one here goes up again. */
     private suspend fun keepTheLaterStar(account: String, board: TierListEntity, theirs: KeptBoardDto, fingerprint: String, again: KeepBoardRequestDto) {
         val here = board.star
-        val star = laterStar(here, theirs.star)
-        if (star != here) {
-            dao.replaceStar(board.id, star.at, star.changedAt, board.favouritedAt, board.favouriteChangedAt)
-            return remember(account, board.uid, theirs.revision, fingerprint, accountStar = theirs.favouriteChangedAt)
-        }
-        if (!here.isNewerThan(theirs.favouriteChangedAt)) {
-            return remember(account, board.uid, theirs.revision, fingerprint, accountStar = theirs.favouriteChangedAt)
+        when (starOnBoth(here, theirs.star)) {
+            StarOnBoth.TakeTheirs -> {
+                val star = theirs.star
+                dao.replaceStar(board.id, star.at, star.changedAt, board.favouritedAt, board.favouriteChangedAt)
+                return remember(account, board.uid, theirs.revision, fingerprint, accountStar = theirs.favouriteChangedAt)
+            }
+            StarOnBoth.Agreed -> return remember(account, board.uid, theirs.revision, fingerprint, accountStar = theirs.favouriteChangedAt)
+            StarOnBoth.SendOurs -> Unit
         }
         val answer = api.keepAsSent(agreements, account, board.uid, again)
         if (!answer.isSuccessful) throw refused(answer, refusalOf(answer), board.title, again.tiers.size)
@@ -749,72 +693,10 @@ class BoardSyncEngine @Inject constructor(
     private suspend fun fingerprintOf(board: TierListEntity): String =
         BoardFingerprint.of(board, dao.tiersOf(board.id), dao.itemsOf(board.id), images::pictureIdOf)
 
-    private fun request(
-        board: TierListEntity,
-        tiers: List<TierEntity>,
-        items: List<TierItemEntity>,
-        fingerprint: String,
-        basedOn: Int?,
-    ): KeepBoardRequestDto {
-        val uidByTierId = tiers.associate { it.id to it.uid }
-        val coverPictureId = images.pictureIdOf(board.coverImageUrl)
-        val star = board.star
-        return KeepBoardRequestDto(
-            basedOn = basedOn,
-            deviceName = deviceName.current(),
-            fingerprint = fingerprint,
-            title = board.title,
-            displayMode = board.displayMode,
-            category = board.category,
-            coverImageUrl = board.coverImageUrl.takeIf { coverPictureId == null },
-            coverImageUrls = board.coverImageUrls.toCoverImageUrls(),
-            coverPictureId = coverPictureId?.let { JsonPrimitive(it) } ?: JsonNull,
-            coverFocus = board.coverFocus()?.let { CoverFocusDto(it.x, it.y, it.zoom) },
-            authorName = board.authorName,
-            publishedId = board.publishedId,
-            publishedRevision = board.publishedRevision?.takeIf { board.publishedId != null },
-            topicId = board.topicId,
-            takenFrom = board.takenFrom,
-            origin = board.takenFrom?.let { listId -> board.originVersion?.let { KeptOriginDto(listId, it) } },
-            rankingChoice = RankingChoice.fromWire(board.rankingChoice)?.wireName,
-            deletedAt = board.deletedAt,
-            anonymous = true.takeIf { board.anonymous },
-            play = keptPlay(board.play, json) ?: JsonNull,
-            favouritedAt = star.changedAt?.let { star.at?.let(::JsonPrimitive) ?: JsonNull },
-            favouriteChangedAt = star.changedAt,
-            tiers = tiers.map { tier ->
-                KeptTierDto(
-                    uid = tier.uid,
-                    position = tier.position,
-                    label = tier.label,
-                    caption = tier.caption,
-                    colorLight = tier.colorLight,
-                    colorDark = tier.colorDark,
-                    isPool = tier.isPool,
-                )
-            },
-            items = items.mapNotNull { item ->
-                val tierUid = uidByTierId[item.tierId] ?: return@mapNotNull null
-                KeptItemDto(
-                    uid = item.uid,
-                    pictureId = images.pictureIdOf(item.imageUrl),
-                    tierUid = tierUid,
-                    position = item.position,
-                    title = keptTitleOf(item),
-                    imageUrl = item.imageUrl,
-                    source = item.source,
-                    deletedAt = item.deletedAt,
-                    credit = item.credit,
-                    sourceIndex = item.sourceIndex?.takeIf { it in 0 until MAX_SOURCE_CARDS },
-                    attribution = item.attribution?.toDto(),
-                    pictureFocus = item.focus()?.let { CoverFocusDto(it.x, it.y, it.zoom) },
-                )
-            },
-        )
-    }
+    private fun request(board: TierListEntity, tiers: List<TierEntity>, items: List<TierItemEntity>, fingerprint: String, basedOn: Int?) =
+        keepRequest(board, tiers, items, fingerprint, basedOn, deviceName.current(), json, images::pictureIdOf)
 
-    private fun keptTitleOf(item: TierItemEntity): String =
-        KeptText.cardTitle(item.title, KeptText.isKeptPicture(images.pictureIdOf(item.imageUrl), item.imageUrl))
+    private fun keptTitleOf(item: TierItemEntity): String = keptCardTitle(item, images::pictureIdOf)
 
     private companion object {
         const val COVER_READS_AT_ONCE = 4
@@ -826,171 +708,6 @@ class BoardSyncEngine @Inject constructor(
         const val COPY_ROUNDS = 3
     }
 }
-
-private fun refused(answer: Response<*>, refusal: BoardConflictDto?, title: String, tierCount: Int): Exception {
-    val reason = when {
-        // Told by the board as well as by the words: an undo can take a board past the cap.
-        answer.code() == HTTP_TOO_LARGE && (refusal?.error == TOO_MANY_TIERS || tierCount > TierList.MAX_RANKED_TIERS + 1) ->
-            BackupRefusal.Reason.TooManyTiers
-        answer.code() == HTTP_TOO_LARGE && refusal?.error == TOO_MANY_TRASHED -> BackupRefusal.Reason.TooManyTrashed
-        answer.code() == HTTP_TOO_LARGE && refusal?.error == TOO_MANY_ITEMS -> BackupRefusal.Reason.TooManyCards
-        answer.code() == HTTP_TOO_LARGE -> BackupRefusal.Reason.TooLarge
-        answer.code() == HTTP_CONFLICT && refusal?.code == TOO_MANY_BOARDS -> BackupRefusal.Reason.TooManyBoards
-        answer.code() == HTTP_BAD_REQUEST -> BackupRefusal.Reason.NotAccepted
-        else -> return HttpException(answer)
-    }
-    return RefusedByAccount(BackupRefusal(boardTitle = title, reason = reason), HttpException(answer))
-}
-
-private const val HTTP_BAD_REQUEST = 400
-private const val HTTP_CONFLICT = 409
-private const val HTTP_TOO_LARGE = 413
-private const val TOO_MANY_BOARDS = "TOO_MANY_BOARDS"
-
-/** What `/boards` names as the limit in a 413 for a board over its tiers. */
-private const val TOO_MANY_TIERS = "Too many tiers"
-private const val TOO_MANY_ITEMS = "Too many items"
-private const val TOO_MANY_TRASHED = "Too many items in the trash"
-
-/** A write the account turns away for what the board is; trying again changes nothing until the board does. */
-internal class RefusedByAccount(val refusal: BackupRefusal, cause: HttpException) : Exception(cause.message, cause)
-
-private const val REFUSAL_SEPARATOR = "\n"
-private const val MAX_SOURCE_CARDS = 2000
-
-/** As [AppPreferences.boardRefusal] keeps it. */
-internal fun BackupRefusal.encoded(): String = "${reason.name}$REFUSAL_SEPARATOR$boardTitle"
-
-internal fun backupRefusalOf(encoded: String?): BackupRefusal? {
-    val (reason, title) = encoded?.split(REFUSAL_SEPARATOR, limit = 2)?.takeIf { it.size == 2 } ?: return null
-    val known = BackupRefusal.Reason.entries.firstOrNull { it.name == reason } ?: return null
-    return BackupRefusal(boardTitle = title, reason = known)
-}
-
-/** The game as it came down, to go back up as it came; text that no longer reads as JSON is not worth a refused board. */
-internal fun keptPlay(stored: String?, json: Json): JsonElement? = stored?.let {
-    runCatching { json.parseToJsonElement(it) }
-        .onFailure { failure -> Timber.w(failure, "A kept game no longer reads") }
-        .getOrNull()
-}
-
-private fun TierListEntity.publishedFromElsewhere(here: TierListEntity) =
-    publishedId != null && publishedId == here.publishedId && publishedRevision != null && publishedRevision != here.publishedRevision
-
-/**
- * What the account never holds stays as this phone had it: the topic, where a
- * copy came from, what was last published. Without this every pulled change
- * wiped them. The star the account does hold, and the later change of it wins.
- */
-internal fun TierListEntity.keepingLocalFieldsOf(here: TierListEntity): TierListEntity {
-    val star = laterStar(here.star, BoardStar(favouritedAt, favouriteChangedAt))
-    return keepingLocalOnlyFieldsOf(here).copy(favouritedAt = star.at, favouriteChangedAt = star.changedAt)
-}
-
-private fun TierListEntity.keepingLocalOnlyFieldsOf(here: TierListEntity) = copy(
-    // A base newer than ours came with the content another device published (QA 14.12, D-A3):
-    // what was sent from here says nothing of it, so the list is asked once, as for a board new here.
-    publishedFingerprint = here.publishedFingerprint.takeUnless { publishedFromElsewhere(here) },
-    // The base belongs to the content it came with (Proxy 14.12): theirs, or none; ours could be newer than their content.
-    publishedRevision = publishedRevision?.takeIf { publishedId != null },
-    topicId = topicId ?: here.topicId,
-    topicName = here.topicName.takeIf { (topicId ?: here.topicId) == here.topicId },
-    newTopicName = here.newTopicName,
-    takenFrom = takenFrom ?: here.takenFrom,
-    originVersion = originVersion ?: here.originVersion,
-    rankingChoice = rankingChoice ?: here.rankingChoice,
-    rankingOf = here.rankingOf,
-    arrivedFrom = here.arrivedFrom,
-    ownerUid = here.ownerUid,
-)
-
-private val KeptBoardDto.keptFocus: CoverFocus?
-    get() = coverFocus?.takeIf { coverPictureId != null || coverImageUrl != null }
-        ?.let { CoverFocus(it.x, it.y, it.zoom).inRange() }
-
-internal fun KeptBoardDto.toEntity(id: Long, uid: String, pathFor: (String) -> String) = TierListEntity(
-    id = id,
-    title = title,
-    deletedAt = deletedAt,
-    displayMode = displayMode,
-    publishedId = publishedId,
-    publishedRevision = publishedRevision?.takeIf { publishedId != null },
-    topicId = topicId,
-    authorName = authorName,
-    category = category,
-    // As a card's picture: the path it will live at once fetched.
-    coverImageUrl = coverPictureId?.let(pathFor) ?: coverImageUrl,
-    coverImageUrls = coverImageUrls.toStoredCoverImageUrls(),
-    coverFocusX = keptFocus?.x,
-    coverFocusY = keptFocus?.y,
-    coverFocusZoom = keptFocus?.zoom,
-    uid = uid,
-    anonymous = anonymous,
-    play = play?.toString(),
-    takenFrom = origin?.listId ?: takenFrom,
-    originVersion = origin?.version?.takeIf { it >= 0 },
-    rankingChoice = RankingChoice.fromWire(rankingChoice)?.wireName,
-    favouritedAt = favouritedAt,
-    favouriteChangedAt = favouriteChangedAt,
-)
-
-/** Before every kept cover was read, a null could clear one this phone never saw; left out, the account keeps it. */
-private fun KeepBoardRequestDto.coverAsLearned(learned: Boolean) =
-    if (learned || coverPictureId != JsonNull) this else copy(coverPictureId = null)
-
-/** A card naming a tier that is not here is dropped, not guessed at; the account never stores one. */
-private fun KeptBoardDto.freshUids() = FreshUids(tiers.map { it.uid }, items.map { it.uid })
-
-internal fun KeptBoardDto.tiers(
-    pathFor: (String) -> String,
-    renamed: FreshUids? = null,
-): List<IncomingTier> {
-    val itemsByTierUid = items.groupBy { it.tierUid }
-    return tiers.sortedBy { it.position }.mapIndexed { index, tier ->
-        IncomingTier(
-            tier = TierEntity(
-                id = index.toLong(),
-                tierListId = 0,
-                position = tier.position,
-                label = tier.label,
-                colorLight = tier.colorLight,
-                colorDark = tier.colorDark,
-                isPool = tier.isPool,
-                caption = tier.caption,
-                uid = renamed?.tiers?.get(tier.uid) ?: tier.uid,
-            ),
-            items = itemsByTierUid[tier.uid].orEmpty().sortedBy { it.position }.map { item ->
-                val imageUrl = item.pictureId?.let(pathFor) ?: item.imageUrl
-                val focus = item.pictureFocus?.takeIf { imageUrl != null }?.let { CoverFocus(it.x, it.y, it.zoom).inRange() }
-                TierItemEntity(
-                    tierId = index.toLong(),
-                    position = item.position,
-                    // The stand-in a card with a picture went up under before the account took nameless ones.
-                    title = item.title.takeUnless { it == KeptText.UNTITLED_CARD && KeptText.isKeptPicture(item.pictureId, item.imageUrl) }.orEmpty(),
-                    // Written as the path it will live at once fetched; until
-                    // then the tile shows the title, like any card without one.
-                    imageUrl = imageUrl,
-                    source = item.source,
-                    deletedAt = item.deletedAt,
-                    uid = renamed?.items?.get(item.uid) ?: item.uid,
-                    credit = item.credit,
-                    sourceIndex = item.sourceIndex?.takeIf { it in 0 until MAX_SOURCE_CARDS },
-                    attribution = item.attribution?.toDomain(),
-                    focusX = focus?.x,
-                    focusY = focus?.y,
-                    focusZoom = focus?.zoom,
-                )
-            },
-        )
-    }
-}
-
-/**
- * The uid [account]'s copy of [uid] takes when [uid] is another owner's board
- * here: the same on every run, so the Forget of [uid] can wait on that copy's Create.
- */
-internal fun standInFor(account: String, uid: String): String =
-    UUID.nameUUIDFromBytes("$account\n$uid".toByteArray()).toString()
 
 /** Every write goes through here: what it sends is kept first, so a lost answer is still known as ours. */
 private suspend fun BoardsApi.keepAsSent(agreements: Agreements, account: String, uid: String, request: KeepBoardRequestDto): Response<KeptBoardRevisionDto> {
