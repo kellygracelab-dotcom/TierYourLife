@@ -72,7 +72,7 @@ class HouseListInTheReadersLanguageTest {
     }
 
     private fun showPage() {
-        val viewModel = CommunityListViewModel(
+        val viewModel = testCommunityListViewModel(
             community = object : FakeCommunityRepository() {
                 override suspend fun open(id: String): Result<PublishedList> = Result.success(ghibli)
             },

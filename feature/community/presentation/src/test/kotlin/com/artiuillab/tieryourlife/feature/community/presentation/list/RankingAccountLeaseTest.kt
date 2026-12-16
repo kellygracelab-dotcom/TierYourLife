@@ -91,7 +91,7 @@ class RankingAccountLeaseTest {
     }
 
     private suspend fun open(fixture: LeaseFixture): CommunityListViewModel {
-        val vm = CommunityListViewModel(
+        val vm = testCommunityListViewModel(
             fixture, fixture.tiers, FakeAppPreferences(), SavedStateHandle(mapOf("publishedId" to "abc")),
             fixture.accounts, FakeOpenedLists(), FollowAfterSignIn(fixture.accounts), fixture.drafts,
         )

@@ -785,7 +785,7 @@ class AccountViewModelTest {
         kept: Set<PersonalData> = emptySet(),
     ): AccountViewModel {
         picker = credential
-        return AccountViewModel(repository, credits, publishedLists, community, merge, erasure, facePhotos, FakeFacePhotoSlot(), ThePerson(preferences, kept), preferences)
+        return testAccountViewModel(repository, credits, publishedLists, community, merge, erasure, facePhotos, FakeFacePhotoSlot(), ThePerson(preferences, kept), preferences)
     }
 }
 

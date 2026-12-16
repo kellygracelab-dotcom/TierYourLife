@@ -75,7 +75,7 @@ class TierListsViewModelTest {
                 fakeList(id = 2, title = "Another list", editedAt = 1),
             ),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         val state = viewModel.state.firstWithin { it is TierListsUiState.Success } as TierListsUiState.Success
@@ -89,7 +89,7 @@ class TierListsViewModelTest {
     @Test
     fun suggestedBoardKeepsCategory() = runBlocking {
         val repository = FakeTierRepository(initial = emptyList())
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         val opened = kotlinx.coroutines.CompletableDeferred<Long>()
 
         viewModel.createTierList("Игры", emptyList(), { opened.complete(it) }, section = "games")
@@ -102,7 +102,7 @@ class TierListsViewModelTest {
     @Test
     fun loadTierLists_onAnEmptyRepository_staysEmpty_andCreatesNothing() = runBlocking {
         val repository = FakeTierRepository(initial = emptyList())
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         val state = viewModel.state.firstWithin { it is TierListsUiState.Success } as TierListsUiState.Success
@@ -114,7 +114,7 @@ class TierListsViewModelTest {
     @Test
     fun secondLoad_afterARenameOnTheRepository_showsTheNewTitle() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Old title")))
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -133,7 +133,7 @@ class TierListsViewModelTest {
     fun anotherIdentity_showsItsOwnBoards_withoutBeingAsked() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Ann's films")))
         val owner = MovingOwner()
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, owner)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, owner)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -156,7 +156,7 @@ class TierListsViewModelTest {
         val sync = HeldSync()
         val owner = MovingOwner()
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Before")))
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, sync, NoPictureRestore, owner)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, sync, NoPictureRestore, owner)
         viewModel.loadTierLists()
         withTimeout(5_000) { sync.runs.first { it == 1 } }
 
@@ -181,7 +181,7 @@ class TierListsViewModelTest {
                 return SyncReport(signedIn = true)
             }
         }
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, sync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, sync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
 
@@ -200,7 +200,7 @@ class TierListsViewModelTest {
             override suspend fun sync(): SyncReport = SyncReport(signedIn = false)
             override val finished: Flow<SyncReport> = finished
         }
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), sync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), sync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success && it.lists.singleOrNull()?.title == "Before" }
 
@@ -220,7 +220,7 @@ class TierListsViewModelTest {
                 fakeList(id = 2, title = "Gets deleted"),
             ),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -238,7 +238,7 @@ class TierListsViewModelTest {
     @Test
     fun firstLoad_passesThroughLoadingState() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Existing")))
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         val collected = recordStates(viewModel)
 
@@ -253,7 +253,7 @@ class TierListsViewModelTest {
     @Test
     fun secondLoad_neverShowsLoading_andReplacesTheListInOneStep() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Old title")))
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -280,7 +280,7 @@ class TierListsViewModelTest {
         val repository = FakeTierRepository(
             initial = listOf(fakeList(id = 1, title = "Pizza in Lisbon"), fakeList(id = 2, title = "Sushi tour")),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -308,7 +308,7 @@ class TierListsViewModelTest {
         val repository = FakeTierRepository(
             initial = listOf(fakeList(id = 1, title = "Pokémon"), fakeList(id = 2, title = "Kısa filmler"), fakeList(id = 3, title = "Sushi")),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -330,7 +330,7 @@ class TierListsViewModelTest {
         val repository = FakeTierRepository(
             initial = (1L..200L).map { id -> fakeList(id = id, title = if (id == 7L) "Sushi tour" else "Pizza $id") },
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -357,7 +357,7 @@ class TierListsViewModelTest {
                 fakeList(id = 4, title = "Tacos").copy(category = "street-food"),
             ),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         val loaded = viewModel.state.firstWithin { it is TierListsUiState.Success } as TierListsUiState.Success
@@ -372,7 +372,7 @@ class TierListsViewModelTest {
     @Test
     fun exitSearch_returnsToBrowsingWithEveryListVisibleAgain() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Pizza in Lisbon")))
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -393,7 +393,7 @@ class TierListsViewModelTest {
     @Test
     fun toggleSelection_deselectingTheLastId_returnsToBrowsingMode() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Only list")))
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -416,7 +416,7 @@ class TierListsViewModelTest {
         val repository = FakeTierRepository(
             initial = listOf(fakeList(id = 1, title = "One").copy(favouritedAt = 5L), fakeList(id = 2, title = "Two"), fakeList(id = 3, title = "Three")),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -444,7 +444,7 @@ class TierListsViewModelTest {
         val repository = FakeTierRepository(
             initial = listOf(fakeList(id = 1, title = "Keeps existing"), fakeList(id = 2, title = "Gets deleted")),
         )
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
 
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
@@ -473,7 +473,7 @@ class TierListsViewModelTest {
             initial = listOf(fakeList(id = 1, title = "Films", publishedId = "published-1")),
         )
         val community = TestCommunity()
-        val viewModel = TierListsViewModel(repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -492,7 +492,7 @@ class TierListsViewModelTest {
             if (id == 1L) repository.setPublished(1L, "p-new", "sent")
             true
         }
-        val viewModel = TierListsViewModel(
+        val viewModel = testTierListsViewModel(
             repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange, carrier = carrier,
         )
         viewModel.loadTierLists()
@@ -509,7 +509,7 @@ class TierListsViewModelTest {
     fun aFirstPublishWithNoAnswer_thatCannotBeLookedFor_keepsTheList() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Films").copy(uid = "board-1")))
         val community = TestCommunity(myPublished = Result.failure(java.io.IOException("offline")))
-        val viewModel = TierListsViewModel(
+        val viewModel = testTierListsViewModel(
             repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange,
             carrier = StoppingCarrier { false },
         )
@@ -532,7 +532,7 @@ class TierListsViewModelTest {
             initial = listOf(fakeList(id = 1, title = "Films", publishedId = "published-1")),
         )
         val community = TestCommunity(unpublishResult = Result.failure(IllegalStateException()))
-        val viewModel = TierListsViewModel(repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, community, FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -553,7 +553,7 @@ class TierListsViewModelTest {
         val community = TestCommunity(unpublishResult = Result.failure(IllegalStateException("403")))
         val preferences = FakeAppPreferences().apply { setPublishedOwners(mapOf("published-1" to "uid-a")) }
         val accounts = FakeAccountRepository(Account.SignedIn(email = "b@example.com", photoUrl = null, uid = "uid-b"))
-        val viewModel = TierListsViewModel(repository, community, preferences, accounts, NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(repository, community, preferences, accounts, NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
 
@@ -578,7 +578,7 @@ class TierListsViewModelTest {
             }
         }
         val games = FakeSavedGames().apply { games[PlayRequest.someoneElsesKey("films", 7)] = savedGame() }
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange, drafts, games)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange, drafts, games)
 
         viewModel.loadTierLists()
         val state = viewModel.state.firstWithin { it is TierListsUiState.Success } as TierListsUiState.Success
@@ -605,7 +605,7 @@ class TierListsViewModelTest {
         }
         val key = PlayRequest.someoneElsesKey("films", 7)
         val games = FakeSavedGames().apply { this.games[key] = savedGame() }
-        val viewModel = TierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange, drafts, games)
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange, drafts, games)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success && it.started.size == 1 }
 
@@ -643,7 +643,7 @@ class TierListsViewModelTest {
             }
             override val synced: Flow<StartedSyncOutcome> = rounds
         }
-        val viewModel = TierListsViewModel(
+        val viewModel = testTierListsViewModel(
             repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange,
             drafts, FakeSavedGames(), sync,
         )
@@ -664,7 +664,7 @@ class TierListsViewModelTest {
     @Test
     fun freshSignedInBoard_thenSecondBoard() = runBlocking<Unit> {
         val accounts = FakeAccountRepository(Account.SignedIn(email = "qa@example.test", photoUrl = null, uid = "qa-fresh"))
-        val viewModel = TierListsViewModel(FakeTierRepository(initial = emptyList()), TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val viewModel = testTierListsViewModel(FakeTierRepository(initial = emptyList()), TestCommunity(), FakeAppPreferences(), accounts, NoBoardSync, NoPictureRestore, NoOwnerChange)
         viewModel.loadTierLists()
         viewModel.state.firstWithin { it is TierListsUiState.Success }
         suspend fun create(title: String): Boolean {

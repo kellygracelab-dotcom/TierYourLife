@@ -42,7 +42,7 @@ class RankingLikesTest {
 
     private fun viewModel(community: TestCommunity, signedIn: Boolean = true): CommunityListViewModel {
         val accounts = if (signedIn) FakeAccountRepository(Account.SignedIn(email = "ann@example.com", photoUrl = null)) else FakeAccountRepository()
-        return CommunityListViewModel(
+        return testCommunityListViewModel(
             community = community,
             tiers = RecordingTierRepository(),
             preferences = FakeAppPreferences(),

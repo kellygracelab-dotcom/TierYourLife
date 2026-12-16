@@ -78,7 +78,7 @@ class DeleteDuringPublishTest {
     }
 
     private suspend fun viewModel(repository: FakeTierRepository, community: FakeCommunityRepositoryForDetail, carrier: PublishCarrier): TierDetailViewModel {
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),

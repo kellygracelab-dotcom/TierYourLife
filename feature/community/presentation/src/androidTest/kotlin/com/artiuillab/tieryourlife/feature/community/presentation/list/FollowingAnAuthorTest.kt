@@ -3,6 +3,8 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
+import com.artiuillab.tieryourlife.core.settings.ReviewMoments
+import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeOpenedLists
@@ -10,11 +12,14 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -141,6 +146,11 @@ class FollowingAnAuthorTest {
         savedStateHandle = SavedStateHandle(mapOf("publishedId" to "abc")),
         openedLists = FakeOpenedLists(),
         afterSignIn = FollowAfterSignIn(FakeAccountRepository(FakeAccountRepository.signedIn)),
+        drafts = RankingDrafts.None,
+        boardSync = BoardSync.None,
+        reviewMoments = ReviewMoments.None,
+        usage = Usage.None,
+        pushAsks = PushAsks.None,
     )
 }
 

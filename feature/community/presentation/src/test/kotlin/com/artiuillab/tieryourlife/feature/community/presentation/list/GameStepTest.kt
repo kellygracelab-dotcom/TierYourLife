@@ -39,7 +39,7 @@ class GameStepTest {
 
     private fun viewModel(): CommunityListViewModel {
         val accounts = FakeAccountRepository()
-        return CommunityListViewModel(
+        return testCommunityListViewModel(
             community = TestCommunity(),
             tiers = RecordingTierRepository(),
             preferences = FakeAppPreferences(),

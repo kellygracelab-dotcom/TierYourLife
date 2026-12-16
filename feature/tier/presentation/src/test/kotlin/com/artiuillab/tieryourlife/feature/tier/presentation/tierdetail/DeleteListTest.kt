@@ -69,7 +69,7 @@ class DeleteListTest {
     }
 
     private suspend fun viewModel(repository: FakeTierRepository, community: FakeCommunityRepositoryForDetail): TierDetailViewModel {
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             community,
             FakeAccountRepository(FakeAccountRepository.signedIn),

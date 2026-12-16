@@ -163,7 +163,7 @@ class BackgroundUpdateTest {
     }
 
     private suspend fun harness(carrier: Carrier = Carrier()): Harness {
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(films(), publishedId = "p-1"),
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(FakeAccountRepository.signedIn),

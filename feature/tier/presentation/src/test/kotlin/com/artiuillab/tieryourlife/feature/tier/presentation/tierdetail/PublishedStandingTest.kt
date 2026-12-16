@@ -34,7 +34,7 @@ class PublishedStandingTest {
         val preferences = FakeAppPreferences()
         val held = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent", updateUnderReview = true)))
         val accounts = FakeAccountRepository(FakeAccountRepository.signedIn)
-        val viewModel = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), held, accounts, savedStateHandle(), preferences = preferences)
+        val viewModel = testTierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), held, accounts, savedStateHandle(), preferences = preferences)
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         viewModel.publishAfterPreview()
         // Designer 14.12: the button runs as usual; the title's line says it waits for staff.
@@ -47,7 +47,7 @@ class PublishedStandingTest {
         preferences.setUpdatesUnderReview(emptySet())
         preferences.setRefusedUpdates(mapOf("p-1" to "Words in a card"))
         val clean = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent")))
-        val refused = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), clean, accounts, savedStateHandle(), preferences = preferences)
+        val refused = testTierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), clean, accounts, savedStateHandle(), preferences = preferences)
         refused.screen.firstWithin { it.publish.updateReview == UpdateReview.Refused("Words in a card") }
 
         // Published again, clean: the refusal is over.
@@ -62,7 +62,7 @@ class PublishedStandingTest {
         val preferences = FakeAppPreferences()
         val community = FakeCommunityRepositoryForDetail(publishResult = Result.success(Published("p-1", "sent", awaitingApproval = true)))
         val accounts = FakeAccountRepository(FakeAccountRepository.signedIn)
-        val viewModel = TierDetailViewModel(FakeTierRepository(listWithOneCard()), community, accounts, savedStateHandle(), preferences = preferences)
+        val viewModel = testTierDetailViewModel(FakeTierRepository(listWithOneCard()), community, accounts, savedStateHandle(), preferences = preferences)
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         val said = async { viewModel.userMessages.first() }
 
@@ -74,11 +74,11 @@ class PublishedStandingTest {
         assertEquals(setOf("p-1"), preferences.awaitingApproval())
 
         // Opened again, the board says it from what the last check of what is published said.
-        val reopened = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, accounts, savedStateHandle(), preferences = preferences)
+        val reopened = testTierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, accounts, savedStateHandle(), preferences = preferences)
         reopened.screen.firstWithin { it.board is TierDetailUiState.Success && it.publish.awaitingApproval }
 
         preferences.setAwaitingApproval(emptySet())
-        val approved = TierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, accounts, savedStateHandle(), preferences = preferences)
+        val approved = testTierDetailViewModel(FakeTierRepository(listWithOneCard(), publishedId = "p-1"), community, accounts, savedStateHandle(), preferences = preferences)
         approved.board.firstWithin { it is TierDetailUiState.Success }
         assertFalse(approved.screen.value.publish.awaitingApproval)
     }

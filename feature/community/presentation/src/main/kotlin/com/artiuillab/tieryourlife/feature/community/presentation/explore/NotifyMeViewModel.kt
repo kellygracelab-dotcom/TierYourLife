@@ -31,7 +31,7 @@ data class NotifyProblem(val query: String, val kind: Kind) {
 class NotifyMeViewModel @Inject constructor(
     private val waits: SearchWaits,
     private val push: PushSettings,
-    private val usage: Usage = Usage.None,
+    private val usage: Usage,
 ) : ViewModel() {
 
     /** The system's dialog is up: its answer is counted as this moment's yes or no. */

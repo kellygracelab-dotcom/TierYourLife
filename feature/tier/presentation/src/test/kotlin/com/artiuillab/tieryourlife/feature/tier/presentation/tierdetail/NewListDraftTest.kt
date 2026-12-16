@@ -80,7 +80,7 @@ class NewListDraftTest {
     }
 
     private suspend fun opened(repository: FakeTierRepository, fresh: Boolean): TierDetailViewModel {
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(),

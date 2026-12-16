@@ -38,7 +38,7 @@ class TierDetailAccountTest {
     fun anOpenedBoard_runsASync_andShowsWhatARunBrought() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
         val sync = RecordingBoardSync()
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle(), sync)
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(FakeAccountRepository.signedIn), savedStateHandle(), sync)
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         sync.runs.firstWithin { it == 1 }
         sync.listening.firstWithin { it > 0 }
@@ -55,7 +55,7 @@ class TierDetailAccountTest {
     @Test
     fun comingBackToTheBoard_runsASyncAgain_butNotTwoAtOnce() = runBlocking<Unit> {
         val sync = RecordingBoardSync()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(listWithOneCard()),
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(FakeAccountRepository.signedIn),
@@ -85,7 +85,7 @@ class TierDetailAccountTest {
     @Test
     fun picturesPastTheDaysLimit_areKept_andSaidToWaitForTomorrow() = runBlocking {
         val repository = FakeTierRepository(listWithOneCard())
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             repository,
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(FakeAccountRepository.signedIn),

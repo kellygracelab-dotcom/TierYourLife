@@ -381,7 +381,7 @@ class BoardGameSyncTest {
         boards: MovingTierRepository,
         request: PlayRequest = PlayRequest.ownBoard(boards.board),
         sync: BoardSync = BoardSync.None,
-    ) = PlayViewModel(games, boards, sync).apply {
+    ) = testPlayViewModel(games, boards, sync).apply {
         clock = { NOW }
         seeds = { 7 }
         offer(request)

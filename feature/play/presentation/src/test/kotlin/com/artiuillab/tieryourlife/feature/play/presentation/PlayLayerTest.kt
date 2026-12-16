@@ -39,7 +39,7 @@ class PlayLayerTest {
 
     @Test
     fun startingAGame_keepsThePickerUp_untilTheDuelsAreDrawnUnderIt() {
-        val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
         composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
         // Start stays under the games, in reach without scrolling (Codex AD23).
 
@@ -62,7 +62,7 @@ class PlayLayerTest {
     @Test
     @Config(qualifiers = "+ru-w320dp-h640dp")
     fun narrowPickerKeepsNewGameActionDiscoverable() {
-        val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
         composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
 
         val start = composeRule.onNodeWithTag(PlayTestTags.START).assertIsDisplayed().getUnclippedBoundsInRoot()
@@ -73,7 +73,7 @@ class PlayLayerTest {
 
     @Test
     fun theFourGames_areOnTheSheet_andStartPlaysTheOneChosen() {
-        val viewModel = PlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
         composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
 
         PlayGames.forEach { composeRule.onNodeWithTag(PlayTestTags.game(it)).assertExists() }

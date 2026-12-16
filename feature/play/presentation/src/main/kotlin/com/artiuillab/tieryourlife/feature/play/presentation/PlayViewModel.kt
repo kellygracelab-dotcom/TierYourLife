@@ -50,10 +50,10 @@ import kotlin.random.Random
 class PlayViewModel @Inject constructor(
     private val games: SavedGames,
     private val boards: TierRepository,
-    private val boardSync: BoardSync = BoardSync.None,
-    private val reviewMoments: ReviewMoments = ReviewMoments.None,
-    private val usage: Usage = Usage.None,
-    private val pushAsks: PushAsks = PushAsks.None,
+    private val boardSync: BoardSync,
+    private val reviewMoments: ReviewMoments,
+    private val usage: Usage,
+    private val pushAsks: PushAsks,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlayState())

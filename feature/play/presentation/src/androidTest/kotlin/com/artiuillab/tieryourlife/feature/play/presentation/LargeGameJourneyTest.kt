@@ -9,9 +9,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.viewModelScope
+import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
@@ -19,6 +22,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -106,7 +110,7 @@ class LargeGameJourneyTest {
         }
         compose.setContent {
             var open by androidx.compose.runtime.remember { mutableStateOf(true) }
-            val viewModel = androidx.compose.runtime.remember { PlayViewModel(games, repository).also { vm = it } }
+            val viewModel = androidx.compose.runtime.remember { PlayViewModel(games, repository, BoardSync.None, ReviewMoments.None, Usage.None, PushAsks.None).also { vm = it } }
             TierYourLifeTheme {
                 PlayLayer(PlayRequest.ownBoard(board), open, onArranged = { arranged, _ -> board = arranged }, onClose = { open = false }, viewModel = viewModel)
             }

@@ -113,7 +113,7 @@ class CommunityPersonalBoardTest {
     private val signedIn = FakeAccountRepository(Account.SignedIn(email = "ann@example.com", photoUrl = null))
 
     private fun viewModel(community: CommunityRepository, tiers: TierRepository, accounts: FakeAccountRepository = FakeAccountRepository()) =
-        CommunityListViewModel(
+        testCommunityListViewModel(
             community = community, tiers = tiers, preferences = FakeAppPreferences(), savedStateHandle = SavedStateHandle(mapOf("publishedId" to "abc")),
             accounts = accounts, openedLists = FakeOpenedLists(), afterSignIn = FollowAfterSignIn(accounts),
         ).also { made += it }

@@ -38,7 +38,7 @@ class RankingReadFailureTest {
         val kyle = Ranking("r1", "Kyle H.", null, arrangement = listOf(1, 0), tierLabels = listOf("Top", "Next"), updatedAtMillis = 0)
         val community = TestCommunity(rankings = listOf(kyle)).apply { rankingsFail = true }
         val accounts = FakeAccountRepository()
-        val viewModel = CommunityListViewModel(
+        val viewModel = testCommunityListViewModel(
             community = community,
             tiers = RecordingTierRepository(),
             preferences = FakeAppPreferences(),

@@ -66,11 +66,11 @@ class CommunityListViewModel @Inject constructor(
     private val accounts: AccountRepository,
     private val openedLists: OpenedLists,
     afterSignIn: FollowAfterSignIn,
-    private val drafts: RankingDrafts = RankingDrafts.None,
-    boardSync: BoardSync = BoardSync.None,
-    private val reviewMoments: ReviewMoments = ReviewMoments.None,
-    private val usage: Usage = Usage.None,
-    private val pushAsks: PushAsks = PushAsks.None,
+    private val drafts: RankingDrafts,
+    boardSync: BoardSync,
+    private val reviewMoments: ReviewMoments,
+    private val usage: Usage,
+    private val pushAsks: PushAsks,
 ) : ViewModel() {
 
     private val route = savedStateHandle.communityListRoute()

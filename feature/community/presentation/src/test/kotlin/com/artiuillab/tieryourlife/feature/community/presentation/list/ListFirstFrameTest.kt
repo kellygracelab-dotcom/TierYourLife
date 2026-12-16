@@ -296,7 +296,7 @@ class ListFirstFrameTest {
         tiers: TierRepository = RecordingTierRepository(),
         kept: FakeOpenedLists = FakeOpenedLists(),
         route: CommunityRoute.CommunityList = CommunityRoute.CommunityList.of(summary),
-    ) = CommunityListViewModel(
+    ) = testCommunityListViewModel(
         community = community,
         tiers = tiers,
         preferences = FakeAppPreferences(),

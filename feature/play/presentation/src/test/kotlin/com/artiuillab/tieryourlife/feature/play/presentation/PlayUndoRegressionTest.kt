@@ -100,7 +100,7 @@ class PlayUndoRegressionTest {
     }
 
     private suspend fun finished(boards: UndoBoards): PlayViewModel {
-        val vm = PlayViewModel(FakeSavedGames(), boards).apply {
+        val vm = testPlayViewModel(FakeSavedGames(), boards).apply {
             seeds = { 7 }
             offer(PlayRequest.ownBoard(original))
         }

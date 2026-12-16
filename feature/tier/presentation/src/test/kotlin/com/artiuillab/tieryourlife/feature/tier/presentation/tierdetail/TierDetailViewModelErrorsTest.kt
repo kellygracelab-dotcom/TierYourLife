@@ -36,7 +36,7 @@ class TierDetailViewModelErrorsTest {
     @Test
     fun aFailingMoveRollsTheOptimisticChangeBackAndReportsIt() = runBlocking {
         val repository = FailingTierRepository(twoTiers())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         awaitSuccess(viewModel)
 
         viewModel.moveItem(itemId = 1L, toTierId = 20L, toPosition = 0)
@@ -54,7 +54,7 @@ class TierDetailViewModelErrorsTest {
     @Test
     fun aFailingMutationDoesNotTakeTheScreenDown() = runBlocking {
         val repository = FailingTierRepository(twoTiers())
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         awaitSuccess(viewModel)
 
         viewModel.renameTierList("New title")
@@ -67,7 +67,7 @@ class TierDetailViewModelErrorsTest {
     @Test
     fun readErrorCanRetryWithoutClaimingBoardMissing() = runBlocking {
         val repository = FailingTierRepository(twoTiers(), failReads = true)
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
         withTimeout(AWAIT_TIMEOUT_MILLIS) { viewModel.board.firstWithin { it == TierDetailUiState.ReadFailed } }
 
@@ -82,7 +82,7 @@ class TierDetailViewModelErrorsTest {
     @Test
     fun aBoardThatIsNotThere_isNotFound_andNotOfferedAgain() = runBlocking {
         val repository = FailingTierRepository(twoTiers(), missing = true)
-        val viewModel = TierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
         withTimeout(AWAIT_TIMEOUT_MILLIS) { viewModel.board.firstWithin { it == TierDetailUiState.NotFound } }
         viewModel.retryRead()
@@ -91,7 +91,7 @@ class TierDetailViewModelErrorsTest {
 
     @Test
     fun aFullBoard_saysSo_andWhatToDo_ratherThanThatItFailed() = runBlocking {
-        val some = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 1, firstAddedId = 33L)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val some = testTierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 1, firstAddedId = 33L)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         awaitSuccess(some)
         some.addItemsToPool(listOf(PoolItemDraft("Alien", null), PoolItemDraft("Arrival", null)))
         assertEquals(UserMessage.BoardFull(TierList.MAX_CARDS, someWentIn = true), withTimeout(AWAIT_TIMEOUT_MILLIS) { some.userMessages.first() })
@@ -100,7 +100,7 @@ class TierDetailViewModelErrorsTest {
         some.poolCardShown(33L)
         assertEquals(null, some.screen.value.addedPoolCard)
 
-        val none = TierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 0)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
+        val none = testTierDetailViewModel(FailingTierRepository(twoTiers(), full = BoardFull(added = 0)), FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         awaitSuccess(none)
         none.addItemToPool("Alien", imageUrl = null)
         assertEquals(UserMessage.BoardFull(TierList.MAX_CARDS, someWentIn = false), withTimeout(AWAIT_TIMEOUT_MILLIS) { none.userMessages.first() })

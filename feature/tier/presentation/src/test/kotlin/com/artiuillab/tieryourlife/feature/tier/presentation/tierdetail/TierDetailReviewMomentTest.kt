@@ -39,7 +39,7 @@ class TierDetailReviewMomentTest {
     @Test
     fun theLastCardPlaced_finishesTheList_onlyOnce() = runBlocking {
         val moments = Recorded()
-        val viewModel = TierDetailViewModel(
+        val viewModel = testTierDetailViewModel(
             FakeTierRepository(board()),
             FakeCommunityRepositoryForDetail(),
             FakeAccountRepository(),
