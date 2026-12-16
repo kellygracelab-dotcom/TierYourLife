@@ -62,7 +62,7 @@ kover {
         // The floor rises with the tests: raise it when they do, never lower it to pass.
         verify {
             rule {
-                minBound(33)
+                minBound(81)
             }
         }
         filters {
