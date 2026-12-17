@@ -11,6 +11,7 @@ enum class AdminPane(val ownerOnly: Boolean = false) {
     Updates,
     Reports,
     Proposals,
+    Community,
     Moderators(ownerOnly = true),
     ;
 
@@ -21,6 +22,7 @@ enum class AdminPane(val ownerOnly: Boolean = false) {
             "updates" -> Updates
             "reports" -> Reports
             "proposals" -> Proposals
+            "community" -> Community
             else -> null
         }
     }
@@ -31,6 +33,6 @@ enum class AdminPane(val ownerOnly: Boolean = false) {
         Updates -> counts?.updatesAwaiting
         Reports -> counts?.let { it.reports + it.subjectReports }
         Proposals -> counts?.proposals
-        Moderators -> null
+        Community, Moderators -> null
     } ?: 0
 }

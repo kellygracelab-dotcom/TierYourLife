@@ -28,6 +28,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
 import com.artiuillab.tieryourlife.core.theme.ui.CategoryIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CheckCircleIcon
 import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
+import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PersonIcon
 import com.artiuillab.tieryourlife.core.theme.ui.RestoreIcon
 import com.artiuillab.tieryourlife.core.theme.ui.WaitingBadge
@@ -98,6 +99,7 @@ private fun PaneIcon(pane: AdminPane, tint: Color) = when (pane) {
     AdminPane.Updates -> RestoreIcon(24.dp, tint)
     AdminPane.Reports -> FlagIcon(24.dp, tint)
     AdminPane.Proposals -> CategoryIcon(24.dp, tint)
+    AdminPane.Community -> LeaderboardIcon(24.dp, tint)
     AdminPane.Moderators -> PersonIcon(24.dp, tint)
 }
 
@@ -107,5 +109,6 @@ internal val AdminPane.titleRes: Int
         AdminPane.Updates -> R.string.admin_pane_updates
         AdminPane.Reports -> R.string.admin_pane_reports
         AdminPane.Proposals -> R.string.admin_pane_proposals
+        AdminPane.Community -> R.string.admin_pane_community
         AdminPane.Moderators -> R.string.admin_pane_moderators
     }
