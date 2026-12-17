@@ -2,14 +2,17 @@ package com.artiuillab.tieryourlife.feature.community.domain.model
 
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
-/** What the house translates its lists into, as the server keys them; English is what they are written in. */
-val TRANSLATED_LOCALES: Set<String> = setOf("ru", "uk", "de", "es", "fr", "ja", "pl", "pt-BR", "tr", "ar")
+/**
+ * What staff translate lists into, as the server keys them. A house list is
+ * written in English and never has `en`; a person's list may (Proxy #266).
+ */
+val TRANSLATED_LOCALES: Set<String> = setOf("en", "ru", "uk", "de", "es", "fr", "ja", "pl", "pt-BR", "tr", "ar")
 
 private const val BRAZIL = "br"
 
 /**
- * The locale a house list is read in by an app drawn in [languageTag], or
- * null for its texts as written. Brazilian Portuguese is the only Portuguese
+ * The locale a list is read in by an app drawn in [languageTag], or null for
+ * its texts as written. Brazilian Portuguese is the only Portuguese
  * translated, so any other reads the source.
  */
 fun translationLocale(languageTag: String): String? {
@@ -20,8 +23,8 @@ fun translationLocale(languageTag: String): String? {
 }
 
 /**
- * A house list's texts in the readers' languages: per locale, each text as
- * written mapped to how it reads there. Empty on everybody else's lists.
+ * A list's texts in the readers' languages: per locale, each text as written
+ * mapped to how it reads there. Empty on a list staff have not translated.
  */
 data class ListTranslations(val byLocale: Map<String, Map<String, String>> = emptyMap()) {
 
