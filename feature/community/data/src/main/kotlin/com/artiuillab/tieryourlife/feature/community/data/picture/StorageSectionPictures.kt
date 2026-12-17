@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureProblem
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooSmall
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalError
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalRefused
@@ -42,12 +40,6 @@ class StorageSectionPictures @Inject constructor(
     override suspend fun measure(sourceUri: String): Result<PictureSize> = runSuspendCatching {
         withContext(Dispatchers.IO) { uprightSize(context.contentResolver, sourceUri.toUri()) }
             ?: throw IOException("The picture could not be read")
-    }
-
-    override suspend fun upload(sourceUri: String, crop: PictureCrop): Result<String> = runSuspendCatching {
-        val bytes = withContext(Dispatchers.Default) { sectionPictureWebp(context.contentResolver, sourceUri.toUri(), crop) }
-            ?: throw ProposalRefused(ProposalError.BadPicture(PictureProblem.TooSmall))
-        put(bytes)
     }
 
     override suspend fun uploadReady(readyUri: String): Result<String> = runSuspendCatching {

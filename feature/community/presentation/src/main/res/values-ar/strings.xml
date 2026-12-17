@@ -269,11 +269,10 @@
     <string name="propose_intro">يراجع مشرف كل اقتراح. حتى ذلك الحين تبقى قوائمك في القسم الذي تختاره أدناه.</string>
     <string name="propose_send">اقتراح</string>
     <string name="propose_picture_add">أضف صورة</string>
-    <string name="propose_picture_hint">بعرض 960 px على الأقل. ستقصّها بنسبة 16:10.</string>
+    <string name="propose_picture_hint">على الأقل %1$s × %2$s بكسل، بأي شكل.</string>
     <string name="propose_picture_change">تغيير الصورة</string>
     <string name="propose_picture_frame">الصورة كما ستظهر في المربع. اسحب لوضعها وقرّب بإصبعين للتكبير.</string>
-    <string name="propose_picture_too_small">عرض هذه الصورة %1$d px. استخدم صورة بعرض 960 px على الأقل.</string>
-    <string name="propose_picture_not_cropped">يجب قصّ الصورة بنسبة 16:10. عدّلها وحاول مرة أخرى.</string>
+    <string name="propose_picture_too_small">أبعاد هذه الصورة %1$s × %2$s بكسل. استخدم صورة لا تقل عن %3$s × %4$s بكسل.</string>
     <string name="propose_picture_unreadable">تعذّر استخدام هذه الصورة. جرّب صورة أخرى.</string>
     <string name="propose_name">الاسم</string>
     <string name="propose_name_placeholder">طعام الشارع</string>
@@ -291,6 +290,7 @@
     <string name="propose_discard">تجاهل</string>
     <string name="propose_error_icon">لا يمكن استخدام هذا الرمز. اختر رمزًا آخر.</string>
     <string name="propose_error_file_under">لا يمكن أن تنتظر القوائم في هذا القسم. اختر قسمًا آخر.</string>
+    <string name="propose_error_focus">لا يمكن الاحتفاظ بهذا الموضع من الصورة. حرّك الصورة قليلًا وحاول مرة أخرى.</string>
     <string name="propose_error_today">هذه عشرة اقتراحات اليوم. حاول مرة أخرى غدًا.</string>
     <string name="propose_error_banned_until">لا يمكنك اقتراح أقسام حتى %1$s.</string>
     <string name="propose_error_banned">لا يمكنك اقتراح أقسام.</string>

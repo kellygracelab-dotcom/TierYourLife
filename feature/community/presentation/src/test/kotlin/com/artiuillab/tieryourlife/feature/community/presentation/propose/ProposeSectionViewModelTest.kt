@@ -9,8 +9,8 @@ import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeSectionPictures
 import com.artiuillab.tieryourlife.feature.community.domain.FakeSectionStore
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureProblem
+import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooSmall
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalError
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
@@ -20,6 +20,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.SectionProposa
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionStatus
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import com.artiuillab.tieryourlife.feature.community.domain.sectionCatalogFor
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -156,25 +157,30 @@ class ProposeSectionViewModelTest {
     }
 
     @Test
-    fun aPictureNarrowerThan960_isTurnedAwayBeforeAnythingIsSent() = runBlocking {
-        val pictures = FakeSectionPictures(size = Result.success(PictureSize(900, 600)))
+    fun aPictureUnder960By600_isTurnedAwayBeforeAnythingIsSent() = runBlocking {
+        val pictures = FakeSectionPictures(size = Result.success(PictureSize(900, 700)))
         val viewModel = viewModel(pictures = pictures)
 
         viewModel.pickPicture("content://small")
 
         val state = viewModel.state.firstWithin { it.pictureNotice != null }
-        assertEquals(PictureNotice.TooSmall(900), state.pictureNotice)
+        assertEquals(PictureNotice.TooSmall(900, 700), state.pictureNotice)
         assertNull(state.picture)
-        assertTrue(pictures.uploads.isEmpty())
+        assertTrue(pictures.readyUploads.isEmpty())
     }
 
     @Test
-    fun aWidePanorama_isMeasuredByTheWidest16By10CutItHolds() = runBlocking {
-        val viewModel = viewModel(pictures = FakeSectionPictures(size = Result.success(PictureSize(4000, 500))))
+    fun aPanoramaOfAnyShape_isTaken_whenItIsAtLeast600High() = runBlocking {
+        val viewModel = viewModel(pictures = FakeSectionPictures(size = Result.success(PictureSize(3600, 600))))
 
         viewModel.pickPicture("content://panorama")
 
-        assertEquals(PictureNotice.TooSmall(800), viewModel.state.firstWithin { it.pictureNotice != null }.pictureNotice)
+        assertEquals(PictureSize(3600, 600), viewModel.state.firstWithin { it.picture != null }.picture?.size)
+        assertEquals(
+            PictureNotice.TooSmall(4000, 500),
+            viewModel(pictures = FakeSectionPictures(size = Result.success(PictureSize(4000, 500))))
+            .apply { pickPicture("content://low") }.state.firstWithin { it.pictureNotice != null }.pictureNotice,
+        )
     }
 
     @Test
@@ -187,7 +193,7 @@ class ProposeSectionViewModelTest {
     }
 
     @Test
-    fun proposing_uploadsTheCrop_sendsTheProposal_andTheFormCloses() = runBlocking {
+    fun proposing_uploadsTheWholePicture_sendsTheProposalWithItsFocus_andTheFormCloses() = runBlocking {
         val community = Community()
         val pictures = FakeSectionPictures(size = Result.success(PictureSize(2000, 1250)))
         val viewModel = viewModel(community, pictures = pictures, fileUnder = "food")
@@ -198,10 +204,8 @@ class ProposeSectionViewModelTest {
         viewModel.propose()
 
         withTimeout(5_000) { viewModel.proposed.first() }
-        val (uri, crop) = pictures.uploads.single()
-        assertEquals("content://picture", uri)
-        assertCrop(PictureCrop(0f, 0f, 1f, 1f), crop)
-        assertEquals(listOf(SectionProposal("Street food", "pets", "picture-1", "food")), community.proposed)
+        assertEquals(listOf("file:///ready/${"content://picture".hashCode()}.webp"), pictures.readyUploads)
+        assertEquals(listOf(SectionProposal("Street food", "pets", "picture-1", "food", pictureFocus = null)), community.proposed)
         assertEquals(listOf("street-food"), viewModel.state.firstWithin { it.waiting.isNotEmpty() }.waiting.map { it.id })
     }
 
@@ -254,18 +258,43 @@ class ProposeSectionViewModelTest {
     }
 
     @Test
-    fun aPictureNotCropped_keepsThePicture_andAsksForAnotherCrop() {
-        val state = refusedWith(ProposalRefused(ProposalError.BadPicture(PictureProblem.Not16By10)))
+    fun aFocusOutOfRange_keepsThePictureToMove_andSaysSoAboveTheActions() {
+        val state = refusedWith(ProposalRefused(ProposalError.BadFocus))
 
-        assertEquals(PictureNotice.NotCropped, state.pictureNotice)
+        assertEquals(ProposalError.BadFocus, state.error)
+        assertNull(state.pictureNotice)
         assertEquals("content://picture", state.picture?.uri)
+    }
+
+    @Test
+    fun aPlacedPicture_isSentWithWhereItLooks() = runBlocking {
+        val community = Community()
+        val pictures = FakeSectionPictures(size = Result.success(PictureSize(3200, 1500)))
+        val viewModel = viewModel(community, pictures = pictures)
+        ready(viewModel)
+        val moved = PictureFrame().moved(panX = 0f, panY = 0f, zoomBy = 2f, picture = PictureSize(3200, 1500))
+        viewModel.moveFrame(moved)
+        viewModel.state.firstWithin { it.frame == moved }
+
+        viewModel.propose()
+
+        withTimeout(5_000) { viewModel.proposed.first() }
+        assertEquals(CoverFocus(0.5f, 0.5f, 2f), community.proposed.single().pictureFocus)
+    }
+
+    @Test
+    fun aPictureTheServerFoundTooSmallOnThePhone_isSaidOnThePicture() {
+        val state = refusedWith(PictureTooSmall(900, 700))
+
+        assertEquals(PictureNotice.TooSmall(2000, 1250), state.pictureNotice)
+        assertNull(state.picture)
     }
 
     @Test
     fun aPictureTooSmall_asksForAnotherPicture() {
         val state = refusedWith(ProposalRefused(ProposalError.BadPicture(PictureProblem.TooSmall)))
 
-        assertEquals(PictureNotice.TooSmall(2000), state.pictureNotice)
+        assertEquals(PictureNotice.TooSmall(2000, 1250), state.pictureNotice)
         assertNull(state.picture)
     }
 
@@ -337,7 +366,7 @@ class ProposeSectionViewModelTest {
 
             assertEquals(limit, state.error)
             assertEquals("content://picture", state.picture?.uri)
-            assertTrue(pictures.uploads.isEmpty())
+            assertTrue(pictures.readyUploads.isEmpty())
             assertTrue(community.proposed.isEmpty())
         }
     }
@@ -347,7 +376,7 @@ class ProposeSectionViewModelTest {
         val (state, community, pictures) = checkedAheadWith(Result.failure(ProposalRefused(ProposalError.NotSignedIn)))
 
         assertEquals(ProposalError.NotSignedIn, state.error)
-        assertTrue(pictures.uploads.isEmpty())
+        assertTrue(pictures.readyUploads.isEmpty())
         assertTrue(community.proposed.isEmpty())
     }
 
@@ -361,18 +390,11 @@ class ProposeSectionViewModelTest {
         viewModel.propose()
 
         withTimeout(5_000) { viewModel.proposed.first() }
-        assertEquals(1, pictures.uploads.size)
+        assertEquals(1, pictures.readyUploads.size)
         assertEquals(1, community.proposed.size)
     }
 
     private companion object {
-        fun assertCrop(expected: PictureCrop, actual: PictureCrop) {
-            assertEquals(expected.left, actual.left, 1e-4f)
-            assertEquals(expected.top, actual.top, 1e-4f)
-            assertEquals(expected.width, actual.width, 1e-4f)
-            assertEquals(expected.height, actual.height, 1e-4f)
-        }
-
         fun pending(proposal: SectionProposal) =
             Section(id = "street-food", name = proposal.name, status = SectionStatus.Pending, fileUnder = proposal.fileUnder, mine = true)
     }

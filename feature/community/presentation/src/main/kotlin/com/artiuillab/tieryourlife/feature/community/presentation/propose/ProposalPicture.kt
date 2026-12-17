@@ -40,6 +40,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import com.artiuillab.tieryourlife.core.theme.ui.PhotoLibraryIcon
+import com.artiuillab.tieryourlife.feature.community.domain.model.SectionPictureSize
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.TileNameStyle
 import com.artiuillab.tieryourlife.feature.community.presentation.section.SectionLabel
@@ -78,7 +79,7 @@ internal fun PictureDropZone(onPick: () -> Unit, modifier: Modifier = Modifier) 
             PhotoLibraryIcon(32.dp, outline)
             Text(stringResource(R.string.propose_picture_add), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(
-                stringResource(R.string.propose_picture_hint),
+                stringResource(R.string.propose_picture_hint, SectionPictureSize.MIN_WIDTH.toString(), SectionPictureSize.MIN_HEIGHT.toString()),
                 modifier = Modifier.padding(horizontal = 24.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -166,8 +167,13 @@ private fun TileLabelPreview(icon: String, name: String, modifier: Modifier = Mo
 /** What the picture area says when it wants another picture, or another crop. */
 @Composable
 internal fun pictureNoticeText(notice: PictureNotice): String = when (notice) {
-    is PictureNotice.TooSmall -> stringResource(R.string.propose_picture_too_small, notice.width)
-    PictureNotice.NotCropped -> stringResource(R.string.propose_picture_not_cropped)
+    is PictureNotice.TooSmall -> stringResource(
+        R.string.propose_picture_too_small,
+        notice.width.toString(),
+        notice.height.toString(),
+        SectionPictureSize.MIN_WIDTH.toString(),
+        SectionPictureSize.MIN_HEIGHT.toString(),
+    )
     PictureNotice.Unreadable -> stringResource(R.string.propose_picture_unreadable)
 }
 

@@ -245,11 +245,10 @@
     <string name="propose_intro">Her öneriye bir moderatör bakar. O zamana kadar listeleriniz aşağıda seçtiğiniz bölümde kalır.</string>
     <string name="propose_send">Öner</string>
     <string name="propose_picture_add">Resim ekle</string>
-    <string name="propose_picture_hint">En az 960 px genişliğinde. 16:10 oranında kırpacaksınız.</string>
+    <string name="propose_picture_hint">En az %1$s × %2$s px, her biçimde olabilir.</string>
     <string name="propose_picture_change">Resmi değiştir</string>
     <string name="propose_picture_frame">Resim, kutucuğun göstereceği gibi. Yerleştirmek için sürükleyin, yakınlaştırmak için iki parmakla sıkıştırın.</string>
-    <string name="propose_picture_too_small">Bu resim %1$d px genişliğinde. En az 960 px genişliğinde bir resim kullanın.</string>
-    <string name="propose_picture_not_cropped">Resmin 16:10 oranında kırpılması gerekiyor. Düzenleyip tekrar deneyin.</string>
+    <string name="propose_picture_too_small">Bu görsel %1$s × %2$s px. En az %3$s × %4$s px bir görsel kullanın.</string>
     <string name="propose_picture_unreadable">Bu resim kullanılamadı. Başka bir tane deneyin.</string>
     <string name="propose_name">Ad</string>
     <string name="propose_name_placeholder">Sokak lezzetleri</string>
@@ -267,6 +266,7 @@
     <string name="propose_discard">Vazgeç</string>
     <string name="propose_error_icon">Bu simge kullanılamaz. Başka bir tane seçin.</string>
     <string name="propose_error_file_under">Listeler bu bölümde bekleyemez. Başka bir bölüm seçin.</string>
+    <string name="propose_error_focus">Resmin bu konumu kaydedilemiyor. Resmi biraz kaydırıp tekrar deneyin.</string>
     <string name="propose_error_today">Bugün zaten on öneri yaptınız. Yarın tekrar deneyin.</string>
     <string name="propose_error_banned_until">%1$s tarihine kadar bölüm öneremezsiniz.</string>
     <string name="propose_error_banned">Bölüm öneremezsiniz.</string>

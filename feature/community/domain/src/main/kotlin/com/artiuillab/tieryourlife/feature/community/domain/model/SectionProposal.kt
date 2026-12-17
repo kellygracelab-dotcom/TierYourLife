@@ -1,14 +1,18 @@
 package com.artiuillab.tieryourlife.feature.community.domain.model
 
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
+
 /** What a person sends to propose a section (`POST lists/sections/proposals`). */
 data class SectionProposal(
     val name: String,
     /** One of [SectionSymbols.ALL]. */
     val icon: String,
-    /** The cropped picture, already in this person's own folder. */
+    /** The whole picture, already in this person's own folder. */
     val pictureId: String,
     /** The approved section their lists live in until a moderator decides. */
     val fileUnder: String,
+    /** Where the picture was placed in the tile's frame (Proxy #269); null for the middle. */
+    val pictureFocus: CoverFocus? = null,
 )
 
 /** What the server says of a name before anything is sent (`GET lists/sections/name-check`). */
@@ -32,6 +36,9 @@ sealed interface ProposalError {
 
     data object BadFileUnder : ProposalError
 
+    /** The place in the picture is out of the server's range: the picture stays, to be moved and sent again. */
+    data object BadFocus : ProposalError
+
     data class BadPicture(val why: PictureProblem) : ProposalError
 
     /** Three of this person's proposals already wait for a moderator. */
@@ -53,7 +60,6 @@ enum class PictureProblem(val id: String) {
     Missing("missing"),
     NotImage("not_image"),
     TooSmall("too_small"),
-    Not16By10("not_16_10"),
     ;
 
     companion object {
@@ -81,16 +87,12 @@ data class PictureCrop(
 )
 
 /**
- * A section's or a topic's picture: at least 960 × 600. A cut one is 16:10 and never more than 1600 × 1000;
- * since 17.12.2026 (Proxy #268) the server also takes a whole picture of any shape, 1600 on its long side.
+ * A section's or a topic's picture: at least 960 × 600, any shape since 17.12.2026 (Proxy #268), sent whole
+ * at 1600 on its long side; each place shows a part of it by its focus, the home tile at 16:10 ([ASPECT]).
  */
 object SectionPictureSize {
     const val ASPECT = 1.6f
     const val MIN_WIDTH = 960
     const val MIN_HEIGHT = 600
-    const val MAX_WIDTH = 1600
     const val LONG_SIDE = 1600
-
-    /** The exported width for a crop [cropWidthPx] wide: as wide as it is up to the most, null when it is narrower than the least. */
-    fun exportWidth(cropWidthPx: Int): Int? = if (cropWidthPx < MIN_WIDTH) null else minOf(cropWidthPx, MAX_WIDTH)
 }

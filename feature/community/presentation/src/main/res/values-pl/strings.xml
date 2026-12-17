@@ -257,11 +257,10 @@
     <string name="propose_intro">Moderator sprawdza każdą propozycję. Do tego czasu twoje listy zostają w dziale wybranym poniżej.</string>
     <string name="propose_send">Zaproponuj</string>
     <string name="propose_picture_add">Dodaj obraz</string>
-    <string name="propose_picture_hint">Co najmniej 960 px szerokości. Przytniesz go do 16:10.</string>
+    <string name="propose_picture_hint">Co najmniej %1$s × %2$s px, dowolny kształt.</string>
     <string name="propose_picture_change">Zmień obraz</string>
     <string name="propose_picture_frame">Obraz tak, jak pokaże go kafelek. Przeciągnij, aby ustawić, uszczypnij, aby powiększyć.</string>
-    <string name="propose_picture_too_small">Ten obraz ma %1$d px szerokości. Użyj takiego, który ma co najmniej 960 px.</string>
-    <string name="propose_picture_not_cropped">Obraz musi być przycięty do 16:10. Popraw go i spróbuj ponownie.</string>
+    <string name="propose_picture_too_small">Ten obraz ma %1$s × %2$s px. Użyj takiego, który ma co najmniej %3$s × %4$s px.</string>
     <string name="propose_picture_unreadable">Nie udało się użyć tego obrazu. Spróbuj innego.</string>
     <string name="propose_name">Nazwa</string>
     <string name="propose_name_placeholder">Jedzenie uliczne</string>
@@ -279,6 +278,7 @@
     <string name="propose_discard">Odrzuć</string>
     <string name="propose_error_icon">Tej ikony nie można użyć. Wybierz inną.</string>
     <string name="propose_error_file_under">Listy nie mogą czekać w tym dziale. Wybierz inny.</string>
+    <string name="propose_error_focus">Nie da się zachować tego miejsca na obrazku. Przesuń go trochę i spróbuj ponownie.</string>
     <string name="propose_error_today">To już dziesięć propozycji dzisiaj. Spróbuj jutro.</string>
     <string name="propose_error_banned_until">Nie możesz proponować działów do %1$s.</string>
     <string name="propose_error_banned">Nie możesz proponować działów.</string>

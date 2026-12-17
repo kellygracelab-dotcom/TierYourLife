@@ -239,11 +239,10 @@
     <string name="propose_intro">提案はすべてモデレーターが確認します。それまで、あなたのリストは下で選ぶセクションに置かれます。</string>
     <string name="propose_send">提案</string>
     <string name="propose_picture_add">画像を追加</string>
-    <string name="propose_picture_hint">幅960 px以上。16:10に切り抜きます。</string>
+    <string name="propose_picture_hint">%1$s × %2$spx以上。形は自由です。</string>
     <string name="propose_picture_change">画像を変更</string>
     <string name="propose_picture_frame">タイルに表示される画像です。ドラッグで位置を合わせ、ピンチで拡大します。</string>
-    <string name="propose_picture_too_small">この画像の幅は%1$d pxです。幅960 px以上の画像を使ってください。</string>
-    <string name="propose_picture_not_cropped">画像は16:10に切り抜く必要があります。調整してもう一度お試しください。</string>
+    <string name="propose_picture_too_small">この画像は%1$s × %2$spxです。%3$s × %4$spx以上の画像を使ってください。</string>
     <string name="propose_picture_unreadable">この画像は使えませんでした。別の画像をお試しください。</string>
     <string name="propose_name">名前</string>
     <string name="propose_name_placeholder">屋台グルメ</string>
@@ -261,6 +260,7 @@
     <string name="propose_discard">破棄</string>
     <string name="propose_error_icon">このアイコンは使えません。別のものを選んでください。</string>
     <string name="propose_error_file_under">そのセクションにはリストを置けません。別のセクションを選んでください。</string>
+    <string name="propose_error_focus">画像のその位置は保存できません。画像を少し動かして、もう一度お試しください。</string>
     <string name="propose_error_today">今日はすでに10件提案しています。明日またお試しください。</string>
     <string name="propose_error_banned_until">%1$sまでセクションを提案できません。</string>
     <string name="propose_error_banned">セクションを提案できません。</string>

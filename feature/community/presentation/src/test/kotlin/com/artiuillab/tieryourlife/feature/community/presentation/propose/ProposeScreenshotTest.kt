@@ -91,7 +91,7 @@ class ProposeScreenshotTest {
     @Test
     fun propose_aTakenName_dark() = capture("propose_form_taken_dark", dark = true) {
         ProposeSectionContent(
-            filling.copy(name = "Food", nameStanding = NameStanding.Taken(ListCategory.Food.id), pictureNotice = PictureNotice.TooSmall(720)),
+            filling.copy(name = "Food", nameStanding = NameStanding.Taken(ListCategory.Food.id), pictureNotice = PictureNotice.TooSmall(720, 450)),
             onClose = {},
         )
     }

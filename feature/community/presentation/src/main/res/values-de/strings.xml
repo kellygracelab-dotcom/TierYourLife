@@ -245,11 +245,10 @@
     <string name="propose_intro">Ein Moderator sieht sich jeden Vorschlag an. Bis dahin bleiben deine Listen in der Rubrik, die du unten wählst.</string>
     <string name="propose_send">Vorschlagen</string>
     <string name="propose_picture_add">Bild hinzufügen</string>
-    <string name="propose_picture_hint">Mindestens 960 px breit. Du schneidest es auf 16:10 zu.</string>
+    <string name="propose_picture_hint">Mindestens %1$s × %2$s px, in jedem Format.</string>
     <string name="propose_picture_change">Bild ändern</string>
     <string name="propose_picture_frame">Das Bild, wie die Kachel es zeigt. Ziehen zum Verschieben, mit zwei Fingern zoomen.</string>
-    <string name="propose_picture_too_small">Dieses Bild ist %1$d px breit. Nimm eines mit mindestens 960 px.</string>
-    <string name="propose_picture_not_cropped">Das Bild muss auf 16:10 zugeschnitten sein. Pass es an und versuch es noch einmal.</string>
+    <string name="propose_picture_too_small">Dieses Bild hat %1$s × %2$s px. Nimm eines mit mindestens %3$s × %4$s px.</string>
     <string name="propose_picture_unreadable">Dieses Bild ließ sich nicht verwenden. Versuch ein anderes.</string>
     <string name="propose_name">Name</string>
     <string name="propose_name_placeholder">Streetfood</string>
@@ -267,6 +266,7 @@
     <string name="propose_discard">Verwerfen</string>
     <string name="propose_error_icon">Dieses Symbol geht nicht. Wähl ein anderes.</string>
     <string name="propose_error_file_under">In dieser Rubrik können keine Listen warten. Wähl eine andere.</string>
+    <string name="propose_error_focus">Diese Stelle im Bild lässt sich nicht speichern. Verschieb das Bild ein wenig und versuch es noch mal.</string>
     <string name="propose_error_today">Das sind heute schon zehn Vorschläge. Versuch es morgen wieder.</string>
     <string name="propose_error_banned_until">Du kannst bis %1$s keine Rubriken vorschlagen.</string>
     <string name="propose_error_banned">Du kannst keine Rubriken vorschlagen.</string>

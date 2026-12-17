@@ -245,11 +245,10 @@
     <string name="propose_intro">A moderator looks at every proposal. Until then your lists stay in the section you pick below.</string>
     <string name="propose_send">Propose</string>
     <string name="propose_picture_add">Add a picture</string>
-    <string name="propose_picture_hint">At least 960 px wide. You’ll crop it to 16:10.</string>
+    <string name="propose_picture_hint">At least %1$s × %2$s px, any shape.</string>
     <string name="propose_picture_change">Change picture</string>
     <string name="propose_picture_frame">The picture as the tile shows it. Drag to place it, pinch to zoom.</string>
-    <string name="propose_picture_too_small">This picture is %1$d px wide. Use one at least 960 px wide.</string>
-    <string name="propose_picture_not_cropped">The picture has to be cropped to 16:10. Adjust it and try again.</string>
+    <string name="propose_picture_too_small">This picture is %1$s × %2$s px. Use one at least %3$s × %4$s px.</string>
     <string name="propose_picture_unreadable">That picture couldn’t be used. Try another one.</string>
     <string name="propose_name">Name</string>
     <string name="propose_name_placeholder">Street food</string>
@@ -267,6 +266,7 @@
     <string name="propose_discard">Discard</string>
     <string name="propose_error_icon">That icon can’t be used. Pick another one.</string>
     <string name="propose_error_file_under">Lists can’t wait in that section. Pick another one.</string>
+    <string name="propose_error_focus">That place in the picture can’t be kept. Move the picture a little and try again.</string>
     <string name="propose_error_today">That’s ten proposals today. Try again tomorrow.</string>
     <string name="propose_error_banned_until">You can’t propose sections until %1$s.</string>
     <string name="propose_error_banned">You can’t propose sections.</string>

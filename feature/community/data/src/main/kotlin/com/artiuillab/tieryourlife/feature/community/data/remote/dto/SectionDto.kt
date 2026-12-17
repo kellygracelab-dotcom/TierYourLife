@@ -45,7 +45,13 @@ data class SectionsDto(val sections: List<SectionDto> = emptyList(), val updated
 data class SectionNameCheckDto(val free: Boolean = false, val id: String? = null, val code: String? = null)
 
 @Serializable
-data class SectionProposalDto(val name: String, val icon: String, val pictureId: String, val fileUnder: String)
+data class SectionProposalDto(
+    val name: String,
+    val icon: String,
+    val pictureId: String,
+    val fileUnder: String,
+    val pictureFocus: CoverFocusDto? = null,
+)
 
 /** `GET lists/sections/proposals`: whether one more proposal would be taken now. [refusal] is the code a proposal would get. */
 @Serializable

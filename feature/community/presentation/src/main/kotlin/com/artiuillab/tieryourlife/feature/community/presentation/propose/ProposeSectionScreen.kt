@@ -274,6 +274,7 @@ internal fun proposalErrorText(error: ProposalError): String = when (error) {
     is ProposalError.NameTaken -> stringResource(R.string.propose_name_taken_plain)
     ProposalError.BadIcon -> stringResource(R.string.propose_error_icon)
     ProposalError.BadFileUnder -> stringResource(R.string.propose_error_file_under)
+    ProposalError.BadFocus -> stringResource(R.string.propose_error_focus)
     is ProposalError.BadPicture -> stringResource(R.string.propose_picture_unreadable)
     ProposalError.TooManyPending -> stringResource(R.string.propose_too_many_body)
     ProposalError.TooManyToday -> stringResource(R.string.propose_error_today)

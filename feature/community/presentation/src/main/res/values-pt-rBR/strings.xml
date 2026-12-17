@@ -251,11 +251,10 @@
     <string name="propose_intro">Um moderador analisa cada proposta. Até lá, suas listas ficam na seção que você escolher abaixo.</string>
     <string name="propose_send">Propor</string>
     <string name="propose_picture_add">Adicionar uma imagem</string>
-    <string name="propose_picture_hint">Pelo menos 960 px de largura. Você vai recortá-la em 16:10.</string>
+    <string name="propose_picture_hint">Pelo menos %1$s × %2$s px, de qualquer formato.</string>
     <string name="propose_picture_change">Trocar imagem</string>
     <string name="propose_picture_frame">A imagem como o bloco vai mostrá-la. Arraste para posicionar e faça pinça para ampliar.</string>
-    <string name="propose_picture_too_small">Esta imagem tem %1$d px de largura. Use uma com pelo menos 960 px.</string>
-    <string name="propose_picture_not_cropped">A imagem precisa ser recortada em 16:10. Ajuste e tente de novo.</string>
+    <string name="propose_picture_too_small">Esta imagem tem %1$s × %2$s px. Use uma com pelo menos %3$s × %4$s px.</string>
     <string name="propose_picture_unreadable">Não foi possível usar essa imagem. Tente outra.</string>
     <string name="propose_name">Nome</string>
     <string name="propose_name_placeholder">Comida de rua</string>
@@ -273,6 +272,7 @@
     <string name="propose_discard">Descartar</string>
     <string name="propose_error_icon">Esse ícone não pode ser usado. Escolha outro.</string>
     <string name="propose_error_file_under">As listas não podem esperar nessa seção. Escolha outra.</string>
+    <string name="propose_error_focus">Não dá para guardar essa posição da imagem. Mova a imagem um pouco e tente de novo.</string>
     <string name="propose_error_today">Já são dez propostas hoje. Tente de novo amanhã.</string>
     <string name="propose_error_banned_until">Você não pode propor seções até %1$s.</string>
     <string name="propose_error_banned">Você não pode propor seções.</string>

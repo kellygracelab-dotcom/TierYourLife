@@ -1,7 +1,10 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.propose
 
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
+import com.artiuillab.tieryourlife.feature.tier.domain.model.coverFrame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,6 +76,32 @@ class PictureFrameTest {
         val cut = back.crop(wide)
         assertTrue(cut.left >= -DELTA)
         assertTrue(cut.left + cut.width <= 1f + DELTA)
+    }
+
+    @Test
+    fun aFreshFrame_sendsNoFocus_andAMovedOne_sendsWhereItLooks() {
+        assertNull(PictureFrame().focus(wide))
+
+        // 3200 by 1500: the widest 16:10 cut is 2400 by 1500, so 800 px are left to the sides.
+        val right = PictureFrame().moved(panX = -1f, panY = 0f, zoomBy = 1f, picture = wide)
+        val focus = right.focus(wide)!!
+        assertEquals(2000f / 3200f, focus.x, DELTA)
+        assertEquals(0.5f, focus.y, DELTA)
+        assertEquals(1f, focus.zoom, DELTA)
+
+        val zoomed = PictureFrame().moved(panX = 0f, panY = 0f, zoomBy = 2f, picture = wide).focus(wide)!!
+        assertEquals(CoverFocus(0.5f, 0.5f, 2f), zoomed)
+    }
+
+    @Test
+    fun theFocus_drawsTheFramedPart_whereverThePictureGoesUp() {
+        val frame = PictureFrame().moved(panX = 0.1f, panY = -0.05f, zoomBy = 1.5f, picture = tall)
+        val crop = frame.crop(tall)
+        val shown = coverFrame(tall.width.toFloat(), tall.height.toFloat(), 1.6f, frame.focus(tall))
+
+        assertEquals(crop.left * tall.width, shown.left.toFloat(), 2f)
+        assertEquals(crop.top * tall.height, shown.top.toFloat(), 2f)
+        assertEquals(crop.width * tall.width, shown.width.toFloat(), 2f)
     }
 
     private companion object {
