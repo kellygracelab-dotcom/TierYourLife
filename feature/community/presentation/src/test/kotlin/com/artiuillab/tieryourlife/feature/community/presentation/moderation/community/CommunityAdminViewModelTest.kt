@@ -18,6 +18,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.MarksChange
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.StaffListRow
+import com.artiuillab.tieryourlife.feature.community.domain.model.StatsMark
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsPeriod
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsQuery
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsSort
@@ -162,7 +163,7 @@ class CommunityAdminViewModelTest {
     fun listStatsAsksForThirtyDaysByOpenings_andTheSameColumnTurnsTheOrder() = runBlocking<Unit> {
         val row = ListStatsRow(StaffListRow("a", "Birds"), ListFigures(opened = 5))
         val admin = FakeCommunityAdmin(page = ListStatsPage(StatsSummary(authors = 4), null, 1, listOf(row), nextOffset = 50))
-        val vm = ListStatsViewModel(admin) { now }
+        val vm = ListStatsViewModel(admin, FakeCommunityRepository()) { now }
 
         val ready = vm.state.firstWithin { it.phase == Phase.Ready }
         assertEquals(4, ready.summary.authors)
@@ -184,9 +185,24 @@ class CommunityAdminViewModelTest {
     }
 
     @Test
+    fun listStatsKnowsTheApprovedSections_andNarrowsBySectionAndLabel() = runBlocking<Unit> {
+        val admin = FakeCommunityAdmin()
+        val vm = ListStatsViewModel(admin, FakeCommunityRepository()) { now }
+        vm.state.firstWithin { it.phase == Phase.Ready && it.sections.isNotEmpty() }
+
+        val games = vm.state.value.sections.first().id
+        vm.section(games)
+        vm.mark(StatsMark.StaffPick)
+        vm.state.firstWithin { it.query.section == games && it.query.mark == StatsMark.StaffPick }
+        until { admin.queries.last().let { it.section == games && it.mark == StatsMark.StaffPick && it.offset == 0 } }
+        vm.section(null)
+        until { admin.queries.last().section == null }
+    }
+
+    @Test
     fun aListsPageOpensWithWhatItsRowShowed_andCloses() = runBlocking<Unit> {
         val row = ListStatsRow(StaffListRow("a", "Birds"), ListFigures(opened = 5))
-        val vm = ListStatsViewModel(FakeCommunityAdmin()) { now }
+        val vm = ListStatsViewModel(FakeCommunityAdmin(), FakeCommunityRepository()) { now }
         vm.state.firstWithin { it.phase == Phase.Ready }
 
         vm.open(row)
@@ -203,7 +219,7 @@ class CommunityAdminViewModelTest {
             override suspend fun listStats(query: StatsQuery) =
                 if (fail) Result.failure(IllegalStateException("offline")) else super.listStats(query)
         }
-        val vm = ListStatsViewModel(admin) { now }
+        val vm = ListStatsViewModel(admin, FakeCommunityRepository()) { now }
         vm.state.firstWithin { it.phase == Phase.Ready }
         fail = true
         vm.period(StatsPeriod.AllTime)

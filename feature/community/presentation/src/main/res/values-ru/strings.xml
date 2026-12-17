@@ -486,6 +486,16 @@
     <string name="admin_stats_30_days">30 дней</string>
     <string name="admin_stats_90_days">90 дней</string>
     <string name="admin_stats_all_time">За всё время</string>
+    <string name="admin_stats_pick_dates">Выбрать даты</string>
+    <string name="admin_stats_all_sections">Все разделы</string>
+    <string name="admin_stats_any_mark">Любая метка</string>
+    <string name="admin_stats_mark_staff_pick">Выбор редакции</string>
+    <string name="admin_stats_mark_off_new">Не в «Новом»</string>
+    <string name="admin_stats_mark_off_home">Не на главной</string>
+    <string name="admin_stats_mark_shelf">На полке</string>
+    <string name="admin_stats_mark_new">Сейчас в «Новом»</string>
+    <string name="admin_stats_mark_featured">Сейчас рекомендуем</string>
+    <string name="admin_stats_no_lists">Нет списков по этим фильтрам.</string>
     <string name="admin_stats_published">Опубликовали люди</string>
     <string name="admin_stats_went_to_new">в Новое попали: %1$d</string>
     <string name="admin_stats_authors">Авторы</string>
@@ -564,4 +574,10 @@
     <string name="admin_open_list">Открыть список</string>
     <string name="admin_anonymous_of">Анонимно (%1$s)</string>
     <string name="admin_acting">Сохраняем…</string>
+    <plurals name="admin_stats_lists_count">
+        <item quantity="one">%1$d список</item>
+        <item quantity="few">%1$d списка</item>
+        <item quantity="many">%1$d списков</item>
+        <item quantity="other">%1$d списка</item>
+    </plurals>
 </resources>
