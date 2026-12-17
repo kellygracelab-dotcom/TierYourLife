@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.ExpectedUserMismatch
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AppointModeratorRequestDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ApproveListRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.BasedOnDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ModerationReportDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.MoveListRequestDto
@@ -41,6 +42,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.rankingRefusal
 import com.artiuillab.tieryourlife.feature.community.data.remote.refusalError
 import com.artiuillab.tieryourlife.feature.community.data.remote.toWithdrawal
 import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdultTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
@@ -56,6 +58,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
 import com.artiuillab.tieryourlife.feature.community.domain.model.Moderator
+import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PendingTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.PicturesCheckedToday
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalError
@@ -334,9 +337,11 @@ class RetrofitCommunityRepository @Inject constructor(
         api.myPublished().lists.map { it.toSummary(me) }
     }
 
-    override suspend fun open(id: String): Result<PublishedList> = attempt("Opening a published list") {
+    override suspend fun open(id: String): Result<PublishedList> = open(id, null)
+
+    override suspend fun open(id: String, from: OpenedFrom?): Result<PublishedList> = attempt("Opening a published list") {
         try {
-            api.open(id).toDomain(me)
+            api.open(id, from?.wire).toDomain(me)
         } catch (refused: HttpException) {
             throw refused.goneIfMissing()
         }
@@ -414,6 +419,10 @@ class RetrofitCommunityRepository @Inject constructor(
 
     override suspend fun approveList(id: String, staffUid: String): Result<Unit> = attempt("Approving a list for the feed") {
         api.approveList(id, ExpectedUser(staffUid))
+    }
+
+    override suspend fun approveListOffHome(id: String, staffUid: String): Result<Unit> = attempt("Approving a list off the home page") {
+        api.approveListOffHome(id, ApproveListRequestDto(offHome = true), ExpectedUser(staffUid))
     }
 
     override suspend fun reports(): Result<List<ModerationReport>> = attempt("Reading the report queue") {
@@ -580,6 +589,8 @@ internal fun PublishedListSummaryDto.toSummary(me: String? = null) = PublishedLi
     awaitingApproval = awaitingApproval,
     updateReview = UpdateReview.of(updateUnderReview, updateRefused?.reason),
     featured = featured,
+    staffPick = staffPick,
+    adultTopic = AdultTopic.of(hint?.topic),
 )
 
 /** Old lists stored the word "null" as a cover; only a web address is a picture. */
@@ -668,6 +679,7 @@ internal fun PublishedListSummary.toDto() = PublishedListSummaryDto(
     boardUid = boardUid,
     collageUrl = collageUrl,
     featured = featured,
+    staffPick = staffPick,
 )
 
 /** An opened list back as the server sent it, so a kept one is read by the same mapping. */

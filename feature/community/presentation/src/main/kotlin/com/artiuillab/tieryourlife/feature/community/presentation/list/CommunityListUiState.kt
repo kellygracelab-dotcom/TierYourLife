@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListSource
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
@@ -36,6 +37,8 @@ sealed interface CommunityListUiState {
         val authorName: String,
         val authorUid: String = "",
         val authorPhotoUrl: String? = null,
+        /** Featured, Staff pick, or New when opened from New's row: the one chip under the title. */
+        val mark: ListMark? = null,
         /** A list that stands without an author: no byline, no profile, nothing to follow. */
         val editorial: Boolean = false,
         /** True once the reader has edited their private draft; showing it publicly is a separate action. */

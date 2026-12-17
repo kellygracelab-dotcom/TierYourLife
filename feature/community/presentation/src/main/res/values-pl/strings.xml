@@ -390,10 +390,17 @@
     </plurals>
     <string name="approvals_approved">Zaakceptowano. Lista jest już w feedzie.</string>
     <string name="approvals_remove">Usuń</string>
+    <string name="approvals_approve_off_home">Zatwierdź, bez strony głównej</string>
+    <string name="approvals_approved_off_home">Zatwierdzono. Nie pojawi się na stronie głównej.</string>
+    <string name="approvals_hint_alcohol">Alkohol?</string>
+    <string name="approvals_hint_tobacco">Tytoń?</string>
+    <string name="approvals_hint_drugs">Narkotyki?</string>
+    <string name="approvals_hint_gambling">Hazard?</string>
     <string name="admin_action_failed">Nie udało się. Nic się nie zmieniło — spróbuj ponownie.</string>
     <string name="admin_notify_title">Wiedz, kiedy czekają na ciebie listy</string>
     <string name="admin_notify_text">Jedno podsumowanie, gdy czekają na ciebie listy, aktualizacje lub zgłoszenia.</string>
     <string name="feed_badge_featured">Polecana</string>
+    <string name="feed_badge_staff_pick">Nasz wybór</string>
     <string name="search_notify_note">Czytamy puste wyszukiwania i robimy listy, o które proszą ludzie.</string>
     <string name="search_notify_me">Powiadom mnie, gdy będzie gotowa</string>
     <string name="search_notify_waiting">Damy Ci znać</string>

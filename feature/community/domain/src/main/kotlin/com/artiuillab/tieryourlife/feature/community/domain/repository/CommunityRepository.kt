@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.Following
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
 import com.artiuillab.tieryourlife.feature.community.domain.model.Moderator
+import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PendingTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
@@ -191,6 +192,9 @@ interface CommunityRepository {
     /** A list that is not there any more fails with [com.artiuillab.tieryourlife.feature.community.domain.model.ListGone]. */
     suspend fun open(id: String): Result<PublishedList>
 
+    /** The same, telling the server where the reader opened it from. */
+    suspend fun open(id: String, from: OpenedFrom?): Result<PublishedList> = open(id)
+
     /**
      * Answers with the stored id and a record of what was sent, so the board can
      * tell later whether it moved on. A board with a previous id replaces that snapshot.
@@ -241,6 +245,9 @@ interface CommunityRepository {
     suspend fun pendingLists(staffUid: String): Result<List<PublishedListSummary>>
 
     suspend fun approveList(id: String, staffUid: String): Result<Unit>
+
+    /** «Approve, not for the home page»: approved, and kept off New, Featured and the general feed in one call. */
+    suspend fun approveListOffHome(id: String, staffUid: String): Result<Unit>
 
     /** One request, not two: no moment in which the list is gone and the author not yet answered for. */
     suspend fun takeDown(publishedId: String, ban: BanLength? = null): Result<Unit>

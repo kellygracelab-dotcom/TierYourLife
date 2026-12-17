@@ -16,6 +16,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
+import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
@@ -24,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
+import com.artiuillab.tieryourlife.feature.community.presentation.components.mark
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
@@ -229,7 +231,7 @@ class CommunityListViewModel @Inject constructor(
         if (!showKept()) return
         if (!quietly && _state.value !is CommunityListUiState.Success) _state.value = CommunityListUiState.Loading
         val tapsBefore = followTaps
-        timing.phase("server") { community.open(publishedId) }.fold(
+        timing.phase("server") { community.open(publishedId, OpenedFrom.of(route.openedFrom)) }.fold(
             onSuccess = { answer ->
                 openedLists.keep(answer)
                 if (givesWayToBoard(answer)) return
@@ -314,6 +316,7 @@ class CommunityListViewModel @Inject constructor(
             authorName = answer.summary.authorName,
             authorUid = answer.summary.authorUid,
             authorPhotoUrl = answer.summary.authorPhotoUrl,
+            mark = answer.summary.mark(fresh = OpenedFrom.of(route.openedFrom) == OpenedFrom.New),
             editorial = answer.summary.editorial,
             // A tap made while this answer was on its way is newer than it.
             follow = before?.follow.takeIf { followTapped }

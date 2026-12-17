@@ -43,7 +43,9 @@ import com.artiuillab.tieryourlife.core.theme.ui.VisibilityIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorFace
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMarkChip
 import com.artiuillab.tieryourlife.feature.community.presentation.components.LocalOwnFace
+import com.artiuillab.tieryourlife.feature.community.presentation.components.mark
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownName
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownTitle
 import com.artiuillab.tieryourlife.feature.tier.board.components.ListArt
@@ -69,7 +71,7 @@ internal fun FeedCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     reason: String? = null,
-    badge: String? = null,
+    fresh: Boolean = false,
 ) {
     Column(
         modifier
@@ -90,14 +92,7 @@ internal fun FeedCard(
                     .fillMaxWidth()
                     .aspectRatio(LIST_ART_ASPECT),
             )
-            when {
-                badge != null -> CardBadge(badge, Modifier.padding(8.dp).testTag(ExploreTestTags.newBadge(summary.id)))
-                summary.featured -> CardBadge(
-                    stringResource(R.string.feed_badge_featured),
-                    Modifier.padding(8.dp).testTag(ExploreTestTags.featuredBadge(summary.id)),
-                    featured = true,
-                )
-            }
+            summary.mark(fresh)?.let { ListMarkChip(it, summary.id, Modifier.padding(8.dp)) }
         }
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp)) {
             if (reason != null) {
@@ -133,22 +128,6 @@ internal fun FeedCard(
             }
         }
     }
-}
-
-/** A word over the cover's corner: New on a fresh list at the top of Popular, Featured on one the owner put there. */
-@Composable
-private fun CardBadge(text: String, modifier: Modifier = Modifier, featured: Boolean = false) {
-    val colours = MaterialTheme.colorScheme
-    Text(
-        text = text,
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (featured) colours.secondaryContainer else colours.primary)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        style = MaterialTheme.typography.labelMedium,
-        color = if (featured) colours.onSecondaryContainer else colours.onPrimary,
-        maxLines = 1,
-    )
 }
 
 /**

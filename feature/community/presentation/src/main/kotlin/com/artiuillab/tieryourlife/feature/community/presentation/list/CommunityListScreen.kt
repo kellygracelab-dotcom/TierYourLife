@@ -2,11 +2,14 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -35,6 +38,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorLine
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMarkChip
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.tier.board.BoardBar
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
@@ -315,17 +319,11 @@ fun CommunityListScreenContent(
                             subtitle = sectionAndCards(loaded),
                             subtitleLink = rankingsLink(loaded, openRankings),
                             onReaderMoreClick = { actionsVisible = true },
-                            readerAuthor = loaded.namedAuthor?.takeUnless { loaded.own }?.let { name ->
-                                {
-                                    AuthorLine(
-                                        name = name,
-                                        photoUrl = loaded.authorPhotoUrl,
-                                        follow = loaded.follow,
-                                        onOpenAuthor = { onAuthorClick(loaded.authorUid, name, loaded.authorPhotoUrl) },
-                                        onToggleFollow = onToggleFollow,
-                                    )
-                                }
-                            },
+                            readerAuthor = readerAuthor(
+                                loaded = loaded,
+                                onOpenAuthor = { name -> onAuthorClick(loaded.authorUid, name, loaded.authorPhotoUrl) },
+                                onToggleFollow = onToggleFollow,
+                            ),
                             belowTopBar = {
                                 UnderTheTitle(
                                     loaded = loaded,
@@ -463,3 +461,29 @@ private val CommunityListUiState.phase: Phase
         CommunityListUiState.Error -> Phase.Error
         CommunityListUiState.Gone -> Phase.Gone
     }
+
+/** Under the title: the list's mark, then its author, each when there is one. */
+private fun readerAuthor(
+    loaded: CommunityListUiState.Success,
+    onOpenAuthor: (String) -> Unit,
+    onToggleFollow: () -> Unit,
+): (@Composable () -> Unit)? {
+    val name = loaded.namedAuthor?.takeUnless { loaded.own }
+    val mark = loaded.mark
+    if (name == null && mark == null) return null
+    return {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (mark != null) ListMarkChip(mark, loaded.listId, Modifier.heightIn(min = 24.dp))
+            if (name != null) {
+                AuthorLine(
+                    name = name,
+                    photoUrl = loaded.authorPhotoUrl,
+                    follow = loaded.follow,
+                    onOpenAuthor = { onOpenAuthor(name) },
+                    onToggleFollow = onToggleFollow,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}

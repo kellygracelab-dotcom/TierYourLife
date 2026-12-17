@@ -28,6 +28,10 @@ data class PublishedListSummaryDto(
     val awaitingApproval: Boolean = false,
     /** One of up to three the owner put at the top of the feed. */
     val featured: Boolean = false,
+    /** Staff's pick among lists by people; absent otherwise. */
+    val staffPick: Boolean = false,
+    /** In the approval queue: the words of an adult topic the server found in it, a hint for staff. */
+    val hint: TopicHintDto? = null,
     /** To its author alone: their last Update waits for staff, and this is that Update. */
     val updateUnderReview: Boolean = false,
     /** To its author alone, until they publish again: staff refused their last Update. */
@@ -316,3 +320,9 @@ data class RankingsPageDto(
     val rankings: List<RankingDto> = emptyList(),
     val nextCursor: String? = null,
 )
+
+@Serializable
+data class TopicHintDto(val topic: String = "", val word: String = "")
+
+@Serializable
+data class ApproveListRequestDto(val offHome: Boolean)

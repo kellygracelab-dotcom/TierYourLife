@@ -12,6 +12,11 @@ data class TierYourLifeMediaColors(
     val tileLabel: Color,
     val unrankedRibbon: Color,
     val onTierBand: Color,
+    /** The Staff pick chip, green in both themes (Designer's BRIEF v2, 17.12.2026). */
+    val staffPick: Color = StaffPick,
+    val onStaffPick: Color = OnStaffPick,
+    /** Yellow, for a word staff should look at twice, such as a topic hint in the approval queue. */
+    val caution: Color,
 )
 
 internal val LightMediaColors = TierYourLifeMediaColors(
@@ -21,6 +26,7 @@ internal val LightMediaColors = TierYourLifeMediaColors(
     tileLabel = TileLabelLight,
     unrankedRibbon = UnrankedRibbonLight,
     onTierBand = OnTierBandLight,
+    caution = CautionLight,
 )
 
 internal val DarkMediaColors = TierYourLifeMediaColors(
@@ -30,6 +36,7 @@ internal val DarkMediaColors = TierYourLifeMediaColors(
     tileLabel = TileLabelDark,
     unrankedRibbon = UnrankedRibbonDark,
     onTierBand = OnTierBandDark,
+    caution = CautionDark,
 )
 
 internal val LocalMediaColors = staticCompositionLocalOf { LightMediaColors }

@@ -1,8 +1,10 @@
 package com.artiuillab.tieryourlife.feature.community.data.repository
 
 import com.artiuillab.tieryourlife.core.network.networkJson
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ApproveListRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedIdDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListSummaryDto
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdultTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,5 +68,27 @@ class AwaitingApprovalAnswerTest {
         assertTrue(featured.featured)
         assertFalse(plain.featured)
         assertTrue(featured.toDto().toSummary().featured)
+    }
+
+    // Proxy #264, 17.12: a list by people staff picked says so, and the approval queue names the topic it may be about.
+    @Test
+    fun `a staff pick says so and keeps it, and a waiting list carries the server's hint`() {
+        fun summary(extra: String) = networkJson.decodeFromString(
+            PublishedListSummaryDto.serializer(),
+            """{"id":"p-1","title":"Craft beer","authorName":"Ann","itemCount":3,"updatedAt":1$extra}""",
+        ).toSummary()
+
+        val picked = summary(""","staffPick":true""")
+        assertTrue(picked.staffPick)
+        assertTrue(picked.toDto().toSummary().staffPick)
+        assertFalse(summary("").staffPick)
+        assertEquals(AdultTopic.Alcohol, summary(""","hint":{"topic":"alcohol","word":"beer"}""").adultTopic)
+        assertNull(summary(""","hint":null""").adultTopic)
+        assertNull(summary(""","hint":{"topic":"later","word":"x"}""").adultTopic)
+    }
+
+    @Test
+    fun `approving off the home page asks for it in the body`() {
+        assertEquals("""{"offHome":true}""", networkJson.encodeToString(ApproveListRequestDto.serializer(), ApproveListRequestDto(offHome = true)))
     }
 }

@@ -382,10 +382,17 @@
     </plurals>
     <string name="approvals_approved">Aprovada. Já está no feed.</string>
     <string name="approvals_remove">Remover</string>
+    <string name="approvals_approve_off_home">Aprovar, fora da página inicial</string>
+    <string name="approvals_approved_off_home">Aprovada. Ela não vai aparecer na página inicial.</string>
+    <string name="approvals_hint_alcohol">Álcool?</string>
+    <string name="approvals_hint_tobacco">Tabaco?</string>
+    <string name="approvals_hint_drugs">Drogas?</string>
+    <string name="approvals_hint_gambling">Apostas?</string>
     <string name="admin_action_failed">Não deu certo. Nada mudou — tente de novo.</string>
     <string name="admin_notify_title">Saiba quando houver listas esperando por você</string>
     <string name="admin_notify_text">Um resumo quando houver listas, atualizações ou denúncias esperando por você.</string>
     <string name="feed_badge_featured">Destaque</string>
+    <string name="feed_badge_staff_pick">Seleção</string>
     <string name="search_notify_note">Lemos as pesquisas sem resultado e fazemos as listas que as pessoas pedem.</string>
     <string name="search_notify_me">Avisar quando estiver pronta</string>
     <string name="search_notify_waiting">Vamos te avisar</string>

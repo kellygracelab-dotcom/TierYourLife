@@ -390,10 +390,17 @@
     </plurals>
     <string name="approvals_approved">Одобрено. Список уже в ленте.</string>
     <string name="approvals_remove">Убрать</string>
+    <string name="approvals_approve_off_home">Одобрить, но не на главную</string>
+    <string name="approvals_approved_off_home">Одобрено. На главной его не будет.</string>
+    <string name="approvals_hint_alcohol">Алкоголь?</string>
+    <string name="approvals_hint_tobacco">Табак?</string>
+    <string name="approvals_hint_drugs">Наркотики?</string>
+    <string name="approvals_hint_gambling">Азартные игры?</string>
     <string name="admin_action_failed">Не получилось. Ничего не изменилось — попробуйте ещё раз.</string>
     <string name="admin_notify_title">Узнавайте, когда вас ждут списки</string>
     <string name="admin_notify_text">Одна сводка, когда вас ждут списки, обновления или жалобы.</string>
     <string name="feed_badge_featured">Избранное</string>
+    <string name="feed_badge_staff_pick">Наш выбор</string>
     <string name="search_notify_note">Мы читаем пустые поиски и делаем списки, которых просят люди.</string>
     <string name="search_notify_me">Уведомить, когда будет готово</string>
     <string name="search_notify_waiting">Мы вам сообщим</string>

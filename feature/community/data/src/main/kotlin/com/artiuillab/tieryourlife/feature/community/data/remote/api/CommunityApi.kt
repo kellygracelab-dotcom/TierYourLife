@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.PublicationResponse
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AdminCountsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AppointModeratorRequestDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ApproveListRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FaceDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FollowStateDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.FollowedAuthorsDto
@@ -192,6 +193,9 @@ interface CommunityApi {
     @POST("lists/{id}/approve")
     suspend fun approveList(@Path("id") id: String, @Tag expectedUser: ExpectedUser)
 
+    @POST("lists/{id}/approve")
+    suspend fun approveListOffHome(@Path("id") id: String, @Body request: ApproveListRequestDto, @Tag expectedUser: ExpectedUser)
+
     @POST("lists/{id}/takedown")
     suspend fun takeDown(@Path("id") id: String, @Body ban: TakeDownRequestDto)
 
@@ -199,7 +203,7 @@ interface CommunityApi {
     suspend fun dismissReports(@Path("id") id: String)
 
     @GET("lists/{id}")
-    suspend fun open(@Path("id") id: String): PublishedListDto
+    suspend fun open(@Path("id") id: String, @Query("from") from: String? = null): PublishedListDto
 
     @POST("lists")
     suspend fun publish(@Body request: PublishListRequestDto, @Tag wait: PublicationResponse = PublicationResponse): PublishedIdDto

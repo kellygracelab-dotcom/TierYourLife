@@ -366,10 +366,17 @@
     </plurals>
     <string name="approvals_approved">承認しました。フィードに載りました。</string>
     <string name="approvals_remove">削除</string>
+    <string name="approvals_approve_off_home">承認(ホームには出さない)</string>
+    <string name="approvals_approved_off_home">承認しました。ホームには表示されません。</string>
+    <string name="approvals_hint_alcohol">お酒?</string>
+    <string name="approvals_hint_tobacco">タバコ?</string>
+    <string name="approvals_hint_drugs">薬物?</string>
+    <string name="approvals_hint_gambling">ギャンブル?</string>
     <string name="admin_action_failed">完了できませんでした。何も変わっていません。もう一度お試しください。</string>
     <string name="admin_notify_title">確認待ちのリストがあるとお知らせ</string>
     <string name="admin_notify_text">リスト、更新、通報が確認待ちのとき、まとめて1回お知らせします。</string>
     <string name="feed_badge_featured">おすすめ</string>
+    <string name="feed_badge_staff_pick">イチオシ</string>
     <string name="search_notify_note">結果のなかった検索を読み、求められているリストを作ります。</string>
     <string name="search_notify_me">できたら知らせる</string>
     <string name="search_notify_waiting">できたらお知らせします</string>
