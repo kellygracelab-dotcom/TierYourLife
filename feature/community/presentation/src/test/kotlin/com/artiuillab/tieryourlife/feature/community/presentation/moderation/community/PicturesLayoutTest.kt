@@ -123,7 +123,7 @@ class PicturesLayoutTest {
         composeRule.setContent {
             TierYourLifeTheme {
                 PictureWindowContent(
-                    window = PictureWindow(PictureTarget.OfTopic(owl), focus = CoverFocus(0.3f, 0.2f, 1f), trouble = PictureTrouble.TooNarrow(700)),
+                    window = PictureWindow(PictureTarget.OfTopic(owl), focus = CoverFocus(0.3f, 0.2f, 1f), trouble = PictureTrouble.TooSmall(900, 700)),
                     calls = PictureWindowCalls({ _, _ -> }, {}, {}, {}, {}, {}, {}),
                     onUpload = {},
                 )
@@ -131,7 +131,7 @@ class PicturesLayoutTest {
         }
 
         composeRule.onNodeWithText(text(R.string.admin_pictures_topic_tile)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.admin_pictures_too_small, "700", "960")).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.admin_pictures_too_small, "900", "700", "960", "600")).assertIsDisplayed()
         assertTrue(PictureTarget.OfTopic(owl).places.none { it == PicturePlace.TilePhone })
     }
 }

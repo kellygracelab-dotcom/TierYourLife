@@ -442,7 +442,7 @@
     <string name="admin_pictures_topic_tile">بلاطة الموضوع</string>
     <string name="admin_pictures_saved">تم حفظ الصورة</string>
     <string name="admin_pictures_failed">لم تُحفظ الصورة. حاول مرة أخرى.</string>
-    <string name="admin_pictures_too_small">عرض هذه الصورة %1$s px. اختر صورة عرضها %2$s px على الأقل.</string>
+    <string name="admin_pictures_too_small">أبعاد هذه الصورة %1$s × %2$s px. اختر صورة لا تقل عن %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">بحث</string>
     <string name="admin_pictures_search_failed">لم ينجح البحث. حاول مرة أخرى.</string>
     <string name="admin_pictures_not_a_picture">لا يستطيع التطبيق قراءة هذه الصورة. جرّب صورة أخرى.</string>

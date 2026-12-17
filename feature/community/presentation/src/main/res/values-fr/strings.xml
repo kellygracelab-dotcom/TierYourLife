@@ -418,7 +418,7 @@
     <string name="admin_pictures_topic_tile">Vignette du sujet</string>
     <string name="admin_pictures_saved">Image enregistrée</string>
     <string name="admin_pictures_failed">L’image n’a pas été enregistrée. Réessayez.</string>
-    <string name="admin_pictures_too_small">Cette image fait %1$s px de large. Choisissez-en une d’au moins %2$s px.</string>
+    <string name="admin_pictures_too_small">Cette image fait %1$s × %2$s px. Choisissez-en une d’au moins %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Chercher</string>
     <string name="admin_pictures_search_failed">La recherche n’a pas abouti. Réessayez.</string>
     <string name="admin_pictures_not_a_picture">L’app ne peut pas lire cette image. Essayez-en une autre.</string>

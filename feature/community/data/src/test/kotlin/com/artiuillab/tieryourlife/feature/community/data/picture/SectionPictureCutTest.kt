@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.picture
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -51,5 +52,12 @@ class SectionPictureCutTest {
         assertEquals(1, sectionSampleSize(3000, PictureCrop(0f, 0f, 1f, 1f)))
         assertEquals(2, sectionSampleSize(3200, PictureCrop(0f, 0f, 1f, 1f)))
         assertEquals(4, sectionSampleSize(6400, PictureCrop(0f, 0f, 1f, 1f)))
+    }
+
+    @Test
+    fun aWholePicture_isDecodedShrunkOnlyAsFarAsItsSizeAllows() {
+        assertEquals(2, wholeSampleSize(4000, 3000, PictureSize(1600, 1200)))
+        assertEquals(1, wholeSampleSize(3000, 1000, PictureSize(1800, 600)))
+        assertEquals(4, wholeSampleSize(8000, 6000, PictureSize(1600, 1200)))
     }
 }

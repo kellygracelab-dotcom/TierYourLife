@@ -418,7 +418,7 @@
     <string name="admin_pictures_topic_tile">Mosaico del tema</string>
     <string name="admin_pictures_saved">Imagen guardada</string>
     <string name="admin_pictures_failed">No se guardó la imagen. Inténtalo de nuevo.</string>
-    <string name="admin_pictures_too_small">Esta imagen mide %1$s px de ancho. Elige una de al menos %2$s px.</string>
+    <string name="admin_pictures_too_small">Esta imagen mide %1$s × %2$s px. Elige una de al menos %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Buscar</string>
     <string name="admin_pictures_search_failed">La búsqueda no funcionó. Inténtalo de nuevo.</string>
     <string name="admin_pictures_not_a_picture">La app no puede leer esta imagen. Prueba con otra.</string>

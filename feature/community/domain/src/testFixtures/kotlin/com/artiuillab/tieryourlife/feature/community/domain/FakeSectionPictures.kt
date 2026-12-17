@@ -12,6 +12,7 @@ class FakeSectionPictures(
     var readyAnswer: (String) -> Result<ReadyPicture> = { Result.success(ReadyPicture("file:///ready/${it.hashCode()}.webp", 1600, 1000)) },
 ) : SectionPictures {
     val uploads = mutableListOf<Pair<String, PictureCrop>>()
+    val readyUploads = mutableListOf<String>()
 
     override suspend fun measure(sourceUri: String): Result<PictureSize> = size
 
@@ -21,4 +22,9 @@ class FakeSectionPictures(
     }
 
     override suspend fun ready(sourceUri: String): Result<ReadyPicture> = readyAnswer(sourceUri)
+
+    override suspend fun uploadReady(readyUri: String): Result<String> {
+        readyUploads += readyUri
+        return uploadAnswer
+    }
 }

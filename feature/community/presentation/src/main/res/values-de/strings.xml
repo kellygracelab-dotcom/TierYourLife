@@ -410,7 +410,7 @@
     <string name="admin_pictures_topic_tile">Themenkachel</string>
     <string name="admin_pictures_saved">Bild gespeichert</string>
     <string name="admin_pictures_failed">Das Bild wurde nicht gespeichert. Versuch es noch einmal.</string>
-    <string name="admin_pictures_too_small">Dieses Bild ist %1$s px breit. Nimm eines mit mindestens %2$s px Breite.</string>
+    <string name="admin_pictures_too_small">Dieses Bild hat %1$s × %2$s px. Nimm eines mit mindestens %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Suchen</string>
     <string name="admin_pictures_search_failed">Die Suche hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="admin_pictures_not_a_picture">Dieses Bild kann die App nicht lesen. Versuch ein anderes.</string>
