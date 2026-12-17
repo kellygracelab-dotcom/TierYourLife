@@ -14,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FeaturedRefuse
 import com.artiuillab.tieryourlife.feature.community.domain.model.MarksChange
 import com.artiuillab.tieryourlife.feature.community.domain.model.MarksRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.PlaceChange
+import com.artiuillab.tieryourlife.feature.community.domain.model.StatsMark
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsPeriod
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsQuery
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsSort
@@ -140,6 +141,15 @@ class CommunityAdminTest {
         )
         assertEquals(mapOf("period" to "all"), StatsPeriod.AllTime.toWire())
         assertEquals(mapOf("from" to "2026-12-01", "to" to "2026-12-10"), StatsPeriod.Between("2026-12-01", "2026-12-10").toWire())
+    }
+
+    @Test
+    fun `a section and a label go only when chosen`() {
+        val query = StatsQuery(section = "birds", mark = StatsMark.Featured)
+
+        assertEquals("birds", query.toWire()["section"])
+        assertEquals("featured", query.toWire()["mark"])
+        assertFalse("section" in StatsQuery().toWire() || "mark" in StatsQuery().toWire())
     }
 
     @Test

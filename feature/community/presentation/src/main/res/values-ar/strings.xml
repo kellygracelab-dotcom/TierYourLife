@@ -502,6 +502,16 @@
     <string name="admin_stats_30_days">30 يومًا</string>
     <string name="admin_stats_90_days">90 يومًا</string>
     <string name="admin_stats_all_time">كل الوقت</string>
+    <string name="admin_stats_pick_dates">اختيار التواريخ</string>
+    <string name="admin_stats_all_sections">كل الأقسام</string>
+    <string name="admin_stats_any_mark">أي وسم</string>
+    <string name="admin_stats_mark_staff_pick">اختيار التحرير</string>
+    <string name="admin_stats_mark_off_new">خارج «جديد»</string>
+    <string name="admin_stats_mark_off_home">خارج الصفحة الرئيسية</string>
+    <string name="admin_stats_mark_shelf">على رف</string>
+    <string name="admin_stats_mark_new">في «جديد» الآن</string>
+    <string name="admin_stats_mark_featured">مميّزة الآن</string>
+    <string name="admin_stats_no_lists">لا توجد قوائم تطابق هذه المرشّحات.</string>
     <string name="admin_stats_published">نشرها الناس</string>
     <string name="admin_stats_went_to_new">دخلت «جديد»: %1$d</string>
     <string name="admin_stats_authors">المؤلفون</string>
@@ -582,4 +592,12 @@
     <string name="admin_open_list">فتح القائمة</string>
     <string name="admin_anonymous_of">مجهول (%1$s)</string>
     <string name="admin_acting">جارٍ الحفظ…</string>
+    <plurals name="admin_stats_lists_count">
+        <item quantity="zero">لا قوائم</item>
+        <item quantity="one">قائمة واحدة</item>
+        <item quantity="two">قائمتان</item>
+        <item quantity="few">%1$d قوائم</item>
+        <item quantity="many">%1$d قائمة</item>
+        <item quantity="other">%1$d قائمة</item>
+    </plurals>
 </resources>

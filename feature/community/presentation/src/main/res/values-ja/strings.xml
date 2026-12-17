@@ -462,6 +462,16 @@
     <string name="admin_stats_30_days">30日</string>
     <string name="admin_stats_90_days">90日</string>
     <string name="admin_stats_all_time">全期間</string>
+    <string name="admin_stats_pick_dates">日付を選ぶ</string>
+    <string name="admin_stats_all_sections">すべてのセクション</string>
+    <string name="admin_stats_any_mark">すべてのラベル</string>
+    <string name="admin_stats_mark_staff_pick">編集部のおすすめ</string>
+    <string name="admin_stats_mark_off_new">新着から除外</string>
+    <string name="admin_stats_mark_off_home">ホームに出さない</string>
+    <string name="admin_stats_mark_shelf">棚にある</string>
+    <string name="admin_stats_mark_new">いま新着</string>
+    <string name="admin_stats_mark_featured">いまおすすめ</string>
+    <string name="admin_stats_no_lists">この条件に合うリストはありません。</string>
     <string name="admin_stats_published">ユーザーの公開</string>
     <string name="admin_stats_went_to_new">新着入り: %1$d</string>
     <string name="admin_stats_authors">作者</string>
@@ -537,4 +547,7 @@
     <string name="admin_open_list">リストを開く</string>
     <string name="admin_anonymous_of">匿名（%1$s）</string>
     <string name="admin_acting">保存中…</string>
+    <plurals name="admin_stats_lists_count">
+        <item quantity="other">%1$d件のリスト</item>
+    </plurals>
 </resources>

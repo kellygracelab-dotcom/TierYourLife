@@ -470,6 +470,16 @@
     <string name="admin_stats_30_days">30 Tage</string>
     <string name="admin_stats_90_days">90 Tage</string>
     <string name="admin_stats_all_time">Gesamt</string>
+    <string name="admin_stats_pick_dates">Datum wählen</string>
+    <string name="admin_stats_all_sections">Alle Bereiche</string>
+    <string name="admin_stats_any_mark">Jede Markierung</string>
+    <string name="admin_stats_mark_staff_pick">Redaktionsauswahl</string>
+    <string name="admin_stats_mark_off_new">Nicht in Neu</string>
+    <string name="admin_stats_mark_off_home">Nicht auf der Startseite</string>
+    <string name="admin_stats_mark_shelf">Im Regal</string>
+    <string name="admin_stats_mark_new">Jetzt in Neu</string>
+    <string name="admin_stats_mark_featured">Jetzt empfohlen</string>
+    <string name="admin_stats_no_lists">Keine Liste passt zu diesen Filtern.</string>
     <string name="admin_stats_published">Von Nutzern veröffentlicht</string>
     <string name="admin_stats_went_to_new">davon in Neu: %1$d</string>
     <string name="admin_stats_authors">Autoren</string>
@@ -546,4 +556,8 @@
     <string name="admin_open_list">Liste öffnen</string>
     <string name="admin_anonymous_of">Anonym (%1$s)</string>
     <string name="admin_acting">Wird gespeichert…</string>
+    <plurals name="admin_stats_lists_count">
+        <item quantity="one">%1$d Liste</item>
+        <item quantity="other">%1$d Listen</item>
+    </plurals>
 </resources>

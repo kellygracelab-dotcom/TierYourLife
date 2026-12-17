@@ -146,6 +146,6 @@ internal fun StatsQuery.toWire(): Map<String, String> = period.toWire() + mapOf(
     "order" to if (descending) "desc" else "asc",
     "offset" to offset.toString(),
     "limit" to PAGE.toString(),
-)
+) + listOfNotNull(section?.let { "section" to it }, mark?.let { "mark" to it.wire })
 
 private const val PAGE = 50

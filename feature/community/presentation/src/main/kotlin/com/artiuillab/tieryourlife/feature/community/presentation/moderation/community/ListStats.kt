@@ -44,6 +44,7 @@ import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronDownIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListStatsRow
 import com.artiuillab.tieryourlife.feature.community.domain.model.PlaceChange
+import com.artiuillab.tieryourlife.feature.community.domain.model.StatsMark
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsPeriod
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsSort
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsSummary
@@ -63,6 +64,8 @@ internal class ListStatsCalls(
     val onMore: () -> Unit,
     val onOpen: (ListStatsRow) -> Unit,
     val onRetry: () -> Unit,
+    val onSection: (String?) -> Unit = {},
+    val onMark: (StatsMark?) -> Unit = {},
 )
 
 /** List stats on a phone (BRIEF v2, after-6, middle): the table as a list, sorted by a chip. */
@@ -90,6 +93,17 @@ internal fun ListStats(state: ListStatsState, calls: ListStatsCalls, menu: ListM
             Phase.Ready -> {
                 item(key = "summary") { SummaryCards(state.summary, state.previous) }
                 item(key = "filters") { Filters(state, calls) }
+                item(key = "narrow") { Narrowing(state, calls) }
+                if (state.rows.isEmpty()) {
+                    item(key = "none") {
+                        Text(
+                            text = stringResource(R.string.admin_stats_no_lists),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 24.dp),
+                        )
+                    }
+                }
                 items(state.rows, key = { it.row.id }) { row ->
                     StatsRow(row, state.query.sort, onOpen = { calls.onOpen(row) }, menu = menu)
                     HorizontalDivider()
@@ -104,7 +118,7 @@ internal fun ListStats(state: ListStatsState, calls: ListStatsCalls, menu: ListM
     }
 }
 
-/** 7 days · 30 days · 90 days · All time; 30 days unless chosen. */
+/** 7 days · 30 days · 90 days · All time · Pick dates; 30 days unless chosen. */
 @Composable
 private fun Periods(period: StatsPeriod, onPeriod: (StatsPeriod) -> Unit) {
     val choices = listOf(
@@ -113,6 +127,7 @@ private fun Periods(period: StatsPeriod, onPeriod: (StatsPeriod) -> Unit) {
         StatsPeriod.Quarter to R.string.admin_stats_90_days,
         StatsPeriod.AllTime to R.string.admin_stats_all_time,
     )
+    var picking by remember { mutableStateOf(false) }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 12.dp)) {
         items(choices, key = { it.second }) { (choice, label) ->
             FilterChip(
@@ -122,6 +137,23 @@ private fun Periods(period: StatsPeriod, onPeriod: (StatsPeriod) -> Unit) {
                 modifier = Modifier.heightIn(min = 48.dp).testTag(CommunityAdminTags.period(label)),
             )
         }
+        item(key = "pick") {
+            FilterChip(
+                selected = period is StatsPeriod.Between,
+                onClick = { picking = true },
+                label = { Text((period as? StatsPeriod.Between)?.let { betweenText(it) } ?: stringResource(R.string.admin_stats_pick_dates)) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag(CommunityAdminTags.period(R.string.admin_stats_pick_dates)),
+            )
+        }
+    }
+    if (picking) {
+        PickDates(
+            onPick = {
+                picking = false
+                onPeriod(it)
+            },
+            onDismiss = { picking = false },
+        )
     }
 }
 

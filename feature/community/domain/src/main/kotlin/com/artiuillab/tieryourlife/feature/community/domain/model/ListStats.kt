@@ -24,9 +24,22 @@ enum class StatsSort(val wire: String) {
     Change("change"),
 }
 
+/** The label filter: a staff mark, or where the list stands now (`new`: in New's first four; `featured`: on the top). */
+enum class StatsMark(val wire: String) {
+    StaffPick("staffPick"),
+    OffNew("offNew"),
+    OffHome("offHome"),
+    Shelf("shelf"),
+    New("new"),
+    Featured("featured"),
+}
+
 data class StatsQuery(
     val period: StatsPeriod = StatsPeriod.Month,
     val who: StatsWho = StatsWho.All,
+    /** A section id; null for all of them. */
+    val section: String? = null,
+    val mark: StatsMark? = null,
     val sort: StatsSort = StatsSort.Opened,
     val descending: Boolean = true,
     val offset: Int = 0,

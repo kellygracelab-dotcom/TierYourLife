@@ -11,6 +11,8 @@ internal object CommunityAdminTags {
     const val SUMMARY = "community_admin_summary"
     const val CHART = "community_admin_chart"
     const val SORT = "community_admin_sort"
+    const val SECTION_FILTER = "community_admin_section_filter"
+    const val MARK_FILTER = "community_admin_mark_filter"
     const val ADD = "community_admin_add"
     const val ADD_FIELD = "community_admin_add_field"
     const val FREE_PLACE = "community_admin_free_place"

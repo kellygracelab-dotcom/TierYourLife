@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListStatsDetail
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListStatsRow
+import com.artiuillab.tieryourlife.feature.community.domain.model.Section
+import com.artiuillab.tieryourlife.feature.community.domain.model.SectionStatus
+import com.artiuillab.tieryourlife.feature.community.domain.model.StatsMark
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsPeriod
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsQuery
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsSort
@@ -11,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.StatsSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.StatsWho
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityAdmin
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityClock
+import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -37,11 +41,14 @@ data class ListStatsState(
     val opened: ListStatsRow? = null,
     val detail: ListStatsDetail? = null,
     val detailFailed: Boolean = false,
+    /** The approved sections, for the section filter. */
+    val sections: List<Section> = emptyList(),
 )
 
 @HiltViewModel
 class ListStatsViewModel @Inject constructor(
     private val admin: CommunityAdmin,
+    private val community: CommunityRepository,
     clock: CommunityClock,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(ListStatsState())
@@ -53,11 +60,21 @@ class ListStatsViewModel @Inject constructor(
 
     init {
         reload()
+        viewModelScope.launch {
+            community.sections().onSuccess { all ->
+                mutable.update { it.copy(sections = all.filter { section -> section.status == SectionStatus.Approved }) }
+            }
+        }
     }
 
     fun period(period: StatsPeriod) = ask(mutable.value.query.copy(period = period, offset = 0))
 
     fun who(who: StatsWho) = ask(mutable.value.query.copy(who = who, offset = 0))
+
+    /** A section id, or null for all of them. */
+    fun section(section: String?) = ask(mutable.value.query.copy(section = section, offset = 0))
+
+    fun mark(mark: StatsMark?) = ask(mutable.value.query.copy(mark = mark, offset = 0))
 
     /** The same column again turns the order round; another starts from the most. */
     fun sort(sort: StatsSort) {

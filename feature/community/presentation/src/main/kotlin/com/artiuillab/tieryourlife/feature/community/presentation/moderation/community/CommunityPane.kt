@@ -100,6 +100,8 @@ internal fun CommunityPane(owner: Boolean, refresh: Int, onOpenList: (String) ->
         statsCalls = ListStatsCalls(
             onPeriod = stats::period,
             onWho = stats::who,
+            onSection = stats::section,
+            onMark = stats::mark,
             onSort = stats::sort,
             onMore = stats::more,
             onOpen = stats::open,
