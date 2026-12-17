@@ -147,6 +147,7 @@ fun ModerationScreen(
         topics = topics,
         approvals = approvals,
         onApproveList = approvalQueue::approve,
+        onApproveListOffHome = approvalQueue::approveOffHome,
         onRemoveList = approvalQueue::takeDown,
         onRetryApprovals = approvalQueue::load,
         approvalNews = approvalQueue.news,
@@ -201,6 +202,7 @@ fun ModerationScreenContent(
     topics: TopicQueueUiState = TopicQueueUiState.Loading,
     approvals: ListApprovalState = ListApprovalState.Loading,
     onApproveList: (String) -> Unit = {},
+    onApproveListOffHome: (String) -> Unit = {},
     onRemoveList: (String, BanLength?) -> Unit = { _, _ -> },
     onRetryApprovals: () -> Unit = {},
     approvalNews: Flow<Int> = emptyFlow(),
@@ -260,6 +262,7 @@ fun ModerationScreenContent(
         reports = state,
         approvals = approvals,
         approve = onApproveList,
+        approveOffHome = onApproveListOffHome,
         remove = { removingList = it },
         retryApprovals = onRetryApprovals,
         updates = updates,
@@ -402,6 +405,7 @@ private data class Queues(
     val reports: ModerationUiState,
     val approvals: ListApprovalState,
     val approve: (String) -> Unit,
+    val approveOffHome: (String) -> Unit,
     val remove: (PublishedListSummary) -> Unit,
     val retryApprovals: () -> Unit,
     val updates: UpdatesQueue,
@@ -440,7 +444,7 @@ private fun PaneBody(
 ) {
     Box(Modifier.fillMaxSize().testTag(ModerationTestTags.pane(pane))) {
         when (pane) {
-            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, queues.approve, queues.remove, onOpenList, queues.retryApprovals)
+            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, ApprovalCalls(queues.approve, queues.approveOffHome, queues.remove, onOpenList, queues.retryApprovals))
             AdminPane.Updates -> UpdatesPane(queues.updates, onOpenList)
             AdminPane.Reports -> Reports(queues.reports, reports, onOpenList, queues.coversShown)
             AdminPane.Proposals -> TopicQueue(

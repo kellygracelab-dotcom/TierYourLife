@@ -55,6 +55,8 @@ internal class TileActions(
 internal class CardActions(
     val onOpen: (PublishedListSummary) -> Unit = {},
     val onLongPress: (PublishedListSummary) -> Unit = {},
+    /** A list from New's row, which the server counts as opened from New. */
+    val onOpenFresh: (PublishedListSummary) -> Unit = onOpen,
 )
 
 private val FeedSpacing = 12.dp
@@ -207,11 +209,11 @@ private fun LazyGridScope.freshItems(lists: List<PublishedListSummary>, cards: C
         item(key = "fresh-${summary.id}", contentType = FeedContent.Card) {
             FeedCard(
                 summary = summary,
-                onClick = { cards.onOpen(summary) },
+                onClick = { cards.onOpenFresh(summary) },
                 onLongClick = { cards.onLongPress(summary) },
                 // A list that arrives or leaves fades and the rest move over, rather than all of them blinking.
                 modifier = Modifier.animateItem(),
-                badge = stringResource(R.string.feed_badge_new),
+                fresh = true,
             )
         }
     }

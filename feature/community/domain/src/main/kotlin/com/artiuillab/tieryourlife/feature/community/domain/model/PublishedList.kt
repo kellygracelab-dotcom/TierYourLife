@@ -54,6 +54,10 @@ data class PublishedListSummary(
     val updateReview: UpdateReview? = null,
     /** One of the few the owner put at the top of the feed: the card says so rather than pass it off as popular. */
     val featured: Boolean = false,
+    /** Staff's pick among lists by people. */
+    val staffPick: Boolean = false,
+    /** In the approval queue: the adult topic whose words the server found, as a hint for staff. */
+    val adultTopic: AdultTopic? = null,
 ) {
     /** Shown without its author, and leading to no profile. */
     val editorial: Boolean get() = EditorialAuthors.isEditorial(authorUid, anonymous)

@@ -62,6 +62,7 @@ class RouteFromHandleTest {
             fromBoard = true,
             resumeGame = true,
             rankFirst = true,
+            openedFrom = "new",
         )
         val entry = entryFor(route)
 

@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -23,6 +24,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.PushAskTestTags
 import com.artiuillab.tieryourlife.core.theme.ui.WAITING_BADGE
 import com.artiuillab.tieryourlife.feature.community.domain.model.AdminCounts
+import com.artiuillab.tieryourlife.feature.community.domain.model.AdultTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.BanLength
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -51,6 +53,7 @@ class ModerationLayoutTest {
         moderators: ModeratorsUiState = ModeratorsUiState.Unavailable,
         approvals: ListApprovalState = ListApprovalState.Ready(emptyList()),
         onApprove: (String) -> Unit = {},
+        onApproveOffHome: (String) -> Unit = {},
         onRemove: (String, BanLength?) -> Unit = { _, _ -> },
         onOpenList: (String) -> Unit = {},
         startPane: AdminPane? = null,
@@ -72,6 +75,7 @@ class ModerationLayoutTest {
                         moderators = moderators,
                         approvals = approvals,
                         onApproveList = onApprove,
+                        onApproveListOffHome = onApproveOffHome,
                         onRemoveList = onRemove,
                         onOpenList = onOpenList,
                         startPane = startPane,
@@ -231,6 +235,22 @@ class ModerationLayoutTest {
         composeRule.onNodeWithTag(ModerationTestTags.TAKE_DOWN_CONFIRM).performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(waitingList.id to null), removed) }
+    }
+
+    // Designer's BRIEF v2, 17.12: a second way to approve, and the server's hint beside the title.
+    @Test
+    @Config(qualifiers = "en-w360dp-h740dp-xhdpi")
+    fun aWaitingList_saysWhatTheServerFound_andCanBeApprovedOffTheHomePage() {
+        val offHome = mutableListOf<String>()
+        val hinted = waitingList.copy(adultTopic = AdultTopic.Alcohol)
+        setScreen(approvals = ListApprovalState.Ready(listOf(hinted, waitingList.copy(id = "plain"))), onApproveOffHome = { offHome += it })
+        composeRule.onNodeWithTag(ModerationTestTags.paneRow(AdminPane.Approvals)).performClick()
+
+        composeRule.onNodeWithTag(ApprovalTestTags.hint(hinted.id), useUnmergedTree = true).assertTextEquals("Alcohol?")
+        composeRule.onNodeWithTag(ApprovalTestTags.hint("plain"), useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag(ApprovalTestTags.approveOffHome(hinted.id)).assertIsDisplayed().performClick()
+
+        composeRule.runOnIdle { assertEquals(listOf(hinted.id), offHome) }
     }
 
     private val waitingList = PublishedListSummary("pending", "Fixture board", "reader", "Reader", category = "other", itemCount = 2, updatedAtMillis = 1)

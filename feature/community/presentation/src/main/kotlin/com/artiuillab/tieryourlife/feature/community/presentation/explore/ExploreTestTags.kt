@@ -1,5 +1,8 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.explore
 
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMarkTags
+
 internal object ExploreTestTags {
     const val SCREEN = "explore_screen"
     const val FOLLOWING_FEED = "following_feed"
@@ -35,8 +38,8 @@ internal object ExploreTestTags {
 
     fun cardAuthor(id: String) = "explore_card_author_$id"
     fun reason(id: String) = "explore_reason_$id"
-    fun newBadge(id: String) = "explore_new_badge_$id"
-    fun featuredBadge(id: String) = "explore_featured_badge_$id"
+    fun newBadge(id: String) = ListMarkTags.of(ListMark.New, id)
+    fun featuredBadge(id: String) = ListMarkTags.of(ListMark.Featured, id)
     const val NOTIFY_ME = "explore_notify_me"
     const val NOTIFY_BUTTON = "explore_notify_button"
     const val NOTIFY_WAITING = "explore_notify_waiting"

@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.explore
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,6 +19,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListS
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMarkTags
 import com.artiuillab.tieryourlife.feature.community.presentation.followfeed.FollowingFeedUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import org.junit.Assert.assertEquals
@@ -208,5 +211,30 @@ class HomeChipsTest {
 
         compose.onNodeWithTag(ExploreTestTags.featuredBadge("p1"), useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(ExploreTestTags.featuredBadge("p2"), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    // Designer's BRIEF v2, 17.12: one chip on a tile, Featured before Staff pick before New.
+    @Test
+    fun aStaffPick_saysSo_butFeaturedOutranksIt_andItOutranksNew() {
+        show(
+            feeds.copy(
+                fresh = listOf(card("x1", "Fresh pick").copy(staffPick = true), card("x2", "Fresh")),
+                feed = FeedPane(
+                    lists = listOf(card("p1", "Both").copy(featured = true, staffPick = true), card("p2", "Picked").copy(staffPick = true)),
+                    phase = FeedPhase.Ready,
+                ),
+            ),
+            followed,
+        )
+
+        fun shows(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
+        fun lacks(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).assertDoesNotExist()
+        shows(ExploreTestTags.featuredBadge("p1"))
+        lacks(ListMarkTags.of(ListMark.StaffPick, "p1"))
+        shows(ListMarkTags.of(ListMark.StaffPick, "p2"))
+        shows(ListMarkTags.of(ListMark.StaffPick, "x1"))
+        lacks(ExploreTestTags.newBadge("x1"))
+        shows(ExploreTestTags.newBadge("x2"))
+        compose.onNodeWithTag(ListMarkTags.of(ListMark.StaffPick, "p2"), useUnmergedTree = true).assertTextEquals("Staff pick")
     }
 }

@@ -374,10 +374,17 @@
     </plurals>
     <string name="approvals_approved">Freigegeben. Sie ist jetzt im Feed.</string>
     <string name="approvals_remove">Entfernen</string>
+    <string name="approvals_approve_off_home">Freigeben, nicht für die Startseite</string>
+    <string name="approvals_approved_off_home">Freigegeben. Auf der Startseite erscheint sie nicht.</string>
+    <string name="approvals_hint_alcohol">Alkohol?</string>
+    <string name="approvals_hint_tobacco">Tabak?</string>
+    <string name="approvals_hint_drugs">Drogen?</string>
+    <string name="approvals_hint_gambling">Glücksspiel?</string>
     <string name="admin_action_failed">Das hat nicht geklappt. Nichts wurde geändert – versuch es noch einmal.</string>
     <string name="admin_notify_title">Erfahre, wenn Listen auf dich warten</string>
     <string name="admin_notify_text">Eine Übersicht, wenn Listen, Aktualisierungen oder Meldungen auf dich warten.</string>
     <string name="feed_badge_featured">Empfohlen</string>
+    <string name="feed_badge_staff_pick">Unsere Wahl</string>
     <string name="search_notify_note">Wir lesen leere Suchen und machen die Listen, nach denen Leute fragen.</string>
     <string name="search_notify_me">Bescheid geben, wenn sie fertig ist</string>
     <string name="search_notify_waiting">Wir sagen dir Bescheid</string>

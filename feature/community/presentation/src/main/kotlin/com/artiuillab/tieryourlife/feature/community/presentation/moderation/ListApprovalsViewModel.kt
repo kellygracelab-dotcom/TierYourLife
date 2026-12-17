@@ -70,6 +70,9 @@ class ListApprovalsViewModel @Inject constructor(
 
     fun approve(id: String) = decide(id, R.string.approvals_approved) { uid -> community.approveList(id, uid) }
 
+    /** «Approve, not for the home page»: in its section, topic, search and profile, never on the home page. */
+    fun approveOffHome(id: String) = decide(id, R.string.approvals_approved_off_home) { uid -> community.approveListOffHome(id, uid) }
+
     /** Remove, as on the website: the list comes down, with the ban the sheet chose. */
     fun takeDown(id: String, ban: BanLength?) = decide(id, R.string.moderation_taken_down) { community.takeDown(id, ban) }
 

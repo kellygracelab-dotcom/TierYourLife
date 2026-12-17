@@ -107,4 +107,29 @@ class ListApprovalsViewModelTest {
         vm.state.firstWithin { it is ListApprovalState.Ready && it.lists.isEmpty() }
         assertEquals(listOf(entry.id to BanLength.Week), takenDown)
     }
+
+    /** «Approve, not for the home page» is its own call, and says what it came to. */
+    @Test
+    fun approvingOffTheHomePage_callsItsOwnRoute_andSaysSo() = runBlocking {
+        val calls = mutableListOf<String>()
+        val repo = object : FakeCommunityRepository() {
+            override suspend fun pendingLists(staffUid: String) = Result.success(listOf(entry))
+            override suspend fun approveList(id: String, staffUid: String): Result<Unit> {
+                calls += "approve"
+                return Result.success(Unit)
+            }
+            override suspend fun approveListOffHome(id: String, staffUid: String): Result<Unit> {
+                calls += "off home $id $staffUid"
+                return Result.success(Unit)
+            }
+        }
+        val vm = ListApprovalsViewModel(repo, accounts, FakeAdminWaiting())
+        vm.state.firstWithin { it is ListApprovalState.Ready }
+
+        vm.approveOffHome(entry.id)
+
+        assertEquals(R.string.approvals_approved_off_home, kotlinx.coroutines.withTimeout(5000) { vm.news.first() })
+        vm.state.firstWithin { it is ListApprovalState.Ready && it.lists.isEmpty() }
+        assertEquals(listOf("off home one moderator"), calls)
+    }
 }

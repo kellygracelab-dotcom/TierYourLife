@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.navigation
 
 import androidx.lifecycle.SavedStateHandle
 import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
+import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.titleIn
 import com.artiuillab.tieryourlife.feature.community.presentation.list.ListPreview
@@ -46,6 +47,8 @@ sealed interface CommunityRoute {
         val rankFirst: Boolean = false,
         /** The card's first pictures, one address a line. */
         val previewImages: String? = null,
+        /** Opened from New's row or the feed's top, as the server names it: it counts where lists are opened from. */
+        val openedFrom: String? = null,
     ) : CommunityRoute {
 
         fun preview(): ListPreview? = title?.let { known ->
@@ -69,7 +72,7 @@ sealed interface CommunityRoute {
 
         companion object {
             /** [languageTag] is the app's, so the title the card showed is the one the page opens with. */
-            fun of(summary: PublishedListSummary, languageTag: String = "") = CommunityList(
+            fun of(summary: PublishedListSummary, languageTag: String = "", fresh: Boolean = false) = CommunityList(
                 publishedId = summary.id,
                 title = summary.titleIn(languageTag),
                 // A list that stands without an author has no name to show.
@@ -89,6 +92,11 @@ sealed interface CommunityRoute {
                 basedOnTitle = summary.basedOn?.title,
                 basedOnAuthor = summary.basedOn?.authorName,
                 previewImages = summary.previewImages.joinToString("\n").takeIf { it.isNotEmpty() },
+                openedFrom = when {
+                    summary.featured -> OpenedFrom.Featured.wire
+                    fresh -> OpenedFrom.New.wire
+                    else -> null
+                },
             )
         }
     }
@@ -183,6 +191,7 @@ internal fun SavedStateHandle.communityListRoute() = CommunityRoute.CommunityLis
     resumeGame = get<Boolean>(CommunityRoute.CommunityList::resumeGame.name) ?: false,
     rankFirst = get<Boolean>(CommunityRoute.CommunityList::rankFirst.name) ?: false,
     previewImages = get<String>(CommunityRoute.CommunityList::previewImages.name),
+    openedFrom = get<String>(CommunityRoute.CommunityList::openedFrom.name),
 )
 
 internal fun SavedStateHandle.authorRoute() = CommunityRoute.Author(

@@ -122,6 +122,7 @@ class ExploreCallbacks(
 /** Where Community leads. */
 class CommunityDestinations(
     val onOpenList: (PublishedListSummary) -> Unit = {},
+    val onOpenFreshList: (PublishedListSummary) -> Unit = onOpenList,
     val onOpenAuthor: (uid: String, name: String, photoUrl: String?) -> Unit = { _, _, _ -> },
     /** Null where the rail carries Settings. */
     val onSettings: (() -> Unit)? = null,
@@ -215,6 +216,7 @@ fun CommunityHomeScreen(
             ),
             destinations = CommunityDestinations(
                 onOpenList = { onOpenList(CommunityRoute.CommunityList.of(it, languageTag)) },
+                onOpenFreshList = { onOpenList(CommunityRoute.CommunityList.of(it, languageTag, fresh = true)) },
                 onOpenAuthor = onAuthorClick,
                 onSettings = onSettingsClick.takeUnless { hasRail },
                 onManageFollowing = onManageFollowing,
@@ -437,7 +439,7 @@ private fun HomeBody(
                                 onChip = { chip = it },
                                 explore = explore,
                                 following = following,
-                                feed = ChipFeed(currentPane, currentFeed, CardActions(destinations.onOpenList) { menu = chip to it }),
+                                feed = ChipFeed(currentPane, currentFeed, CardActions(destinations.onOpenList, { menu = chip to it }, destinations.onOpenFreshList)),
                                 layout = layout,
                                 gridState = grids.getValue(chip),
                                 tiles = TileActions(

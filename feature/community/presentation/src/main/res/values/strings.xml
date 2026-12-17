@@ -374,10 +374,17 @@
     </plurals>
     <string name="approvals_approved">Approved. It’s in the feed now.</string>
     <string name="approvals_remove">Remove</string>
+    <string name="approvals_approve_off_home">Approve, not for the home page</string>
+    <string name="approvals_approved_off_home">Approved. It stays off the home page.</string>
+    <string name="approvals_hint_alcohol">Alcohol?</string>
+    <string name="approvals_hint_tobacco">Tobacco?</string>
+    <string name="approvals_hint_drugs">Drugs?</string>
+    <string name="approvals_hint_gambling">Gambling?</string>
     <string name="admin_action_failed">That didn’t go through. Nothing changed — try again.</string>
     <string name="admin_notify_title">Know when lists wait for you</string>
     <string name="admin_notify_text">One summary when lists, updates or reports wait for you.</string>
     <string name="feed_badge_featured">Featured</string>
+    <string name="feed_badge_staff_pick">Staff pick</string>
     <string name="search_notify_note">We read empty searches and make the lists people ask for.</string>
     <string name="search_notify_me">Notify me when it’s made</string>
     <string name="search_notify_waiting">We’ll let you know</string>

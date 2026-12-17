@@ -374,10 +374,17 @@
     </plurals>
     <string name="approvals_approved">Onaylandı. Artık akışta.</string>
     <string name="approvals_remove">Kaldır</string>
+    <string name="approvals_approve_off_home">Onayla, ana sayfaya değil</string>
+    <string name="approvals_approved_off_home">Onaylandı. Ana sayfada görünmeyecek.</string>
+    <string name="approvals_hint_alcohol">Alkol?</string>
+    <string name="approvals_hint_tobacco">Tütün?</string>
+    <string name="approvals_hint_drugs">Uyuşturucu?</string>
+    <string name="approvals_hint_gambling">Kumar?</string>
     <string name="admin_action_failed">Olmadı. Hiçbir şey değişmedi, tekrar deneyin.</string>
     <string name="admin_notify_title">Sizi bekleyen listelerden haberdar olun</string>
     <string name="admin_notify_text">Sizi bekleyen listeler, güncellemeler veya şikayetler olduğunda tek bir özet.</string>
     <string name="feed_badge_featured">Öne çıkan</string>
+    <string name="feed_badge_staff_pick">Seçimimiz</string>
     <string name="search_notify_note">Boş kalan aramaları okuyup insanların istediği listeleri yapıyoruz.</string>
     <string name="search_notify_me">Yapılınca haber ver</string>
     <string name="search_notify_waiting">Size haber vereceğiz</string>

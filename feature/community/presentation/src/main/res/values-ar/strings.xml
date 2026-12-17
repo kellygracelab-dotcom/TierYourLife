@@ -406,10 +406,17 @@
     </plurals>
     <string name="approvals_approved">تمت الموافقة. أصبحت في الموجز.</string>
     <string name="approvals_remove">إزالة</string>
+    <string name="approvals_approve_off_home">موافقة، دون الصفحة الرئيسية</string>
+    <string name="approvals_approved_off_home">تمت الموافقة. لن تظهر في الصفحة الرئيسية.</string>
+    <string name="approvals_hint_alcohol">كحول؟</string>
+    <string name="approvals_hint_tobacco">تبغ؟</string>
+    <string name="approvals_hint_drugs">مخدرات؟</string>
+    <string name="approvals_hint_gambling">قمار؟</string>
     <string name="admin_action_failed">لم يكتمل ذلك. لم يتغيّر شيء، أعد المحاولة.</string>
     <string name="admin_notify_title">اعرف متى تنتظرك قوائم</string>
     <string name="admin_notify_text">ملخص واحد عندما تنتظرك قوائم أو تحديثات أو بلاغات.</string>
     <string name="feed_badge_featured">مميّزة</string>
+    <string name="feed_badge_staff_pick">اختيارنا</string>
     <string name="search_notify_note">نقرأ عمليات البحث الفارغة ونصنع القوائم التي يطلبها الناس.</string>
     <string name="search_notify_me">أبلغني عند إنجازها</string>
     <string name="search_notify_waiting">سنبلغك</string>

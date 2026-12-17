@@ -39,3 +39,10 @@ internal object ModerationTestTags {
 
     fun dismiss(listId: String): String = "moderation_dismiss_$listId"
 }
+
+/** Awaiting approval's second way to approve, and the server's hint, by list. */
+internal object ApprovalTestTags {
+    fun approveOffHome(listId: String): String = "admin_approve_off_home_$listId"
+
+    fun hint(listId: String): String = "admin_hint_$listId"
+}

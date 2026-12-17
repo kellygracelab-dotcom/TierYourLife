@@ -45,3 +45,8 @@ internal val TilePlaceholderAltDark = Color(0xFF3E3E46)
 internal val TileLabelDark = Color(0xFFA8A6B0)
 internal val UnrankedRibbonDark = Color(0xFF46464F)
 internal val OnTierBandDark = Color(0xFF121318)
+
+internal val StaffPick = Color(0xFF7FD6A0)
+internal val OnStaffPick = Color(0xFF00391C)
+internal val CautionLight = Color(0xFF7A5900)
+internal val CautionDark = Color(0xFFF5C451)
