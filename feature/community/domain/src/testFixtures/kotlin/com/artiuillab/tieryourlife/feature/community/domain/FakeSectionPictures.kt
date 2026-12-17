@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.domain
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReadyPicture
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionPictures
 
@@ -8,6 +9,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionPi
 class FakeSectionPictures(
     var size: Result<PictureSize> = Result.success(PictureSize(2000, 1500)),
     var uploadAnswer: Result<String> = Result.success("picture-1"),
+    var readyAnswer: (String) -> Result<ReadyPicture> = { Result.success(ReadyPicture("file:///ready/${it.hashCode()}.webp", 1600, 1000)) },
 ) : SectionPictures {
     val uploads = mutableListOf<Pair<String, PictureCrop>>()
 
@@ -17,4 +19,6 @@ class FakeSectionPictures(
         uploads += sourceUri to crop
         return uploadAnswer
     }
+
+    override suspend fun ready(sourceUri: String): Result<ReadyPicture> = readyAnswer(sourceUri)
 }
