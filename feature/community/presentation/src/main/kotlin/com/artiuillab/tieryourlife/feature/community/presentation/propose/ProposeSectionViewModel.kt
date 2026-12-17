@@ -9,13 +9,14 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.model.MAX_PENDING_SECTIONS
 import com.artiuillab.tieryourlife.feature.community.domain.model.MAX_SECTION_NAME
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureProblem
+import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooSmall
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalError
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalRefused
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionNameCheck
-import com.artiuillab.tieryourlife.feature.community.domain.model.SectionPictureSize
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionProposal
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionSymbols
+import com.artiuillab.tieryourlife.feature.community.domain.model.tooSmallForSection
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCatalog
@@ -53,12 +54,10 @@ sealed interface NameStanding {
 /** A picture chosen from the phone, with its size upright. */
 data class PickedPicture(val uri: String, val size: PictureSize)
 
-/** Why the picture area is asking for another picture, or for another crop. */
+/** Why the picture area is asking for another picture. */
 sealed interface PictureNotice {
-    /** Narrower than a section's picture may be; [width] is the widest 16:10 cut it holds. */
-    data class TooSmall(val width: Int) : PictureNotice
-
-    data object NotCropped : PictureNotice
+    /** Under a section's 960 × 600; [width] by [height] is the picture's own size. */
+    data class TooSmall(val width: Int, val height: Int) : PictureNotice
 
     data object Unreadable : PictureNotice
 }
@@ -161,15 +160,14 @@ class ProposeSectionViewModel @Inject constructor(
         }
     }
 
-    /** Checked here first: a picture narrower than 960 px at 16:10 is refused before anything is sent. */
+    /** Checked here first: a picture under 960 × 600 is refused before anything is sent. */
     fun pickPicture(uri: String) {
         viewModelScope.launch {
             pictures.measure(uri).fold(
                 onSuccess = { size ->
-                    val widest = PictureFrame.widestCut(size)
                     form.update {
-                        if (widest < SectionPictureSize.MIN_WIDTH) {
-                            it.copy(picture = null, pictureNotice = PictureNotice.TooSmall(widest), frame = PictureFrame())
+                        if (size.tooSmallForSection()) {
+                            it.copy(picture = null, pictureNotice = PictureNotice.TooSmall(size.width, size.height), frame = PictureFrame())
                         } else {
                             it.copy(picture = PickedPicture(uri, size), pictureNotice = null, frame = PictureFrame(), error = null)
                         }
@@ -181,7 +179,7 @@ class ProposeSectionViewModel @Inject constructor(
     }
 
     fun moveFrame(frame: PictureFrame) {
-        form.update { it.copy(frame = frame, pictureNotice = it.pictureNotice.takeUnless { notice -> notice == PictureNotice.NotCropped }) }
+        form.update { it.copy(frame = frame, error = it.error.takeUnless { error -> error == ProposalError.BadFocus }) }
     }
 
     fun chooseIcon(icon: String) {
@@ -208,15 +206,19 @@ class ProposeSectionViewModel @Inject constructor(
                 refused(refusal)
                 return@launch
             }
-            val result = pictures.upload(picture.uri, now.frame.crop(picture.size)).mapCatching { pictureId ->
-                catalog.propose(SectionProposal(now.name.trim(), now.icon, pictureId, now.fileUnder)).getOrThrow()
-            }
+            // The whole picture, in any shape since Proxy #268, looked at where it was placed in the frame (#269).
+            val result = pictures.ready(picture.uri)
+                .mapCatching { ready -> pictures.uploadReady(ready.uri).getOrThrow() }
+                .mapCatching { pictureId ->
+                    val proposal = SectionProposal(now.name.trim(), now.icon, pictureId, now.fileUnder, now.frame.focus(picture.size))
+                    catalog.propose(proposal).getOrThrow()
+                }
             result.fold(
                 onSuccess = {
                     form.update { it.copy(sending = false) }
                     sent.send(Unit)
                 },
-                onFailure = { failure -> refused((failure as? ProposalRefused)?.error ?: ProposalError.Failed) },
+                onFailure = { failure -> refused(failure.asProposalError()) },
             )
         }
     }
@@ -228,18 +230,21 @@ class ProposeSectionViewModel @Inject constructor(
             when (error) {
                 is ProposalError.NameTaken -> stopped.copy(nameStanding = NameStanding.Taken(error.id))
                 ProposalError.BadName -> stopped.copy(nameStanding = NameStanding.Bad)
-                is ProposalError.BadPicture -> when (error.why) {
-                    PictureProblem.Not16By10 -> stopped.copy(pictureNotice = PictureNotice.NotCropped)
-                    PictureProblem.TooSmall -> stopped.copy(
-                        picture = null,
-                        pictureNotice = PictureNotice.TooSmall(now.picture?.size?.let(PictureFrame::widestCut) ?: 0),
-                    )
-
-                    else -> stopped.copy(picture = null, pictureNotice = PictureNotice.Unreadable)
+                is ProposalError.BadPicture -> if (error.why == PictureProblem.TooSmall) {
+                    stopped.copy(picture = null, pictureNotice = PictureNotice.TooSmall(now.picture?.size?.width ?: 0, now.picture?.size?.height ?: 0))
+                } else {
+                    stopped.copy(picture = null, pictureNotice = PictureNotice.Unreadable)
                 }
 
                 else -> stopped.copy(error = error)
             }
         }
     }
+}
+
+/** A refusal as the form says it; a picture the phone found too small is said on the picture, as when it was picked. */
+private fun Throwable.asProposalError(): ProposalError = when (this) {
+    is ProposalRefused -> error
+    is PictureTooSmall -> ProposalError.BadPicture(PictureProblem.TooSmall)
+    else -> ProposalError.Failed
 }

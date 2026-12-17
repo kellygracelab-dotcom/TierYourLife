@@ -5,6 +5,7 @@ import androidx.compose.runtime.saveable.listSaver
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionPictureSize
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 
 /** The 16:10 frame is 1 wide and this tall, in its own units. */
 private const val FRAME_HEIGHT = 1f / SectionPictureSize.ASPECT
@@ -51,6 +52,16 @@ data class PictureFrame(
             width = cropWidth,
             height = cropHeight,
         )
+    }
+
+    /**
+     * Where the frame looks, as the server keeps it for the whole picture (Cover focus): the middle of what
+     * is framed, and how far in from the largest 16:10 cut; null for the middle, as a fresh frame stands.
+     */
+    fun focus(picture: PictureSize): CoverFocus? {
+        if (this == PictureFrame()) return null
+        val cut = crop(picture)
+        return CoverFocus(x = cut.left + cut.width / 2f, y = cut.top + cut.height / 2f, zoom = zoom).inRange()
     }
 
     companion object {

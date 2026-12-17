@@ -210,7 +210,13 @@ class RetrofitCommunityRepository @Inject constructor(
     }
 
     override suspend fun proposeSection(proposal: SectionProposal): Result<Section> = runSuspendCatching {
-        val request = SectionProposalDto(name = proposal.name.trim(), icon = proposal.icon, pictureId = proposal.pictureId, fileUnder = proposal.fileUnder)
+        val request = SectionProposalDto(
+            name = proposal.name.trim(),
+            icon = proposal.icon,
+            pictureId = proposal.pictureId,
+            fileUnder = proposal.fileUnder,
+            pictureFocus = proposal.pictureFocus.toDto(),
+        )
         Result.success(sectionFrom(api.proposeSection(request), me).copy(mine = true))
     }.getOrElse { e ->
         Timber.w(e, "Proposing a section failed")

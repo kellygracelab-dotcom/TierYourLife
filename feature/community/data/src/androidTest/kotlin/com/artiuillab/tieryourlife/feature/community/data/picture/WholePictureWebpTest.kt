@@ -7,7 +7,7 @@ import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -16,11 +16,11 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Codex AD14, on the emulator's own decoders (the region decoder on API 26, ImageDecoder later): a section's picture is
- * the cut chosen on the upright photo, whichever way the camera stored it.
+ * Codex AD14, on the emulator's own decoders (the region decoder on API 26, ImageDecoder later): a section's picture
+ * goes up whole and upright, whichever way the camera stored it.
  */
 @RunWith(AndroidJUnit4::class)
-class SectionPictureWebpTest {
+class WholePictureWebpTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val file = File(context.cacheDir, "section-source.jpg")
@@ -68,12 +68,12 @@ class SectionPictureWebpTest {
         return Uri.fromFile(file)
     }
 
-    private fun middleOf(webp: ByteArray?): Int {
+    private fun decoded(webp: ByteArray?): Bitmap {
         assertNotNull(webp)
         val picture = BitmapFactory.decodeByteArray(webp, 0, webp!!.size)
         assertEquals(EXPORT_WIDTH, picture.width)
         assertEquals(EXPORT_HEIGHT, picture.height)
-        return picture.getPixel(EXPORT_WIDTH / 2, EXPORT_HEIGHT / 2)
+        return picture
     }
 
     private fun assertNear(expected: Int, actual: Int, orientation: Int) {
@@ -82,25 +82,26 @@ class SectionPictureWebpTest {
     }
 
     @Test
-    fun theChosenCut_isThePicture_inEveryOrientation() {
+    fun theWholePicture_goesUpUpright_inEveryOrientation() {
         val resolver = context.contentResolver
-        // 1000 wide, 625 high: inside one quarter of the upright 2400 by 1600.
-        val height = 625f / UPRIGHT_HEIGHT
-        val width = 1000f / UPRIGHT_WIDTH
         for (orientation in ExifInterface.ORIENTATION_NORMAL..ExifInterface.ORIENTATION_ROTATE_270) {
             val uri = storedTurned(orientation)
 
             assertEquals(UPRIGHT_WIDTH to UPRIGHT_HEIGHT, uprightSize(resolver, uri)?.let { it.width to it.height })
-            assertNear(Color.RED, middleOf(sectionPictureWebp(resolver, uri, PictureCrop(0.05f, 0.05f, width, height))), orientation)
-            assertNear(Color.WHITE, middleOf(sectionPictureWebp(resolver, uri, PictureCrop(0.53f, 0.55f, width, height))), orientation)
+            val picture = decoded(wholePictureWebp(resolver, uri, PictureSize(EXPORT_WIDTH, EXPORT_HEIGHT)))
+            assertNear(Color.RED, picture.getPixel(EXPORT_WIDTH / 4, EXPORT_HEIGHT / 4), orientation)
+            assertNear(Color.GREEN, picture.getPixel(EXPORT_WIDTH * 3 / 4, EXPORT_HEIGHT / 4), orientation)
+            assertNear(Color.WHITE, picture.getPixel(EXPORT_WIDTH * 3 / 4, EXPORT_HEIGHT * 3 / 4), orientation)
         }
     }
 
     private companion object {
         const val UPRIGHT_WIDTH = 2400
         const val UPRIGHT_HEIGHT = 1600
-        const val EXPORT_WIDTH = 1000
-        const val EXPORT_HEIGHT = 625
+
+        // What wholePictureSize makes of 2400 by 1600: 1600 on the long side.
+        const val EXPORT_WIDTH = 1600
+        const val EXPORT_HEIGHT = 1067
         const val JPEG_QUALITY = 95
         const val TOLERANCE = 60
     }

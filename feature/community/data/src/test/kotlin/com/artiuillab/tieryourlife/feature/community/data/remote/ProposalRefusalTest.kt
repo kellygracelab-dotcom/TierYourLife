@@ -38,7 +38,9 @@ class ProposalRefusalTest {
     @Test
     fun aPictureRefused_saysWhy() {
         assertEquals(ProposalError.BadPicture(PictureProblem.TooSmall), refusal(400, """{"code":"BAD_PICTURE","detail":"too_small","why":"too_small"}""").proposalError())
-        assertEquals(ProposalError.BadPicture(PictureProblem.Not16By10), refusal(400, """{"code":"BAD_PICTURE","why":"not_16_10"}""").proposalError())
+        assertEquals(ProposalError.BadPicture(PictureProblem.NotImage), refusal(400, """{"code":"BAD_PICTURE","why":"not_16_10"}""").proposalError())
+        assertEquals(ProposalError.BadFocus, refusal(400, """{"code":"INVALID","detail":"pictureFocus"}""").proposalError())
+        assertEquals(ProposalError.Failed, refusal(400, """{"code":"INVALID","detail":"name"}""").proposalError())
         assertEquals(ProposalError.BadPicture(PictureProblem.Missing), refusal(400, """{"code":"BAD_PICTURE","detail":"missing"}""").proposalError())
     }
 

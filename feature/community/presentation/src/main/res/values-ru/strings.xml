@@ -257,11 +257,10 @@
     <string name="propose_intro">Модератор просматривает каждое предложение. До тех пор ваши списки остаются в разделе, который вы выберете ниже.</string>
     <string name="propose_send">Предложить</string>
     <string name="propose_picture_add">Добавить изображение</string>
-    <string name="propose_picture_hint">Не меньше 960 px в ширину. Вы обрежете его до 16:10.</string>
+    <string name="propose_picture_hint">Не меньше %1$s × %2$s пикселей, любой формы.</string>
     <string name="propose_picture_change">Сменить изображение</string>
     <string name="propose_picture_frame">Изображение так, как его покажет плитка. Перетащите, чтобы разместить, сведите пальцы, чтобы увеличить.</string>
-    <string name="propose_picture_too_small">Ширина этого изображения %1$d px. Нужно не меньше 960 px.</string>
-    <string name="propose_picture_not_cropped">Изображение должно быть обрезано до 16:10. Поправьте его и попробуйте ещё раз.</string>
+    <string name="propose_picture_too_small">Размер этой картинки — %1$s × %2$s пикселей. Нужна не меньше %3$s × %4$s.</string>
     <string name="propose_picture_unreadable">Это изображение не получилось использовать. Попробуйте другое.</string>
     <string name="propose_name">Название</string>
     <string name="propose_name_placeholder">Уличная еда</string>
@@ -279,6 +278,7 @@
     <string name="propose_discard">Отменить</string>
     <string name="propose_error_icon">Этот значок нельзя использовать. Выберите другой.</string>
     <string name="propose_error_file_under">Списки не могут ждать в этом разделе. Выберите другой.</string>
+    <string name="propose_error_focus">Это положение картинки сохранить нельзя. Сдвиньте картинку немного и попробуйте ещё раз.</string>
     <string name="propose_error_today">Сегодня уже десять предложений. Попробуйте завтра.</string>
     <string name="propose_error_banned_until">Вы не можете предлагать разделы до %1$s.</string>
     <string name="propose_error_banned">Вы не можете предлагать разделы.</string>

@@ -257,11 +257,10 @@
     <string name="propose_intro">Модератор переглядає кожну пропозицію. Доти ваші списки лишаються в розділі, який ви оберете нижче.</string>
     <string name="propose_send">Запропонувати</string>
     <string name="propose_picture_add">Додати зображення</string>
-    <string name="propose_picture_hint">Щонайменше 960 px завширшки. Ви обріжете його до 16:10.</string>
+    <string name="propose_picture_hint">Щонайменше %1$s × %2$s пікселів, будь-якої форми.</string>
     <string name="propose_picture_change">Змінити зображення</string>
     <string name="propose_picture_frame">Зображення, як його покаже плитка. Перетягніть, щоб розмістити, зведіть пальці, щоб збільшити.</string>
-    <string name="propose_picture_too_small">Це зображення завширшки %1$d px. Потрібне щонайменше 960 px.</string>
-    <string name="propose_picture_not_cropped">Зображення має бути обрізане до 16:10. Підлаштуйте його й спробуйте ще раз.</string>
+    <string name="propose_picture_too_small">Розмір цієї картинки — %1$s × %2$s пікселів. Потрібна щонайменше %3$s × %4$s.</string>
     <string name="propose_picture_unreadable">Це зображення не вдалося використати. Спробуйте інше.</string>
     <string name="propose_name">Назва</string>
     <string name="propose_name_placeholder">Вулична їжа</string>
@@ -279,6 +278,7 @@
     <string name="propose_discard">Скасувати</string>
     <string name="propose_error_icon">Цей значок не можна використати. Оберіть інший.</string>
     <string name="propose_error_file_under">Списки не можуть чекати в цьому розділі. Оберіть інший.</string>
+    <string name="propose_error_focus">Це положення картинки зберегти не можна. Трохи посуньте картинку й спробуйте ще раз.</string>
     <string name="propose_error_today">Сьогодні вже десять пропозицій. Спробуйте завтра.</string>
     <string name="propose_error_banned_until">Ви не можете пропонувати розділи до %1$s.</string>
     <string name="propose_error_banned">Ви не можете пропонувати розділи.</string>

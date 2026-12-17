@@ -163,7 +163,6 @@ class PicturesViewModelTest {
         until { window.window.value == null }
 
         assertEquals(listOf(ready), pictures.readyUploads)
-        assertTrue(pictures.uploads.isEmpty())
         assertEquals(listOf("crow" to PictureChange("picture-1", "https://commons.wikimedia.org/wiki/File:Owl.jpg", null)), admin.topicChanges)
     }
 

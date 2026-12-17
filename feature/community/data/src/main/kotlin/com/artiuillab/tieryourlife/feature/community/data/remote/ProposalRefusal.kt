@@ -31,6 +31,7 @@ fun Throwable.proposalError(): ProposalError {
         "BAD_ICON" -> ProposalError.BadIcon
         "BAD_FILE_UNDER" -> ProposalError.BadFileUnder
         "BAD_PICTURE" -> ProposalError.BadPicture(PictureProblem.fromId(body.why ?: body.detail))
+        "INVALID" -> if (body.detail == "pictureFocus") ProposalError.BadFocus else ProposalError.Failed
         TOO_MANY_PENDING -> ProposalError.TooManyPending
         TOO_MANY_PROPOSALS -> ProposalError.TooManyToday
         "BANNED" -> ProposalError.Banned(body.until)

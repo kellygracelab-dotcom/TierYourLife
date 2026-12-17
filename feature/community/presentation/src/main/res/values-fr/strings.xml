@@ -251,11 +251,10 @@
     <string name="propose_intro">Un modérateur examine chaque proposition. D’ici là, vos listes restent dans la rubrique choisie ci-dessous.</string>
     <string name="propose_send">Proposer</string>
     <string name="propose_picture_add">Ajouter une image</string>
-    <string name="propose_picture_hint">Au moins 960 px de large. Vous la recadrerez en 16:10.</string>
+    <string name="propose_picture_hint">Au moins %1$s × %2$s px, de n’importe quelle forme.</string>
     <string name="propose_picture_change">Changer d’image</string>
     <string name="propose_picture_frame">L’image telle que la tuile l’affichera. Faites glisser pour la placer, pincez pour zoomer.</string>
-    <string name="propose_picture_too_small">Cette image fait %1$d px de large. Utilisez-en une d’au moins 960 px.</string>
-    <string name="propose_picture_not_cropped">L’image doit être recadrée en 16:10. Ajustez-la et réessayez.</string>
+    <string name="propose_picture_too_small">Cette image fait %1$s × %2$s px. Utilisez-en une d’au moins %3$s × %4$s px.</string>
     <string name="propose_picture_unreadable">Cette image n’a pas pu être utilisée. Essayez-en une autre.</string>
     <string name="propose_name">Nom</string>
     <string name="propose_name_placeholder">Cuisine de rue</string>
@@ -273,6 +272,7 @@
     <string name="propose_discard">Abandonner</string>
     <string name="propose_error_icon">Cette icône ne peut pas être utilisée. Choisissez-en une autre.</string>
     <string name="propose_error_file_under">Les listes ne peuvent pas attendre dans cette rubrique. Choisissez-en une autre.</string>
+    <string name="propose_error_focus">Impossible de garder cette position de l’image. Déplacez un peu l’image et réessayez.</string>
     <string name="propose_error_today">Cela fait dix propositions aujourd’hui. Réessayez demain.</string>
     <string name="propose_error_banned_until">Vous ne pouvez pas proposer de rubriques avant le %1$s.</string>
     <string name="propose_error_banned">Vous ne pouvez pas proposer de rubriques.</string>
