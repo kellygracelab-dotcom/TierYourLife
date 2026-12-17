@@ -625,6 +625,8 @@ internal fun PublishedListDto.toDomain(me: String? = null) = PublishedList(
         tierCounts = tierCounts,
         viewerFollowsAuthor = viewerFollowsAuthor,
         names = names,
+        featured = featured,
+        staffPick = staffPick,
     ),
     tiers = tiers.mapIndexed { index, tier ->
         Tier(

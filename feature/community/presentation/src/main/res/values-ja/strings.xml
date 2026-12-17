@@ -402,7 +402,7 @@
     <string name="admin_pictures_topic_tile">トピックのタイル</string>
     <string name="admin_pictures_saved">画像を保存しました</string>
     <string name="admin_pictures_failed">画像を保存できませんでした。もう一度お試しください。</string>
-    <string name="admin_pictures_too_small">この画像は%1$s × %2$spxです。%3$s × %4$spx以上の画像を選んでください。</string>
+    <string name="admin_pictures_too_small">この画像は%1$s × %2$spxです。%3$s × %4$spx以上の画像を使ってください。</string>
     <string name="admin_pictures_find_go">探す</string>
     <string name="admin_pictures_search_failed">検索できませんでした。もう一度お試しください。</string>
     <string name="admin_pictures_not_a_picture">この画像はアプリで読み込めません。別の画像をお試しください。</string>
@@ -451,6 +451,10 @@
     <string name="admin_news_no_staff_pick">「%1$s」のイチオシを外しました</string>
     <string name="admin_news_pinned">「%1$s」を7日間先頭に固定しました</string>
     <string name="admin_news_unfeatured">「%1$s」を先頭から外しました</string>
+    <string name="admin_menu_for">「%1$s」の操作</string>
+    <string name="admin_top_put_back">「%1$s」を戻す</string>
+    <string name="admin_news_featured_until">「%1$s」は%2$sまでおすすめのままです</string>
+    <string name="admin_news_featured_no_end">「%1$s」は期限なしでおすすめのままです</string>
     <string name="admin_refused_house_pick">編集部のリストはイチオシにできません</string>
     <string name="admin_refused_off_home_pick">先にホームに出してください</string>
     <string name="admin_featured_full">先頭の3枠はすべて埋まっています</string>
@@ -463,6 +467,10 @@
     <string name="admin_stats_90_days">90日</string>
     <string name="admin_stats_all_time">全期間</string>
     <string name="admin_stats_pick_dates">日付を選ぶ</string>
+    <string name="admin_stats_versus_7">直前の7日間と比較</string>
+    <string name="admin_stats_versus_30">直前の30日間と比較</string>
+    <string name="admin_stats_versus_90">直前の90日間と比較</string>
+    <string name="admin_stats_versus_dates">直前の同じ日数と比較</string>
     <string name="admin_stats_all_sections">すべてのセクション</string>
     <string name="admin_stats_any_mark">すべてのラベル</string>
     <string name="admin_stats_mark_staff_pick">編集部のおすすめ</string>

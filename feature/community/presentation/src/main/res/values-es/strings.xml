@@ -418,7 +418,7 @@
     <string name="admin_pictures_topic_tile">Mosaico del tema</string>
     <string name="admin_pictures_saved">Imagen guardada</string>
     <string name="admin_pictures_failed">No se guardó la imagen. Inténtalo de nuevo.</string>
-    <string name="admin_pictures_too_small">Esta imagen mide %1$s × %2$s px. Elige una de al menos %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">Esta imagen mide %1$s × %2$s px. Usa una de al menos %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Buscar</string>
     <string name="admin_pictures_search_failed">La búsqueda no funcionó. Inténtalo de nuevo.</string>
     <string name="admin_pictures_not_a_picture">La app no puede leer esta imagen. Prueba con otra.</string>
@@ -467,6 +467,10 @@
     <string name="admin_news_no_staff_pick">«%1$s» ya no es Selección</string>
     <string name="admin_news_pinned">«%1$s» queda arriba 7 días</string>
     <string name="admin_news_unfeatured">«%1$s» ya no está arriba</string>
+    <string name="admin_menu_for">Qué hacer con %1$s</string>
+    <string name="admin_top_put_back">Volver a poner %1$s</string>
+    <string name="admin_news_featured_until">«%1$s» sigue Destacada hasta el %2$s</string>
+    <string name="admin_news_featured_no_end">«%1$s» sigue Destacada sin fin</string>
     <string name="admin_refused_house_pick">Una lista de la redacción no puede ser Selección</string>
     <string name="admin_refused_off_home_pick">Primero muéstrala en la portada</string>
     <string name="admin_featured_full">Los tres huecos de arriba están ocupados</string>
@@ -479,6 +483,10 @@
     <string name="admin_stats_90_days">90 días</string>
     <string name="admin_stats_all_time">Todo el tiempo</string>
     <string name="admin_stats_pick_dates">Elegir fechas</string>
+    <string name="admin_stats_versus_7">frente a los 7 días anteriores</string>
+    <string name="admin_stats_versus_30">frente a los 30 días anteriores</string>
+    <string name="admin_stats_versus_90">frente a los 90 días anteriores</string>
+    <string name="admin_stats_versus_dates">frente a los mismos días anteriores</string>
     <string name="admin_stats_all_sections">Todas las secciones</string>
     <string name="admin_stats_any_mark">Cualquier etiqueta</string>
     <string name="admin_stats_mark_staff_pick">Elección del equipo</string>

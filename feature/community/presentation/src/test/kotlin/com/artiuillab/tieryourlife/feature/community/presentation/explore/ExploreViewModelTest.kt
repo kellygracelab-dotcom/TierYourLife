@@ -166,6 +166,15 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun theTop_leavesOutWhatIsFeatured_andStillTakesFour() {
+        val featured = summary("f2").copy(featured = true)
+
+        val onTop = freshOnTop((1..6).map { summary("f$it") }, listOf(featured))
+
+        assertEquals(listOf("f1", "f3", "f4", "f5"), onTop.map { it.id })
+    }
+
+    @Test
     fun everyPopularPage_dropsWhatIsOnTop_butKeepsItsCursor() {
         val pane = FeedPane(lists = listOf(summary("a"), summary("f1"), summary("c")), phase = FeedPhase.Ready, canLoadMore = true)
 

@@ -18,12 +18,14 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.mark
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
@@ -316,7 +318,7 @@ class CommunityListViewModel @Inject constructor(
             authorName = answer.summary.authorName,
             authorUid = answer.summary.authorUid,
             authorPhotoUrl = answer.summary.authorPhotoUrl,
-            mark = answer.summary.mark(fresh = OpenedFrom.of(route.openedFrom) == OpenedFrom.New),
+            mark = markOf(answer.summary, OpenedFrom.of(route.openedFrom)),
             editorial = answer.summary.editorial,
             // A tap made while this answer was on its way is newer than it.
             follow = before?.follow.takeIf { followTapped }
@@ -519,3 +521,10 @@ internal fun pool(items: List<TierItem>) = Tier(
     items = items,
     isPool = true,
 )
+
+/**
+ * The mark the card wore where the list was opened, Featured over Staff pick over New, as on the website:
+ * the page's own answer says Staff pick, and Featured only as the card did (QA A2, 17.12).
+ */
+internal fun markOf(list: PublishedListSummary, from: OpenedFrom?): ListMark? =
+    list.copy(featured = list.featured || from == OpenedFrom.Featured).mark(fresh = from == OpenedFrom.New)

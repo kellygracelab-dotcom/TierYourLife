@@ -165,6 +165,9 @@ data class PublishedListDto(
     val revision: Long? = null,
     /** Read by its author: the list is their Update still waiting for staff. */
     val updateUnderReview: Boolean = false,
+    val featured: Boolean = false,
+    /** The Staff pick chip, on a person's list shown on the home page. */
+    val staffPick: Boolean = false,
 )
 
 @Serializable

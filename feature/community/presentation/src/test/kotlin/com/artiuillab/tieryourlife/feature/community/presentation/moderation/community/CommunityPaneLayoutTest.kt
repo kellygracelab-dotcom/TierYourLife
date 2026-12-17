@@ -107,7 +107,7 @@ class CommunityPaneLayoutTest {
                         menu = menu,
                         adding = AddingCalls(Found.Lists(listOf(list("s", "Sea creatures"))), onFind = {}, onPin = { pinned += it.id }),
                         onUnfeature = { unfeatured += it.id },
-                        onFeatureUntil = { id, end -> until += id to end },
+                        onFeatureUntil = { entry, end -> until += entry.id to end },
                         onStats = { tab = CommunityTab.ListStats },
                         onRetry = {},
                     ),

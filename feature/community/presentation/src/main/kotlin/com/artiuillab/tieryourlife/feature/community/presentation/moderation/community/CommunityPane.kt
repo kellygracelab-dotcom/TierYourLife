@@ -1,5 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.moderation.community
 
+import android.content.Context
+import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -92,7 +95,7 @@ internal fun CommunityPane(owner: Boolean, refresh: Int, onOpenList: (String) ->
         topCalls = TopOfFeedCalls(
             menu = menu,
             onUnfeature = { top.unfeature(it.id, it.list?.title ?: it.id) },
-            onFeatureUntil = top::featureUntil,
+            onFeatureUntil = { entry, until -> top.featureUntil(entry.id, entry.list?.title ?: entry.id, until) },
             onStats = { tab = CommunityTab.ListStats },
             onRetry = top::load,
             adding = AddingCalls(found = found, onFind = top::find, onPin = top.marking::pin),
@@ -189,10 +192,13 @@ internal fun CommunityPaneContent(
 @Composable
 private fun NewsSnackbar(news: Flow<AdminNews>, snackbar: SnackbarHostState) {
     val resources = LocalResources.current
+    val context = LocalContext.current
     val undoLabel = stringResource(R.string.moderation_undo)
     LaunchedEffect(news) {
         news.collect { said ->
-            val text = said.arg?.let { resources.getString(said.text, it) } ?: resources.getString(said.text)
+            val text = said.date?.let { resources.getString(said.text, said.arg, newsDate(context, it)) }
+                ?: said.arg?.let { resources.getString(said.text, it) }
+                ?: resources.getString(said.text)
             val undo = said.undo
             if (undo == null) {
                 snackbar.showSnackbar(text, duration = SnackbarDuration.Short)
@@ -208,3 +214,6 @@ private fun NewsSnackbar(news: Flow<AdminNews>, snackbar: SnackbarHostState) {
 
 /** The brief's five seconds for Undo. */
 internal const val UNDO_MILLIS = 5_000L
+
+private fun newsDate(context: Context, millis: Long): String =
+    DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR)

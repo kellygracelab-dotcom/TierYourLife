@@ -56,6 +56,7 @@ import coil3.compose.AsyncImage
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionPictureSize
 import com.artiuillab.tieryourlife.feature.community.presentation.R
+import com.artiuillab.tieryourlife.feature.community.presentation.propose.pixels
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.coverFrame
@@ -130,10 +131,10 @@ internal fun PictureWindowContent(window: PictureWindow, calls: PictureWindowCal
 private fun troubleText(trouble: PictureTrouble): String = when (trouble) {
     is PictureTrouble.TooSmall -> stringResource(
         R.string.admin_pictures_too_small,
-        trouble.width.toString(),
-        trouble.height.toString(),
-        SectionPictureSize.MIN_WIDTH.toString(),
-        SectionPictureSize.MIN_HEIGHT.toString(),
+        pixels(trouble.width),
+        pixels(trouble.height),
+        pixels(SectionPictureSize.MIN_WIDTH),
+        pixels(SectionPictureSize.MIN_HEIGHT),
     )
     PictureTrouble.NotAPicture -> stringResource(R.string.admin_pictures_not_a_picture)
     PictureTrouble.NotSaved -> stringResource(R.string.admin_pictures_failed)
@@ -249,15 +250,15 @@ private fun FocusFrame(window: PictureWindow, onMove: (CoverFocus) -> Unit) {
                     size = Size((cut.width * scale).toFloat(), (cut.height * scale).toFloat()),
                     style = Stroke(width = 2.dp.toPx()),
                 )
-                val point = Offset((focus?.x ?: CENTRE) * this.size.width, (focus?.y ?: CENTRE) * this.size.height)
+                // Where the frame is: with no focus, the picture's own default, as every place draws it (QA A8).
+                val placed = focus ?: CoverFocus.defaultFor(picture.width.toDouble(), picture.height.toDouble())
+                val point = Offset(placed.x * this.size.width, placed.y * this.size.height)
                 drawCircle(Color.Black.copy(alpha = 0.4f), radius = 9.dp.toPx(), center = point)
                 drawCircle(Color.White, radius = 7.dp.toPx(), center = point, style = Stroke(width = 2.dp.toPx()))
             }
         }
     }
 }
-
-private const val CENTRE = 0.5f
 
 /** Every place the picture shows, each cut from it by the focus. */
 @Composable

@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.moderation.community
 
 import android.text.format.DateUtils
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -157,5 +158,25 @@ internal fun betweenText(period: StatsPeriod.Between): String {
         from,
         to + 1,
         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_UTC,
+    )
+}
+
+/** What the cards' changes are against, under the periods, as on the website (BRIEF v2 §57, QA A5). */
+@StringRes
+internal fun versusRes(period: StatsPeriod): Int? = when (period) {
+    StatsPeriod.Week -> R.string.admin_stats_versus_7
+    StatsPeriod.Month -> R.string.admin_stats_versus_30
+    StatsPeriod.Quarter -> R.string.admin_stats_versus_90
+    is StatsPeriod.Between -> R.string.admin_stats_versus_dates
+    else -> null
+}
+
+@Composable
+internal fun Versus(@StringRes text: Int) {
+    Text(
+        text = stringResource(text),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp).testTag(CommunityAdminTags.VERSUS),
     )
 }

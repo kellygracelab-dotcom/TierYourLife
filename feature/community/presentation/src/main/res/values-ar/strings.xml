@@ -442,7 +442,7 @@
     <string name="admin_pictures_topic_tile">بلاطة الموضوع</string>
     <string name="admin_pictures_saved">تم حفظ الصورة</string>
     <string name="admin_pictures_failed">لم تُحفظ الصورة. حاول مرة أخرى.</string>
-    <string name="admin_pictures_too_small">أبعاد هذه الصورة %1$s × %2$s px. اختر صورة لا تقل عن %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">أبعاد هذه الصورة %1$s × %2$s بكسل. استخدم صورة لا تقل عن %3$s × %4$s بكسل.</string>
     <string name="admin_pictures_find_go">بحث</string>
     <string name="admin_pictures_search_failed">لم ينجح البحث. حاول مرة أخرى.</string>
     <string name="admin_pictures_not_a_picture">لا يستطيع التطبيق قراءة هذه الصورة. جرّب صورة أخرى.</string>
@@ -491,6 +491,10 @@
     <string name="admin_news_no_staff_pick">لم تعد «%1$s» من «اختيارنا»</string>
     <string name="admin_news_pinned">«%1$s» في الأعلى لمدة 7 أيام</string>
     <string name="admin_news_unfeatured">أُزيلت «%1$s» من الأعلى</string>
+    <string name="admin_menu_for">ماذا تفعل بـ%1$s</string>
+    <string name="admin_top_put_back">إعادة %1$s</string>
+    <string name="admin_news_featured_until">«%1$s» تبقى مميّزة حتى %2$s</string>
+    <string name="admin_news_featured_no_end">«%1$s» تبقى مميّزة بلا نهاية</string>
     <string name="admin_refused_house_pick">لا يمكن أن تكون قائمة التحرير من «اختيارنا»</string>
     <string name="admin_refused_off_home_pick">أظهرها في الصفحة الرئيسية أولًا</string>
     <string name="admin_featured_full">الأماكن الثلاثة في الأعلى مشغولة</string>
@@ -503,6 +507,10 @@
     <string name="admin_stats_90_days">90 يومًا</string>
     <string name="admin_stats_all_time">كل الوقت</string>
     <string name="admin_stats_pick_dates">اختيار التواريخ</string>
+    <string name="admin_stats_versus_7">مقارنة بالأيام الـ7 السابقة</string>
+    <string name="admin_stats_versus_30">مقارنة بالأيام الـ30 السابقة</string>
+    <string name="admin_stats_versus_90">مقارنة بالأيام الـ90 السابقة</string>
+    <string name="admin_stats_versus_dates">مقارنة بالأيام نفسها قبلها</string>
     <string name="admin_stats_all_sections">كل الأقسام</string>
     <string name="admin_stats_any_mark">أي وسم</string>
     <string name="admin_stats_mark_staff_pick">اختيار التحرير</string>

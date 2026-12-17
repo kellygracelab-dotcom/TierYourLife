@@ -410,7 +410,7 @@
     <string name="admin_pictures_topic_tile">Topic tile</string>
     <string name="admin_pictures_saved">Picture saved</string>
     <string name="admin_pictures_failed">The picture wasn’t saved. Try again.</string>
-    <string name="admin_pictures_too_small">This picture is %1$s × %2$s px. Choose one at least %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">This picture is %1$s × %2$s px. Use one at least %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Find</string>
     <string name="admin_pictures_search_failed">The search didn’t go through. Try again.</string>
     <string name="admin_pictures_not_a_picture">That isn’t a picture the app can read. Try another.</string>
@@ -459,6 +459,10 @@
     <string name="admin_news_no_staff_pick">“%1$s” is no longer a Staff pick</string>
     <string name="admin_news_pinned">“%1$s” is on top for 7 days</string>
     <string name="admin_news_unfeatured">“%1$s” is off the top</string>
+    <string name="admin_menu_for">What to do with %1$s</string>
+    <string name="admin_top_put_back">Put %1$s back</string>
+    <string name="admin_news_featured_until">“%1$s” stays Featured until %2$s</string>
+    <string name="admin_news_featured_no_end">“%1$s” stays Featured with no end</string>
     <string name="admin_refused_house_pick">A House list can’t be a Staff pick</string>
     <string name="admin_refused_off_home_pick">Show it on the home page first</string>
     <string name="admin_featured_full">All three places on top are taken</string>
@@ -471,6 +475,10 @@
     <string name="admin_stats_90_days">90 days</string>
     <string name="admin_stats_all_time">All time</string>
     <string name="admin_stats_pick_dates">Pick dates</string>
+    <string name="admin_stats_versus_7">vs the 7 days before</string>
+    <string name="admin_stats_versus_30">vs the 30 days before</string>
+    <string name="admin_stats_versus_90">vs the 90 days before</string>
+    <string name="admin_stats_versus_dates">vs the same days before</string>
     <string name="admin_stats_all_sections">All sections</string>
     <string name="admin_stats_any_mark">Any label</string>
     <string name="admin_stats_mark_staff_pick">Staff pick</string>

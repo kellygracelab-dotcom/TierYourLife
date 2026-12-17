@@ -152,6 +152,7 @@ fun ModerationScreen(
         onApproveListOffHome = approvalQueue::approveOffHome,
         onRemoveList = approvalQueue::takeDown,
         onRetryApprovals = approvalQueue::load,
+        onRefreshApprovals = approvalQueue::refresh,
         approvalNews = approvalQueue.news,
         updates = UpdatesQueue(
             state = updatesState,
@@ -208,6 +209,8 @@ fun ModerationScreenContent(
     onApproveListOffHome: (String) -> Unit = {},
     onRemoveList: (String, BanLength?) -> Unit = { _, _ -> },
     onRetryApprovals: () -> Unit = {},
+    /** Awaiting approval asked again with its lists kept up: on opening it and on a pull. */
+    onRefreshApprovals: () -> Unit = onRetryApprovals,
     approvalNews: Flow<Int> = emptyFlow(),
     updates: UpdatesQueue = UpdatesQueue.None,
     onApproveTopic: (String, String) -> Unit = { _, _ -> },
@@ -261,6 +264,7 @@ fun ModerationScreenContent(
     val panes = AdminPane.entries.filter { !it.ownerOnly || owner }
     val twoPanes = currentWindowShape.hasRail
     val shown = open?.takeIf { it in panes } ?: AdminPane.Approvals.takeIf { twoPanes }
+    RefreshOnOpen(shown, onRefreshApprovals)
     // Back closes the pane first, to the list it was opened from.
     BackHandler(enabled = !twoPanes && shown != null) { open = null }
 
@@ -271,6 +275,7 @@ fun ModerationScreenContent(
         approveOffHome = onApproveListOffHome,
         remove = { removingList = it },
         retryApprovals = onRetryApprovals,
+        refreshApprovals = onRefreshApprovals,
         updates = updates,
         topics = topics,
         moderators = moderators,
@@ -396,9 +401,15 @@ private fun NotifyAsk(onTurnOn: () -> Unit, onNotNow: () -> Unit) {
     )
 }
 
+/** A list that came in since Admin opened shows when its pane does (QA A4, 17.12). */
+@Composable
+private fun RefreshOnOpen(shown: AdminPane?, refreshApprovals: () -> Unit) {
+    LaunchedEffect(shown) { if (shown == AdminPane.Approvals) refreshApprovals() }
+}
+
 /** Asking the server again for what the open pane shows. */
 private fun AdminPane.refresh(queues: Queues, reports: ReportActions, topics: TopicActions) = when (this) {
-    AdminPane.Approvals -> queues.retryApprovals()
+    AdminPane.Approvals -> queues.refreshApprovals()
     AdminPane.Updates -> queues.updates.onRetry()
     AdminPane.Reports -> reports.onRetry()
     AdminPane.Proposals -> topics.onRetry()
@@ -417,6 +428,7 @@ private data class Queues(
     val approveOffHome: (String) -> Unit,
     val remove: (PublishedListSummary) -> Unit,
     val retryApprovals: () -> Unit,
+    val refreshApprovals: () -> Unit,
     val updates: UpdatesQueue,
     val topics: TopicQueueUiState,
     val moderators: ModeratorsUiState,
@@ -455,7 +467,7 @@ private fun PaneBody(
 ) {
     Box(Modifier.fillMaxSize().testTag(ModerationTestTags.pane(pane))) {
         when (pane) {
-            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, ApprovalCalls(queues.approve, queues.approveOffHome, queues.remove, onOpenList, queues.retryApprovals))
+            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, ApprovalCalls(queues.approve, queues.approveOffHome, queues.remove, onOpenList, queues.retryApprovals, queues.refreshApprovals))
             AdminPane.Updates -> UpdatesPane(queues.updates, onOpenList)
             AdminPane.Reports -> Reports(queues.reports, reports, onOpenList, queues.coversShown)
             AdminPane.Proposals -> TopicQueue(

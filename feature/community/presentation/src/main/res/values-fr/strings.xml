@@ -418,7 +418,7 @@
     <string name="admin_pictures_topic_tile">Vignette du sujet</string>
     <string name="admin_pictures_saved">Image enregistrée</string>
     <string name="admin_pictures_failed">L’image n’a pas été enregistrée. Réessayez.</string>
-    <string name="admin_pictures_too_small">Cette image fait %1$s × %2$s px. Choisissez-en une d’au moins %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">Cette image fait %1$s × %2$s px. Utilisez-en une d’au moins %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Chercher</string>
     <string name="admin_pictures_search_failed">La recherche n’a pas abouti. Réessayez.</string>
     <string name="admin_pictures_not_a_picture">L’app ne peut pas lire cette image. Essayez-en une autre.</string>
@@ -467,6 +467,10 @@
     <string name="admin_news_no_staff_pick">« %1$s » n’est plus un Coup de cœur</string>
     <string name="admin_news_pinned">« %1$s » est en haut pour 7 jours</string>
     <string name="admin_news_unfeatured">« %1$s » n’est plus en haut</string>
+    <string name="admin_menu_for">Que faire de %1$s</string>
+    <string name="admin_top_put_back">Remettre %1$s</string>
+    <string name="admin_news_featured_until">« %1$s » reste à la une jusqu’au %2$s</string>
+    <string name="admin_news_featured_no_end">« %1$s » reste à la une sans fin</string>
     <string name="admin_refused_house_pick">Une liste de la rédaction ne peut pas être un Coup de cœur</string>
     <string name="admin_refused_off_home_pick">Affichez-la d’abord sur l’accueil</string>
     <string name="admin_featured_full">Les trois places du haut sont prises</string>
@@ -479,6 +483,10 @@
     <string name="admin_stats_90_days">90 jours</string>
     <string name="admin_stats_all_time">Depuis le début</string>
     <string name="admin_stats_pick_dates">Choisir des dates</string>
+    <string name="admin_stats_versus_7">par rapport aux 7 jours précédents</string>
+    <string name="admin_stats_versus_30">par rapport aux 30 jours précédents</string>
+    <string name="admin_stats_versus_90">par rapport aux 90 jours précédents</string>
+    <string name="admin_stats_versus_dates">par rapport aux mêmes jours précédents</string>
     <string name="admin_stats_all_sections">Toutes les rubriques</string>
     <string name="admin_stats_any_mark">Toute étiquette</string>
     <string name="admin_stats_mark_staff_pick">Choix de l’équipe</string>

@@ -6,7 +6,9 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ReadyPicture
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.repository.AdminPictures
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionPictures
+import com.artiuillab.tieryourlife.feature.community.presentation.propose.middleSaid
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.CatalogueSearchRepository
@@ -95,7 +97,10 @@ internal class PictureWindowModel(
         mutable.update { it?.copy(readying = true, trouble = null) }
         scope.launch {
             pictures.ready(source).fold(
-                onSuccess = { ready -> mutable.update { it?.copy(fresh = ready, link = link, focus = null, readying = false, finding = null) } },
+                onSuccess = { ready ->
+                    val start = PictureSize(ready.width, ready.height).middleSaid()
+                    mutable.update { it?.copy(fresh = ready, link = link, focus = start, readying = false, finding = null) }
+                },
                 onFailure = { failure ->
                     val trouble = (failure as? PictureTooSmall)?.let { PictureTrouble.TooSmall(it.width, it.height) } ?: PictureTrouble.NotAPicture
                     mutable.update { it?.copy(trouble = trouble, readying = false) }

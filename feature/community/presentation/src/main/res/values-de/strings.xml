@@ -459,6 +459,10 @@
     <string name="admin_news_no_staff_pick">„%1$s“ ist nicht mehr Unsere Wahl</string>
     <string name="admin_news_pinned">„%1$s“ steht 7 Tage oben</string>
     <string name="admin_news_unfeatured">„%1$s“ steht nicht mehr oben</string>
+    <string name="admin_menu_for">Was mit %1$s geschehen soll</string>
+    <string name="admin_top_put_back">%1$s zurücksetzen</string>
+    <string name="admin_news_featured_until">„%1$s“ bleibt bis %2$s empfohlen</string>
+    <string name="admin_news_featured_no_end">„%1$s“ bleibt ohne Ende empfohlen</string>
     <string name="admin_refused_house_pick">Eine Redaktionsliste kann nicht „Unsere Wahl“ sein</string>
     <string name="admin_refused_off_home_pick">Zeig sie zuerst auf der Startseite</string>
     <string name="admin_featured_full">Alle drei Plätze oben sind belegt</string>
@@ -471,6 +475,10 @@
     <string name="admin_stats_90_days">90 Tage</string>
     <string name="admin_stats_all_time">Gesamt</string>
     <string name="admin_stats_pick_dates">Datum wählen</string>
+    <string name="admin_stats_versus_7">gegenüber den 7 Tagen davor</string>
+    <string name="admin_stats_versus_30">gegenüber den 30 Tagen davor</string>
+    <string name="admin_stats_versus_90">gegenüber den 90 Tagen davor</string>
+    <string name="admin_stats_versus_dates">gegenüber den gleichen Tagen davor</string>
     <string name="admin_stats_all_sections">Alle Bereiche</string>
     <string name="admin_stats_any_mark">Jede Markierung</string>
     <string name="admin_stats_mark_staff_pick">Redaktionsauswahl</string>

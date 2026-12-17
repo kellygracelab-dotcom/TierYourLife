@@ -188,6 +188,22 @@ class PicturesViewModelTest {
     }
 
     @Test
+    fun aTallPicture_startsInItsMiddle_saidOutright_andAWideOne_withNoFocus() = runBlocking<Unit> {
+        val window = model().window
+        window.open(PictureTarget.OfSection(birds, "Birds"))
+
+        pictures.readyAnswer = { Result.success(ReadyPicture("file:///tall.webp", 1000, 1500)) }
+        window.take("content://media/1", null)
+        until { window.window.value?.fresh != null }
+        assertEquals(CoverFocus.CENTRED, window.window.value!!.focus)
+
+        pictures.readyAnswer = { Result.success(ReadyPicture("file:///wide.webp", 1800, 600)) }
+        window.take("content://media/2", null)
+        until { window.window.value?.fresh?.uri == "file:///wide.webp" }
+        assertNull(window.window.value!!.focus)
+    }
+
+    @Test
     fun aRefusedSave_keepsTheWindowOpen_andSaysSo() = runBlocking<Unit> {
         admin.changeAnswer = Result.failure(IllegalStateException("409"))
         val model = model()

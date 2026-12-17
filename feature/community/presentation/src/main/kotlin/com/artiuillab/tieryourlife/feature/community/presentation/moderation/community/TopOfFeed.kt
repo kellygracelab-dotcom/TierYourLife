@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
@@ -62,7 +64,7 @@ internal class TopOfFeedCalls(
     val menu: ListMenuCalls,
     val adding: AddingCalls,
     val onUnfeature: (FeaturedEntry) -> Unit,
-    val onFeatureUntil: (String, Long?) -> Unit,
+    val onFeatureUntil: (FeaturedEntry, Long?) -> Unit,
     val onStats: () -> Unit,
     val onRetry: () -> Unit,
 )
@@ -184,7 +186,10 @@ private fun FeaturedMenu(entry: FeaturedEntry, calls: TopOfFeedCalls, now: Long)
     var open by remember { mutableStateOf(false) }
     var dates by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.testTag(CommunityAdminTags.menu(entry.id))) { MoreIcon() }
+        val named = stringResource(R.string.admin_menu_for, entry.list?.shownTitle() ?: entry.id)
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag(CommunityAdminTags.menu(entry.id)).semantics { contentDescription = named }) {
+            MoreIcon()
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.admin_top_change_date)) }, onClick = {
                 open = false
@@ -207,7 +212,7 @@ private fun FeaturedMenu(entry: FeaturedEntry, calls: TopOfFeedCalls, now: Long)
             TERMS.forEach { (label, days) ->
                 DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
                     dates = false
-                    calls.onFeatureUntil(entry.id, days?.let { now + it * DAY_MILLIS })
+                    calls.onFeatureUntil(entry, days?.let { now + it * DAY_MILLIS })
                 })
             }
         }
@@ -269,6 +274,7 @@ private fun LazyListScope.keptOutBlock(kept: List<StaffListRow>, menu: ListMenuC
             Text(stringResource(R.string.admin_top_kept_out), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             kept.forEach { row ->
                 val title = row.list?.shownTitle() ?: row.title
+                val putBack = stringResource(R.string.admin_top_put_back, title)
                 AssistChip(
                     onClick = {
                         val change = if (row.marks.offHome) MarksChange(offHome = false) else MarksChange(offNew = false)
@@ -277,7 +283,7 @@ private fun LazyListScope.keptOutBlock(kept: List<StaffListRow>, menu: ListMenuC
                     label = { Text(if (row.marks.offHome) stringResource(R.string.admin_top_off_home_chip, title) else title) },
                     trailingIcon = { RestoreIcon(18.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
                     shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.heightIn(min = 48.dp).testTag(CommunityAdminTags.keptOut(row.id)),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag(CommunityAdminTags.keptOut(row.id)).semantics { contentDescription = putBack },
                 )
             }
         }
