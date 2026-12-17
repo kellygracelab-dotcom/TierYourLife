@@ -426,7 +426,7 @@
     <string name="admin_pictures_topic_tile">Kafelek tematu</string>
     <string name="admin_pictures_saved">Obraz zapisany</string>
     <string name="admin_pictures_failed">Obraz nie został zapisany. Spróbuj ponownie.</string>
-    <string name="admin_pictures_too_small">Ten obraz ma %1$s px szerokości. Wybierz taki, który ma co najmniej %2$s px.</string>
+    <string name="admin_pictures_too_small">Ten obraz ma %1$s × %2$s px. Wybierz taki, który ma co najmniej %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Szukaj</string>
     <string name="admin_pictures_search_failed">Wyszukiwanie się nie udało. Spróbuj ponownie.</string>
     <string name="admin_pictures_not_a_picture">Aplikacja nie może odczytać tego obrazu. Spróbuj innego.</string>

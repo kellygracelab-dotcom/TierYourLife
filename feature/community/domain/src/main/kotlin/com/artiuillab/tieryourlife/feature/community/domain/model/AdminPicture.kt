@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.domain.model
 
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PictureSize
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
+import kotlin.math.roundToInt
 
 /** How the server finds a section's or a topic's picture: one too dark, or narrower than 1200 px, wants a look. */
 data class PictureLook(val dim: Boolean, val narrow: Boolean) {
@@ -15,16 +16,24 @@ data class PictureLook(val dim: Boolean, val narrow: Boolean) {
  */
 data class PictureChange(val pictureId: String?, val link: String?, val focus: CoverFocus?)
 
-/** A picture made ready on this phone for the window: the largest 16:10 middle, [width] by [height]. */
+/** A picture made ready on this phone for the window: the whole of it, in its own shape, [width] by [height]. */
 data class ReadyPicture(val uri: String, val width: Int, val height: Int)
 
-/** A picture whose 16:10 middle is only [width] px wide, narrower than a section's least. */
-class PictureTooNarrow(val width: Int) : Exception("The picture's middle is $width px wide")
+/** A picture of [width] by [height], under a section's least of 960 by 600. */
+class PictureTooSmall(val width: Int, val height: Int) : Exception("The picture is $width × $height px")
 
-/** The largest 16:10 part of a [size] picture, from its middle, as fractions of it. */
-fun middleCrop(size: PictureSize): PictureCrop {
-    val wide = size.width.toFloat() / size.height > SectionPictureSize.ASPECT
-    val width = if (wide) size.height * SectionPictureSize.ASPECT / size.width else 1f
-    val height = if (wide) 1f else size.width / SectionPictureSize.ASPECT / size.height
-    return PictureCrop(left = (1f - width) / 2f, top = (1f - height) / 2f, width = width, height = height)
+/**
+ * The size a whole [size] picture goes up at, in its own shape: 1600 on the long side at most,
+ * never under 960 by 600 (a 3:1 panorama goes up at 1800 by 600), as the website sends it.
+ */
+fun wholePictureSize(size: PictureSize): PictureSize {
+    val down = minOf(1f, SectionPictureSize.LONG_SIDE.toFloat() / maxOf(size.width, size.height))
+    val scale = maxOf(down, SectionPictureSize.MIN_WIDTH.toFloat() / size.width, SectionPictureSize.MIN_HEIGHT.toFloat() / size.height)
+    return PictureSize(
+        maxOf(SectionPictureSize.MIN_WIDTH, (size.width * scale).roundToInt()),
+        maxOf(SectionPictureSize.MIN_HEIGHT, (size.height * scale).roundToInt()),
+    )
 }
+
+/** Under 960 wide or 600 high: too small to be a section's or a topic's picture. */
+fun PictureSize.tooSmallForSection(): Boolean = width < SectionPictureSize.MIN_WIDTH || height < SectionPictureSize.MIN_HEIGHT

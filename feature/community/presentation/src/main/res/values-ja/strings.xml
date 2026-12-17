@@ -402,7 +402,7 @@
     <string name="admin_pictures_topic_tile">トピックのタイル</string>
     <string name="admin_pictures_saved">画像を保存しました</string>
     <string name="admin_pictures_failed">画像を保存できませんでした。もう一度お試しください。</string>
-    <string name="admin_pictures_too_small">この画像は幅%1$spxです。幅%2$spx以上の画像を選んでください。</string>
+    <string name="admin_pictures_too_small">この画像は%1$s × %2$spxです。%3$s × %4$spx以上の画像を選んでください。</string>
     <string name="admin_pictures_find_go">探す</string>
     <string name="admin_pictures_search_failed">検索できませんでした。もう一度お試しください。</string>
     <string name="admin_pictures_not_a_picture">この画像はアプリで読み込めません。別の画像をお試しください。</string>

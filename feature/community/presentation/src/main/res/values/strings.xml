@@ -410,7 +410,7 @@
     <string name="admin_pictures_topic_tile">Topic tile</string>
     <string name="admin_pictures_saved">Picture saved</string>
     <string name="admin_pictures_failed">The picture wasn’t saved. Try again.</string>
-    <string name="admin_pictures_too_small">This picture is %1$s px wide. Choose one at least %2$s px wide.</string>
+    <string name="admin_pictures_too_small">This picture is %1$s × %2$s px. Choose one at least %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Find</string>
     <string name="admin_pictures_search_failed">The search didn’t go through. Try again.</string>
     <string name="admin_pictures_not_a_picture">That isn’t a picture the app can read. Try another.</string>

@@ -426,7 +426,7 @@
     <string name="admin_pictures_topic_tile">Плитка теми</string>
     <string name="admin_pictures_saved">Картинку збережено</string>
     <string name="admin_pictures_failed">Картинку не збережено. Спробуйте ще раз.</string>
-    <string name="admin_pictures_too_small">Ширина цієї картинки %1$s px. Оберіть картинку завширшки не менше %2$s px.</string>
+    <string name="admin_pictures_too_small">Розмір цієї картинки %1$s × %2$s px. Оберіть картинку щонайменше %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Знайти</string>
     <string name="admin_pictures_search_failed">Пошук не вдався. Спробуйте ще раз.</string>
     <string name="admin_pictures_not_a_picture">Застосунок не може прочитати цю картинку. Спробуйте іншу.</string>

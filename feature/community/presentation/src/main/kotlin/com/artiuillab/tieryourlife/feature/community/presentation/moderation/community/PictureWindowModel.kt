@@ -1,8 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.moderation.community
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureChange
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooNarrow
+import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooSmall
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReadyPicture
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
@@ -41,7 +40,7 @@ sealed interface PictureTarget {
 
 /** Why the window says no. */
 sealed interface PictureTrouble {
-    data class TooNarrow(val width: Int) : PictureTrouble
+    data class TooSmall(val width: Int, val height: Int) : PictureTrouble
     data object NotAPicture : PictureTrouble
     data object NotSaved : PictureTrouble
     data object SearchFailed : PictureTrouble
@@ -68,8 +67,6 @@ data class PictureWindow(
     val shown: String? get() = fresh?.uri ?: target.url
     val changed: Boolean get() = fresh != null || focus != target.focus
 }
-
-private val WHOLE = PictureCrop(left = 0f, top = 0f, width = 1f, height = 1f)
 
 /**
  * What the window does: a new picture is made ready at once and uploaded
@@ -100,7 +97,7 @@ internal class PictureWindowModel(
             pictures.ready(source).fold(
                 onSuccess = { ready -> mutable.update { it?.copy(fresh = ready, link = link, focus = null, readying = false, finding = null) } },
                 onFailure = { failure ->
-                    val trouble = (failure as? PictureTooNarrow)?.let { PictureTrouble.TooNarrow(it.width) } ?: PictureTrouble.NotAPicture
+                    val trouble = (failure as? PictureTooSmall)?.let { PictureTrouble.TooSmall(it.width, it.height) } ?: PictureTrouble.NotAPicture
                     mutable.update { it?.copy(trouble = trouble, readying = false) }
                 },
             )
@@ -143,7 +140,7 @@ internal class PictureWindowModel(
         mutable.value = window.copy(saving = true, trouble = null)
         scope.launch {
             val done = runCatching {
-                val pictureId = window.fresh?.let { pictures.upload(it.uri, WHOLE).getOrThrow() }
+                val pictureId = window.fresh?.let { pictures.uploadReady(it.uri).getOrThrow() }
                 val change = PictureChange(pictureId, window.link.takeIf { pictureId != null }, window.focus)
                 when (val target = window.target) {
                     is PictureTarget.OfSection -> admin.changeSection(target.section.id, change)

@@ -20,9 +20,12 @@ interface SectionPictures {
     suspend fun upload(sourceUri: String, crop: PictureCrop): Result<String>
 
     /**
-     * The largest 16:10 middle of [sourceUri], a picker's answer or an https
-     * address, kept on this phone to be shown and then uploaded whole;
-     * [com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooNarrow] when it is narrower than the least.
+     * The whole of [sourceUri], a picker's answer or an https address, in its own shape, kept on this phone
+     * to be shown and then sent by [uploadReady];
+     * [com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooSmall] when it is under 960 × 600.
      */
     suspend fun ready(sourceUri: String): Result<ReadyPicture>
+
+    /** Puts a [ready] picture in this person's folder as it is; answers the picture id it went under. */
+    suspend fun uploadReady(readyUri: String): Result<String>
 }

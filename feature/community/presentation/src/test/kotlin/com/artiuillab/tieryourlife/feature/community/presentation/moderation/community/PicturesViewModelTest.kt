@@ -5,9 +5,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeAdminPictures
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeSectionPictures
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureChange
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureLook
-import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooNarrow
+import com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooSmall
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReadyPicture
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionStatus
@@ -139,7 +138,7 @@ class PicturesViewModelTest {
         assertEquals(R.string.admin_pictures_saved, news.text)
         assertEquals(listOf("birds" to PictureChange(null, null, CoverFocus(0.2f, 0.3f, 1f))), admin.sectionChanges)
         assertNull(window.window.value)
-        assertTrue(pictures.uploads.isEmpty())
+        assertTrue(pictures.readyUploads.isEmpty())
     }
 
     @Test
@@ -163,20 +162,21 @@ class PicturesViewModelTest {
         window.save()
         until { window.window.value == null }
 
-        assertEquals(listOf(ready to PictureCrop(0f, 0f, 1f, 1f)), pictures.uploads)
+        assertEquals(listOf(ready), pictures.readyUploads)
+        assertTrue(pictures.uploads.isEmpty())
         assertEquals(listOf("crow" to PictureChange("picture-1", "https://commons.wikimedia.org/wiki/File:Owl.jpg", null)), admin.topicChanges)
     }
 
     @Test
-    fun aNarrowPicture_isRefused_withItsWidth_andUseTheOldOneGoesBack() = runBlocking<Unit> {
-        pictures.readyAnswer = { Result.failure(PictureTooNarrow(700)) }
+    fun aSmallPicture_isRefused_withItsSize_andUseTheOldOneGoesBack() = runBlocking<Unit> {
+        pictures.readyAnswer = { Result.failure(PictureTooSmall(900, 700)) }
         val model = model()
         val window = model.window
         window.open(PictureTarget.OfSection(birds, "Birds"))
 
         window.take("content://media/1", null)
         until { window.window.value?.trouble != null }
-        assertEquals(PictureTrouble.TooNarrow(700), window.window.value!!.trouble)
+        assertEquals(PictureTrouble.TooSmall(900, 700), window.window.value!!.trouble)
 
         pictures.readyAnswer = { Result.success(ReadyPicture("file:///ready.webp", 1600, 1000)) }
         window.take("content://media/2", null)

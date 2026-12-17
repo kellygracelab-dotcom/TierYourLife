@@ -128,7 +128,13 @@ internal fun PictureWindowContent(window: PictureWindow, calls: PictureWindowCal
 
 @Composable
 private fun troubleText(trouble: PictureTrouble): String = when (trouble) {
-    is PictureTrouble.TooNarrow -> stringResource(R.string.admin_pictures_too_small, trouble.width.toString(), SectionPictureSize.MIN_WIDTH.toString())
+    is PictureTrouble.TooSmall -> stringResource(
+        R.string.admin_pictures_too_small,
+        trouble.width.toString(),
+        trouble.height.toString(),
+        SectionPictureSize.MIN_WIDTH.toString(),
+        SectionPictureSize.MIN_HEIGHT.toString(),
+    )
     PictureTrouble.NotAPicture -> stringResource(R.string.admin_pictures_not_a_picture)
     PictureTrouble.NotSaved -> stringResource(R.string.admin_pictures_failed)
     PictureTrouble.SearchFailed -> stringResource(R.string.admin_pictures_search_failed)

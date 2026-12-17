@@ -418,7 +418,7 @@
     <string name="admin_pictures_topic_tile">Bloco do tema</string>
     <string name="admin_pictures_saved">Imagem salva</string>
     <string name="admin_pictures_failed">A imagem não foi salva. Tente de novo.</string>
-    <string name="admin_pictures_too_small">Esta imagem tem %1$s px de largura. Escolha uma com pelo menos %2$s px.</string>
+    <string name="admin_pictures_too_small">Esta imagem tem %1$s × %2$s px. Escolha uma com pelo menos %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Buscar</string>
     <string name="admin_pictures_search_failed">A busca não deu certo. Tente de novo.</string>
     <string name="admin_pictures_not_a_picture">O app não consegue ler esta imagem. Tente outra.</string>
