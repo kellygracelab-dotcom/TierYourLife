@@ -26,7 +26,8 @@ class ListTranslationsTest {
         assertEquals("ja", translationLocale("ja-JP"))
         assertEquals("ar", translationLocale("ar-EG"))
         assertEquals("tr", translationLocale("tr_TR"))
-        assertEquals(listOf("ru", "uk", "de", "es", "fr", "ja", "pl", "pt-BR", "tr", "ar"), TRANSLATED_LOCALES.toList())
+        assertEquals("en", translationLocale("en-US"))
+        assertEquals(listOf("en", "ru", "uk", "de", "es", "fr", "ja", "pl", "pt-BR", "tr", "ar"), TRANSLATED_LOCALES.toList())
     }
 
     @Test
@@ -40,9 +41,7 @@ class ListTranslationsTest {
     }
 
     @Test
-    fun englishAndUntranslatedLanguages_readTheListAsWritten() {
-        assertNull(translationLocale("en"))
-        assertNull(translationLocale("en-US"))
+    fun untranslatedLanguages_readTheListAsWritten() {
         assertNull(translationLocale("it-IT"))
         assertNull(translationLocale("zh-Hans-CN"))
         assertNull(translationLocale("br"))
@@ -58,6 +57,14 @@ class ListTranslationsTest {
         assertEquals("Spirited Away", ghibli.t("en-US", "Spirited Away"))
         assertEquals("My Neighbor Totoro", ghibli.t("ru", "My Neighbor Totoro"))
         assertEquals("Spirited Away", ghibli.t("fr", "Spirited Away"))
+    }
+
+    @Test
+    fun aPersonsListInRussian_readsInEnglishFromItsEnSlot_andAHouseListWithoutOneStaysAsWritten() {
+        val person = ListTranslations(mapOf("en" to mapOf("Птицы, которых я видел" to "Birds I've seen")))
+        assertEquals("Birds I've seen", person.t("en-GB", "Птицы, которых я видел"))
+        assertEquals("Птицы, которых я видел", person.t("ru", "Птицы, которых я видел"))
+        assertEquals("Spirited Away", ghibli.t("en", "Spirited Away"))
     }
 
     @Test
@@ -82,6 +89,7 @@ class ListTranslationsTest {
         assertEquals("Studio Ghibli Movies", summary.titleIn("uk"))
         assertEquals("Studio Ghibli Movies", summary.titleIn("en"))
         assertEquals("Studio Ghibli Movies", summary.copy(names = emptyMap()).titleIn("ru"))
+        assertEquals("Birds I've seen", summary.copy(title = "Птицы", names = mapOf("en" to "Birds I've seen")).titleIn("en-US"))
     }
 
     @Test
