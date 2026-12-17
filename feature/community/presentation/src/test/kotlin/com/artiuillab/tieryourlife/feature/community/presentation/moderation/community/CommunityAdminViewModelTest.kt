@@ -112,7 +112,10 @@ class CommunityAdminViewModelTest {
         assertEquals(listOf("a" to now + 10, "b" to null), admin.saves.last())
 
         vm.state.firstWithin { it is TopOfFeedState.Ready && (it.featured as FeaturedPart.Ready).lists.entries.size == 2 }
-        vm.featureUntil("b", 77L)
+        vm.featureUntil("b", "Cats", 77L)
+        val changed = withTimeout(WAIT) { vm.news.first() }
+        assertEquals(R.string.admin_news_featured_until, changed.text)
+        assertEquals(77L, changed.date)
         until { admin.saves.size == 3 }
         assertEquals(listOf("a" to now + 10, "b" to 77L), admin.saves.last())
     }

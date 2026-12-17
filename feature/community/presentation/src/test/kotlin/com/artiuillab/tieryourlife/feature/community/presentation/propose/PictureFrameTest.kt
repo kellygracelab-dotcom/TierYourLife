@@ -94,6 +94,14 @@ class PictureFrameTest {
     }
 
     @Test
+    fun aFreshFrame_onATallPicture_saysTheMiddleOutright_asTheWebsiteDoes() {
+        assertEquals(CoverFocus.CENTRED, PictureFrame().focus(tall))
+        assertEquals(CoverFocus.CENTRED, PictureSize(1000, 1500).middleSaid())
+        assertNull(PictureSize(1200, 1400).middleSaid())
+        assertNull(wide.middleSaid())
+    }
+
+    @Test
     fun theFocus_drawsTheFramedPart_whereverThePictureGoesUp() {
         val frame = PictureFrame().moved(panX = 0.1f, panY = -0.05f, zoomBy = 1.5f, picture = tall)
         val crop = frame.crop(tall)

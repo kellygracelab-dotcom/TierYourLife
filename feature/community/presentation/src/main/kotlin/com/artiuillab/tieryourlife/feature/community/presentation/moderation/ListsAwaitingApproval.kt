@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +53,22 @@ internal class ApprovalCalls(
     val onRemove: (PublishedListSummary) -> Unit,
     val onOpen: (String) -> Unit,
     val onRetry: () -> Unit,
+    val onRefresh: () -> Unit = onRetry,
 )
 
 @Composable
 internal fun ListsAwaitingApproval(state: ListApprovalState, calls: ApprovalCalls) {
+    PullToRefreshBox(
+        isRefreshing = (state as? ListApprovalState.Ready)?.refreshing == true,
+        onRefresh = calls.onRefresh,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        ApprovalList(state, calls)
+    }
+}
+
+@Composable
+private fun ApprovalList(state: ListApprovalState, calls: ApprovalCalls) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = systemBarsContentPadding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),

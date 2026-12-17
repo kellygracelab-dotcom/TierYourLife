@@ -426,7 +426,7 @@
     <string name="admin_pictures_topic_tile">Kafelek tematu</string>
     <string name="admin_pictures_saved">Obraz zapisany</string>
     <string name="admin_pictures_failed">Obraz nie został zapisany. Spróbuj ponownie.</string>
-    <string name="admin_pictures_too_small">Ten obraz ma %1$s × %2$s px. Wybierz taki, który ma co najmniej %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">Ten obraz ma %1$s × %2$s px. Użyj takiego, który ma co najmniej %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Szukaj</string>
     <string name="admin_pictures_search_failed">Wyszukiwanie się nie udało. Spróbuj ponownie.</string>
     <string name="admin_pictures_not_a_picture">Aplikacja nie może odczytać tego obrazu. Spróbuj innego.</string>
@@ -475,6 +475,10 @@
     <string name="admin_news_no_staff_pick">„%1$s” to już nie Nasz wybór</string>
     <string name="admin_news_pinned">„%1$s” jest na górze przez 7 dni</string>
     <string name="admin_news_unfeatured">„%1$s” zdjęto z góry</string>
+    <string name="admin_menu_for">Co zrobić z %1$s</string>
+    <string name="admin_top_put_back">Przywróć %1$s</string>
+    <string name="admin_news_featured_until">„%1$s” zostaje polecana do %2$s</string>
+    <string name="admin_news_featured_no_end">„%1$s” zostaje polecana bez końca</string>
     <string name="admin_refused_house_pick">Lista redakcji nie może być Naszym wyborem</string>
     <string name="admin_refused_off_home_pick">Najpierw pokaż ją na stronie głównej</string>
     <string name="admin_featured_full">Wszystkie trzy miejsca na górze są zajęte</string>
@@ -487,6 +491,10 @@
     <string name="admin_stats_90_days">90 dni</string>
     <string name="admin_stats_all_time">Cały czas</string>
     <string name="admin_stats_pick_dates">Wybierz daty</string>
+    <string name="admin_stats_versus_7">w porównaniu z 7 dniami wcześniej</string>
+    <string name="admin_stats_versus_30">w porównaniu z 30 dniami wcześniej</string>
+    <string name="admin_stats_versus_90">w porównaniu z 90 dniami wcześniej</string>
+    <string name="admin_stats_versus_dates">w porównaniu z tymi samymi dniami wcześniej</string>
     <string name="admin_stats_all_sections">Wszystkie działy</string>
     <string name="admin_stats_any_mark">Dowolna etykieta</string>
     <string name="admin_stats_mark_staff_pick">Wybór redakcji</string>

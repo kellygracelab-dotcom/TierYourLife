@@ -79,7 +79,7 @@ internal fun ListStats(state: ListStatsState, calls: ListStatsCalls, menu: ListM
         modifier = modifier.fillMaxSize().testTag(CommunityAdminTags.LIST_STATS),
         contentPadding = PaddingValues(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 24.dp),
     ) {
-        item(key = "periods") { Periods(state.query.period, calls.onPeriod) }
+        item(key = "periods") { Column { Periods(state.query.period, calls.onPeriod) } }
         when (state.phase) {
             Phase.Loading -> stateItem { CircularProgressIndicator() }
             Phase.Failed -> stateItem {
@@ -146,6 +146,7 @@ private fun Periods(period: StatsPeriod, onPeriod: (StatsPeriod) -> Unit) {
             )
         }
     }
+    versusRes(period)?.let { Versus(it) }
     if (picking) {
         PickDates(
             onPick = {

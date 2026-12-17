@@ -17,8 +17,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-/** What an admin action came to, said once; [undo] puts it back within the snackbar's five seconds. */
-data class AdminNews(@StringRes val text: Int, val arg: String? = null, val undo: (() -> Unit)? = null)
+/**
+ * What an admin action came to, said once; [undo] puts it back within the snackbar's five seconds.
+ * [date], when given, is the text's second argument, written as a date.
+ */
+data class AdminNews(@StringRes val text: Int, val arg: String? = null, val undo: (() -> Unit)? = null, val date: Long? = null)
 
 /** The list a menu was opened on, with the marks it showed. */
 data class MarkTarget(val id: String, val title: String, val marks: ListMarks)

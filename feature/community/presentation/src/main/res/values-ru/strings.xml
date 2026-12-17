@@ -426,7 +426,7 @@
     <string name="admin_pictures_topic_tile">Плитка темы</string>
     <string name="admin_pictures_saved">Картинка сохранена</string>
     <string name="admin_pictures_failed">Картинка не сохранена. Попробуйте ещё раз.</string>
-    <string name="admin_pictures_too_small">Размер этой картинки %1$s × %2$s px. Выберите картинку не меньше %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">Размер этой картинки — %1$s × %2$s пикселей. Нужна не меньше %3$s × %4$s.</string>
     <string name="admin_pictures_find_go">Найти</string>
     <string name="admin_pictures_search_failed">Поиск не удался. Попробуйте ещё раз.</string>
     <string name="admin_pictures_not_a_picture">Приложение не может прочитать эту картинку. Попробуйте другую.</string>
@@ -475,6 +475,10 @@
     <string name="admin_news_no_staff_pick">«%1$s» больше не наш выбор</string>
     <string name="admin_news_pinned">«%1$s» наверху на 7 дней</string>
     <string name="admin_news_unfeatured">«%1$s» убран сверху</string>
+    <string name="admin_menu_for">Что сделать с %1$s</string>
+    <string name="admin_top_put_back">Вернуть %1$s</string>
+    <string name="admin_news_featured_until">«%1$s» остаётся в рекомендуемых до %2$s</string>
+    <string name="admin_news_featured_no_end">«%1$s» остаётся в рекомендуемых бессрочно</string>
     <string name="admin_refused_house_pick">Лист редакции не может быть «Нашим выбором»</string>
     <string name="admin_refused_off_home_pick">Сначала верните его на главную</string>
     <string name="admin_featured_full">Все три места наверху заняты</string>
@@ -487,6 +491,10 @@
     <string name="admin_stats_90_days">90 дней</string>
     <string name="admin_stats_all_time">За всё время</string>
     <string name="admin_stats_pick_dates">Выбрать даты</string>
+    <string name="admin_stats_versus_7">к предыдущим 7 дням</string>
+    <string name="admin_stats_versus_30">к предыдущим 30 дням</string>
+    <string name="admin_stats_versus_90">к предыдущим 90 дням</string>
+    <string name="admin_stats_versus_dates">к тем же дням раньше</string>
     <string name="admin_stats_all_sections">Все разделы</string>
     <string name="admin_stats_any_mark">Любая метка</string>
     <string name="admin_stats_mark_staff_pick">Выбор редакции</string>

@@ -24,7 +24,9 @@ import javax.inject.Inject
 sealed interface ListApprovalState {
     data object Loading : ListApprovalState
     data object Failed : ListApprovalState
-    data class Ready(val lists: List<PublishedListSummary>, val busy: String? = null) : ListApprovalState
+
+    /** [refreshing]: asked again with these still shown. */
+    data class Ready(val lists: List<PublishedListSummary>, val busy: String? = null, val refreshing: Boolean = false) : ListApprovalState
 }
 
 @HiltViewModel
@@ -68,6 +70,25 @@ class ListApprovalsViewModel @Inject constructor(
         }
     }
 
+    /** Asked again with what is shown kept up: on opening the pane and on a pull (QA A4, 17.12). */
+    fun refresh() {
+        val uid = account
+        val ready = mutable.value as? ListApprovalState.Ready
+        when {
+            uid == null || ready == null -> load()
+            request?.isActive == true || ready.busy != null -> Unit
+            else -> refreshShown(uid, ready)
+        }
+    }
+
+    private fun refreshShown(uid: String, ready: ListApprovalState.Ready) {
+        mutable.value = ready.copy(refreshing = true)
+        request = viewModelScope.launch {
+            val answer = community.pendingLists(uid)
+            if (isCurrent(uid)) mutable.value = answer.fold({ ListApprovalState.Ready(it) }, { ready })
+        }
+    }
+
     fun approve(id: String) = decide(id, R.string.approvals_approved) { uid -> community.approveList(id, uid) }
 
     /** «Approve, not for the home page»: in its section, topic, search and profile, never on the home page. */
@@ -79,7 +100,8 @@ class ListApprovalsViewModel @Inject constructor(
     private fun decide(id: String, done: Int, act: suspend (uid: String) -> Result<Unit>) {
         val uid = account ?: return
         val ready = mutable.value as? ListApprovalState.Ready ?: return
-        if (ready.busy != null || !isCurrent(uid) || ready.lists.none { it.id == id }) return
+        val idle = ready.busy == null && !ready.refreshing
+        if (!idle || !isCurrent(uid) || ready.lists.none { it.id == id }) return
         mutable.value = ready.copy(busy = id)
         request = viewModelScope.launch {
             val result = act(uid)

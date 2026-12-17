@@ -418,7 +418,7 @@
     <string name="admin_pictures_topic_tile">Bloco do tema</string>
     <string name="admin_pictures_saved">Imagem salva</string>
     <string name="admin_pictures_failed">A imagem não foi salva. Tente de novo.</string>
-    <string name="admin_pictures_too_small">Esta imagem tem %1$s × %2$s px. Escolha uma com pelo menos %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">Esta imagem tem %1$s × %2$s px. Use uma com pelo menos %3$s × %4$s px.</string>
     <string name="admin_pictures_find_go">Buscar</string>
     <string name="admin_pictures_search_failed">A busca não deu certo. Tente de novo.</string>
     <string name="admin_pictures_not_a_picture">O app não consegue ler esta imagem. Tente outra.</string>
@@ -467,6 +467,10 @@
     <string name="admin_news_no_staff_pick">“%1$s” não é mais Seleção</string>
     <string name="admin_news_pinned">“%1$s” fica no topo por 7 dias</string>
     <string name="admin_news_unfeatured">“%1$s” saiu do topo</string>
+    <string name="admin_menu_for">O que fazer com %1$s</string>
+    <string name="admin_top_put_back">Devolver %1$s</string>
+    <string name="admin_news_featured_until">“%1$s” continua em Destaque até %2$s</string>
+    <string name="admin_news_featured_no_end">“%1$s” continua em Destaque sem fim</string>
     <string name="admin_refused_house_pick">Uma lista da redação não pode ser Seleção</string>
     <string name="admin_refused_off_home_pick">Mostre-a primeiro na página inicial</string>
     <string name="admin_featured_full">Os três lugares do topo estão ocupados</string>
@@ -479,6 +483,10 @@
     <string name="admin_stats_90_days">90 dias</string>
     <string name="admin_stats_all_time">Todo o período</string>
     <string name="admin_stats_pick_dates">Escolher datas</string>
+    <string name="admin_stats_versus_7">contra os 7 dias anteriores</string>
+    <string name="admin_stats_versus_30">contra os 30 dias anteriores</string>
+    <string name="admin_stats_versus_90">contra os 90 dias anteriores</string>
+    <string name="admin_stats_versus_dates">contra os mesmos dias anteriores</string>
     <string name="admin_stats_all_sections">Todas as seções</string>
     <string name="admin_stats_any_mark">Qualquer marca</string>
     <string name="admin_stats_mark_staff_pick">Escolha da equipe</string>

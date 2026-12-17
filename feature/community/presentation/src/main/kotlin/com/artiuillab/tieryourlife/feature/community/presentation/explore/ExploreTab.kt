@@ -190,7 +190,10 @@ internal fun HomeFeedGrid(
                 item(key = "chips", span = { GridItemSpan(maxLineSpan) }) {
                     HomeChips(chip, onChip, Modifier.padding(top = if (layout == HomeLayout.CompactHeight) 0.dp else 2.dp))
                 }
-                if (chip == HomeChip.Popular && pane.phase == FeedPhase.Ready) freshItems(explore.fresh, feed.cards)
+                if (chip == HomeChip.Popular && pane.phase == FeedPhase.Ready) {
+                    featuredItems(explore.featured, feed.cards)
+                    freshItems(explore.fresh, feed.cards)
+                }
                 when (chip) {
                     HomeChip.Popular, HomeChip.New -> feedItems(pane, skeletonAlpha, feed.cards, feed.calls.onRetry, reasonFor = { null })
                     HomeChip.Following -> followingItems(following, skeletonAlpha, followingActions, feed.cards, feed.calls.onRetry)
@@ -203,7 +206,21 @@ internal fun HomeFeedGrid(
     }
 }
 
-/** People's fresh lists, first in Popular and in its own grid, each with a New badge. */
+/** Popular's Featured, first of all, as on the website: Featured, then New, then the rest of Popular. */
+private fun LazyGridScope.featuredItems(lists: List<PublishedListSummary>, cards: CardActions) {
+    lists.forEach { summary ->
+        item(key = "featured-${summary.id}", contentType = FeedContent.Card) {
+            FeedCard(
+                summary = summary,
+                onClick = { cards.onOpen(summary) },
+                onLongClick = { cards.onLongPress(summary) },
+                modifier = Modifier.animateItem(),
+            )
+        }
+    }
+}
+
+/** People's fresh lists, after Featured in Popular and in its own grid, each with a New badge. */
 private fun LazyGridScope.freshItems(lists: List<PublishedListSummary>, cards: CardActions) {
     lists.forEach { summary ->
         item(key = "fresh-${summary.id}", contentType = FeedContent.Card) {

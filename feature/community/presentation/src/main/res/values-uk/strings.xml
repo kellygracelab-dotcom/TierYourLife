@@ -426,7 +426,7 @@
     <string name="admin_pictures_topic_tile">Плитка теми</string>
     <string name="admin_pictures_saved">Картинку збережено</string>
     <string name="admin_pictures_failed">Картинку не збережено. Спробуйте ще раз.</string>
-    <string name="admin_pictures_too_small">Розмір цієї картинки %1$s × %2$s px. Оберіть картинку щонайменше %3$s × %4$s px.</string>
+    <string name="admin_pictures_too_small">Розмір цієї картинки — %1$s × %2$s пікселів. Потрібна щонайменше %3$s × %4$s.</string>
     <string name="admin_pictures_find_go">Знайти</string>
     <string name="admin_pictures_search_failed">Пошук не вдався. Спробуйте ще раз.</string>
     <string name="admin_pictures_not_a_picture">Застосунок не може прочитати цю картинку. Спробуйте іншу.</string>
@@ -475,6 +475,10 @@
     <string name="admin_news_no_staff_pick">«%1$s» більше не наш вибір</string>
     <string name="admin_news_pinned">«%1$s» вгорі на 7 днів</string>
     <string name="admin_news_unfeatured">«%1$s» прибрано згори</string>
+    <string name="admin_menu_for">Що зробити з %1$s</string>
+    <string name="admin_top_put_back">Повернути %1$s</string>
+    <string name="admin_news_featured_until">«%1$s» лишається в рекомендованих до %2$s</string>
+    <string name="admin_news_featured_no_end">«%1$s» лишається в рекомендованих безстроково</string>
     <string name="admin_refused_house_pick">Список редакції не може бути «Нашим вибором»</string>
     <string name="admin_refused_off_home_pick">Спершу поверніть його на головну</string>
     <string name="admin_featured_full">Усі три місця вгорі зайняті</string>
@@ -487,6 +491,10 @@
     <string name="admin_stats_90_days">90 днів</string>
     <string name="admin_stats_all_time">За весь час</string>
     <string name="admin_stats_pick_dates">Обрати дати</string>
+    <string name="admin_stats_versus_7">до попередніх 7 днів</string>
+    <string name="admin_stats_versus_30">до попередніх 30 днів</string>
+    <string name="admin_stats_versus_90">до попередніх 90 днів</string>
+    <string name="admin_stats_versus_dates">до тих самих днів раніше</string>
     <string name="admin_stats_all_sections">Усі розділи</string>
     <string name="admin_stats_any_mark">Будь-яка позначка</string>
     <string name="admin_stats_mark_staff_pick">Вибір редакції</string>

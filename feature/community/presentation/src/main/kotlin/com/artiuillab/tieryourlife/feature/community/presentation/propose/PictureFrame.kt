@@ -56,10 +56,11 @@ data class PictureFrame(
 
     /**
      * Where the frame looks, as the server keeps it for the whole picture (Cover focus): the middle of what
-     * is framed, and how far in from the largest 16:10 cut; null for the middle, as a fresh frame stands.
+     * is framed, and how far in from the largest 16:10 cut. A fresh frame stands in the middle: null for that,
+     * or the middle said outright for a tall picture, whose own default is higher (QA A8, as the website).
      */
     fun focus(picture: PictureSize): CoverFocus? {
-        if (this == PictureFrame()) return null
+        if (this == PictureFrame()) return picture.middleSaid()
         val cut = crop(picture)
         return CoverFocus(x = cut.left + cut.width / 2f, y = cut.top + cut.height / 2f, zoom = zoom).inRange()
     }
@@ -85,3 +86,10 @@ private val PictureSize.aspect: Float get() = width.toFloat() / height.coerceAtL
 /** The picture's size behind the frame, in frame units. */
 private fun shownSize(aspect: Float, zoom: Float): Pair<Float, Float> =
     if (aspect >= SectionPictureSize.ASPECT) FRAME_HEIGHT * aspect * zoom to FRAME_HEIGHT * zoom else zoom to zoom / aspect
+
+/**
+ * A new picture starts in its middle, as on the website; for one whose own default is elsewhere (a tall one)
+ * the middle is said outright, so it is drawn there everywhere, the website included.
+ */
+fun PictureSize.middleSaid(): CoverFocus? =
+    CoverFocus.CENTRED.takeIf { CoverFocus.defaultFor(width.toDouble(), height.toDouble()) != CoverFocus.CENTRED }

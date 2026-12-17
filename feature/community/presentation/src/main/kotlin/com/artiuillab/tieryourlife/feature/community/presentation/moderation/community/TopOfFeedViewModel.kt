@@ -100,10 +100,17 @@ class TopOfFeedViewModel @Inject constructor(
         save(kept.filterNot { it.first == id }, AdminNews(R.string.admin_news_unfeatured, title, undo = { save(kept, null) }))
     }
 
-    /** A new end for a list on top; null is «No end». */
-    fun featureUntil(id: String, until: Long?) {
+    /** A new end for a list on top; null is «No end». Said, with Undo putting the old end back. */
+    fun featureUntil(id: String, title: String, until: Long?) {
         val before = featuredNow() ?: return
-        save(keptChoice(before, clock.nowMillis()).map { if (it.first == id) id to until else it }, null)
+        val kept = keptChoice(before, clock.nowMillis())
+        val undo = { save(kept, null) }
+        val news = if (until == null) {
+            AdminNews(R.string.admin_news_featured_no_end, title, undo)
+        } else {
+            AdminNews(R.string.admin_news_featured_until, title, undo, date = until)
+        }
+        save(kept.map { if (it.first == id) id to until else it }, news)
     }
 
     /** By title, or one list by its link (`…/l/{id}`), as the website's Add a list finds it. */

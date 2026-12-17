@@ -410,7 +410,7 @@
     <string name="admin_pictures_topic_tile">Konu döşemesi</string>
     <string name="admin_pictures_saved">Görsel kaydedildi</string>
     <string name="admin_pictures_failed">Görsel kaydedilmedi. Tekrar deneyin.</string>
-    <string name="admin_pictures_too_small">Bu görsel %1$s × %2$s px. En az %3$s × %4$s px bir görsel seçin.</string>
+    <string name="admin_pictures_too_small">Bu görsel %1$s × %2$s px. En az %3$s × %4$s px bir görsel kullanın.</string>
     <string name="admin_pictures_find_go">Bul</string>
     <string name="admin_pictures_search_failed">Arama olmadı. Tekrar deneyin.</string>
     <string name="admin_pictures_not_a_picture">Uygulama bu görseli okuyamıyor. Başka bir tane deneyin.</string>
@@ -459,6 +459,10 @@
     <string name="admin_news_no_staff_pick">“%1$s” artık Seçimimiz değil</string>
     <string name="admin_news_pinned">“%1$s” 7 gün boyunca üstte</string>
     <string name="admin_news_unfeatured">“%1$s” üstten kaldırıldı</string>
+    <string name="admin_menu_for">%1$s listesi için işlemler</string>
+    <string name="admin_top_put_back">%1$s listesini geri koy</string>
+    <string name="admin_news_featured_until">“%1$s” %2$s tarihine kadar öne çıkmaya devam ediyor</string>
+    <string name="admin_news_featured_no_end">“%1$s” süresiz öne çıkmaya devam ediyor</string>
     <string name="admin_refused_house_pick">Editör listesi Seçimimiz olamaz</string>
     <string name="admin_refused_off_home_pick">Önce ana sayfada gösterin</string>
     <string name="admin_featured_full">Üstteki üç yer de dolu</string>
@@ -471,6 +475,10 @@
     <string name="admin_stats_90_days">90 gün</string>
     <string name="admin_stats_all_time">Tüm zamanlar</string>
     <string name="admin_stats_pick_dates">Tarih seç</string>
+    <string name="admin_stats_versus_7">önceki 7 güne göre</string>
+    <string name="admin_stats_versus_30">önceki 30 güne göre</string>
+    <string name="admin_stats_versus_90">önceki 90 güne göre</string>
+    <string name="admin_stats_versus_dates">önceki aynı günlere göre</string>
     <string name="admin_stats_all_sections">Tüm bölümler</string>
     <string name="admin_stats_any_mark">Herhangi bir etiket</string>
     <string name="admin_stats_mark_staff_pick">Editörün seçimi</string>

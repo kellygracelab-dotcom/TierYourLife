@@ -9,6 +9,7 @@ internal object CommunityAdminTags {
     const val STATS_PAGE = "community_admin_stats_page"
     const val STATS_BACK = "community_admin_stats_back"
     const val SUMMARY = "community_admin_summary"
+    const val VERSUS = "community_admin_versus"
     const val CHART = "community_admin_chart"
     const val SORT = "community_admin_sort"
     const val SECTION_FILTER = "community_admin_section_filter"

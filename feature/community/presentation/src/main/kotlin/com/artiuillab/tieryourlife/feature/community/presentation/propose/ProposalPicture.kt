@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,6 +48,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.section.Sectio
 import com.artiuillab.tieryourlife.feature.community.presentation.section.SymbolIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.section.TileScrimBottom
 import com.artiuillab.tieryourlife.feature.community.presentation.section.TileScrimTop
+import java.text.NumberFormat
 
 /** Sharp enough to zoom into, small enough to decode at once. */
 private const val PREVIEW_EDGE_PX = 1600
@@ -169,12 +171,16 @@ private fun TileLabelPreview(icon: String, name: String, modifier: Modifier = Mo
 internal fun pictureNoticeText(notice: PictureNotice): String = when (notice) {
     is PictureNotice.TooSmall -> stringResource(
         R.string.propose_picture_too_small,
-        notice.width.toString(),
-        notice.height.toString(),
-        SectionPictureSize.MIN_WIDTH.toString(),
-        SectionPictureSize.MIN_HEIGHT.toString(),
+        pixels(notice.width),
+        pixels(notice.height),
+        pixels(SectionPictureSize.MIN_WIDTH),
+        pixels(SectionPictureSize.MIN_HEIGHT),
     )
     PictureNotice.Unreadable -> stringResource(R.string.propose_picture_unreadable)
 }
 
 private const val PICTURE_ASPECT = 1.6f
+
+/** A picture's side as the website writes it, grouped in the reader's language: 1,200, not 1200. */
+@Composable
+internal fun pixels(count: Int): String = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(count)

@@ -46,6 +46,8 @@ data class ExploreUiState(
     val newest: FeedPane = FeedPane(),
     /** People's fresh lists, first in Popular with a New badge: up to [FRESH_ON_TOP], as on the website; [feed] leaves them out. */
     val fresh: List<PublishedListSummary> = emptyList(),
+    /** Popular's Featured, shown above New as on the website; [feed] is the rest of Popular. */
+    val featured: List<PublishedListSummary> = emptyList(),
     /** Non-null while the search bar is up. */
     val query: String? = null,
     val results: SearchResults = SearchResults(),
@@ -94,12 +96,14 @@ class ExploreViewModel @Inject constructor(
         search.results,
         search.popularTopics,
     ) { directory, (pane, newestPane, freshLists), q, found, topics ->
-        val onTop = freshOnTop(freshLists)
+        val featured = pane.lists.filter { it.featured }
+        val onTop = freshOnTop(freshLists, featured)
         ExploreUiState(
             sections = directory.shown,
-            feed = pane.without(onTop),
+            feed = pane.without(featured + onTop),
             newest = newestPane,
             fresh = onTop,
+            featured = featured,
             query = q,
             results = found,
             popularTopics = topics,
@@ -235,7 +239,14 @@ internal const val FRESH_ON_TOP = 4
 /** Longer, and Popular opens without the row; it comes in when it does. */
 internal const val FIRST_FRESH_WAIT_MS = 3_000L
 
-internal fun freshOnTop(lists: List<PublishedListSummary>): List<PublishedListSummary> = lists.take(FRESH_ON_TOP)
+/**
+ * New's row: the fresh lists that are not already in Featured above it, four of them. `?fresh=1` never says
+ * featured, so Popular's Featured is what tells (QA A1, 17.12).
+ */
+internal fun freshOnTop(lists: List<PublishedListSummary>, featured: List<PublishedListSummary> = emptyList()): List<PublishedListSummary> {
+    val above = featured.mapTo(HashSet()) { it.id }
+    return lists.filterNot { it.id in above }.take(FRESH_ON_TOP)
+}
 
 /**
  * Popular under the fresh lists, those taken out of every page so none shows
