@@ -219,14 +219,15 @@ class TierDetailViewModelTest {
         val said = async { viewModel.userMessages.first() }
 
         viewModel.publishAfterPreview()
-        viewModel.screen.firstWithin { !it.publish.publishing }
+        // The snackbar is said last, after the ranking is recorded; the button can be idle before the carrier starts.
+        val message = withTimeout(5_000) { said.await() }
 
         assertEquals(listOf(1L to "src-1"), repository.rankingsSet)
         assertEquals(1L to null, repository.publishedIds.last())
         val shown = (viewModel.screen.value.board as TierDetailUiState.Success).list
         assertEquals("src-1", shown.rankingOf)
         assertNull(shown.publishedId)
-        assertEquals(UserMessage.Published(updated = false, ranking = true), said.await())
+        assertEquals(UserMessage.Published(updated = false, ranking = true), message)
     }
 
     @Test
