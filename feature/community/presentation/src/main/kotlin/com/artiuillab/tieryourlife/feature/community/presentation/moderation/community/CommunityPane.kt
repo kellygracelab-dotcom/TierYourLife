@@ -37,9 +37,10 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The tabs of the Community pane, in the website's order. Pictures comes with its own change. */
+/** The tabs of the Community pane, in the website's order. */
 enum class CommunityTab(val title: Int) {
     TopOfFeed(R.string.admin_tab_top_of_feed),
+    Pictures(R.string.admin_tab_pictures),
     ListStats(R.string.admin_tab_list_stats),
 }
 
@@ -51,13 +52,17 @@ enum class CommunityTab(val title: Int) {
 internal fun CommunityPane(owner: Boolean, refresh: Int, onOpenList: (String) -> Unit) {
     val top: TopOfFeedViewModel = hiltViewModel()
     val stats: ListStatsViewModel = hiltViewModel()
+    val pictures: PicturesViewModel = hiltViewModel()
     val topState by top.state.collectAsStateWithLifecycle()
     val found by top.found.collectAsStateWithLifecycle()
     val statsState by stats.state.collectAsStateWithLifecycle()
+    val picturesState by pictures.state.collectAsStateWithLifecycle()
+    val window by pictures.window.window.collectAsStateWithLifecycle()
     LaunchedEffect(refresh) {
         if (refresh > 0) {
             top.load()
             stats.reload()
+            if (picturesState !is PicturesState.Loading) pictures.load()
         }
     }
     val menu = ListMenuCalls(onMark = top.marking::mark, onPin = if (owner) top.marking::pin else null, onOpen = onOpenList)
@@ -67,12 +72,20 @@ internal fun CommunityPane(owner: Boolean, refresh: Int, onOpenList: (String) ->
         onOpen = onOpenList,
     )
     var tab by rememberSaveable { mutableStateOf(CommunityTab.TopOfFeed) }
+    // Pictures is read the first time it is opened, and again each time after.
+    LaunchedEffect(tab) {
+        if (tab == CommunityTab.Pictures) pictures.load()
+    }
     CommunityPaneContent(
         tab = tab,
         // A mark set on one tab shows on the other once it is opened again.
         onTab = {
             tab = it
-            if (it == CommunityTab.TopOfFeed) top.load() else stats.reload()
+            when (it) {
+                CommunityTab.TopOfFeed -> top.load()
+                CommunityTab.ListStats -> stats.reload()
+                CommunityTab.Pictures -> Unit
+            }
         },
         top = topState,
         stats = statsState,
@@ -94,8 +107,25 @@ internal fun CommunityPane(owner: Boolean, refresh: Int, onOpenList: (String) ->
         ),
         statsMenu = statsMenu,
         onCloseStatsPage = stats::close,
-        news = remember(top, stats) { merge(top.news, stats.news) },
+        news = remember(top, stats, pictures) { merge(top.news, stats.news, pictures.news) },
+        pictures = {
+            Pictures(picturesState, owner, PicturesCalls(onChoose = pictures::choose, onEdit = pictures.window::open, onRetry = pictures::load))
+        },
     )
+    window?.let { open ->
+        PictureWindowDialog(
+            open,
+            PictureWindowCalls(
+                onTake = pictures.window::take,
+                onMove = pictures.window::move,
+                onUseOld = pictures.window::useOld,
+                onFind = pictures.window::find,
+                onSearch = pictures.window::searchNow,
+                onSave = pictures.window::save,
+                onClose = pictures.window::close,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -109,6 +139,7 @@ internal fun CommunityPaneContent(
     statsMenu: ListMenuCalls,
     onCloseStatsPage: () -> Unit,
     news: Flow<AdminNews> = emptyFlow(),
+    pictures: @Composable () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     NewsSnackbar(news, snackbar)
@@ -132,6 +163,7 @@ internal fun CommunityPaneContent(
                 }
                 when (tab) {
                     CommunityTab.TopOfFeed -> TopOfFeed(top, topCalls)
+                    CommunityTab.Pictures -> pictures()
                     CommunityTab.ListStats -> ListStats(stats, statsCalls, statsMenu)
                 }
             }

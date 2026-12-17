@@ -526,7 +526,7 @@ internal const val HTTP_CONFLICT = 409
 /** The built-ins' ids and the slugs the server makes (`street-food`, `s-k3f9x2ab`). */
 private val SECTION_ID = Regex("^[a-z0-9][a-z0-9_-]{1,39}$")
 
-private fun TopicDto.toDomain() = Topic(
+internal fun TopicDto.toDomain() = Topic(
     id = id,
     name = name,
     section = section?.takeIf { it.isNotBlank() },

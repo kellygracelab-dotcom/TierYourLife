@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PictureCrop
+import com.artiuillab.tieryourlife.feature.community.domain.model.ReadyPicture
 
 /** A picture's size in pixels, as it stands upright. */
 data class PictureSize(val width: Int, val height: Int)
@@ -17,4 +18,11 @@ interface SectionPictures {
 
     /** Cuts [crop] out as a WebP and puts it in this person's folder; answers the picture id it went under. */
     suspend fun upload(sourceUri: String, crop: PictureCrop): Result<String>
+
+    /**
+     * The largest 16:10 middle of [sourceUri], a picker's answer or an https
+     * address, kept on this phone to be shown and then uploaded whole;
+     * [com.artiuillab.tieryourlife.feature.community.domain.model.PictureTooNarrow] when it is narrower than the least.
+     */
+    suspend fun ready(sourceUri: String): Result<ReadyPicture>
 }
