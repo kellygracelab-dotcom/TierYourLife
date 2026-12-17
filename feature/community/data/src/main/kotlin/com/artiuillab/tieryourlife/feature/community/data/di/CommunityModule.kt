@@ -13,12 +13,15 @@ import com.artiuillab.tieryourlife.feature.community.data.cache.RoomSectionStore
 import com.artiuillab.tieryourlife.feature.community.data.cache.SystemCommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.data.picture.StorageSectionPictures
 import com.artiuillab.tieryourlife.feature.community.data.remote.StartedApi
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityAdminApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.HeldUpdatesApi
+import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitCommunityAdmin
 import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitHeldUpdates
 import com.artiuillab.tieryourlife.feature.community.data.sync.StartedListsSync
 import com.artiuillab.tieryourlife.feature.community.domain.repository.AdminWaiting
+import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityAdmin
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityClock
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityFeedCache
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
@@ -91,6 +94,10 @@ abstract class CommunityModule {
 
     @Binds
     @Singleton
+    internal abstract fun bindCommunityAdmin(implementation: RetrofitCommunityAdmin): CommunityAdmin
+
+    @Binds
+    @Singleton
     abstract fun bindStartedSync(implementation: StartedListsSync): StartedSync
 
     companion object {
@@ -102,6 +109,10 @@ abstract class CommunityModule {
         @Provides
         @Singleton
         internal fun provideHeldUpdatesApi(@ProxyRetrofit retrofit: Retrofit): HeldUpdatesApi = retrofit.create(HeldUpdatesApi::class.java)
+
+        @Provides
+        @Singleton
+        internal fun provideCommunityAdminApi(@ProxyRetrofit retrofit: Retrofit): CommunityAdminApi = retrofit.create(CommunityAdminApi::class.java)
 
         @Provides
         @Singleton

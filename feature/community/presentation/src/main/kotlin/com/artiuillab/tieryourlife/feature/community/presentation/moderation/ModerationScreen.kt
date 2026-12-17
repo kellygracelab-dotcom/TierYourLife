@@ -37,6 +37,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -87,6 +88,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorFace
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportAuthorName
+import com.artiuillab.tieryourlife.feature.community.presentation.moderation.community.CommunityPane
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.AdminPaneList
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.ModeratorsPane
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.components.TakeDownSheet
@@ -173,6 +175,7 @@ fun ModerationScreen(
         onRemoveModerator = queues::removeModerator,
         userMessages = queues.userMessages,
         failures = viewModel.failed,
+        community = { owner, refresh -> CommunityPane(owner, refresh, onOpenList) },
     )
 }
 
@@ -219,12 +222,15 @@ fun ModerationScreenContent(
     onRemoveModerator: (String) -> Unit = {},
     userMessages: Flow<UserMessage> = emptyFlow(),
     failures: Flow<ModerationFailure> = emptyFlow(),
+    /** The Community pane, given whether this is the owner and how many times the bar refreshed it. */
+    community: @Composable (owner: Boolean, refresh: Int) -> Unit = { _, _ -> },
 ) {
     // Session-scoped: a queue that remembers which covers you uncovered leaks.
     var coversShown by rememberSaveable { mutableStateOf(true) }
     var open by rememberSaveable { mutableStateOf(startPane) }
     var takingDown by remember { mutableStateOf<ModerationReport?>(null) }
     var removingList by remember { mutableStateOf<PublishedListSummary?>(null) }
+    var communityRefresh by remember { mutableIntStateOf(0) }
 
     val snackbar = remember { SnackbarHostState() }
     val pending = (state as? ModerationUiState.Ready)?.pendingTakeDown
@@ -270,6 +276,8 @@ fun ModerationScreenContent(
         moderators = moderators,
         coversShown = coversShown,
         onToggleCovers = { coversShown = !coversShown },
+        community = { community(owner, communityRefresh) },
+        refreshCommunity = { communityRefresh++ },
     )
     val reportActions = ReportActions(
         onTakeDown = { takingDown = it },
@@ -394,6 +402,7 @@ private fun AdminPane.refresh(queues: Queues, reports: ReportActions, topics: To
     AdminPane.Updates -> queues.updates.onRetry()
     AdminPane.Reports -> reports.onRetry()
     AdminPane.Proposals -> topics.onRetry()
+    AdminPane.Community -> queues.refreshCommunity()
     AdminPane.Moderators -> topics.onRetryModerators()
 }
 
@@ -413,6 +422,8 @@ private data class Queues(
     val moderators: ModeratorsUiState,
     val coversShown: Boolean,
     val onToggleCovers: () -> Unit,
+    val community: @Composable () -> Unit,
+    val refreshCommunity: () -> Unit,
 )
 
 private data class ReportActions(
@@ -456,6 +467,7 @@ private fun PaneBody(
                 onFindMergeTargets = topics.onFindMergeTargets,
                 onRetry = topics.onRetry,
             )
+            AdminPane.Community -> queues.community()
             AdminPane.Moderators -> ModeratorsPane(
                 state = queues.moderators,
                 onAppoint = topics.onAppointModerator,
