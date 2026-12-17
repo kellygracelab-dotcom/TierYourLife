@@ -29,7 +29,8 @@ class FakeSavedGames(
         games.remove(key)
     }
 
-    override suspend fun keys(): Set<String> = games.keys.toSet()
+    // Copied by iterating: toSet() reads the size first and fails if a game goes in between.
+    override suspend fun keys(): Set<String> = HashSet(games.keys)
 
     override suspend fun lastKind(): GameKind? = last
 
