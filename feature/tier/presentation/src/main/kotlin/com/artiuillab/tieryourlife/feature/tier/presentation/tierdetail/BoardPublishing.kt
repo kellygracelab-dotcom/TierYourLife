@@ -28,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.trash.publishedByAn
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -89,13 +90,21 @@ internal class BoardPublishing(
     private var carrying: Carrying? = null
     private var tripEnd: Job? = null
 
+    // A trip of this board seen on its way, and whether its ending was shown. The carrier says the ending
+    // before the trip leaves [PublishCarrier.going], but the two come to this screen apart: leaving first
+    // would stop the switch pending while the board still showed it unpublished, back for a frame.
+    private var onItsWay = false
+    private var endingShown = false
+    private var endingWait: Job? = null
+
     private fun showSending() {
         // Read now, not as last collected: the checks hand on and stop being busy in one step.
         val going = carrier.going.value[tierListId]
+        val sending = endingUnshown(going) || going != null
         update {
             it.copy(
-                publishing = checking || going != null,
-                publicPending = checkingPending ?: true.takeIf { going != null },
+                publishing = checking || sending,
+                publicPending = checkingPending ?: true.takeIf { sending },
                 waitingForConnection = going?.offline == true,
             )
         }
@@ -106,6 +115,31 @@ internal class BoardPublishing(
                 showSending()
             }
         }
+    }
+
+    /** Whether this board's trip has left but its ending is not on the screen yet: until it is, it is still on its way. */
+    private fun endingUnshown(going: Carrying?): Boolean {
+        if (going != null) {
+            if (!onItsWay) endingShown = false
+            onItsWay = true
+            return false
+        }
+        val unshown = onItsWay && !endingShown
+        if (!unshown) onItsWay = false else if (endingWait?.isActive != true) waitForEnding()
+        return unshown
+    }
+
+    /** A trip stopped or left with its account says no ending: the switch lets go after a while all the same. */
+    private fun waitForEnding() {
+        endingWait = scope.launch {
+            delay(ENDING_WAIT_MS)
+            if (tierListId !in carrier.going.value) endingHeard()
+        }
+    }
+
+    private fun endingHeard() {
+        endingShown = true
+        showSending()
     }
 
     /** On its way: the sheet's work is done; past a minute, said once. */
@@ -148,7 +182,12 @@ internal class BoardPublishing(
 
     fun start() {
         scope.launch { carrier.going.map { it[tierListId] }.distinctUntilChanged().collect(::carryingNow) }
-        scope.launch { carrier.ended.collect { publication.carried(it) } }
+        scope.launch {
+            carrier.ended.collect {
+                publication.carried(it)
+                if (it.boardId == tierListId) endingHeard()
+            }
+        }
     }
 
     /** From the publish buttons, which say beforehand what will happen: no panel to confirm. */
@@ -284,6 +323,8 @@ internal class BoardPublishing(
     /** Out or down. Out, the carrier has written it onto the board already: this is what the screen shows of it. */
     private suspend fun recordPublished(list: TierList, published: Published?) {
         if (published == null) {
+            // Taken down: a trip stopped for it ends with nothing to say.
+            endingShown = true
             val recorded = messages.guard("Recording the list taken down") {
                 repository.setPublished(tierListId, null, null)
                 repository.setRankingOf(tierListId, null)
@@ -303,6 +344,8 @@ internal class BoardPublishing(
                 publishedIsBehind = false,
             )
         }
+        // Out on the screen: the switch may stop pending now, not after the board is read back.
+        endingHeard()
         announcePublished(list, published)
     }
 
@@ -383,3 +426,6 @@ private fun publishedMessage(published: Published, wasOut: Boolean): UserMessage
         updateUnderReview = published.updateUnderReview,
     )
 }
+
+/** Longer than any screen takes to show an ending the carrier said; only a trip that said none waits it out. */
+private const val ENDING_WAIT_MS = 3_000L
