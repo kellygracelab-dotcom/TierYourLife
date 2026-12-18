@@ -35,6 +35,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.util.Collections
 
 // Instrumented because viewModelScope needs Android's main dispatcher.
 class TierDetailViewModelTest {
@@ -356,16 +357,22 @@ class TierDetailViewModelTest {
         )
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
         repository.holdReadsAfterPublish = true
+        // Every state the switch is drawn from, as it comes. Not pending before the request starts looks the
+        // same as pending cleared, so waiting on that alone passed by luck; what matters is that once pending,
+        // it never stops pending while the list is still unpublished (QA 18.12: it did, for a frame).
+        val seen = Collections.synchronizedList(mutableListOf<Pair<Boolean?, String?>>())
+        val watcher = launch(Dispatchers.Unconfined) {
+            viewModel.screen.collect { seen += it.publish.publicPending to (it.board as? TierDetailUiState.Success)?.list?.publishedId }
+        }
 
         viewModel.publishAfterPreview()
-        // Waiting on the pending flag itself rather than on `publishing`: those
-        // are two writes one after the other, and waking between them made this
-        // fail on a slow emulator for a reason that had nothing to do with the
-        // thing being tested.
-        viewModel.screen.firstWithin { it.publish.publicPending == null }
+        viewModel.screen.firstWithin {
+            it.publish.publicPending == null && (it.board as? TierDetailUiState.Success)?.list?.publishedId == "published-1"
+        }
+        watcher.cancel()
 
-        val shown = (viewModel.screen.value.board as TierDetailUiState.Success).list
-        assertEquals("published-1", shown.publishedId)
+        val afterPending = synchronized(seen) { seen.dropWhile { it.first == null } }
+        assertTrue(seen.toString(), afterPending.filter { it.first == null }.all { it.second == "published-1" })
     }
 
     @Test
