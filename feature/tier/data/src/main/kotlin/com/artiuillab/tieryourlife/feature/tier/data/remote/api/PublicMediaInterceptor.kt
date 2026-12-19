@@ -10,6 +10,9 @@ private const val PUBLIC_ORIGIN = "https://tieryourlife.com"
 private const val PUBLIC_PATH_PARTS = 3
 private val WEB_HOSTS = setOf("tieryourlife.com", "tieryourlife.web.app")
 
+/** Every address the site has had for an original, as the proxy reads them (publicMedia.ts): boards keep the forms they were given. */
+private val ORIGINAL_HOSTS = setOf("tieryourlife.com", "www.tieryourlife.com", "tieryourlife.web.app", "tieryourlife.firebaseapp.com")
+
 /** The web's pictures alone: its CDN copies stay warm through the site's deploys (Web #311, 29.11). */
 private const val IMAGE_HOST = "tieryourlife-img.web.app"
 private val PUBLIC_URL = PUBLIC_ORIGIN.toHttpUrl()
@@ -65,9 +68,9 @@ private fun checkedPath(path: String): String? {
     return path
 }
 
-/** The same path, read from the web's own address for the original: /img/original/{kind}/{id}/{picture}. */
+/** The same path, read from any of the web's addresses for the original: /img/original/{kind}/{id}/{picture}. */
 private fun webOriginalPath(url: HttpUrl): String? {
-    if (url.scheme != PUBLIC_URL.scheme || url.host != PUBLIC_URL.host || url.port != PUBLIC_URL.port) return null
+    if (url.scheme != PUBLIC_URL.scheme || url.host !in ORIGINAL_HOSTS || url.port != PUBLIC_URL.port) return null
     if (url.username.isNotEmpty() || url.password.isNotEmpty() || url.query != null) return null
     val segments = url.pathSegments
     if (segments.size != WEB_ORIGINAL_PARTS || segments[0] != "img" || segments[1] != "original") return null
