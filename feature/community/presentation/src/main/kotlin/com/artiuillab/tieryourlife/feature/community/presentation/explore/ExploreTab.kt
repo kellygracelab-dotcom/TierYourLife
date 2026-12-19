@@ -164,7 +164,9 @@ internal fun HomeFeedGrid(
 ) {
     val pane = feed.pane
     val skeletonAlpha = rememberSkeletonAlpha(running = pane.phase == FeedPhase.Loading || pane.loadingMore)
-    val retries = FeedRetries(feed.calls.onRetry, feed.calls.onRetryMore, layout.feedColumns)
+    // Featured and New stand in Popular's grid before its lists and take cells of their own.
+    val above = if (chip == HomeChip.Popular && pane.phase == FeedPhase.Ready) explore.featured.size + explore.fresh.size else 0
+    val retries = FeedRetries(feed.calls.onRetry, feed.calls.onRetryMore, layout.feedColumns, above)
     val picking = chip == HomeChip.Following && following.followsNothing
     ScrolledDownWatcher(gridState, feed.calls.onScrolledDown)
     NearEndWatcher(gridState, pane.lists.size, feed.calls.onLoadMore)
@@ -303,8 +305,11 @@ internal fun LazyGridScope.feedItems(
     }
 }
 
-/** The two ways a feed asks for its first page and for the next one, and how many cards make its row. */
-internal class FeedRetries(val first: () -> Unit, val more: () -> Unit, val columns: Int = 2)
+/** The two ways a feed asks for its first page and for the next one, how many cards make its row, and how many cards stand before its lists. */
+internal class FeedRetries(val first: () -> Unit, val more: () -> Unit, val columns: Int = 2, val cardsAbove: Int = 0) {
+    /** Skeletons that finish the last row, or a whole row under a full one (design review of 19.12). */
+    fun skeletonsAfter(cards: Int): Int = columns - (cardsAbove + cards) % columns
+}
 
 /**
  * The foot of a feed (Danylo 19.12: nothing said whether there was more; design brief of 19.12): a full row
@@ -313,7 +318,7 @@ internal class FeedRetries(val first: () -> Unit, val more: () -> Unit, val colu
  */
 private fun LazyGridScope.footItems(pane: FeedPane, skeletonAlpha: () -> Float, retries: FeedRetries) {
     when {
-        pane.loadingMore -> items(count = retries.columns, key = { "more-$it" }, contentType = { FeedContent.Skeleton }) {
+        pane.loadingMore -> items(count = retries.skeletonsAfter(pane.lists.size), key = { "more-$it" }, contentType = { FeedContent.Skeleton }) {
             SkeletonCard(skeletonAlpha, Modifier.testTag(ExploreTestTags.FEED_MORE_LOADING))
         }
         pane.moreFailed -> item(key = "more-failed", span = { GridItemSpan(maxLineSpan) }) { MoreFailed(retries.more) }

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.decode.DataSource
+import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.feature.tier.board.R
@@ -79,7 +80,7 @@ fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardL
         TextCard(title = item.title, width = width, height = height, bordered = width == COMPACT_TILE_WIDTH || width == ROOMY_TILE_WIDTH)
         return
     }
-    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    val surface = tileSurface()
     Box(
         modifier = Modifier
             .width(width)
@@ -145,7 +146,7 @@ private fun BoxScope.TilePicture(item: TierItem, address: String, width: Dp, nam
 private fun TileWaiting(title: String, waiting: Boolean, address: String, askAgain: () -> Unit) {
     if (waiting) {
         val shimmer = LocalTileShimmer.current
-        val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+        val surface = tileSurface()
         Box(Modifier.fillMaxSize().drawBehind { drawRect(surface.copy(alpha = shimmer())) })
         return
     }
@@ -202,6 +203,11 @@ private class TileLoad(shownBefore: Boolean) {
 private fun DataSource.onThePhone() = this == DataSource.MEMORY_CACHE || this == DataSource.MEMORY || this == DataSource.DISK
 
 private class Failed(val gone: Boolean, val returns: Int)
+
+/** A tile without its picture, as a skeleton card's picture in the feed: it reads on a light page too. */
+@Composable
+private fun tileSurface() =
+    if (TierYourLifeMedia.current.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHighest
 
 /** A card with no picture to show: its name in the middle, small and quiet. */
 @Composable
