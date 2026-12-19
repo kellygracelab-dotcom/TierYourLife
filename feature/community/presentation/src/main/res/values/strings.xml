@@ -179,6 +179,7 @@
     <string name="explore_unavailable_body">The fault is on our side, not your connection. Try again in a minute.</string>
     <string name="explore_refresh_failed_strip">Couldn’t refresh · showing lists from %1$s</string>
     <string name="search_part_failed">Some results couldn’t load.</string>
+    <string name="feed_end">That’s every list for now.</string>
     <string name="explore_try_again">Try again</string>
     <string name="explore_follow">Follow</string>
     <string name="explore_following">Following</string>

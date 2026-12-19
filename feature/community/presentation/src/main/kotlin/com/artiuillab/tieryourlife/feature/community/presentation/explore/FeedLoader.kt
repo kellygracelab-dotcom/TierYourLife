@@ -29,6 +29,8 @@ data class FeedPane(
     val phase: FeedPhase = FeedPhase.Loading,
     val canLoadMore: Boolean = false,
     val loadingMore: Boolean = false,
+    /** The next page failed: the foot of the feed says so with Try again; scrolling to it again asks at most once in ten seconds. */
+    val moreFailed: Boolean = false,
     /** The pull-to-refresh indicator: the only spinner, and only when the person pulled. */
     val refreshing: Boolean = false,
     /** Retry was pressed and is being answered; the button waits, without a spinner. */
@@ -85,6 +87,7 @@ class FeedLoader(
     private var readKept = false
     private var refreshJob: Job? = null
     private var moreJob: Job? = null
+    private var moreFailedAt: Long? = null
     private var readFor: String? = cache.reader()
 
     /**
@@ -137,6 +140,7 @@ class FeedLoader(
 
     /** The network came back: a feed that failed tries again on its own, at most once every ten seconds. */
     fun onNetworkBack() {
+        if (_pane.value.moreFailed) retryMore()
         if (!lastAttemptFailed && _pane.value.phase != FeedPhase.Failed) return
         val now = clock.nowMillis()
         if (!FeedFreshness.mayRetry(lastAutomaticRetry, now)) return
@@ -156,11 +160,19 @@ class FeedLoader(
         show(page, at)
     }
 
+    /** Near the end of what is shown; after a failure, only once ten seconds have passed. */
     fun loadMore() {
+        if (!_pane.value.moreFailed || FeedFreshness.mayRetry(moreFailedAt, clock.nowMillis())) fetchMore()
+    }
+
+    /** The foot's Try again. */
+    fun retryMore() = fetchMore()
+
+    private fun fetchMore() {
         val pane = _pane.value
         val after = cursor ?: return
         if (pane.phase != FeedPhase.Ready || pane.loadingMore || moreJob?.isActive == true) return
-        _pane.update { it.copy(loadingMore = true) }
+        _pane.update { it.copy(loadingMore = true, moreFailed = false) }
         moreJob = scope.launch {
             fetch(after).fold(
                 onSuccess = { page ->
@@ -174,7 +186,8 @@ class FeedLoader(
                 },
                 onFailure = { error ->
                     Timber.w(error, "Loading another page of %s failed", key)
-                    _pane.update { it.copy(loadingMore = false) }
+                    moreFailedAt = clock.nowMillis()
+                    _pane.update { it.copy(loadingMore = false, moreFailed = error !is PageGone) }
                     if (error is PageGone) startOver()
                 },
             )
@@ -263,6 +276,7 @@ class FeedLoader(
                 serverDown = false,
                 canLoadMore = cursor != null,
                 loadingMore = false,
+                moreFailed = false,
                 refreshing = false,
                 retrying = false,
                 newListsWaiting = false,

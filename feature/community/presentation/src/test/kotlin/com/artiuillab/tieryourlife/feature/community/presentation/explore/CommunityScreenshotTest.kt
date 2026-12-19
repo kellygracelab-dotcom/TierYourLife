@@ -223,6 +223,38 @@ class CommunityScreenshotTest {
         )
     }
 
+    // Danylo 19.12: nothing at the end of the feed said more was coming, or that it had failed.
+    @Test
+    fun explore_moreOnItsWay() = capture("explore_more_loading") {
+        CommunityHomeContent(explore.copy(feed = FeedPane(lists = Popular.take(2), phase = FeedPhase.Ready, canLoadMore = true, loadingMore = true)), FollowingFeedUiState())
+    }
+
+    @Test
+    fun explore_moreFailed() = capture("explore_more_failed") {
+        CommunityHomeContent(explore.copy(feed = FeedPane(lists = Popular.take(2), phase = FeedPhase.Ready, canLoadMore = true, moreFailed = true)), FollowingFeedUiState())
+    }
+
+    private fun foot(loading: Boolean = false, failed: Boolean = false) = explore.copy(
+        feed = FeedPane(lists = Popular.take(2), phase = FeedPhase.Ready, canLoadMore = loading || failed, loadingMore = loading, moreFailed = failed),
+    )
+
+    @Test
+    fun explore_moreOnItsWay_dark() = capture("explore_more_loading_dark", dark = true) { CommunityHomeContent(foot(loading = true), FollowingFeedUiState()) }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    fun explore_moreFailed_small() = capture("explore_more_failed_small") { CommunityHomeContent(foot(failed = true), FollowingFeedUiState()) }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-mdpi")
+    fun explore_moreOnItsWay_tablet() = capture("explore_more_loading_tablet") { CommunityHomeContent(foot(loading = true), FollowingFeedUiState()) }
+
+    @Test
+    fun explore_end() = capture("explore_end") { CommunityHomeContent(foot(), FollowingFeedUiState()) }
+
+    @Test
+    fun explore_end_dark() = capture("explore_end_dark", dark = true) { CommunityHomeContent(foot(), FollowingFeedUiState()) }
+
     // Codex BU07: the service answered with a failure; the words do not send the person to their connection.
     @Test
     fun explore_serverDown() = capture("explore_server_down") {

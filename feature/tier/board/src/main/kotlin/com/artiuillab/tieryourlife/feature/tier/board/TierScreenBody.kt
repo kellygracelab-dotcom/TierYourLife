@@ -52,11 +52,18 @@ import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
 import com.artiuillab.tieryourlife.core.theme.ui.ReplacingSnackbar
+import com.artiuillab.tieryourlife.feature.tier.board.components.LocalCardDrawn
+import com.artiuillab.tieryourlife.feature.tier.board.components.LocalTileReveal
+import com.artiuillab.tieryourlife.feature.tier.board.components.LocalTileShimmer
 import com.artiuillab.tieryourlife.feature.tier.board.components.POOL_CARD
 import com.artiuillab.tieryourlife.feature.tier.board.components.PicturesAhead
+import com.artiuillab.tieryourlife.feature.tier.board.components.cardsInShownOrder
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDragTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
+import com.artiuillab.tieryourlife.feature.tier.board.components.rememberCardPicturesAhead
+import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileReveal
+import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileShimmer
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
@@ -309,6 +316,14 @@ internal fun TierScreenBody(
         // A list with nothing ranked yet opens on its pool, whose cards come first.
         val firstCards = if (list.tiers.all { it.isPool || it.items.isEmpty() }) POOL_CARD else DpSize(rowDensity.tileWidth, rowDensity.tileHeight)
         PicturesAhead(picturesAhead, firstCards)
+        val rowTile = DpSize(rowDensity.tileWidth, rowDensity.tileHeight)
+        // Moving a card keeps the same pictures: only a picture added, gone or changed asks again.
+        val pictures = list.tiers.flatMapTo(HashSet()) { tier -> tier.items.mapNotNull { it.imageUrl } }
+        val cardsAhead = remember(list.id, rowTile, pictures) { cardsInShownOrder(list, rowTile, POOL_CARD) }
+        val cardDrawn = rememberCardPicturesAhead(list.id, cardsAhead)
+        val tileReveal = rememberTileReveal(list.id)
+        val anyWaiting by remember(tileReveal) { derivedStateOf { tileReveal.waiting > 0 } }
+        val tileShimmer = rememberTileShimmer(running = anyWaiting)
         val layoutMemory = LocalBoardLayoutMemory.current
         val oneByOne = rememberOneByOne(onMoveItem)
         val oneByOneOffered = pool != null && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
@@ -386,6 +401,9 @@ internal fun TierScreenBody(
 
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
+            LocalCardDrawn provides cardDrawn,
+            LocalTileReveal provides tileReveal,
+            LocalTileShimmer provides tileShimmer,
             LocalAddedPoolCard provides added,
             LocalCardPicking provides picking,
             LocalTierPlacing provides placing,

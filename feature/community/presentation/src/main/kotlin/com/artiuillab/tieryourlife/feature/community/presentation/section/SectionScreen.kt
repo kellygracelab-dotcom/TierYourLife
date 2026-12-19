@@ -27,6 +27,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.Commun
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedCallbacks
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedListMenus
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPhase
+import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedRetries
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.SignInToFollow
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.followingSentence
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.sentenceFor
@@ -81,6 +82,7 @@ fun SectionScreen(
             onRefresh = { viewModel.feed.pullToRefresh() },
             onRetry = { viewModel.feed.retry() },
             onLoadMore = { viewModel.feed.loadMore() },
+            onRetryMore = { viewModel.feed.retryMore() },
             onScrolledDown = { viewModel.feed.onScrolledDown(it) },
             onApplyHeld = { viewModel.feed.applyHeld() },
             onHideList = viewModel::hideList,
@@ -147,7 +149,7 @@ fun SectionScreenContent(
         nowMillis = state.nowMillis,
         callbacks = feed,
         onOpenList = onOpenList,
-        items = { _, alpha -> sectionBody(state, alpha, feed, calls, cards, topicCalls) },
+        items = { layout, alpha -> sectionBody(state, alpha, FeedRetries(feed.onRetry, feed.onRetryMore, layout.feedColumns), calls, cards, topicCalls) },
     )
     ListsPage(head, body, onBack, snackbar, SectionTestTags.SCREEN, search, cards)
     FeedListMenus(menuFor, { menuFor = null }, feed, onOpenAuthor)
@@ -210,7 +212,7 @@ private fun SectionNotices(
 private fun LazyGridScope.sectionBody(
     state: SectionUiState,
     alpha: () -> Float,
-    feed: FeedCallbacks,
+    retries: FeedRetries,
     calls: SectionCallbacks,
     cards: CardActions,
     topicCalls: TopicCalls,
@@ -222,7 +224,7 @@ private fun LazyGridScope.sectionBody(
     item(key = "topics", span = { GridItemSpan(maxLineSpan) }) {
         TopicTiles(state.section, state.topics, state.waiting, calls.onOpenTopic, topicCalls.onOpenWaiting, topicCalls.onSuggest)
     }
-    listsBlock(state.feed, alpha, cards, feed.onRetry) {
+    listsBlock(state.feed, alpha, cards, retries) {
         SortRow(sort = state.sort, onSort = calls.onSelectSort, count = state.stats?.listCount?.takeIf { it > 0 })
     }
 }

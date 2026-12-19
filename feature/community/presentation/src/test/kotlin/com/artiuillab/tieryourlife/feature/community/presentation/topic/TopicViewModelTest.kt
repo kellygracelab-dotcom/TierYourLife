@@ -34,6 +34,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 
 private val pokemon = Topic(
     id = "t1",
@@ -71,6 +72,22 @@ class TopicViewModelTest {
         assertEquals(CoverFocus(0.5f, 0.2f, 1.5f), viewModel.state.value.pictureFocus)
         assertEquals("a centre chosen on purpose stays", CoverFocus.CENTRED, CommunityRoute.Topic(topicId = "t1", pictureFocus = "0.5,0.5,1.0").focus)
         assertNull(CommunityRoute.Topic(topicId = "t1", pictureFocus = "nonsense").focus)
+    }
+
+    @Test
+    fun aNextPageThatFails_isSaid_andOnlyTryAgainAsksAgain() = runBlocking {
+        val more = ArrayDeque(listOf(Result.failure<CommunityPage>(IOException("offline")), Result.success(CommunityPage(listOf(published("b"))))))
+        val viewModel = topicFor(TopicFake(lists = listOf(published("a")), more = more))
+        viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.canLoadMore == true }
+
+        viewModel.loadMore()
+        viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.moreFailed == true }
+        viewModel.loadMore()
+        assertEquals("scrolling does not ask again by itself", 1, more.size)
+
+        viewModel.retryMore()
+        val shown = viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.lists?.size == 2 }.feed as CommunityFeed.Ready
+        assertFalse(shown.moreFailed)
     }
 
     @Test
@@ -264,6 +281,8 @@ private class TopicFake(
     private val reportRefusal: Throwable? = null,
     /** Held while a request for the newest lists is in flight; the rest answer at once. */
     private val recentGate: CompletableDeferred<Unit>? = null,
+    /** The pages after the first, in turn; with them the first page says there is more. */
+    private val more: ArrayDeque<Result<CommunityPage>>? = null,
 ) : FakeCommunityRepository() {
     val topicsAsked = mutableListOf<String?>()
 
@@ -291,6 +310,7 @@ private class TopicFake(
             recentGate.await()
             return Result.success(CommunityPage(emptyList()))
         }
+        if (more != null) return if (after == null) Result.success(CommunityPage(lists, nextCursor = "next")) else more.removeFirst()
         return Result.success(CommunityPage(lists))
     }
 

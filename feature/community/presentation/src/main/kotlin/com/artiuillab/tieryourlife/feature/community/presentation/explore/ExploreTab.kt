@@ -163,7 +163,8 @@ internal fun HomeFeedGrid(
     followingActions: FollowingActions,
 ) {
     val pane = feed.pane
-    val skeletonAlpha = rememberSkeletonAlpha(running = pane.phase == FeedPhase.Loading)
+    val skeletonAlpha = rememberSkeletonAlpha(running = pane.phase == FeedPhase.Loading || pane.loadingMore)
+    val retries = FeedRetries(feed.calls.onRetry, feed.calls.onRetryMore, layout.feedColumns)
     val picking = chip == HomeChip.Following && following.followsNothing
     ScrolledDownWatcher(gridState, feed.calls.onScrolledDown)
     NearEndWatcher(gridState, pane.lists.size, feed.calls.onLoadMore)
@@ -195,8 +196,8 @@ internal fun HomeFeedGrid(
                     freshItems(explore.fresh, feed.cards)
                 }
                 when (chip) {
-                    HomeChip.Popular, HomeChip.New -> feedItems(pane, skeletonAlpha, feed.cards, feed.calls.onRetry, reasonFor = { null })
-                    HomeChip.Following -> followingItems(following, skeletonAlpha, followingActions, feed.cards, feed.calls.onRetry)
+                    HomeChip.Popular, HomeChip.New -> feedItems(pane, skeletonAlpha, feed.cards, retries, reasonFor = { null })
+                    HomeChip.Following -> followingItems(following, skeletonAlpha, followingActions, feed.cards, retries)
                 }
             }
             if (picking) {
@@ -267,7 +268,7 @@ internal fun LazyGridScope.feedItems(
     pane: FeedPane,
     skeletonAlpha: () -> Float,
     cards: CardActions,
-    onRetry: () -> Unit,
+    retries: FeedRetries,
     reasonFor: @Composable (PublishedListSummary) -> String?,
 ) {
     when (pane.phase) {
@@ -276,7 +277,7 @@ internal fun LazyGridScope.feedItems(
         }
 
         FeedPhase.Failed -> item(key = "failed", span = { GridItemSpan(maxLineSpan) }) {
-            FeedFailedBlock(retrying = pane.retrying, onRetry = onRetry, unverified = pane.unverified, serverDown = pane.serverDown)
+            FeedFailedBlock(retrying = pane.retrying, onRetry = retries.first, unverified = pane.unverified, serverDown = pane.serverDown)
         }
 
         FeedPhase.Ready -> {
@@ -297,7 +298,26 @@ internal fun LazyGridScope.feedItems(
                     }
                 }
             }
+            footItems(pane, skeletonAlpha, retries)
         }
+    }
+}
+
+/** The two ways a feed asks for its first page and for the next one, and how many cards make its row. */
+internal class FeedRetries(val first: () -> Unit, val more: () -> Unit, val columns: Int = 2)
+
+/**
+ * The foot of a feed (Danylo 19.12: nothing said whether there was more; design brief of 19.12): a full row
+ * of skeleton cards while the next page is on its way, the word that it failed with Try again, or a quiet
+ * line where the lists end.
+ */
+private fun LazyGridScope.footItems(pane: FeedPane, skeletonAlpha: () -> Float, retries: FeedRetries) {
+    when {
+        pane.loadingMore -> items(count = retries.columns, key = { "more-$it" }, contentType = { FeedContent.Skeleton }) {
+            SkeletonCard(skeletonAlpha, Modifier.testTag(ExploreTestTags.FEED_MORE_LOADING))
+        }
+        pane.moreFailed -> item(key = "more-failed", span = { GridItemSpan(maxLineSpan) }) { MoreFailed(retries.more) }
+        !pane.canLoadMore && pane.lists.isNotEmpty() -> item(key = "feed-end", span = { GridItemSpan(maxLineSpan) }) { FeedEnd() }
     }
 }
 
@@ -324,4 +344,5 @@ internal fun NearEndWatcher(gridState: LazyGridState, shown: Int, onNearEnd: () 
     }
 }
 
+/** Six cards before the end, as the design brief of 19.12 sets: the next page is usually there before the end is. */
 private const val LOAD_AHEAD = 6

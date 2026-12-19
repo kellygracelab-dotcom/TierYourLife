@@ -128,6 +128,88 @@ class FeedLoaderTest {
         assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
     }
 
+    // Danylo 19.12: the end of the feed sat still. While the page is on its way the foot shows it, and a failure says so.
+    @Test
+    fun theNextPage_isShownComing_andAFailureIsSaid_andAskedAgainAtMostOnceInTenSeconds() = runTest {
+        answers += Result.success(page("a", "b", next = "b"))
+        val loader = loader()
+        loader.open()
+        advanceUntilIdle()
+
+        val slow = CompletableDeferred<Result<CommunityPage>>()
+        val waiting = FeedLoader(key = "explore", scope = this, cache = FakeCommunityFeedCache(), clock = clock) { after ->
+            asked += after
+            if (after == null) Result.success(page("a", "b", next = "b")) else slow.await()
+        }
+        waiting.open()
+        advanceUntilIdle()
+        waiting.loadMore()
+        runCurrent()
+        assertTrue(waiting.pane.value.loadingMore)
+        assertFalse(waiting.pane.value.moreFailed)
+        slow.complete(Result.failure(IOException("offline")))
+        advanceUntilIdle()
+        assertFalse(waiting.pane.value.loadingMore)
+        assertTrue(waiting.pane.value.moreFailed)
+
+        answers += Result.failure(IOException("offline"))
+        loader.loadMore()
+        advanceUntilIdle()
+        assertTrue(loader.pane.value.moreFailed)
+        val before = asked.size
+        // Scrolling near the end again does not keep asking at once; Try again does.
+        loader.loadMore()
+        advanceUntilIdle()
+        assertEquals(before, asked.size)
+        answers += Result.failure(IOException("offline"))
+        loader.retryMore()
+        advanceUntilIdle()
+        assertEquals(before + 1, asked.size)
+
+        // Back at the end ten seconds later, it asks by itself.
+        clock.now += 10_000
+        answers += Result.success(page("c"))
+        loader.loadMore()
+        advanceUntilIdle()
+        assertEquals(listOf("a", "b", "c"), loader.pane.value.lists.map { it.id })
+        assertFalse(loader.pane.value.moreFailed)
+    }
+
+    @Test
+    fun theNetworkComingBack_asksAgainForAPageThatFailed() = runTest {
+        answers += Result.success(page("a", next = "a"))
+        val loader = loader()
+        loader.open()
+        advanceUntilIdle()
+        answers += Result.failure(IOException("offline"))
+        loader.loadMore()
+        advanceUntilIdle()
+
+        answers += Result.success(page("b"))
+        loader.onNetworkBack()
+        advanceUntilIdle()
+
+        assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
+        assertFalse(loader.pane.value.moreFailed)
+    }
+
+    @Test
+    fun aFreshFirstPage_clearsAFailedNextOne() = runTest {
+        answers += Result.success(page("a", next = "a"))
+        val loader = loader()
+        loader.open()
+        advanceUntilIdle()
+        answers += Result.failure(IOException("offline"))
+        loader.loadMore()
+        advanceUntilIdle()
+
+        answers += Result.success(page("a", "z", next = "z"))
+        loader.pullToRefresh()
+        advanceUntilIdle()
+
+        assertFalse(loader.pane.value.moreFailed)
+    }
+
     @Test
     fun aKeptFeedShowsAtOnce_beforeTheServerAnswers() = runTest {
         val cache = FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a"), fetchedAtMillis = clock.now - minute)))

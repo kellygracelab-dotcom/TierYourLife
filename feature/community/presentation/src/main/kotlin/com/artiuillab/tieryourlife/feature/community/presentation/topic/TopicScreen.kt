@@ -40,6 +40,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.CardAc
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedCallbacks
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPane
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPhase
+import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedRetries
 import com.artiuillab.tieryourlife.feature.community.presentation.feed.CommunityFeed
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.SignInToFollow
@@ -95,6 +96,7 @@ fun TopicScreen(
             onSelectSort = viewModel::selectSort,
             onRetry = viewModel::load,
             onLoadMore = viewModel::loadMore,
+            onRetryMore = viewModel::retryMore,
             onHideList = viewModel::hideList,
             onReport = viewModel::report,
             onHideAuthor = viewModel::hideAuthor,
@@ -126,6 +128,7 @@ class TopicActions(
     val onSelectSort: (FeedSort) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
+    val onRetryMore: () -> Unit = {},
     val onHideList: (PublishedListSummary) -> Unit = {},
     val onReport: (PublishedListSummary, ReportReason, String?, OnFiled) -> Unit = { _, _, _, _ -> },
     val onHideAuthor: (uid: String, name: String) -> Unit = { _, _ -> },
@@ -176,10 +179,10 @@ fun TopicScreenContent(
     val body = PageBody(
         feed = feed,
         nowMillis = 0L,
-        callbacks = FeedCallbacks(onRefresh = actions.onRetry, onRetry = actions.onRetry, onLoadMore = actions.onLoadMore),
+        callbacks = FeedCallbacks(onRefresh = actions.onRetry, onRetry = actions.onRetry, onLoadMore = actions.onLoadMore, onRetryMore = actions.onRetryMore),
         onOpenList = open,
-        items = { _, alpha ->
-            topicBody(feed, alpha, cards, actions.onRetry) {
+        items = { layout, alpha ->
+            topicBody(feed, alpha, cards, FeedRetries(actions.onRetry, actions.onRetryMore, layout.feedColumns)) {
                 SortRow(sort = state.sort, onSort = actions.onSelectSort, count = topic?.listCount)
             }
         },
@@ -248,14 +251,14 @@ private fun LazyGridScope.topicBody(
     feed: FeedPane,
     alpha: () -> Float,
     cards: CardActions,
-    onRetry: () -> Unit,
+    retries: FeedRetries,
     sortRow: @Composable () -> Unit,
 ) {
     if (feed.phase == FeedPhase.Loading) {
         item(key = "loading", span = { GridItemSpan(maxLineSpan) }) { SectionLoading() }
         return
     }
-    listsBlock(feed, alpha, cards, onRetry, sortRow)
+    listsBlock(feed, alpha, cards, retries, sortRow)
 }
 
 /**
@@ -276,7 +279,13 @@ private fun TopicBackdrop(section: Section, picture: String?, focus: CoverFocus?
 
 private fun CommunityFeed.asPane(): FeedPane = when (this) {
     CommunityFeed.Loading -> FeedPane()
-    is CommunityFeed.Ready -> FeedPane(lists = lists, phase = FeedPhase.Ready, canLoadMore = canLoadMore, loadingMore = loadingMore)
+    is CommunityFeed.Ready -> FeedPane(
+        lists = lists,
+        phase = FeedPhase.Ready,
+        canLoadMore = canLoadMore,
+        loadingMore = loadingMore,
+        moreFailed = moreFailed,
+    )
     CommunityFeed.Unverified -> FeedPane(phase = FeedPhase.Failed, unverified = true)
     else -> FeedPane(phase = FeedPhase.Failed)
 }

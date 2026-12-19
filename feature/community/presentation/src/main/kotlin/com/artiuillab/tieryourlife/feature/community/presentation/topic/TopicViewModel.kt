@@ -125,11 +125,19 @@ class TopicViewModel @Inject constructor(
         }
     }
 
+    /** Near the end of what is shown; after a failure only [retryMore] asks again. */
     fun loadMore() {
+        if ((_state.value.feed as? CommunityFeed.Ready)?.moreFailed != true) fetchMore()
+    }
+
+    /** The foot's Try again. */
+    fun retryMore() = fetchMore()
+
+    private fun fetchMore() {
         val shown = _state.value.feed as? CommunityFeed.Ready ?: return
         val after = cursor ?: return
         if (shown.loadingMore) return
-        _state.update { it.copy(feed = shown.copy(loadingMore = true)) }
+        _state.update { it.copy(feed = shown.copy(loadingMore = true, moreFailed = false)) }
         moreJob = viewModelScope.launch {
             community.feed(topic = route.topicId, sort = _state.value.sort, after = after).fold(
                 onSuccess = { page ->
@@ -149,7 +157,7 @@ class TopicViewModel @Inject constructor(
                     Timber.w(error, "Loading another page of a topic failed")
                     _state.update { current ->
                         val now = current.feed as? CommunityFeed.Ready ?: return@update current
-                        current.copy(feed = now.copy(loadingMore = false))
+                        current.copy(feed = now.copy(loadingMore = false, moreFailed = error !is PageGone))
                     }
                     // Asking again from that cursor would only be refused again.
                     if (error is PageGone) load()

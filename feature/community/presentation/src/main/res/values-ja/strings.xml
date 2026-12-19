@@ -177,6 +177,7 @@
     <string name="explore_unavailable_body">接続ではなく、こちら側の問題です。1分ほどしてからもう一度お試しください。</string>
     <string name="explore_refresh_failed_strip">更新できませんでした · %1$sのリストを表示中</string>
     <string name="search_part_failed">一部の結果を読み込めませんでした。</string>
+    <string name="feed_end">リストは今のところ以上です。</string>
     <string name="explore_try_again">もう一度試す</string>
     <string name="explore_follow">フォロー</string>
     <string name="explore_following">フォロー中</string>

@@ -11,6 +11,8 @@ sealed interface CommunityFeed {
         val lists: List<PublishedListSummary>,
         val canLoadMore: Boolean = false,
         val loadingMore: Boolean = false,
+        /** The next page failed; only Try again asks for it again. */
+        val moreFailed: Boolean = false,
         /** Put away in this sitting, id to whether it was also reported. A quiet note rather than vanishing; gone by the next load. */
         val justHidden: Map<String, Boolean> = emptyMap(),
         /** Who a following feed is made of; empty for everybody's feed. */
