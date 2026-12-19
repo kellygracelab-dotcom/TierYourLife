@@ -465,4 +465,111 @@ class FeedLoaderTest {
         loader.refilter(justHidden = emptyMap())
         assertEquals(listOf("b"), loader.pane.value.lists.map { it.id })
     }
+
+    // Danylo 19.12, Play 772: the kept page had no cursor, the foot said the lists ended, then more came.
+    @Test
+    fun aKeptPageNotYetAnswered_isNotTheEnd_itsFootWaitsForTheFirstPage_thenAsksForTheNext() = runTest {
+        val cache = FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a", "b"), fetchedAtMillis = clock.now - minute)))
+        val first = CompletableDeferred<Result<CommunityPage>>()
+        val loader = FeedLoader(key = "explore", scope = this, cache = cache, clock = clock) { after ->
+            asked += after
+            if (after == null) first.await() else Result.success(page("c"))
+        }
+        loader.open()
+        runCurrent()
+        assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
+        assertTrue(loader.pane.value.canLoadMore)
+
+        loader.loadMore()
+        runCurrent()
+        assertTrue(loader.pane.value.loadingMore)
+        assertEquals(listOf<String?>(null), asked)
+
+        first.complete(Result.success(page("a", "b", next = "b")))
+        advanceUntilIdle()
+        assertEquals(listOf(null, "b"), asked)
+        assertEquals(listOf("a", "b", "c"), loader.pane.value.lists.map { it.id })
+        assertFalse(loader.pane.value.loadingMore)
+        assertFalse(loader.pane.value.canLoadMore)
+    }
+
+    @Test
+    fun atTheFootOfAKeptPage_anAnswerThatWouldWaitBehindThePill_comesInUnderIt_withItsCursor() = runTest {
+        val cache = FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a", "b"), fetchedAtMillis = clock.now - minute)))
+        val first = CompletableDeferred<Result<CommunityPage>>()
+        val loader = FeedLoader(key = "explore", scope = this, cache = cache, clock = clock) { after ->
+            asked += after
+            if (after == null) first.await() else Result.success(page("d"))
+        }
+        loader.open()
+        runCurrent()
+        loader.onScrolledDown(true)
+        loader.loadMore()
+        runCurrent()
+
+        first.complete(Result.success(page("x", "a", "b", "c", next = "c")))
+        advanceUntilIdle()
+        assertEquals(listOf("a", "b", "x", "c"), loader.pane.value.lists.map { it.id })
+        assertFalse(loader.pane.value.newListsWaiting)
+        assertFalse(loader.pane.value.loadingMore)
+
+        loader.loadMore()
+        advanceUntilIdle()
+        assertEquals(listOf(null, "c"), asked)
+        assertEquals(listOf("a", "b", "x", "c", "d"), loader.pane.value.lists.map { it.id })
+    }
+
+    @Test
+    fun anAnswerWaitingBehindThePill_givesTheFootOfTheKeptPageItsNextLists() = runTest {
+        val cache = FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a", "b"), fetchedAtMillis = clock.now - minute)))
+        answers += Result.success(page("x", "a", "b", next = "b"))
+        val loader = loader(cache)
+        loader.onScrolledDown(true)
+        loader.open()
+        advanceUntilIdle()
+        assertTrue(loader.pane.value.newListsWaiting)
+
+        loader.loadMore()
+        advanceUntilIdle()
+        assertEquals(listOf("a", "b", "x"), loader.pane.value.lists.map { it.id })
+        assertTrue(loader.pane.value.canLoadMore)
+    }
+
+    @Test
+    fun theFirstPageFailing_whileTheFootOfAKeptPageWaits_isSaid_andTryAgainAsksAgain() = runTest {
+        val cache = FakeCommunityFeedCache(mapOf("explore" to CachedFeed(page("a", "b"), fetchedAtMillis = clock.now - minute)))
+        val first = CompletableDeferred<Result<CommunityPage>>()
+        val loader = FeedLoader(key = "explore", scope = this, cache = cache, clock = clock) { after ->
+            asked += after
+            if (after == null && asked.size == 1) first.await() else Result.success(if (after == null) page("a", "b", next = "b") else page("c"))
+        }
+        loader.open()
+        runCurrent()
+        loader.loadMore()
+        runCurrent()
+        first.complete(Result.failure(IOException("offline")))
+        advanceUntilIdle()
+        assertFalse(loader.pane.value.loadingMore)
+        assertTrue(loader.pane.value.moreFailed)
+
+        loader.retryMore()
+        advanceUntilIdle()
+        assertEquals(listOf(null, null, "b"), asked)
+        assertEquals(listOf("a", "b", "c"), loader.pane.value.lists.map { it.id })
+        assertFalse(loader.pane.value.moreFailed)
+    }
+
+    @Test
+    fun anAnsweredPageWithNoCursor_isTheEnd_andAsksNothingMore() = runTest {
+        answers += Result.success(page("a", "b"))
+        val loader = loader()
+        loader.open()
+        advanceUntilIdle()
+
+        loader.loadMore()
+        advanceUntilIdle()
+        assertEquals(listOf<String?>(null), asked)
+        assertFalse(loader.pane.value.canLoadMore)
+        assertFalse(loader.pane.value.loadingMore)
+    }
 }

@@ -313,8 +313,8 @@ internal class FeedRetries(val first: () -> Unit, val more: () -> Unit, val colu
 
 /**
  * The foot of a feed (Danylo 19.12: nothing said whether there was more; design brief of 19.12): a full row
- * of skeleton cards while the next page is on its way, the word that it failed with Try again, or a quiet
- * line where the lists end.
+ * of skeleton cards while the next page is on its way, or the word that it failed with Try again. Where the
+ * lists end there is nothing: Danylo took the line away the same day, as nobody needs telling.
  */
 private fun LazyGridScope.footItems(pane: FeedPane, skeletonAlpha: () -> Float, retries: FeedRetries) {
     when {
@@ -322,7 +322,6 @@ private fun LazyGridScope.footItems(pane: FeedPane, skeletonAlpha: () -> Float, 
             SkeletonCard(skeletonAlpha, Modifier.testTag(ExploreTestTags.FEED_MORE_LOADING))
         }
         pane.moreFailed -> item(key = "more-failed", span = { GridItemSpan(maxLineSpan) }) { MoreFailed(retries.more) }
-        !pane.canLoadMore && pane.lists.isNotEmpty() -> item(key = "feed-end", span = { GridItemSpan(maxLineSpan) }) { FeedEnd() }
     }
 }
 

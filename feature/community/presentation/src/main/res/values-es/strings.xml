@@ -181,7 +181,6 @@
     <string name="explore_unavailable_body">El fallo es nuestro, no de tu conexión. Inténtalo de nuevo en un minuto.</string>
     <string name="explore_refresh_failed_strip">No se pudo actualizar · listas de %1$s</string>
     <string name="search_part_failed">No se pudieron cargar algunos resultados.</string>
-    <string name="feed_end">Por ahora no hay más listas.</string>
     <string name="explore_try_again">Intentar de nuevo</string>
     <string name="explore_follow">Seguir</string>
     <string name="explore_following">Siguiendo</string>

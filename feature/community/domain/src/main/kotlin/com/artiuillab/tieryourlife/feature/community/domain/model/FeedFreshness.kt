@@ -13,9 +13,6 @@ object FeedFreshness {
     /** A feed nobody has opened for this long is not kept. */
     const val KEEP_UNOPENED_MILLIS: Long = 14 * 24 * 60 * 60 * 1000L
 
-    /** How many lists of a feed are kept: the first page, which is what a screen opens on. */
-    const val KEPT_LISTS: Int = 20
-
     /** Said only when the last attempt failed and what is on screen is older than an hour. */
     fun showsOfflineStrip(lastAttemptFailed: Boolean, fetchedAtMillis: Long, nowMillis: Long): Boolean =
         lastAttemptFailed && nowMillis - fetchedAtMillis > OFFLINE_STRIP_AFTER_MILLIS
