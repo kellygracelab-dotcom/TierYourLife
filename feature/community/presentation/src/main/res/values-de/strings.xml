@@ -179,6 +179,7 @@
     <string name="explore_unavailable_body">Der Fehler liegt bei uns, nicht an deiner Verbindung. Versuch es in einer Minute erneut.</string>
     <string name="explore_refresh_failed_strip">Aktualisieren fehlgeschlagen · Listen von %1$s</string>
     <string name="search_part_failed">Einige Ergebnisse konnten nicht geladen werden.</string>
+    <string name="feed_end">Das sind vorerst alle Listen.</string>
     <string name="explore_try_again">Erneut versuchen</string>
     <string name="explore_follow">Folgen</string>
     <string name="explore_following">Gefolgt</string>

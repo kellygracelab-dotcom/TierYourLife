@@ -183,6 +183,7 @@
     <string name="explore_unavailable_body">Збій на нашому боці, а не у вашому зʼєднанні. Спробуйте за хвилину.</string>
     <string name="explore_refresh_failed_strip">Не вдалося оновити · списки від %1$s</string>
     <string name="search_part_failed">Частина результатів не завантажилася.</string>
+    <string name="feed_end">Поки що це всі списки.</string>
     <string name="explore_try_again">Спробувати знову</string>
     <string name="explore_follow">Підписатися</string>
     <string name="explore_following">Ви підписані</string>

@@ -60,6 +60,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.EnterA
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedCallbacks
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPane
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPhase
+import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedRetries
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FollowSize
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FollowToggle
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.HomeLayout
@@ -326,14 +327,14 @@ internal fun LazyGridScope.listsBlock(
     feed: FeedPane,
     alpha: () -> Float,
     cards: CardActions,
-    onRetry: () -> Unit,
+    retries: FeedRetries,
     sortRow: @Composable () -> Unit,
 ) {
     item(key = "sort", span = { GridItemSpan(maxLineSpan) }) { sortRow() }
     if (feed.phase == FeedPhase.Ready && feed.lists.isEmpty()) {
         item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { SectionEmpty() }
     } else {
-        feedItems(feed, alpha, cards, onRetry, reasonFor = { null })
+        feedItems(feed, alpha, cards, retries, reasonFor = { null })
     }
 }
 

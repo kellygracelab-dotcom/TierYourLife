@@ -183,6 +183,7 @@
     <string name="explore_unavailable_body">Błąd leży po naszej stronie, nie w Twoim połączeniu. Spróbuj ponownie za minutę.</string>
     <string name="explore_refresh_failed_strip">Nie udało się odświeżyć · listy z %1$s</string>
     <string name="search_part_failed">Nie udało się wczytać części wyników.</string>
+    <string name="feed_end">To na razie wszystkie listy.</string>
     <string name="explore_try_again">Spróbuj ponownie</string>
     <string name="explore_follow">Obserwuj</string>
     <string name="explore_following">Obserwujesz</string>

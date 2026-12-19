@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.decode.DataSource
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -44,15 +45,14 @@ fun FocusedImage(
     cardPicture: String? = null,
     cardPictureBefore: String? = null,
     onFailure: ((Throwable) -> Unit)? = null,
+    onShown: ((DataSource) -> Unit)? = null,
 ) {
     val zoom = focus?.zoom ?: CoverFocus.MIN_ZOOM
     val context = LocalContext.current
     // A preview or a screenshot shows the picture as it ends up: Coil's fade runs on the wall clock, not the test's.
     val fadeMillis = if (LocalInspectionMode.current) 0 else crossfadeMillis
     val preview = remember(cardPicture, cardPictureBefore) { shownBefore(cardPicture, cardPictureBefore) }
-    val success = cardPicture?.let { address ->
-        { state: AsyncImagePainter.State.Success -> recordCardPreview(address, state.result) }
-    }
+    val success = successOf(cardPicture, onShown)
     val error: ((AsyncImagePainter.State.Error) -> Unit)? = if (onError == null && onFailure == null) {
         null
     } else {
@@ -103,6 +103,15 @@ fun FocusedImage(
             onSuccess = success,
             onError = error,
         )
+    }
+}
+
+/** What a picture that came is told to: the board's preview of a card's picture, and whoever waits for it. */
+private fun successOf(cardPicture: String?, onShown: ((DataSource) -> Unit)?): ((AsyncImagePainter.State.Success) -> Unit)? {
+    if (cardPicture == null && onShown == null) return null
+    return { state ->
+        cardPicture?.let { recordCardPreview(it, state.result) }
+        onShown?.invoke(state.result.dataSource)
     }
 }
 

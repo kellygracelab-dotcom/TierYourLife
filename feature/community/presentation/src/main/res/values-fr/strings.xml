@@ -181,6 +181,7 @@
     <string name="explore_unavailable_body">Le problème vient de chez nous, pas de votre connexion. Réessayez dans une minute.</string>
     <string name="explore_refresh_failed_strip">Impossible d’actualiser · listes de %1$s</string>
     <string name="search_part_failed">Certains résultats n’ont pas pu être chargés.</string>
+    <string name="feed_end">Pas d’autres listes pour l’instant.</string>
     <string name="explore_try_again">Réessayer</string>
     <string name="explore_follow">Suivre</string>
     <string name="explore_following">Abonné</string>

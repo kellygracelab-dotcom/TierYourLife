@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -219,6 +220,41 @@ internal fun FollowToggle(
             Text(stringResource(R.string.explore_follow), style = label, maxLines = 1)
         }
     }
+}
+
+/** The next page of a feed could not be read: centred under what did come, with Try again. */
+@Composable
+internal fun MoreFailed(onRetry: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 8.dp)
+            .testTag(ExploreTestTags.FEED_MORE_FAILED),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.explore_failed_title),
+            style = Body13Style,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.explore_try_again)) }
+    }
+}
+
+/** Where a feed's lists end: one quiet line, nothing to press. */
+@Composable
+internal fun FeedEnd() {
+    Text(
+        stringResource(R.string.feed_end),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 8.dp)
+            .testTag(ExploreTestTags.FEED_END),
+        style = Body13Style,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** Part of a search could not be read; what did come stays above. */

@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.board
 
 object TierDetailTestTags {
     const val MORE = "community_list_more"
+    const val TILE_RETRY = "tier_tile_retry"
     const val PLAY = "tier_detail_play"
     const val PUBLISH = "tier_detail_publish"
     const val SHARE_LINK = "tier_detail_share_link"

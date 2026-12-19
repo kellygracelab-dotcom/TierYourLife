@@ -179,6 +179,7 @@
     <string name="explore_unavailable_body">Sorun bağlantınızda değil, bizde. Bir dakika sonra tekrar deneyin.</string>
     <string name="explore_refresh_failed_strip">Yenilenemedi · %1$s tarihli listeler</string>
     <string name="search_part_failed">Bazı sonuçlar yüklenemedi.</string>
+    <string name="feed_end">Şimdilik tüm listeler bu kadar.</string>
     <string name="explore_try_again">Tekrar dene</string>
     <string name="explore_follow">Takip et</string>
     <string name="explore_following">Takip ediliyor</string>

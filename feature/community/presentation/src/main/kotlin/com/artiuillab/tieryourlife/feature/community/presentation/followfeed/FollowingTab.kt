@@ -52,6 +52,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.CardAc
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.DashedSquare
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.ExploreTestTags
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPhase
+import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedRetries
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.ScheduleIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.SectionTile
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.TileRows
@@ -98,7 +99,7 @@ internal fun LazyGridScope.followingItems(
     skeletonAlpha: () -> Float,
     actions: FollowingActions,
     cards: CardActions,
-    onRetry: () -> Unit,
+    retries: FeedRetries,
 ) {
     if (state.followsNothing) {
         item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
@@ -122,7 +123,7 @@ internal fun LazyGridScope.followingItems(
             NothingPublished(actions.onGoToExplore)
         }
     } else {
-        feedItems(state.feed, skeletonAlpha, cards, onRetry) { summary ->
+        feedItems(state.feed, skeletonAlpha, cards, retries) { summary ->
             following?.let { reasonFor(summary, it) }?.let { reasonText(it) }
         }
     }

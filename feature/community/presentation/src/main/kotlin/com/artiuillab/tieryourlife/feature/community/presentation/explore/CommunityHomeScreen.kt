@@ -97,6 +97,7 @@ class FeedCallbacks(
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
+    val onRetryMore: () -> Unit = {},
     val onScrolledDown: (Boolean) -> Unit = {},
     val onApplyHeld: () -> Unit = {},
     val onHideList: (PublishedListSummary) -> Unit = {},
@@ -174,6 +175,7 @@ fun CommunityHomeScreen(
                 onRefresh = explore::refreshPopular,
                 onRetry = explore.feed::retry,
                 onLoadMore = explore.feed::loadMore,
+                onRetryMore = explore.feed::retryMore,
                 onScrolledDown = explore.feed::onScrolledDown,
                 onApplyHeld = explore.feed::applyHeld,
                 onHideList = { explore.hideList(it) },
@@ -185,6 +187,7 @@ fun CommunityHomeScreen(
                 onRefresh = explore.newest::pullToRefresh,
                 onRetry = explore.newest::retry,
                 onLoadMore = explore.newest::loadMore,
+                onRetryMore = explore.newest::retryMore,
                 onScrolledDown = explore.newest::onScrolledDown,
                 onApplyHeld = explore.newest::applyHeld,
                 onHideList = { explore.hideList(it, fromNewest = true) },
@@ -196,6 +199,7 @@ fun CommunityHomeScreen(
                 onRefresh = following.feed::pullToRefresh,
                 onRetry = following.feed::retry,
                 onLoadMore = following.feed::loadMore,
+                onRetryMore = following.feed::retryMore,
                 onScrolledDown = following.feed::onScrolledDown,
                 onApplyHeld = following.feed::applyHeld,
                 onHideList = following::hideList,
@@ -286,10 +290,16 @@ private fun PrefetchCovers(explore: FeedPane, following: FeedPane, cardWidth: In
     PrefetchArt(arts, cardWidth, coverHeight, picturesOnWifiOnly)
 }
 
-private fun FeedPane.kept() =
-    if (phase == FeedPhase.Ready) lists.filterNot { it.id in justHidden }.take(PREFETCHED_CARDS) else emptyList()
+private fun FeedPane.kept(): List<PublishedListSummary> {
+    if (phase != FeedPhase.Ready) return emptyList()
+    val shown = lists.filterNot { it.id in justHidden }
+    return shown.take(PREFETCHED_CARDS) + shown.drop(PREFETCHED_CARDS).takeLast(FEED_PAGE)
+}
 
 private const val PREFETCHED_CARDS = 6
+
+/** As many lists as the server sends in a page: the one that just came is warmed whole. */
+private const val FEED_PAGE = 20
 
 @Composable
 private fun NoticeSnackbars(
