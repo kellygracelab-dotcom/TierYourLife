@@ -158,6 +158,25 @@ class SmallCardCopiesTest {
         )
     }
 
+    // Design brief of 19.12, point 6: a card kept with one of the site's older addresses takes its copy too.
+    @Test
+    fun theSitesOlderAddresses_comeAsTheCopy_too() = runBlocking {
+        load("https://www.tieryourlife.com/img/original/published/list-1/w-ab12", 137, 200)
+        load("https://tieryourlife.web.app/img/original/published/list-1/w-ab12", 300, 300)
+        load("https://tieryourlife.firebaseapp.com/img/original/published/list-1/w-ab12", 137, 200)
+        load("https://elsewhere.example/img/original/published/list-1/w-ab12", 137, 200)
+
+        assertEquals(
+            listOf<Any>(
+                "https://tieryourlife.com/img/200/published/list-1/w-ab12",
+                "https://tieryourlife.com/img/400/published/list-1/w-ab12",
+                "https://tieryourlife.com/img/200/published/list-1/w-ab12",
+                "https://elsewhere.example/img/original/published/list-1/w-ab12",
+            ),
+            asked,
+        )
+    }
+
     @Test
     fun aCopyThatDoesNotCome_givesWayToTheOriginal() = runBlocking {
         failing = { it.contains("/img/") }
