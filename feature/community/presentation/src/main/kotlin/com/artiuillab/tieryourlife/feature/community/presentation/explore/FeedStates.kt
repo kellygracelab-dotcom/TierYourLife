@@ -242,21 +242,6 @@ internal fun MoreFailed(onRetry: () -> Unit) {
     }
 }
 
-/** Where a feed's lists end: one quiet line, nothing to press. */
-@Composable
-internal fun FeedEnd() {
-    Text(
-        stringResource(R.string.feed_end),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 8.dp)
-            .testTag(ExploreTestTags.FEED_END),
-        style = Body13Style,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
-
 /** Part of a search could not be read; what did come stays above. */
 @Composable
 internal fun SearchPartFailed(onRetry: () -> Unit) {

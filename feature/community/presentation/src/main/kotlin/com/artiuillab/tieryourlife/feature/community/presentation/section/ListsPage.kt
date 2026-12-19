@@ -148,7 +148,7 @@ private fun PageFeed(head: PageHead, body: PageBody, layout: HomeLayout, headerS
     val feed = body.feed
     val alpha = rememberSkeletonAlpha(running = feed.phase == FeedPhase.Loading)
     ScrolledDownWatcher(grid, body.callbacks.onScrolledDown)
-    NearEndWatcher(grid, feed.lists.size, body.callbacks.onLoadMore)
+    NearEndWatcher(grid, feed, body.callbacks.onLoadMore)
     Column(Modifier.fillMaxSize()) {
         OfflineStrip(feed.offlineSinceMillis, body.nowMillis, feed.retrying, body.callbacks.onRetry, serverDown = feed.serverDown)
         Box(Modifier.fillMaxSize()) {

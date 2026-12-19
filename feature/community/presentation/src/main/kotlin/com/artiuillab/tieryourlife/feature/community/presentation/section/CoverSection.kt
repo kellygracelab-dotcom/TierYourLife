@@ -64,7 +64,9 @@ internal fun CoverSection(
     val alpha = rememberSkeletonAlpha(running = feed.lists.isEmpty() && feed.phase != FeedPhase.Failed)
     val rows = feed.lists
     val nearEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - NEAR_END } }
-    LaunchedEffect(nearEnd, rows.size) { if (nearEnd && rows.isNotEmpty() && feed.canLoadMore) onLoadMore() }
+    LaunchedEffect(nearEnd, rows.size, feed.canLoadMore, feed.loadingMore, feed.moreFailed) {
+        if (nearEnd && rows.isNotEmpty() && feed.canLoadMore) onLoadMore()
+    }
     LazyColumn(
         state = list,
         modifier = Modifier.fillMaxSize().testTag(SectionTestTags.COVER),

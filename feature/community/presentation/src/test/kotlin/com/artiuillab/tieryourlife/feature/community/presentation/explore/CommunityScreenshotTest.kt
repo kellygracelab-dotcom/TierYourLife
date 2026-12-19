@@ -249,6 +249,7 @@ class CommunityScreenshotTest {
     @Config(qualifiers = "w1280dp-h800dp-land-mdpi")
     fun explore_moreOnItsWay_tablet() = capture("explore_more_loading_tablet") { CommunityHomeContent(foot(loading = true), FollowingFeedUiState()) }
 
+    // Danylo 19.12: nothing where the lists end.
     @Test
     fun explore_end() = capture("explore_end") { CommunityHomeContent(foot(), FollowingFeedUiState()) }
 

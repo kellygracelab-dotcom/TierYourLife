@@ -169,7 +169,7 @@ internal fun HomeFeedGrid(
     val retries = FeedRetries(feed.calls.onRetry, feed.calls.onRetryMore, layout.feedColumns, above)
     val picking = chip == HomeChip.Following && following.followsNothing
     ScrolledDownWatcher(gridState, feed.calls.onScrolledDown)
-    NearEndWatcher(gridState, pane.lists.size, feed.calls.onLoadMore)
+    NearEndWatcher(gridState, pane, feed.calls.onLoadMore)
     PullToRefreshBox(isRefreshing = pane.refreshing, onRefresh = feed.calls.onRefresh, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyVerticalGrid(
@@ -313,8 +313,8 @@ internal class FeedRetries(val first: () -> Unit, val more: () -> Unit, val colu
 
 /**
  * The foot of a feed (Danylo 19.12: nothing said whether there was more; design brief of 19.12): a full row
- * of skeleton cards while the next page is on its way, the word that it failed with Try again, or a quiet
- * line where the lists end.
+ * of skeleton cards while the next page is on its way, or the word that it failed with Try again. Where the
+ * lists end there is nothing: Danylo took the line away the same day, as nobody needs telling.
  */
 private fun LazyGridScope.footItems(pane: FeedPane, skeletonAlpha: () -> Float, retries: FeedRetries) {
     when {
@@ -322,7 +322,6 @@ private fun LazyGridScope.footItems(pane: FeedPane, skeletonAlpha: () -> Float, 
             SkeletonCard(skeletonAlpha, Modifier.testTag(ExploreTestTags.FEED_MORE_LOADING))
         }
         pane.moreFailed -> item(key = "more-failed", span = { GridItemSpan(maxLineSpan) }) { MoreFailed(retries.more) }
-        !pane.canLoadMore && pane.lists.isNotEmpty() -> item(key = "feed-end", span = { GridItemSpan(maxLineSpan) }) { FeedEnd() }
     }
 }
 
@@ -340,9 +339,14 @@ internal fun ScrolledDownWatcher(gridState: LazyGridState, onScrolledDown: (Bool
     }
 }
 
+/**
+ * Asks for the next page near the end, on each scroll and on each change in what the feed may do: somebody already
+ * at the foot when more becomes possible is not made to scroll up and back (Danylo 19.12).
+ */
 @Composable
-internal fun NearEndWatcher(gridState: LazyGridState, shown: Int, onNearEnd: () -> Unit) {
-    LaunchedEffect(gridState, shown) {
+internal fun NearEndWatcher(gridState: LazyGridState, pane: FeedPane, onNearEnd: () -> Unit) {
+    val shown = pane.lists.size
+    LaunchedEffect(gridState, shown, pane.canLoadMore, pane.loadingMore, pane.moreFailed) {
         if (shown == 0) return@LaunchedEffect
         // A fling at the foot leaves the last item as it was: each new scroll counts, so a failed page is asked for again.
         snapshotFlow { (gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1) to gridState.isScrollInProgress }

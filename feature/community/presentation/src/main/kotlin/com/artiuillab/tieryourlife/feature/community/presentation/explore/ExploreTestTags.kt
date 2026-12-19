@@ -11,7 +11,6 @@ internal object ExploreTestTags {
     const val SEARCH_PART_FAILED = "explore_search_part_failed"
     const val FEED_MORE_LOADING = "explore_feed_more_loading"
     const val FEED_MORE_FAILED = "explore_feed_more_failed"
-    const val FEED_END = "explore_feed_end"
     const val OFFLINE_STRIP = "explore_offline_strip"
     const val NEW_LISTS_PILL = "explore_new_lists_pill"
     const val TILE_MENU_FOLLOW = "explore_tile_menu_follow"

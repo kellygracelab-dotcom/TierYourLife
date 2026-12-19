@@ -65,13 +65,17 @@ private val keptJson = Json {
     encodeDefaults = false
 }
 
-/** Only the first page is kept: it is what a screen opens on, and the rest comes as the person scrolls. */
+/**
+ * Only the first page is kept, whole and with its cursor: it is what a screen opens on, and the rest comes as the
+ * person scrolls. Popular's first page is twenty lists and the owner's top above them; cut to twenty, it lost the
+ * cursor and the feed seemed to end there (Danylo 19.12).
+ */
 internal fun encodePage(page: CommunityPage, keptBy: String? = null): String = keptJson.encodeToString(
     KeptPage.serializer(),
     KeptPage(
         keptBy = keptBy,
-        lists = page.lists.take(FeedFreshness.KEPT_LISTS).map { it.toDto() },
-        nextCursor = page.nextCursor.takeIf { page.lists.size <= FeedFreshness.KEPT_LISTS },
+        lists = page.lists.map { it.toDto() },
+        nextCursor = page.nextCursor,
         followingNobody = page.followingNobody,
     ),
 )

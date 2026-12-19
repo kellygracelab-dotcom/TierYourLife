@@ -48,13 +48,11 @@ class KeptPageTest {
         assertNull(decodePageFor(encodePage(page), me = "uid-a"))
     }
 
+    // Danylo 19.12: Popular's first page is twenty lists and the top above them; cut to twenty, the feed seemed to end.
     @Test
-    fun `only the first twenty are kept, and then the cursor would skip, so it goes`() {
-        val page = CommunityPage(lists = (1..25).map(::summary), nextCursor = "after-25")
+    fun `a first page longer than twenty is kept whole, with its cursor`() {
+        val page = CommunityPage(lists = (1..24).map(::summary), nextCursor = "after-24")
 
-        val kept = decodePage(encodePage(page))
-
-        assertEquals(20, kept.lists.size)
-        assertNull(kept.nextCursor)
+        assertEquals(page, decodePage(encodePage(page)))
     }
 }

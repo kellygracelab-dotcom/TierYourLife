@@ -90,6 +90,12 @@ class FeedLoader(
     private var moreFailedAt: Long? = null
     private var readFor: String? = cache.reader()
 
+    /** What is on screen is the kept page, not yet answered by the server: there may well be more after it. */
+    private var keptOnly = false
+
+    /** The person reached the foot of a kept page: the next lists come with the server's first page. */
+    private var moreWanted = false
+
     /**
      * On every arrival: the kept page first, then the server, every time.
      * Somebody else signed in meanwhile starts from nothing: what is on
@@ -102,6 +108,8 @@ class FeedLoader(
             readKept = false
             refreshJob?.cancel()
             moreJob?.cancel()
+            keptOnly = false
+            moreWanted = false
             shown = emptyList()
             known.clear()
             cursor = null
@@ -112,7 +120,7 @@ class FeedLoader(
         scope.launch {
             if (!readKept) {
                 readKept = true
-                cache.read(key)?.let { kept -> show(kept.page, kept.fetchedAtMillis) }
+                cache.read(key)?.let { kept -> show(kept.page, kept.fetchedAtMillis, answered = false) }
             }
             refresh(pulled = false)
         }
@@ -123,6 +131,8 @@ class FeedLoader(
     /** Asked again from nothing: what it is made of changed (a first follow), so the old page is wrong, and skeletons stand in. */
     fun reload() {
         refreshJob?.cancel()
+        keptOnly = false
+        moreWanted = false
         shown = emptyList()
         known.clear()
         fetchedAt = null
@@ -170,7 +180,7 @@ class FeedLoader(
 
     private fun fetchMore() {
         val pane = _pane.value
-        val after = cursor ?: return
+        val after = cursor ?: return awaitFirstPage()
         // A request still out while the foot no longer says so is one a first page made moot: it gives way rather than block Try again.
         if (pane.phase != FeedPhase.Ready || pane.loadingMore && moreJob?.isActive == true) return
         moreJob?.cancel()
@@ -193,6 +203,33 @@ class FeedLoader(
                     if (error is PageGone) startOver()
                 },
             )
+        }
+    }
+
+    /**
+     * The foot of a page with no cursor: the server's answer that waits behind the pill goes on below what is shown;
+     * a kept page not yet answered shows the next lists coming and asks for that answer (Danylo 19.12: the feed
+     * said it ended, then more came).
+     */
+    private fun awaitFirstPage() {
+        if (held != null) return takeHeldBelow()
+        if (!keptOnly || _pane.value.phase != FeedPhase.Ready) return
+        moreWanted = true
+        _pane.update { it.copy(loadingMore = true, moreFailed = false) }
+        refresh(pulled = false)
+    }
+
+    /** The person is at the foot, so nothing they read moves: of the waiting answer only what is new comes, under it, with its cursor. */
+    private fun takeHeldBelow() {
+        val (page, at) = held ?: return
+        held = null
+        moreWanted = false
+        cursor = page.nextCursor
+        fetchedAt = at
+        val fresh = page.lists.filter { known.add(it.id) }
+        shown = shown + fresh
+        _pane.update {
+            it.copy(lists = it.lists + fresh.filter(visible), canLoadMore = cursor != null, loadingMore = false, newListsWaiting = false)
         }
     }
 
@@ -226,14 +263,18 @@ class FeedLoader(
 
     private suspend fun arrived(page: CommunityPage, now: Long, pulled: Boolean) {
         lastAttemptFailed = false
+        keptOnly = false
         cache.write(key, page, now)
         val different = page.lists.map { it.id } != shown.map { it.id }
         if (holds(pulled, different)) {
             held = page to now
             fetchedAt = now
             _pane.update { it.copy(newListsWaiting = true, refreshing = false, retrying = false, offlineSinceMillis = null) }
+            if (moreWanted) takeHeldBelow()
         } else {
+            val wanted = moreWanted
             show(page, now)
+            if (wanted) fetchMore()
         }
     }
 
@@ -244,6 +285,9 @@ class FeedLoader(
         // A refused App Check token is told apart from a lost connection, in plain words: "check your connection" would send the person the wrong way.
         Timber.w(error, "Loading %s failed", key)
         lastAttemptFailed = true
+        val wanted = moreWanted
+        moreWanted = false
+        if (wanted) moreFailedAt = now
         val keptAt = fetchedAt
         val serverDown = error !is AppUnverified && !error.isConnectionLost()
         if (keptAt == null) {
@@ -256,6 +300,8 @@ class FeedLoader(
             it.copy(
                 refreshing = false,
                 retrying = false,
+                loadingMore = it.loadingMore && !wanted,
+                moreFailed = it.moreFailed || wanted,
                 serverDown = serverDown,
                 offlineSinceMillis = if (pulled) it.offlineSinceMillis else keptAt.takeIf { at -> FeedFreshness.showsOfflineStrip(true, at, now) },
             )
@@ -263,9 +309,11 @@ class FeedLoader(
         if (pulled) _notices.send(FeedNotice.RefreshFailed(keptAt))
     }
 
-    private fun show(page: CommunityPage, at: Long) {
+    private fun show(page: CommunityPage, at: Long, answered: Boolean = true) {
         // The next page from the old cursor would land under a first page it does not follow.
         moreJob?.cancel()
+        keptOnly = !answered
+        moreWanted = false
         shown = page.lists
         known.clear()
         shown.mapTo(known) { it.id }
@@ -278,7 +326,7 @@ class FeedLoader(
                 phase = FeedPhase.Ready,
                 unverified = false,
                 serverDown = false,
-                canLoadMore = cursor != null,
+                canLoadMore = cursor != null || keptOnly,
                 loadingMore = false,
                 moreFailed = false,
                 refreshing = false,
