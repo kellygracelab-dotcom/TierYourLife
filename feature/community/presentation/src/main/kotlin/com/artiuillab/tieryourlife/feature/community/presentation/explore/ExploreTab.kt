@@ -344,8 +344,9 @@ internal fun ScrolledDownWatcher(gridState: LazyGridState, onScrolledDown: (Bool
 internal fun NearEndWatcher(gridState: LazyGridState, shown: Int, onNearEnd: () -> Unit) {
     LaunchedEffect(gridState, shown) {
         if (shown == 0) return@LaunchedEffect
-        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
-            .collect { last -> if (last >= gridState.layoutInfo.totalItemsCount - LOAD_AHEAD) onNearEnd() }
+        // A fling at the foot leaves the last item as it was: each new scroll counts, so a failed page is asked for again.
+        snapshotFlow { (gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1) to gridState.isScrollInProgress }
+            .collect { (last, _) -> if (last >= gridState.layoutInfo.totalItemsCount - LOAD_AHEAD) onNearEnd() }
     }
 }
 

@@ -53,6 +53,7 @@ import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
 import com.artiuillab.tieryourlife.core.theme.ui.ReplacingSnackbar
 import com.artiuillab.tieryourlife.feature.tier.board.components.LocalCardDrawn
+import com.artiuillab.tieryourlife.feature.tier.board.components.LocalNetworkReturns
 import com.artiuillab.tieryourlife.feature.tier.board.components.LocalTileReveal
 import com.artiuillab.tieryourlife.feature.tier.board.components.LocalTileShimmer
 import com.artiuillab.tieryourlife.feature.tier.board.components.POOL_CARD
@@ -62,6 +63,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDr
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberCardPicturesAhead
+import com.artiuillab.tieryourlife.feature.tier.board.components.rememberNetworkReturns
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileReveal
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileShimmer
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
@@ -402,6 +404,8 @@ internal fun TierScreenBody(
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
             LocalCardDrawn provides cardDrawn,
+            // Here rather than in one screen: a community list's board needs it as much as the person's own (QA 19.12, P1).
+            LocalNetworkReturns provides rememberNetworkReturns(),
             LocalTileReveal provides tileReveal,
             LocalTileShimmer provides tileShimmer,
             LocalAddedPoolCard provides added,

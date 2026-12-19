@@ -7,11 +7,14 @@ import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessages
 import com.artiuillab.tieryourlife.feature.community.domain.model.AppUnverified
+import com.artiuillab.tieryourlife.feature.community.domain.model.FeedFreshness
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedSort
 import com.artiuillab.tieryourlife.feature.community.domain.model.PageGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
+import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityClock
+import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
@@ -43,6 +46,8 @@ class TopicViewModel @Inject constructor(
     private val preferences: AppPreferences,
     afterSignIn: FollowAfterSignIn,
     savedStateHandle: SavedStateHandle,
+    network: CommunityNetwork,
+    private val clock: CommunityClock,
 ) : ViewModel() {
 
     private val route = savedStateHandle.topicRoute()
@@ -72,12 +77,16 @@ class TopicViewModel @Inject constructor(
     private var cursor: String? = null
     private var loadJob: Job? = null
     private var moreJob: Job? = null
+    private var moreFailedAt: Long? = null
 
     init {
         loadTopic()
         load()
         guest.afterSignIn({ it == target }) { setFollowing(true) }
+        viewModelScope.launch { network.available.collect { if (moreFailed()) retryMore() } }
     }
+
+    private fun moreFailed() = (_state.value.feed as? CommunityFeed.Ready)?.moreFailed == true
 
     private fun loadTopic() {
         viewModelScope.launch {
@@ -125,9 +134,9 @@ class TopicViewModel @Inject constructor(
         }
     }
 
-    /** Near the end of what is shown; after a failure only [retryMore] asks again. */
+    /** Near the end of what is shown; after a failure, only once ten seconds have passed. */
     fun loadMore() {
-        if ((_state.value.feed as? CommunityFeed.Ready)?.moreFailed != true) fetchMore()
+        if (!moreFailed() || FeedFreshness.mayRetry(moreFailedAt, clock.nowMillis())) fetchMore()
     }
 
     /** The foot's Try again. */
@@ -155,6 +164,7 @@ class TopicViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     Timber.w(error, "Loading another page of a topic failed")
+                    moreFailedAt = clock.nowMillis()
                     _state.update { current ->
                         val now = current.feed as? CommunityFeed.Ready ?: return@update current
                         current.copy(feed = now.copy(loadingMore = false, moreFailed = error !is PageGone))

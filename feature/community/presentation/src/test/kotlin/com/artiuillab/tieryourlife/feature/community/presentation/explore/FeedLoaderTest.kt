@@ -193,6 +193,37 @@ class FeedLoaderTest {
         assertFalse(loader.pane.value.moreFailed)
     }
 
+    // QA 19.12, L2: a next page still out when a first page landed blocked Try again for as long as it hung.
+    @Test
+    fun aNextPageStillOut_whenAFirstPageLands_givesWayToTryAgain() = runTest {
+        val hung = CompletableDeferred<Result<CommunityPage>>()
+        var calls = 0
+        val loader = FeedLoader("explore", backgroundScope, FakeCommunityFeedCache(), clock) { after ->
+            asked += after
+            calls++
+            if (calls == 2) hung.await() else answers.removeFirstOrNull() ?: Result.failure(IOException("nothing set up"))
+        }
+        answers += Result.success(page("a", next = "a"))
+        loader.open()
+        runCurrent()
+        loader.loadMore()
+        runCurrent()
+        assertTrue(loader.pane.value.loadingMore)
+
+        answers += Result.success(page("a", next = "a"))
+        loader.pullToRefresh()
+        runCurrent()
+        assertFalse(loader.pane.value.loadingMore)
+
+        answers += Result.success(page("b"))
+        loader.retryMore()
+        runCurrent()
+        assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
+        hung.complete(Result.success(page("x")))
+        runCurrent()
+        assertEquals("the old cursor's page never lands", listOf("a", "b"), loader.pane.value.lists.map { it.id })
+    }
+
     @Test
     fun aFreshFirstPage_clearsAFailedNextOne() = runTest {
         answers += Result.success(page("a", next = "a"))
