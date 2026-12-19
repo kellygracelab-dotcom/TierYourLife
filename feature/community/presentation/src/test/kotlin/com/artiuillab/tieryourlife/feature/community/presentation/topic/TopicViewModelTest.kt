@@ -6,6 +6,8 @@ import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
+import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityClock
+import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedSort
@@ -75,17 +77,44 @@ class TopicViewModelTest {
     }
 
     @Test
-    fun aNextPageThatFails_isSaid_andOnlyTryAgainAsksAgain() = runBlocking {
-        val more = ArrayDeque(listOf(Result.failure<CommunityPage>(IOException("offline")), Result.success(CommunityPage(listOf(published("b"))))))
-        val viewModel = topicFor(TopicFake(lists = listOf(published("a")), more = more))
+    fun aNextPageThatFails_isSaid_andAskedAgainByTryAgain_orAtTheEndTenSecondsLater() = runBlocking {
+        val more = ArrayDeque(
+            listOf(
+                Result.failure<CommunityPage>(IOException("offline")),
+                Result.failure(IOException("offline")),
+                Result.success(CommunityPage(listOf(published("b")))),
+            ),
+        )
+        val clock = FakeCommunityClock(now = 1_000_000)
+        val viewModel = topicFor(TopicFake(lists = listOf(published("a")), more = more), clock = clock)
         viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.canLoadMore == true }
 
         viewModel.loadMore()
         viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.moreFailed == true }
         viewModel.loadMore()
-        assertEquals("scrolling does not ask again by itself", 1, more.size)
+        assertEquals("the end again at once does not ask again", 2, more.size)
 
         viewModel.retryMore()
+        viewModel.state.firstWithin { more.size == 1 && (it.feed as? CommunityFeed.Ready)?.moreFailed == true }
+
+        clock.now += 10_000
+        viewModel.loadMore()
+        val shown = viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.lists?.size == 2 }.feed as CommunityFeed.Ready
+        assertFalse(shown.moreFailed)
+    }
+
+    // QA 19.12, L1: the topic's foot waited for Try again even after the phone was back online.
+    @Test
+    fun theNetworkComingBack_asksAgainForATopicsPageThatFailed() = runBlocking {
+        val more = ArrayDeque(listOf(Result.failure<CommunityPage>(IOException("offline")), Result.success(CommunityPage(listOf(published("b"))))))
+        val network = FakeCommunityNetwork()
+        val viewModel = topicFor(TopicFake(lists = listOf(published("a")), more = more), network = network)
+        viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.canLoadMore == true }
+        viewModel.loadMore()
+        viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.moreFailed == true }
+
+        network.comeBack()
+
         val shown = viewModel.state.firstWithin { (it.feed as? CommunityFeed.Ready)?.lists?.size == 2 }.feed as CommunityFeed.Ready
         assertFalse(shown.moreFailed)
     }
@@ -254,11 +283,15 @@ class TopicViewModelTest {
         preferences: FakeAppPreferences = FakeAppPreferences(),
         afterSignIn: FollowAfterSignIn = signedInFollows(),
         route: Map<String, Any?> = mapOf("topicId" to "t1", "name" to "Pokémon", "section" to "games"),
+        network: FakeCommunityNetwork = FakeCommunityNetwork(),
+        clock: FakeCommunityClock = FakeCommunityClock(),
     ) = TopicViewModel(
         community = community,
         preferences = preferences,
         afterSignIn = afterSignIn,
         savedStateHandle = SavedStateHandle(route),
+        network = network,
+        clock = clock,
     )
 
     private fun published(id: String) = PublishedListSummary(
