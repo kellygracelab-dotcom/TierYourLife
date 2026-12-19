@@ -171,7 +171,9 @@ class FeedLoader(
     private fun fetchMore() {
         val pane = _pane.value
         val after = cursor ?: return
-        if (pane.phase != FeedPhase.Ready || pane.loadingMore || moreJob?.isActive == true) return
+        // A request still out while the foot no longer says so is one a first page made moot: it gives way rather than block Try again.
+        if (pane.phase != FeedPhase.Ready || pane.loadingMore && moreJob?.isActive == true) return
+        moreJob?.cancel()
         _pane.update { it.copy(loadingMore = true, moreFailed = false) }
         moreJob = scope.launch {
             fetch(after).fold(
@@ -262,6 +264,8 @@ class FeedLoader(
     }
 
     private fun show(page: CommunityPage, at: Long) {
+        // The next page from the old cursor would land under a first page it does not follow.
+        moreJob?.cancel()
         shown = page.lists
         known.clear()
         shown.mapTo(known) { it.id }
