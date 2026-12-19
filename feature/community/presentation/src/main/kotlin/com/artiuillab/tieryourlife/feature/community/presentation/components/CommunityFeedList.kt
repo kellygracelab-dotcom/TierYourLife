@@ -108,9 +108,11 @@ internal fun CommunityFeedList(
     onOpenTopic: (Topic) -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
-    val shown = (feed as? CommunityFeed.Ready)?.lists?.size ?: 0
+    val ready = feed as? CommunityFeed.Ready
+    val shown = ready?.lists?.size ?: 0
 
-    LaunchedEffect(gridState, shown) {
+    // Each change in what the feed may do counts too: somebody already at the foot is not made to scroll up and back (Danylo 19.12).
+    LaunchedEffect(gridState, shown, ready?.canLoadMore, ready?.loadingMore, ready?.moreFailed) {
         if (shown == 0) return@LaunchedEffect
         snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
             .collect { lastVisible ->
