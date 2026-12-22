@@ -70,7 +70,6 @@
     <string name="play_ranked">الموضوعة</string>
     <string name="play_quit">خروج</string>
     <string name="play_duel_of">المواجهة %1$d من %2$d</string>
-    <string name="play_duel_of_about">المواجهة %1$d من نحو %2$d</string>
     <string name="play_round_of">الجولة %1$d من %2$d</string>
     <string name="play_refine_of">تحسين · %1$d من %2$d</string>
     <string name="play_undo_pick">التراجع عن آخر اختيار</string>

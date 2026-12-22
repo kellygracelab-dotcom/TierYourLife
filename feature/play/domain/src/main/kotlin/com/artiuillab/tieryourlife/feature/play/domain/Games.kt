@@ -141,7 +141,7 @@ private fun swissPairs(spec: GameSpec, history: List<Outcome>): Progress {
     val rounds = swissRounds(spec.count)
     var used = 0
     for (round in 0 until rounds) {
-        val pairs = swissRound(spec.count, history.take(used))
+        val pairs = if (round == 0) firstRound(spec.count, spec.seed) else swissRound(spec.count, history.take(used))
         if (pairs.isEmpty()) break
         val answered = minOf(pairs.size, history.size - used)
         val next = pairs.getOrNull(answered)
@@ -153,6 +153,15 @@ private fun swissPairs(spec: GameSpec, history: List<Outcome>): Progress {
     }
     return Progress(used, null)
 }
+
+/**
+ * Losers stay's and smart's first round: the cards two by two in the order
+ * [shuffled] gives them from the seed, as hill and bracket draw theirs, so a
+ * placed board's neighbours do not meet first (QA's finding Н1, 22.12). With
+ * an odd count the last card of that order sits the round out.
+ */
+fun firstRound(count: Int, seed: Int): List<Pair<Int, Int>> =
+    shuffled(count, seed).chunked(2).filter { it.size == 2 }.map { it[0] to it[1] }
 
 /**
  * One round's pairs: by wins so far, then original order; each card meets the

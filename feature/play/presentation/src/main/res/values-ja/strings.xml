@@ -40,7 +40,6 @@
     <string name="play_ranked">配置済み</string>
     <string name="play_quit">終了</string>
     <string name="play_duel_of">対戦 %1$d / %2$d</string>
-    <string name="play_duel_of_about">対戦 %1$d / 約 %2$d</string>
     <string name="play_round_of">ラウンド %1$d / %2$d</string>
     <string name="play_refine_of">仕上げ · %1$d / %2$d</string>
     <string name="play_undo_pick">最後の選択を取り消す</string>

@@ -46,7 +46,6 @@
     <string name="play_ranked">Platziert</string>
     <string name="play_quit">Beenden</string>
     <string name="play_duel_of">Duell %1$d von %2$d</string>
-    <string name="play_duel_of_about">Duell %1$d von etwa %2$d</string>
     <string name="play_round_of">Runde %1$d von %2$d</string>
     <string name="play_refine_of">Verfeinern · %1$d von %2$d</string>
     <string name="play_undo_pick">Letzte Wahl rückgängig machen</string>

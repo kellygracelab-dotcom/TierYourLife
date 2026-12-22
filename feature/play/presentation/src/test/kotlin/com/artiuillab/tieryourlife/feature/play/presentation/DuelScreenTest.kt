@@ -61,12 +61,12 @@ class DuelScreenTest {
     }
 
     @Test
-    fun aGameThatMayStopSoonerOrRunOn_countsAbout_theWholeGamesDuels() {
+    fun smart_countsTheWholeGamesDuels_withoutAbout() {
         composeRule.setContent {
             TierYourLifeTheme { DuelScreen(duel = duel.copy(kind = GameKind.Smart, total = 63), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
         }
 
-        composeRule.onNodeWithText("Duel 1 of about 63").assertExists()
+        composeRule.onNodeWithText("Duel 1 of 63").assertExists()
         composeRule.onNodeWithText("Smart").assertExists()
     }
 
