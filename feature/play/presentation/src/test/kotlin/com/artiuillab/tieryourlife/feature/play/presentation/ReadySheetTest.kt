@@ -26,13 +26,14 @@ class ReadySheetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    /** Four tiers with cards and one without: three are drawn, the fourth counted. */
+    /** Five tiers with cards and one without: four are drawn (design brief of 22.12), the fifth counted. */
     private val result = board(
         1L to listOf(1L, 2L),
         2L to listOf(3L),
         3L to emptyList(),
         4L to listOf(4L),
         5L to listOf(5L, 6L),
+        6L to listOf(7L),
         POOL to emptyList(),
     )
 
@@ -56,14 +57,14 @@ class ReadySheetTest {
     }
 
     @Test
-    fun saysWhatTheGameCameTo_drawsTheFirstThreeTiersWithCards_andCountsTheRest() {
+    fun saysWhatTheGameCameTo_drawsTheFirstFourTiersWithCards_andCountsTheRest() {
         show(rankings = null)
 
         composeRule.onNodeWithText("Your ranking is ready").assertExists()
         composeRule.onNodeWithText("6 cards placed from 9 duels").assertExists()
-        listOf("T1", "T2", "T4").forEach { composeRule.onNodeWithText(it).assertExists() }
+        listOf("T1", "T2", "T4", "T5").forEach { composeRule.onNodeWithText(it).assertExists() }
         composeRule.onNodeWithText("T3").assertDoesNotExist()
-        composeRule.onNodeWithText("T5").assertDoesNotExist()
+        composeRule.onNodeWithText("T6").assertDoesNotExist()
         composeRule.onNodeWithText("and 1 more tier").assertExists()
         // One's own board: nothing about Rankings.
         composeRule.onNodeWithTag(PlayTestTags.READY_RANKINGS).assertDoesNotExist()

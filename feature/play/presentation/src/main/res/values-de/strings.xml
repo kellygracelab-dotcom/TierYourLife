@@ -5,8 +5,7 @@
         <item quantity="one">%1$d Karte aus %2$s</item>
         <item quantity="other">%1$d Karten aus %2$s</item>
     </plurals>
-    <string name="play_how_it_works">Wähle die bessere von zwei Karten. Die Stufen füllen sich von selbst.</string>
-    <string name="play_game_kept">Nach deiner ersten Wahl kannst du jederzeit aufhören – das Spiel bleibt gespeichert.</string>
+    <string name="play_how_it_works">Wähle in jedem Paar deinen Favoriten. Das Spiel füllt die Stufen für dich.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d Min.</item>
         <item quantity="other">%1$d Min.</item>
@@ -29,7 +28,6 @@
     <string name="play_too_few_to_start_again">Die Karten haben sich geändert, und es sind zu wenige übrig, um dieses Spiel neu zu starten.</string>
     <string name="play_tier_gone">Eine Stufe aus diesem Spiel gibt es nicht mehr.</string>
     <string name="play_start_again">Neu beginnen</string>
-    <string name="play_into_mine_note">Das Ergebnis kommt in deine Version. Die Rangliste des Autors bleibt, wie sie ist.</string>
     <string name="play_cancel">Abbrechen</string>
     <string name="play_continue">Weiter</string>
     <string name="play_back">Zurück</string>
@@ -70,10 +68,6 @@
     <string name="play_select_candidates">Alle verfügbaren auswählen</string>
     <string name="play_clear_selection">Auswahl aufheben</string>
     <string name="play_card_unnamed">Karte</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">Du hast %1$d Karte platziert. Das Spiel ordnet sie neu; „Rückgängig“ holt sie zurück.</item>
-        <item quantity="other">Du hast %1$d Karten platziert. Das Spiel ordnet sie neu; „Rückgängig“ holt sie zurück.</item>
-    </plurals>
     <string name="play_ready_title">Deine Rangliste ist fertig</string>
     <string name="play_ready_summary">%1$s platziert, %2$s gespielt</string>
     <string name="play_see_my_list">Meine Liste ansehen</string>
@@ -83,10 +77,6 @@
         <item quantity="one">und %1$d weitere Stufe</item>
         <item quantity="other">und %1$d weitere Stufen</item>
     </plurals>
-    <string name="play_game_smart_short">Beste Stufen, weniger Duelle</string>
-    <string name="play_game_swiss_short">Runde um Runde · genaue Stufen</string>
-    <string name="play_game_hill_short">Sieger bleibt · grobe Stufen</string>
-    <string name="play_game_bracket_short">K.-o.-System · grobe Stufen</string>
     <string name="play_or_new_game">Oder ein neues Spiel</string>
     <string name="play_start_game">%1$s starten · %2$s</string>
     <string name="play_start_new_game">Neues Spiel · %1$s · %2$s</string>
@@ -101,4 +91,24 @@
         <item quantity="one">Alle Karten: %1$d</item>
         <item quantity="other">Alle Karten: %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Füllt jede Stufe · höchstens %1$d Duell</item>
+        <item quantity="other">Füllt jede Stufe · höchstens %1$d Duelle</item>
+    </plurals>
+    <string name="play_game_swiss_line">Alle spielen. Genaue Stufen.</string>
+    <string name="play_game_hill_line">Sieger bleibt. Grobe Stufen.</string>
+    <string name="play_game_bracket_line">K.-o. bis zum Sieger. Grobe Stufen.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">Das Spiel ordnet %1$d Karte neu.</item>
+        <item quantity="other">Das Spiel ordnet alle %1$d Karten neu.</item>
+    </plurals>
+    <string name="play_undo_restores">Mit „Rückgängig“ holst du deine Rangliste zurück.</string>
+    <string name="play_progress_saved">Nach deiner ersten Wahl wird der Fortschritt gespeichert.</string>
+    <string name="play_only_yours_changes">Nur deine Version ändert sich.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">Das Spiel ordnet %1$d Karte neu. „Rückgängig“ stellt ihren Platz wieder her.</item>
+        <item quantity="other">Das Spiel ordnet %1$d Karten neu. „Rückgängig“ stellt ihre Reihenfolge wieder her.</item>
+    </plurals>
+    <string name="play_last_duel">Letztes Duell</string>
+    <string name="play_final">Finale</string>
 </resources>

@@ -71,6 +71,26 @@ class DuelScreenTest {
     }
 
     @Test
+    fun theLastDuel_saysSo_andKeepsItsCountUnderTheTitle() {
+        composeRule.setContent {
+            TierYourLifeTheme { DuelScreen(duel = duel.copy(kind = GameKind.Smart, number = 63, total = 63), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
+        }
+
+        composeRule.onNodeWithText("Last duel").assertExists()
+        composeRule.onNodeWithText("Smart · Duel 63 of 63").assertExists()
+    }
+
+    @Test
+    fun aBracketsLastDuel_isTheFinal() {
+        composeRule.setContent {
+            TierYourLifeTheme { DuelScreen(duel = duel.copy(kind = GameKind.Bracket, number = 7, total = 7), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
+        }
+
+        composeRule.onNodeWithText("Final").assertExists()
+        composeRule.onNodeWithText("Last duel").assertDoesNotExist()
+    }
+
+    @Test
     fun skipAndQuit_doWhatTheySay_andTheFirstDuelHasNothingToUndo() {
         var skipped = 0
         var quit = 0

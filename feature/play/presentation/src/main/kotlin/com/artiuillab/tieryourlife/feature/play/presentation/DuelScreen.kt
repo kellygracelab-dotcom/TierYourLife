@@ -85,6 +85,7 @@ import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
+import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -281,14 +282,20 @@ private fun UndoButton(canUndo: Boolean, onUndo: () -> Unit) {
 @Composable
 private fun duelLine(duel: DuelState): String = when {
     duel.refining -> stringResource(R.string.play_refine_of, duel.number, duel.total)
+    duel.last -> stringResource(if (duel.kind == GameKind.Bracket) R.string.play_final else R.string.play_last_duel)
     else -> stringResource(R.string.play_duel_of, duel.number, duel.total)
 }
 
-/** The game's name, and Losers stay's round beside it. */
+/** The game's name; Losers stay's round beside it, and on the last duel the count the title no longer says. */
 @Composable
 private fun gameLine(duel: DuelState): String {
     val name = stringResource(duel.kind.nameRes)
-    return if (duel.rounds > 0 && !duel.refining) name + " · " + stringResource(R.string.play_round_of, duel.round, duel.rounds) else name
+    return when {
+        duel.refining -> name
+        duel.last -> name + " · " + stringResource(R.string.play_duel_of, duel.number, duel.total)
+        duel.rounds > 0 -> name + " · " + stringResource(R.string.play_round_of, duel.round, duel.rounds)
+        else -> name
+    }
 }
 
 /** The bar over the duels: Quit, the count, and the game under it. */

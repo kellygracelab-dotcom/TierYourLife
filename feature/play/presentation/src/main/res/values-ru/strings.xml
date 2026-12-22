@@ -7,8 +7,7 @@
         <item quantity="many">%1$d карточек из списка «%2$s»</item>
         <item quantity="other">%1$d карточки из списка «%2$s»</item>
     </plurals>
-    <string name="play_how_it_works">Выбирайте лучшую из двух карточек. Уровни заполнятся сами.</string>
-    <string name="play_game_kept">После первого выбора можно уйти в любой момент — игра сохранится.</string>
+    <string name="play_how_it_works">Выбирайте любимую карточку в каждой паре. Игра сама заполнит уровни.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d мин</item>
         <item quantity="few">%1$d мин</item>
@@ -37,7 +36,6 @@
     <string name="play_too_few_to_start_again">Карточки изменились, и их осталось слишком мало, чтобы начать эту игру заново.</string>
     <string name="play_tier_gone">Тира из этой игры больше нет.</string>
     <string name="play_start_again">Начать заново</string>
-    <string name="play_into_mine_note">Результат попадёт в вашу версию. Расстановка автора не изменится.</string>
     <string name="play_cancel">Отмена</string>
     <string name="play_continue">Далее</string>
     <string name="play_back">Назад</string>
@@ -84,12 +82,6 @@
     <string name="play_select_candidates">Выбрать всех кандидатов</string>
     <string name="play_clear_selection">Снять выбор</string>
     <string name="play_card_unnamed">Карточка</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">Вы разложили %1$d карточку. Игра её переставит; «Отменить» вернёт.</item>
-        <item quantity="few">Вы разложили %1$d карточки. Игра их переставит; «Отменить» вернёт.</item>
-        <item quantity="many">Вы разложили %1$d карточек. Игра их переставит; «Отменить» вернёт.</item>
-        <item quantity="other">Вы разложили %1$d карточки. Игра их переставит; «Отменить» вернёт.</item>
-    </plurals>
     <string name="play_ready_title">Ваш рейтинг готов</string>
     <string name="play_ready_summary">Разложено: %1$s за %2$s</string>
     <string name="play_see_my_list">Посмотреть мой список</string>
@@ -101,10 +93,6 @@
         <item quantity="many">и ещё %1$d уровней</item>
         <item quantity="other">и ещё %1$d уровня</item>
     </plurals>
-    <string name="play_game_smart_short">Лучшие уровни, меньше дуэлей</string>
-    <string name="play_game_swiss_short">Раунд за раундом · точные уровни</string>
-    <string name="play_game_hill_short">Победитель остаётся · уровни примерные</string>
-    <string name="play_game_bracket_short">На выбывание · уровни примерные</string>
     <string name="play_or_new_game">Или новая игра</string>
     <string name="play_start_game">Начать: %1$s · %2$s</string>
     <string name="play_start_new_game">Начать новую · %1$s · %2$s</string>
@@ -123,4 +111,30 @@
         <item quantity="many">Все карточки: %1$d</item>
         <item quantity="other">Все карточки: %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Заполнит все уровни · %1$d дуэль, не больше</item>
+        <item quantity="few">Заполнит все уровни · %1$d дуэли, не больше</item>
+        <item quantity="many">Заполнит все уровни · %1$d дуэлей, не больше</item>
+        <item quantity="other">Заполнит все уровни · %1$d дуэли, не больше</item>
+    </plurals>
+    <string name="play_game_swiss_line">Играют все. Уровни точные.</string>
+    <string name="play_game_hill_line">Победитель остаётся. Уровни примерные.</string>
+    <string name="play_game_bracket_line">На выбывание до победителя. Уровни примерные.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">Игра переставит %1$d карточку.</item>
+        <item quantity="few">Игра переставит все %1$d карточки.</item>
+        <item quantity="many">Игра переставит все %1$d карточек.</item>
+        <item quantity="other">Игра переставит все %1$d карточки.</item>
+    </plurals>
+    <string name="play_undo_restores">«Отменить» вернёт ваш рейтинг.</string>
+    <string name="play_progress_saved">Прогресс сохраняется после первого выбора.</string>
+    <string name="play_only_yours_changes">Меняется только ваша версия.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">Игра переставит %1$d карточку. «Отменить» вернёт её на место.</item>
+        <item quantity="few">Игра переставит %1$d карточки. «Отменить» вернёт их порядок.</item>
+        <item quantity="many">Игра переставит %1$d карточек. «Отменить» вернёт их порядок.</item>
+        <item quantity="other">Игра переставит %1$d карточки. «Отменить» вернёт их порядок.</item>
+    </plurals>
+    <string name="play_last_duel">Последняя дуэль</string>
+    <string name="play_final">Финал</string>
 </resources>

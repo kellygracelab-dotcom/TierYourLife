@@ -6,8 +6,7 @@
         <item quantity="many">%1$d cartes de %2$s</item>
         <item quantity="other">%1$d cartes de %2$s</item>
     </plurals>
-    <string name="play_how_it_works">Choisissez la meilleure de deux cartes. Les rangs se remplissent tout seuls.</string>
-    <string name="play_game_kept">Après votre premier choix, vous pouvez partir à tout moment — la partie est conservée.</string>
+    <string name="play_how_it_works">Choisissez votre préférée dans chaque paire. Le jeu remplit les rangs pour vous.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="many">%1$d min</item>
@@ -33,7 +32,6 @@
     <string name="play_too_few_to_start_again">Les cartes ont changé et il en reste trop peu pour recommencer cette partie.</string>
     <string name="play_tier_gone">Un niveau de cette partie n’existe plus.</string>
     <string name="play_start_again">Recommencer</string>
-    <string name="play_into_mine_note">Le résultat va dans votre version. Le classement de l’auteur ne change pas.</string>
     <string name="play_cancel">Annuler</string>
     <string name="play_continue">Continuer</string>
     <string name="play_back">Retour</string>
@@ -77,11 +75,6 @@
     <string name="play_select_candidates">Tout sélectionner parmi les candidates</string>
     <string name="play_clear_selection">Effacer la sélection</string>
     <string name="play_card_unnamed">Carte</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">Vous avez placé %1$d carte. Le jeu la replace ; « Annuler » la remet.</item>
-        <item quantity="many">Vous avez placé %1$d cartes. Le jeu les replace ; « Annuler » les remet.</item>
-        <item quantity="other">Vous avez placé %1$d cartes. Le jeu les replace ; « Annuler » les remet.</item>
-    </plurals>
     <string name="play_ready_title">Votre classement est prêt</string>
     <string name="play_ready_summary">Résultat : %1$s en %2$s</string>
     <string name="play_see_my_list">Voir ma liste</string>
@@ -92,10 +85,6 @@
         <item quantity="many">et %1$d autres rangs</item>
         <item quantity="other">et %1$d autres rangs</item>
     </plurals>
-    <string name="play_game_smart_short">Meilleurs rangs, moins de duels</string>
-    <string name="play_game_swiss_short">Manche après manche · rangs précis</string>
-    <string name="play_game_hill_short">Le gagnant reste · rangs approximatifs</string>
-    <string name="play_game_bracket_short">Élimination · rangs approximatifs</string>
     <string name="play_or_new_game">Ou une nouvelle partie</string>
     <string name="play_start_game">Lancer : %1$s · %2$s</string>
     <string name="play_start_new_game">Nouvelle partie · %1$s · %2$s</string>
@@ -112,4 +101,27 @@
         <item quantity="many">Toutes les cartes : %1$d</item>
         <item quantity="other">Toutes les cartes : %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Remplit tous les rangs · %1$d duel au maximum</item>
+        <item quantity="many">Remplit tous les rangs · %1$d duels au maximum</item>
+        <item quantity="other">Remplit tous les rangs · %1$d duels au maximum</item>
+    </plurals>
+    <string name="play_game_swiss_line">Tout le monde joue. Rangs précis.</string>
+    <string name="play_game_hill_line">Le gagnant reste. Rangs approximatifs.</string>
+    <string name="play_game_bracket_line">Élimination jusqu’au vainqueur. Rangs approximatifs.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">Le jeu replacera %1$d carte.</item>
+        <item quantity="many">Le jeu replacera les %1$d cartes.</item>
+        <item quantity="other">Le jeu replacera les %1$d cartes.</item>
+    </plurals>
+    <string name="play_undo_restores">« Annuler » rétablit votre classement.</string>
+    <string name="play_progress_saved">La progression est enregistrée dès votre premier choix.</string>
+    <string name="play_only_yours_changes">Seule votre version change.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">Le jeu replace %1$d carte. « Annuler » la remet à sa place.</item>
+        <item quantity="many">Le jeu replace %1$d cartes. « Annuler » rétablit leur ordre.</item>
+        <item quantity="other">Le jeu replace %1$d cartes. « Annuler » rétablit leur ordre.</item>
+    </plurals>
+    <string name="play_last_duel">Dernier duel</string>
+    <string name="play_final">Finale</string>
 </resources>
