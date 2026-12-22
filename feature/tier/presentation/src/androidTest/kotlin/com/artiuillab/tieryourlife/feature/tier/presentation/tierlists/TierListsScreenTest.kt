@@ -544,8 +544,8 @@ class TierListsScreenTest {
     }
 
     // The counts, the lists begun, then the sort right above the boards, as on the site.
-    @Test
     // Codex review 22.12, point 3: the counts stand in the sort's row, and Continue above that row.
+    @Test
     fun continue_standsAboveTheRowOfCountsAndSort() {
         val begun = StartedList("films", "Every A24 film", placed = 14, total = 22, gameSaved = false)
         val lists = listOf(tierList(1, "One", intArrayOf(1, 0, 0, 0, 0, 0)), tierList(2, "Two", intArrayOf(1, 0, 0, 0, 0, 0)))
