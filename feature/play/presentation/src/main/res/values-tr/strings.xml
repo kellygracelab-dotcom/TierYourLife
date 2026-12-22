@@ -92,18 +92,21 @@
         <item quantity="other">Tüm kartlar: %1$d</item>
     </plurals>
     <plurals name="play_game_smart_line">
+        <item quantity="one">Tüm seviyeleri doldurur · en fazla %1$d düello</item>
         <item quantity="other">Tüm seviyeleri doldurur · en fazla %1$d düello</item>
     </plurals>
     <string name="play_game_swiss_line">Herkes oynar. İnce seviyeler.</string>
     <string name="play_game_hill_line">Kazanan kalır. Kaba seviyeler.</string>
     <string name="play_game_bracket_line">Kazanana kadar eleme. Kaba seviyeler.</string>
     <plurals name="play_rearrange_all">
+        <item quantity="one">Oyun %1$d kartın hepsini yeniden dizer.</item>
         <item quantity="other">Oyun %1$d kartın hepsini yeniden dizer.</item>
     </plurals>
     <string name="play_undo_restores">“Geri al” sıralamanızı geri getirir.</string>
     <string name="play_progress_saved">İlerleme ilk seçiminizden sonra kaydedilir.</string>
     <string name="play_only_yours_changes">Yalnızca sizin sürümünüz değişir.</string>
     <plurals name="play_rearranges_undo">
+        <item quantity="one">Oyun %1$d kartı yeniden dizer. “Geri al” sıralarını geri getirir.</item>
         <item quantity="other">Oyun %1$d kartı yeniden dizer. “Geri al” sıralarını geri getirir.</item>
     </plurals>
     <string name="play_last_duel">Son düello</string>
