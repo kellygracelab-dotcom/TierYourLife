@@ -1,0 +1,203 @@
+package com.artiuillab.tieryourlife.feature.play.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
+import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
+import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
+import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
+
+/** What "Paused" can do: put the tiers so far on the list, play on, or keep the game for later. */
+internal data class PausedActions(
+    val onPutOnList: () -> Unit = {},
+    val onKeepPlaying: () -> Unit = {},
+    val onContinueLater: () -> Unit = {},
+)
+
+private const val TIERS_SHOWN = 4
+private val BADGE_WIDTH = 40.dp
+private val TILE_WIDTH = 36.dp
+private val TILE_HEIGHT = 48.dp
+private val GAP = 6.dp
+
+/**
+ * ✕ during a game (design brief of 22.12, picture 5): the tiers the answers so
+ * far give, unsure cards dashed, and three ways on. Letting the sheet go plays on.
+ */
+@Composable
+internal fun PausedSheet(paused: PausedState, duel: DuelState, actions: PausedActions) {
+    AdaptiveSheet(onDismiss = actions.onKeepPlaying, width = SheetWidth.Choosing, modifier = Modifier.testTag(PlayTestTags.PAUSED)) {
+        PausedContent(paused, duel, actions)
+    }
+}
+
+@Composable
+internal fun PausedContent(paused: PausedState, duel: DuelState, actions: PausedActions) {
+    Column(
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+    ) {
+        Text(stringResource(R.string.play_paused), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.play_paused_progress, duel.number, duel.total),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(16.dp))
+        PausedTiers(paused)
+        Spacer(Modifier.height(20.dp))
+        PausedButtons(paused.canApply, actions)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.play_paused_note),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun PausedTiers(paused: PausedState) {
+    val filled = paused.tiers.filter { it.cards.isNotEmpty() }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        filled.take(TIERS_SHOWN).forEach { PausedTier(it) }
+    }
+    val more = filled.size - TIERS_SHOWN
+    if (more > 0) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = pluralStringResource(R.plurals.play_more_tiers, more, more),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (paused.dashed > 0) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.play_paused_dashed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun PausedButtons(canApply: Boolean, actions: PausedActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val wide = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+        Button(onClick = actions.onPutOnList, enabled = canApply, modifier = wide.testTag(PlayTestTags.PUT_ON_LIST)) {
+            Text(stringResource(R.string.play_put_on_my_list))
+        }
+        FilledTonalButton(onClick = actions.onKeepPlaying, modifier = wide.testTag(PlayTestTags.KEEP_PLAYING)) {
+            Text(stringResource(R.string.play_keep_playing))
+        }
+        OutlinedButton(onClick = actions.onContinueLater, modifier = wide.testTag(PlayTestTags.CONTINUE_LATER)) {
+            Text(stringResource(R.string.play_continue_later))
+        }
+    }
+}
+
+/** A tier's letter on its colour and as many of its cards as fit, the rest counted. */
+@Composable
+private fun PausedTier(tier: ResultTier) {
+    val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = ((maxWidth - BADGE_WIDTH - COUNT_ROOM) / (TILE_WIDTH + GAP)).toInt().coerceAtLeast(1)
+        val all = BADGE_WIDTH + (TILE_WIDTH + GAP) * tier.cards.size <= maxWidth
+        val shown = if (all) tier.cards.size else room
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GAP)) {
+            Box(
+                Modifier
+                    .size(width = BADGE_WIDTH, height = TILE_HEIGHT)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(colors.band),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = tier.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onBand,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 2.dp),
+                )
+            }
+            tier.cards.take(shown).forEach { ResultTile(it.item, it.dashed, TILE_WIDTH, TILE_HEIGHT) }
+            val hidden = tier.cards.size - shown
+            if (hidden > 0) {
+                Text(text = "+$hidden", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+/** Room for «+N» beside the cards, so the count never wraps. */
+private val COUNT_ROOM = 36.dp
+
+/** A card of a result; an unsure one has a dashed outline round a softer picture. */
+@Composable
+internal fun ResultTile(item: TierItem, dashed: Boolean, width: Dp, height: Dp) {
+    val outline = MaterialTheme.colorScheme.outline
+    Box(
+        Modifier.drawWithContent {
+            drawContent()
+            if (dashed) {
+                drawRoundRect(
+                    color = outline,
+                    cornerRadius = CornerRadius(6.dp.toPx()),
+                    style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                )
+            }
+        },
+    ) {
+        Box(Modifier.alpha(if (dashed) DASHED_ALPHA else 1f)) { ItemTile(item = item, width = width, height = height, named = false) }
+    }
+}
+
+private const val DASHED_ALPHA = 0.7f

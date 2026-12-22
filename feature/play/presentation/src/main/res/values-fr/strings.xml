@@ -124,4 +124,14 @@
     </plurals>
     <string name="play_last_duel">Dernier duel</string>
     <string name="play_final">Finale</string>
+    <string name="play_paused">En pause</string>
+    <string name="play_paused_progress">Duel %1$d sur %2$d · vos rangs pour l’instant</string>
+    <string name="play_paused_dashed">Les cartes en pointillés sont encore incertaines.</string>
+    <string name="play_put_on_my_list">Mettre dans ma liste</string>
+    <string name="play_keep_playing">Continuer à jouer</string>
+    <string name="play_continue_later">Reprendre plus tard</string>
+    <string name="play_paused_note">La partie reste enregistrée dans tous les cas : vous pourrez l’affiner plus tard.</string>
+    <string name="play_winner">Vainqueur</string>
+    <string name="play_rough_tiers">Rangs approximatifs</string>
+    <string name="play_rough_tiers_body">Les cartes en pointillés n’ont eu qu’un duel. Pour tous les rangs, jouez à « Choix malin ».</string>
 </resources>

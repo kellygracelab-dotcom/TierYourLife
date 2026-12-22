@@ -137,4 +137,14 @@
     </plurals>
     <string name="play_last_duel">Остання дуель</string>
     <string name="play_final">Фінал</string>
+    <string name="play_paused">Пауза</string>
+    <string name="play_paused_progress">Дуель %1$d з %2$d · ваші рівні на цей момент</string>
+    <string name="play_paused_dashed">Картки з пунктиром поки під питанням.</string>
+    <string name="play_put_on_my_list">Перенести в мій список</string>
+    <string name="play_keep_playing">Грати далі</string>
+    <string name="play_continue_later">Продовжити пізніше</string>
+    <string name="play_paused_note">Гра в будь-якому разі збережеться: її можна буде уточнити пізніше.</string>
+    <string name="play_winner">Переможець</string>
+    <string name="play_rough_tiers">Приблизні рівні</string>
+    <string name="play_rough_tiers_body">У карток із пунктиром була лише одна дуель. Щоб заповнити всі рівні, зіграйте в «Розумний вибір».</string>
 </resources>

@@ -111,4 +111,14 @@
     </plurals>
     <string name="play_last_duel">Last duel</string>
     <string name="play_final">Final</string>
+    <string name="play_paused">Paused</string>
+    <string name="play_paused_progress">Duel %1$d of %2$d · your tiers so far</string>
+    <string name="play_paused_dashed">Dashed cards are still unsure.</string>
+    <string name="play_put_on_my_list">Put on my list</string>
+    <string name="play_keep_playing">Keep playing</string>
+    <string name="play_continue_later">Continue later</string>
+    <string name="play_paused_note">The game stays saved either way: you can sharpen it later.</string>
+    <string name="play_winner">Winner</string>
+    <string name="play_rough_tiers">Rough tiers</string>
+    <string name="play_rough_tiers_body">Dashed cards had only one duel. For every tier, play Smart.</string>
 </resources>

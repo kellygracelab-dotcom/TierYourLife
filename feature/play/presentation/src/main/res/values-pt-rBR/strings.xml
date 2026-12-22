@@ -124,4 +124,14 @@
     </plurals>
     <string name="play_last_duel">Último duelo</string>
     <string name="play_final">Final</string>
+    <string name="play_paused">Em pausa</string>
+    <string name="play_paused_progress">Duelo %1$d de %2$d · seus níveis até agora</string>
+    <string name="play_paused_dashed">Os cartões tracejados ainda estão incertos.</string>
+    <string name="play_put_on_my_list">Colocar na minha lista</string>
+    <string name="play_keep_playing">Continuar jogando</string>
+    <string name="play_continue_later">Continuar depois</string>
+    <string name="play_paused_note">O jogo fica salvo de qualquer jeito: você pode refiná-lo depois.</string>
+    <string name="play_winner">Vencedor</string>
+    <string name="play_rough_tiers">Níveis aproximados</string>
+    <string name="play_rough_tiers_body">Os cartões tracejados tiveram só um duelo. Para todos os níveis, jogue “Escolha inteligente”.</string>
 </resources>

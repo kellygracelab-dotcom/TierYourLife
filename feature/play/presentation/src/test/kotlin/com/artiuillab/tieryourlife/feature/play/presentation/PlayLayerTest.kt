@@ -96,6 +96,29 @@ class PlayLayerTest {
         composeRule.onNodeWithText("Use Undo to restore your ranking.").assertExists()
     }
 
+    /** Design brief of 22.12: ✕ during a game is "Paused"; Keep playing goes back to the same duel. */
+    @Test
+    fun theCrossDuringAGame_opensPaused_andKeepPlayingReturns() {
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
+        composeRule.onNodeWithTag(PlayTestTags.START).performClick()
+        composeRule.waitForIdle()
+        viewModel.duel.pick(first = true)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(PlayTestTags.QUIT).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(1, tagged(PlayTestTags.PAUSED))
+        composeRule.onNodeWithText("Duel 2 of 15 · your tiers so far").assertExists()
+
+        composeRule.onNodeWithTag(PlayTestTags.KEEP_PLAYING).performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(0, tagged(PlayTestTags.PAUSED))
+        assertEquals(2, (viewModel.state.value.stage as PlayStage.Dueling).duel.number)
+    }
+
     @Test
     fun theFourGames_areOnTheSheet_andStartPlaysTheOneChosen() {
         val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))

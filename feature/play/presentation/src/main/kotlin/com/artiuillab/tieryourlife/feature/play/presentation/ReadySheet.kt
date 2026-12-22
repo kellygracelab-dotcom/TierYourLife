@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.play.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,6 +46,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
@@ -109,9 +111,10 @@ internal fun ReadyContent(
                 modifier = Modifier.testTag(PlayTestTags.READY_SUMMARY),
             )
             Spacer(Modifier.height(16.dp))
+            ready.winner?.let { WinnerPlate(it) }
             val filled = ready.board.tiers.filter { !it.isPool && it.items.isNotEmpty() }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                filled.take(TIERS_SHOWN).forEach { ReadyTier(it) }
+                filled.take(TIERS_SHOWN).forEach { ReadyTier(it, ready.dashed) }
             }
             val more = filled.size - TIERS_SHOWN
             if (more > 0) {
@@ -122,6 +125,7 @@ internal fun ReadyContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (ready.rough) RoughTiers()
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = onDismiss,
@@ -157,13 +161,58 @@ internal fun ReadyContent(
 
 /** A tier's letter on its colour, and its first pictures beside it. */
 @Composable
-private fun ReadyTier(tier: Tier) {
+private fun ReadyTier(tier: Tier, dashed: Set<Long>) {
     val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
-    BoxWithConstraints(Modifier.fillMaxWidth()) { TierLine(tier, colors, maxWidth) }
+    BoxWithConstraints(Modifier.fillMaxWidth()) { TierLine(tier, colors, maxWidth, dashed) }
+}
+
+/** A bracket's winner on a plate of its own: the one thing a knockout is sure of (design brief of 22.12). */
+@Composable
+private fun WinnerPlate(winner: TierItem) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(10.dp)
+            .testTag(PlayTestTags.WINNER),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ItemTile(item = winner, width = TILE_WIDTH, height = 52.dp, named = false)
+        Column {
+            Text(stringResource(R.string.play_winner), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = winner.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Hill and Bracket cut rough tiers: what the dashes mean, and the game that fills every tier. */
+@Composable
+private fun RoughTiers() {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .testTag(PlayTestTags.ROUGH_TIERS),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(stringResource(R.string.play_rough_tiers), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.play_rough_tiers_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable
-private fun TierLine(tier: Tier, colors: TierRowColors, maxWidth: Dp) {
+private fun TierLine(tier: Tier, colors: TierRowColors, maxWidth: Dp, dashed: Set<Long>) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GAP)) {
         Box(
             Modifier
@@ -183,7 +232,7 @@ private fun TierLine(tier: Tier, colors: TierRowColors, maxWidth: Dp) {
             )
         }
         val shown = cardsThatFit(tier.items.size, maxWidth)
-        tier.items.take(shown).forEach { item -> ItemTile(item = item, width = TILE_WIDTH, height = 52.dp, named = false) }
+        tier.items.take(shown).forEach { item -> ResultTile(item, item.id in dashed, TILE_WIDTH, 52.dp) }
         val hidden = tier.items.size - shown
         if (hidden > 0) {
             Text(

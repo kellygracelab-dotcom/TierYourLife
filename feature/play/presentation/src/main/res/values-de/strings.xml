@@ -111,4 +111,14 @@
     </plurals>
     <string name="play_last_duel">Letztes Duell</string>
     <string name="play_final">Finale</string>
+    <string name="play_paused">Pausiert</string>
+    <string name="play_paused_progress">Duell %1$d von %2$d · deine Stufen bisher</string>
+    <string name="play_paused_dashed">Gestrichelte Karten sind noch unsicher.</string>
+    <string name="play_put_on_my_list">In meine Liste übernehmen</string>
+    <string name="play_keep_playing">Weiterspielen</string>
+    <string name="play_continue_later">Später weiterspielen</string>
+    <string name="play_paused_note">Das Spiel bleibt so oder so gespeichert: Du kannst es später verfeinern.</string>
+    <string name="play_winner">Sieger</string>
+    <string name="play_rough_tiers">Grobe Stufen</string>
+    <string name="play_rough_tiers_body">Gestrichelte Karten hatten nur ein Duell. Für alle Stufen spiel „Clevere Auswahl“.</string>
 </resources>

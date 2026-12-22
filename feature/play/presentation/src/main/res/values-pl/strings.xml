@@ -137,4 +137,14 @@
     </plurals>
     <string name="play_last_duel">Ostatni pojedynek</string>
     <string name="play_final">Finał</string>
+    <string name="play_paused">Pauza</string>
+    <string name="play_paused_progress">Pojedynek %1$d z %2$d · Twoje poziomy do tej pory</string>
+    <string name="play_paused_dashed">Karty z przerywaną ramką są jeszcze niepewne.</string>
+    <string name="play_put_on_my_list">Przenieś na moją listę</string>
+    <string name="play_keep_playing">Graj dalej</string>
+    <string name="play_continue_later">Kontynuuj później</string>
+    <string name="play_paused_note">Gra i tak zostanie zapisana: możesz ją później doprecyzować.</string>
+    <string name="play_winner">Zwycięzca</string>
+    <string name="play_rough_tiers">Poziomy przybliżone</string>
+    <string name="play_rough_tiers_body">Karty z przerywaną ramką miały tylko jeden pojedynek. Aby wypełnić wszystkie poziomy, zagraj w „Sprytny wybór”.</string>
 </resources>

@@ -137,4 +137,14 @@
     </plurals>
     <string name="play_last_duel">Последняя дуэль</string>
     <string name="play_final">Финал</string>
+    <string name="play_paused">Пауза</string>
+    <string name="play_paused_progress">Дуэль %1$d из %2$d · ваши уровни на этот момент</string>
+    <string name="play_paused_dashed">Карточки с пунктиром пока под вопросом.</string>
+    <string name="play_put_on_my_list">Перенести в мой список</string>
+    <string name="play_keep_playing">Играть дальше</string>
+    <string name="play_continue_later">Продолжить позже</string>
+    <string name="play_paused_note">Игра в любом случае сохранится: её можно будет уточнить позже.</string>
+    <string name="play_winner">Победитель</string>
+    <string name="play_rough_tiers">Примерные уровни</string>
+    <string name="play_rough_tiers_body">У карточек с пунктиром была только одна дуэль. Чтобы заполнить все уровни, сыграйте в «Умный выбор».</string>
 </resources>

@@ -163,4 +163,14 @@
     </plurals>
     <string name="play_last_duel">المواجهة الأخيرة</string>
     <string name="play_final">النهائي</string>
+    <string name="play_paused">متوقفة مؤقتًا</string>
+    <string name="play_paused_progress">المواجهة %1$d من %2$d · مستوياتك حتى الآن</string>
+    <string name="play_paused_dashed">البطاقات المنقّطة لم تُحسم بعد.</string>
+    <string name="play_put_on_my_list">ضعها في قائمتي</string>
+    <string name="play_keep_playing">متابعة اللعب</string>
+    <string name="play_continue_later">المتابعة لاحقًا</string>
+    <string name="play_paused_note">تبقى اللعبة محفوظة في الحالتين، ويمكنك تدقيقها لاحقًا.</string>
+    <string name="play_winner">الفائز</string>
+    <string name="play_rough_tiers">مستويات تقريبية</string>
+    <string name="play_rough_tiers_body">البطاقات المنقّطة خاضت مواجهة واحدة فقط. لملء كل المستويات، العب «اختيار ذكي».</string>
 </resources>

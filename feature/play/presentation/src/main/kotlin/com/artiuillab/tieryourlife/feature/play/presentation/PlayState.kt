@@ -18,11 +18,16 @@ sealed interface PlayStage {
 
     data class Picking(val picker: Picker) : PlayStage
 
-    data class Dueling(val duel: DuelState) : PlayStage
+    /** A duel; with [paused], ✕ stopped it and the sheet over it shows the tiers so far. */
+    data class Dueling(val duel: DuelState, val paused: PausedState? = null) : PlayStage
 
     /** The game is over and its result on the board: the window that says so. */
     data class Ready(val ready: ReadyState) : PlayStage
 }
+
+/** The tiers a game stopped part way would give, as "Paused" draws them; unsure cards dashed. */
+@Immutable
+data class PausedState(val tiers: List<ResultTier>, val dashed: Int, val canApply: Boolean)
 
 /** What a finished game put on the board, as the window at its end says it. */
 @Immutable
@@ -35,6 +40,12 @@ data class ReadyState(
     val board: TierList,
     /** Someone else's list: the result went into Mine, and can be shown among the list's rankings. */
     val intoMine: Boolean,
+    /** A bracket's winner, on its plate above the tiers. */
+    val winner: TierItem? = null,
+    /** Cards with too few duels to be sure of, drawn dashed. */
+    val dashed: Set<Long> = emptySet(),
+    /** King of the hill and Bracket: rough tiers, and Smart offered for every tier. */
+    val rough: Boolean = false,
 )
 
 /** Games holds every game and Start; Cards and Individual choose what a game is played over. */
@@ -169,6 +180,8 @@ data class ResultState(
     val intoMine: Boolean,
     val unplayedCount: Int = 0,
     val unplayedPolicy: UnplayedPolicy = UnplayedPolicy.Keep,
+    /** A bracket's winner. */
+    val winner: TierItem? = null,
 ) {
     val canRefine: Boolean get() = refineDuels > 0
 
