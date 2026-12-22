@@ -85,7 +85,6 @@ import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
-import com.artiuillab.tieryourlife.feature.play.domain.isRough
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -278,11 +277,10 @@ private fun UndoButton(canUndo: Boolean, onUndo: () -> Unit) {
     }
 }
 
-/** "Duel 1 of about 63": the total the picker promised, "about" where the game may stop sooner or run on. */
+/** "Duel 1 of 63": the total the picker promised, which never grows (design brief of 22.12) and only ends sooner. */
 @Composable
 private fun duelLine(duel: DuelState): String = when {
     duel.refining -> stringResource(R.string.play_refine_of, duel.number, duel.total)
-    duel.kind.isRough -> stringResource(R.string.play_duel_of_about, duel.number, duel.total)
     else -> stringResource(R.string.play_duel_of, duel.number, duel.total)
 }
 

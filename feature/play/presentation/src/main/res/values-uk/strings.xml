@@ -58,7 +58,6 @@
     <string name="play_ranked">Розкладені</string>
     <string name="play_quit">Вийти</string>
     <string name="play_duel_of">Дуель %1$d з %2$d</string>
-    <string name="play_duel_of_about">Дуель %1$d з приблизно %2$d</string>
     <string name="play_round_of">Раунд %1$d з %2$d</string>
     <string name="play_refine_of">Уточнення · %1$d з %2$d</string>
     <string name="play_undo_pick">Скасувати останній вибір</string>

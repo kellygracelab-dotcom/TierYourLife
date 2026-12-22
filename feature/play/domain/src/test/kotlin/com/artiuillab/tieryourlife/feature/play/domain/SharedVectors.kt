@@ -93,7 +93,28 @@ internal val gameCases = listOf(
         listOf("first", "first", "second", "first", "second", "second", "skip"),
     ),
     smartCase("smart of forty, later card wins, five tiers", 40, seed = 40, tierCount = 5, "higherWins"),
+    // Design brief of 22.12: smart stops at two and a half duels a card, however its answers go.
+    smartCase(
+        "smart at its ceiling: thirty in one tier, answers that disagree",
+        30,
+        seed = 30,
+        tierCount = 30,
+        "script",
+        listOf("first", "second", "second", "first", "skip", "second", "first"),
+    ),
 )
+
+/** A game stopped part way: its tiers from the duels so far, as Put on my list places them. */
+internal data class StopCase(val name: String, val game: GameCase, val after: Int)
+
+internal val stopCases = listOf(
+    StopCase("smart of twenty stopped after twelve duels", smartCase("", 20, seed = 21, tierCount = 5, "lowerWins"), after = 12),
+    StopCase("losers stay of nine stopped after the first round", GameCase("", GameSpec(GameKind.Swiss, 9, seed = 9), 4, "higherWins"), after = 4),
+    StopCase("bracket of eight stopped after one duel", GameCase("", GameSpec(GameKind.Bracket, 8, seed = 8), 3, "lowerWins"), after = 1),
+)
+
+/** Losers stay's and smart's first round, drawn from the seed. */
+internal val firstRoundCases = listOf(6 to 1, 7 to 7, 10 to -3, 25 to 25)
 
 /** A smart game's tiers are the case's tier count, as the website's specOf gives them. */
 private fun smartCase(name: String, count: Int, seed: Int, tierCount: Int, answers: String, script: List<String> = emptyList()) =
@@ -131,12 +152,57 @@ internal fun play(case: GameCase): List<Outcome> {
 }
 
 internal fun buildVectors(): JsonObject = buildJsonObject {
-    put("version", 2)
+    put("version", 3)
     put("mulberry32", randomVectors())
     put("shuffle", shuffleVectors())
     put("standings", standingVectors())
     put("games", gameVectors())
     put("refine", refineVectors())
+    put("firstRound", firstRoundVectors())
+    put("stops", stopVectors())
+}
+
+private fun firstRoundVectors() = buildJsonArray {
+    firstRoundCases.forEach { (count, seed) ->
+        add(
+            buildJsonObject {
+                put("count", count)
+                put("seed", seed)
+                putJsonArray("pairs") {
+                    firstRound(count, seed).forEach { (first, second) ->
+                        addJsonArray {
+                            add(first)
+                            add(second)
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
+
+private fun stopVectors() = buildJsonArray {
+    stopCases.forEach { case ->
+        val spec = case.game.spec
+        val history = play(case.game).take(case.after)
+        add(
+            buildJsonObject {
+                put("name", case.name)
+                put("kind", spec.kind.name.lowercase())
+                put("count", spec.count)
+                put("seed", spec.seed)
+                put("tierCount", case.game.tierCount)
+                put("answers", case.game.answers)
+                put("after", case.after)
+                putJsonObject("expect") {
+                    put("history", historyJson(history))
+                    put("tiers", tiersJson(result(spec, history, case.game.tierCount)))
+                    put("next", nextPair(spec, history)?.let { (first, second) -> JsonArray(listOf(JsonPrimitive(first), JsonPrimitive(second))) } ?: JsonNull)
+                    put("duels", expectedDuels(spec, history))
+                }
+            },
+        )
+    }
 }
 
 private fun refineVectors() = buildJsonArray {

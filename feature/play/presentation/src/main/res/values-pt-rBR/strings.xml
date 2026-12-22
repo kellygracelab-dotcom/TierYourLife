@@ -52,7 +52,6 @@
     <string name="play_ranked">Posicionados</string>
     <string name="play_quit">Sair</string>
     <string name="play_duel_of">Duelo %1$d de %2$d</string>
-    <string name="play_duel_of_about">Duelo %1$d de cerca de %2$d</string>
     <string name="play_round_of">Rodada %1$d de %2$d</string>
     <string name="play_refine_of">Refinar · %1$d de %2$d</string>
     <string name="play_undo_pick">Desfazer a última escolha</string>

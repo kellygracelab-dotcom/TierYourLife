@@ -58,7 +58,6 @@
     <string name="play_ranked">Разложенные</string>
     <string name="play_quit">Выйти</string>
     <string name="play_duel_of">Дуэль %1$d из %2$d</string>
-    <string name="play_duel_of_about">Дуэль %1$d из примерно %2$d</string>
     <string name="play_round_of">Раунд %1$d из %2$d</string>
     <string name="play_refine_of">Уточнение · %1$d из %2$d</string>
     <string name="play_undo_pick">Отменить последний выбор</string>

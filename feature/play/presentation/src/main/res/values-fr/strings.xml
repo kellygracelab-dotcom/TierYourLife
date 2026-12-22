@@ -52,7 +52,6 @@
     <string name="play_ranked">Placées</string>
     <string name="play_quit">Quitter</string>
     <string name="play_duel_of">Duel %1$d sur %2$d</string>
-    <string name="play_duel_of_about">Duel %1$d sur environ %2$d</string>
     <string name="play_round_of">Manche %1$d sur %2$d</string>
     <string name="play_refine_of">Affiner · %1$d sur %2$d</string>
     <string name="play_undo_pick">Annuler le dernier choix</string>
