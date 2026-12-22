@@ -131,10 +131,11 @@ private fun FastScrollTrack(state: LazyListState, tiers: List<Tier>, map: TierSc
             tier to map.lineAt(tier, pixel)
         }
     }
-    // The bar says where the grip is; only a board with no bar to say it in keeps the label beside the grip.
+    // The bar says where the grip is while a finger holds it; an ordinary scroll leaves the title there.
+    // Only a board with no bar to say it in keeps the label beside the grip.
     val spot = LocalBoardScrollSpot.current
     if (spot != null) {
-        val now = if (visible) location.let { (tier, line) -> BoardScrollSpot(tiers[tier], line, map.linesIn(tier)) } else null
+        val now = if (visible && held) location.let { (tier, line) -> BoardScrollSpot(tiers[tier], line, map.linesIn(tier)) } else null
         SideEffect { spot.value = now }
         DisposableEffect(spot) { onDispose { spot.value = null } }
     }
