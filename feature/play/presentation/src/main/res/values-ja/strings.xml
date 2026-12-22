@@ -4,8 +4,7 @@
     <plurals name="play_cards_from">
         <item quantity="other">「%2$s」のカード %1$d 枚</item>
     </plurals>
-    <string name="play_how_it_works">2 枚のカードから良いほうを選びます。ティアは自動で埋まります。</string>
-    <string name="play_game_kept">最初の1枚を選んだ後は、いつでも中断できます。ゲームは保存されます。</string>
+    <string name="play_how_it_works">各ペアで好きなほうを選んでください。ティアはゲームが埋めます。</string>
     <plurals name="play_minutes">
         <item quantity="other">%1$d 分</item>
     </plurals>
@@ -25,7 +24,6 @@
     <string name="play_too_few_to_start_again">カードが変わり、このゲームをやり直すには残りが少なすぎます。</string>
     <string name="play_tier_gone">このゲームのティアの一つがなくなりました。</string>
     <string name="play_start_again">最初から</string>
-    <string name="play_into_mine_note">結果は自分のバージョンに入ります。作者のランキングは変わりません。</string>
     <string name="play_cancel">キャンセル</string>
     <string name="play_continue">次へ</string>
     <string name="play_back">戻る</string>
@@ -63,9 +61,6 @@
     <string name="play_select_candidates">候補をすべて選択</string>
     <string name="play_clear_selection">選択を解除</string>
     <string name="play_card_unnamed">カード</string>
-    <plurals name="play_placed_warning">
-        <item quantity="other">%1$d枚のカードを配置済みです。ゲームで並べ替わりますが、「元に戻す」で戻せます。</item>
-    </plurals>
     <string name="play_ready_title">ランキングが完成しました</string>
     <string name="play_ready_summary">%2$sで%1$sを配置しました</string>
     <string name="play_see_my_list">自分のリストを見る</string>
@@ -74,10 +69,6 @@
     <plurals name="play_more_tiers">
         <item quantity="other">ほか%1$d個のティア</item>
     </plurals>
-    <string name="play_game_smart_short">最良のティア、少ない対戦</string>
-    <string name="play_game_swiss_short">ラウンドを重ねる · ティアは精密</string>
-    <string name="play_game_hill_short">勝者が残る · ティアはおおまか</string>
-    <string name="play_game_bracket_short">勝ち上がり · ティアはおおまか</string>
     <string name="play_or_new_game">または新しいゲーム</string>
     <string name="play_start_game">%1$sを開始 · %2$s</string>
     <string name="play_start_new_game">新しく開始 · %1$s · %2$s</string>
@@ -90,4 +81,21 @@
     <plurals name="play_cards_all">
         <item quantity="other">全 %1$d 枚</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="other">すべてのティアを埋める · 対戦は最大 %1$d 回</item>
+    </plurals>
+    <string name="play_game_swiss_line">全員が対戦。ティアは精密。</string>
+    <string name="play_game_hill_line">勝者が残る。ティアはおおまか。</string>
+    <string name="play_game_bracket_line">勝ち上がりで優勝を決定。ティアはおおまか。</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="other">ゲームで%1$d枚すべてのカードが並べ替わります。</item>
+    </plurals>
+    <string name="play_undo_restores">「元に戻す」でランキングを戻せます。</string>
+    <string name="play_progress_saved">最初の1枚を選ぶと進行が保存されます。</string>
+    <string name="play_only_yours_changes">変わるのは自分のバージョンだけです。</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="other">ゲームで%1$d枚のカードが並べ替わります。「元に戻す」で元の順番に戻せます。</item>
+    </plurals>
+    <string name="play_last_duel">最後の対戦</string>
+    <string name="play_final">決勝</string>
 </resources>

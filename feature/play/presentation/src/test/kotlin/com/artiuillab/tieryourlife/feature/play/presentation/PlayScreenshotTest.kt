@@ -94,6 +94,17 @@ class PlayScreenshotTest {
         Sheet(frieren)
     }
 
+    /** One's own board with placed cards: the block says what moves and that Undo brings it back (design brief of 22.12). */
+    @Test
+    fun thePicker_onesOwnPlacedBoard_saysWhatMoves() = capture("play_picker_placed") {
+        Sheet(picker.copy(chosen = picker.groups.map { it.tierId }.toSet()))
+    }
+
+    @Test
+    fun thePicker_onesOwnPlacedBoard_dark() = capture("play_picker_placed_dark", dark = true) {
+        Sheet(picker.copy(chosen = picker.groups.map { it.tierId }.toSet()))
+    }
+
     @Test
     fun thePicker_aSavedGameFirst_asTheDesignDrawsIt() = capture("play_picker_saved") {
         Sheet(frieren.copy(resume = ResumeOffer(GameKind.Smart, played = 16, total = 318, startedAt = System.currentTimeMillis() - 5 * DAY)))
@@ -157,6 +168,16 @@ class PlayScreenshotTest {
     @Test
     fun aSmartDuel_countsTheWholeGame() = capture("play_duel_smart") {
         DuelScreen(duel = smartDuel, onPick = {}, onSkip = {}, onUndo = {}, onQuit = {})
+    }
+
+    @Test
+    fun aSmartDuel_theLastOne() = capture("play_duel_last") {
+        DuelScreen(duel = smartDuel.copy(number = 63, total = 63, canUndo = true), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {})
+    }
+
+    @Test
+    fun aBracket_theFinal_dark() = capture("play_duel_final_dark", dark = true) {
+        DuelScreen(duel = smartDuel.copy(kind = GameKind.Bracket, number = 24, total = 24, canUndo = true), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {})
     }
 
     @Test

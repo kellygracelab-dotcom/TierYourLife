@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -67,6 +68,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.SheetWidth
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
+import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronDownIcon
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedDuels
@@ -162,8 +164,8 @@ private fun ColumnScope.GamesPage(picker: Picker, actions: PickerActions) {
             .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        PlayNotes(picker)
         StartButton(picker, actions.onStart, Modifier.fillMaxWidth())
-        StartNotes(picker)
     }
 }
 
@@ -323,7 +325,7 @@ private fun GameTile(kind: GameKind, count: Int, selected: Boolean, onSelect: ()
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            GameIcon(kind, 24.dp, colors.icon)
+            GameMark(kind, selected, colors)
             Spacer(
                 Modifier
                     .weight(1f)
@@ -333,7 +335,7 @@ private fun GameTile(kind: GameKind, count: Int, selected: Boolean, onSelect: ()
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(kind.nameRes), style = GAME_NAME, color = colors.content)
-            Text(stringResource(kind.shortLineRes), style = GAME_LINE, color = colors.quiet)
+            Text(gameLine(kind, count), style = GAME_LINE, color = colors.quiet)
         }
     }
 }
@@ -358,15 +360,41 @@ private fun GameRow(kind: GameKind, count: Int, selected: Boolean, onSelect: () 
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GameIcon(kind, 24.dp, colors.icon)
+        GameMark(kind, selected, colors)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(stringResource(kind.nameRes), style = GAME_NAME, color = colors.content)
-            Text(stringResource(kind.shortLineRes), style = GAME_LINE, color = colors.quiet)
+            Text(gameLine(kind, count), style = GAME_LINE, color = colors.quiet)
         }
         Spacer(Modifier.width(12.dp))
         Text(text = minutesText(kind, count), style = ROW_TIME, color = colors.content)
     }
+}
+
+/** The chosen game wears a check in place of its picture, so the choice shows in any theme. */
+@Composable
+private fun GameMark(kind: GameKind, selected: Boolean, colors: OptionColors) {
+    if (!selected) {
+        GameIcon(kind, 24.dp, colors.icon)
+        return
+    }
+    Box(
+        Modifier
+            .size(24.dp)
+            .background(MaterialTheme.colorScheme.primary, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        CheckIcon(16.dp, MaterialTheme.colorScheme.onPrimary)
+    }
+}
+
+/** Smart says what it fills and its count, which it never goes past; the others what kind of tiers they give. */
+@Composable
+private fun gameLine(kind: GameKind, count: Int): String = when (kind) {
+    GameKind.Smart -> estimatedDuels(kind, count).let { pluralStringResource(R.plurals.play_game_smart_line, it, it) }
+    GameKind.Swiss -> stringResource(R.string.play_game_swiss_line)
+    GameKind.Hill -> stringResource(R.string.play_game_hill_line)
+    GameKind.Bracket -> stringResource(R.string.play_game_bracket_line)
 }
 
 private val TILE_TIME = TextStyle(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
@@ -407,29 +435,56 @@ private fun StartButton(picker: Picker, onStart: () -> Unit, modifier: Modifier)
     }
 }
 
-/** Under Start: the cards a game will move, that it waits while nothing is saved, and whose version it plays into. */
+/** Above Start: what the game will move and how to take it back, then that a game waits once begun. */
 @Composable
-private fun StartNotes(picker: Picker) {
-    val notes = buildList {
-        if (picker.placedChosen > 0) add(pluralStringResource(R.plurals.play_placed_warning, picker.placedChosen, picker.placedChosen))
-        if (picker.resume == null) add(stringResource(R.string.play_game_kept))
-        if (picker.intoMine) add(stringResource(R.string.play_into_mine_note))
+private fun PlayNotes(picker: Picker) {
+    RearrangeNote(picker)
+    if (picker.resume == null) {
+        Text(
+            text = stringResource(R.string.play_progress_saved),
+            modifier = Modifier.fillMaxWidth(),
+            style = FOOTNOTE,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
-    if (notes.isEmpty()) return
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        notes.forEachIndexed { index, note ->
-            Text(
-                text = note,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (index == 0 && picker.placedChosen > 0) Modifier.testTag(PlayTestTags.PLACED_WARNING) else Modifier),
-                style = FOOTNOTE,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+}
+
+/**
+ * The cards already placed that the game will rearrange, and Undo; on someone
+ * else's list, that only one's own version changes. Nothing placed on one's
+ * own board, nothing to say.
+ */
+@Composable
+private fun RearrangeNote(picker: Picker) {
+    val placed = picker.placedChosen
+    val lines = when {
+        picker.intoMine -> listOfNotNull(
+            stringResource(R.string.play_only_yours_changes),
+            if (placed > 0) pluralStringResource(R.plurals.play_rearranges_undo, placed, placed) else null,
+        )
+        placed > 0 -> listOf(pluralStringResource(R.plurals.play_rearrange_all, placed, placed), stringResource(R.string.play_undo_restores))
+        else -> emptyList()
+    }
+    if (lines.isEmpty()) return
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .testTag(PlayTestTags.PLACED_WARNING),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        InfoIcon(20.dp, MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(lines.first(), style = NOTE_FIRST, color = MaterialTheme.colorScheme.onSurface)
+            lines.drop(1).forEach { Text(it, style = FOOTNOTE, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
+
+private val NOTE_FIRST = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
 
 /** What the game is played over, as the chip says it: the pool, the ranked tiers, one tier, or the board. */
 @Composable
@@ -614,10 +669,14 @@ private fun optionColors(selected: Boolean, filled: Boolean): OptionColors {
 @Composable
 private fun Modifier.gameOption(kind: GameKind, selected: Boolean, onSelect: () -> Unit, filled: Boolean): Modifier {
     val shape = RoundedCornerShape(16.dp)
-    val outlined = !selected && !filled
+    val outline = when {
+        selected -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        filled -> null
+        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
     return clip(shape)
         .background(optionColors(selected, filled).background)
-        .then(if (outlined) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier)
+        .then(if (outline != null) Modifier.border(outline, shape) else Modifier)
         .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
         .testTag(PlayTestTags.game(kind))
 }
@@ -773,15 +832,6 @@ internal val GameKind.nameRes: Int
         GameKind.Bracket -> R.string.play_game_bracket
     }
 
-@get:StringRes
-private val GameKind.shortLineRes: Int
-    get() = when (this) {
-        GameKind.Smart -> R.string.play_game_smart_short
-        GameKind.Swiss -> R.string.play_game_swiss_short
-        GameKind.Hill -> R.string.play_game_hill_short
-        GameKind.Bracket -> R.string.play_game_bracket_short
-    }
-
 private val WIDE_TITLE = TextStyle(fontSize = 22.sp, lineHeight = 28.sp)
 private val WIDE_SUBTITLE = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
@@ -801,7 +851,7 @@ private fun ColumnScope.WideGamesPage(picker: Picker, actions: PickerActions) {
     ) {
         PlayHeading(picker, actions, style = WIDE_TITLE)
         GameChoice(picker, actions, across = PlayGames.size)
-        StartNotes(picker)
+        PlayNotes(picker)
     }
     Row(
         modifier = Modifier
