@@ -545,7 +545,8 @@ class TierListsScreenTest {
 
     // The counts, the lists begun, then the sort right above the boards, as on the site.
     @Test
-    fun continue_standsBetweenTheCountsAndTheSort() {
+    // Codex review 22.12, point 3: the counts stand in the sort's row, and Continue above that row.
+    fun continue_standsAboveTheRowOfCountsAndSort() {
         val begun = StartedList("films", "Every A24 film", placed = 14, total = 22, gameSaved = false)
         val lists = listOf(tierList(1, "One", intArrayOf(1, 0, 0, 0, 0, 0)), tierList(2, "Two", intArrayOf(1, 0, 0, 0, 0, 0)))
         composeRule.setContent {
@@ -557,8 +558,8 @@ class TierListsScreenTest {
         val summary = composeRule.onNodeWithTag(TierListsTestTags.SUMMARY).getUnclippedBoundsInRoot()
         val begunBlock = composeRule.onNodeWithTag(TierListsTestTags.CONTINUE_BLOCK).getUnclippedBoundsInRoot()
         val sort = composeRule.onNodeWithTag(TierListsTestTags.BOARD_CONTROLS).getUnclippedBoundsInRoot()
-        assertTrue(summary.bottom <= begunBlock.top)
         assertTrue(begunBlock.bottom <= sort.top)
+        assertTrue(summary.top >= sort.top && summary.bottom <= sort.bottom)
     }
 
     // Danylo's phone, 569: with one list begun, Undo after a swipe flashed and brought nothing back. The block
