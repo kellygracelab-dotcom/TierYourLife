@@ -339,9 +339,9 @@
     <string name="publish_sheet_name_hint">Dê um nome à lista</string>
     <string name="publish_sheet_name_first">Dê um nome à lista primeiro.</string>
     <string name="item_search_add_own">Ou adicione o seu</string>
-    <string name="item_search_own_link">Cole o link de uma imagem</string>
-    <string name="item_search_own_link_sub">De qualquer site — o cartão usa essa imagem</string>
-    <string name="item_search_own_photo">Sua foto</string>
+    <string name="item_search_own_link_paste">Colar o link de uma imagem</string>
+    <string name="item_search_own_link_paste_sub">Usar uma imagem de um site</string>
+    <string name="item_search_own_photo_choose">Escolher uma foto</string>
     <string name="item_search_own_photo_sub">Da galeria</string>
     <string name="item_search_own_name">Só um nome</string>
     <string name="item_search_own_name_sub">Digite no campo acima e toque em Adicionar</string>

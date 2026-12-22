@@ -66,8 +66,8 @@ class LongBoardNavigationTest : TierDetailScreenTestBase() {
         File(directory, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun caption() = composeRule.onNodeWithTag("board_scroll_label")
-        .fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+    // The place is said in the bar now (Codex review 22.12); the grip still says it in full to TalkBack.
+    private fun caption() = thumb.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
 
     private fun scroll() = list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
@@ -127,6 +127,7 @@ class LongBoardNavigationTest : TierDetailScreenTestBase() {
             composeRule.mainClock.advanceTimeBy(160)
             val later = caption()
             assertTrue("expected C and its poster row, got $later", later.startsWith("C · ") && rowNumbers(later).size == 2)
+            composeRule.onNodeWithTag(TierDetailTestTags.SCROLL_SPOT).assertIsDisplayed()
             frame("scroll-down-C")
             root.performTouchInput { moveTo(Offset(grip.x, area.top + .18f * area.height), delayMillis = 80) }
             composeRule.mainClock.advanceTimeBy(160)

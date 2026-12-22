@@ -357,9 +357,9 @@
     <string name="publish_sheet_name_hint">Nadaj liście nazwę</string>
     <string name="publish_sheet_name_first">Najpierw nadaj liście tytuł.</string>
     <string name="item_search_add_own">Albo dodaj własną</string>
-    <string name="item_search_own_link">Wklej link do obrazu</string>
-    <string name="item_search_own_link_sub">Z dowolnej strony — karta dostanie ten obraz</string>
-    <string name="item_search_own_photo">Własne zdjęcie</string>
+    <string name="item_search_own_link_paste">Wklej link do obrazu</string>
+    <string name="item_search_own_link_paste_sub">Użyj obrazu ze strony internetowej</string>
+    <string name="item_search_own_photo_choose">Wybierz zdjęcie</string>
     <string name="item_search_own_photo_sub">Z galerii</string>
     <string name="item_search_own_name">Sama nazwa</string>
     <string name="item_search_own_name_sub">Wpisz ją w polu powyżej, potem Dodaj</string>

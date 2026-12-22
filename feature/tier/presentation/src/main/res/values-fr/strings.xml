@@ -339,9 +339,9 @@
     <string name="publish_sheet_name_hint">Donnez un nom à la liste</string>
     <string name="publish_sheet_name_first">Donnez d’abord un titre à la liste.</string>
     <string name="item_search_add_own">Ou ajoutez le vôtre</string>
-    <string name="item_search_own_link">Collez le lien d’une image</string>
-    <string name="item_search_own_link_sub">Depuis n’importe quel site — la carte prend cette image</string>
-    <string name="item_search_own_photo">Votre photo</string>
+    <string name="item_search_own_link_paste">Coller le lien d’une image</string>
+    <string name="item_search_own_link_paste_sub">Utiliser une image d’un site web</string>
+    <string name="item_search_own_photo_choose">Choisir une photo</string>
     <string name="item_search_own_photo_sub">Depuis la galerie</string>
     <string name="item_search_own_name">Juste un nom</string>
     <string name="item_search_own_name_sub">Tapez-le dans le champ ci-dessus, puis Ajouter</string>

@@ -26,34 +26,6 @@ fun BackIcon() {
     }
 }
 
-/** Material's add_a_photo: a camera with a plus at its shoulder, for adding one's own pictures. */
-@Composable
-fun AddPhotoIcon() {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    VectorIcon(24.dp) { scale ->
-        val stroke = 1.6f * scale
-        val body = Path().apply {
-            moveTo(14.5f * scale, 9f * scale)
-            lineTo(18.5f * scale, 9f * scale)
-            quadraticTo(20f * scale, 9f * scale, 20f * scale, 10.5f * scale)
-            lineTo(20f * scale, 18.5f * scale)
-            quadraticTo(20f * scale, 20f * scale, 18.5f * scale, 20f * scale)
-            lineTo(4.5f * scale, 20f * scale)
-            quadraticTo(3f * scale, 20f * scale, 3f * scale, 18.5f * scale)
-            lineTo(3f * scale, 10.5f * scale)
-            quadraticTo(3f * scale, 9f * scale, 4.5f * scale, 9f * scale)
-            lineTo(6.5f * scale, 9f * scale)
-            lineTo(8f * scale, 6.5f * scale)
-            lineTo(13f * scale, 6.5f * scale)
-            close()
-        }
-        drawPath(body, color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(color, radius = 3.3f * scale, center = Offset(11.5f * scale, 14.3f * scale), style = Stroke(stroke))
-        drawLine(color, Offset(19.5f * scale, 1.8f * scale), Offset(19.5f * scale, 6.8f * scale), stroke, StrokeCap.Round)
-        drawLine(color, Offset(17f * scale, 4.3f * scale), Offset(22f * scale, 4.3f * scale), stroke, StrokeCap.Round)
-    }
-}
-
 @Composable
 fun PencilIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
     drawLine(color, Offset(4f * scale, 20f * scale), Offset(8f * scale, 19f * scale), 1.7f * scale, StrokeCap.Round)
@@ -215,6 +187,29 @@ fun ImagePlaceholderIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { sc
     drawLine(color, Offset(10.5f * scale, 11f * scale), Offset(14f * scale, 14.5f * scale), stroke, StrokeCap.Round)
     drawLine(color, Offset(14f * scale, 14.5f * scale), Offset(19f * scale, 9.5f * scale), stroke, StrokeCap.Round)
     drawLine(color, Offset(19f * scale, 9.5f * scale), Offset(21f * scale, 12f * scale), stroke, StrokeCap.Round)
+}
+
+/** Material's link: two open loops and the bar between them, for a picture's address (Codex review 22.12, point 5). */
+@Composable
+fun LinkIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    val stroke = Stroke(1.6f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val left = Path().apply {
+        moveTo(10.5f * scale, 7.5f * scale)
+        lineTo(7f * scale, 7.5f * scale)
+        cubicTo(4.5f * scale, 7.5f * scale, 2.5f * scale, 9.5f * scale, 2.5f * scale, 12f * scale)
+        cubicTo(2.5f * scale, 14.5f * scale, 4.5f * scale, 16.5f * scale, 7f * scale, 16.5f * scale)
+        lineTo(10.5f * scale, 16.5f * scale)
+    }
+    val right = Path().apply {
+        moveTo(13.5f * scale, 7.5f * scale)
+        lineTo(17f * scale, 7.5f * scale)
+        cubicTo(19.5f * scale, 7.5f * scale, 21.5f * scale, 9.5f * scale, 21.5f * scale, 12f * scale)
+        cubicTo(21.5f * scale, 14.5f * scale, 19.5f * scale, 16.5f * scale, 17f * scale, 16.5f * scale)
+        lineTo(13.5f * scale, 16.5f * scale)
+    }
+    drawPath(left, color, style = stroke)
+    drawPath(right, color, style = stroke)
+    drawLine(color, Offset(8f * scale, 12f * scale), Offset(16f * scale, 12f * scale), 1.6f * scale, StrokeCap.Round)
 }
 
 @Composable

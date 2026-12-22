@@ -347,6 +347,8 @@
     <string name="author_show_again">Yeniden göster</string>
     <string name="community_remove_tier_body">%1$s kopyanızdan kaldırılsın mı? Kartları havuzunuza taşınacak.</string>
     <string name="community_version_unsaved">Sizin sürümünüz · kaydedilmedi</string>
+    <string name="community_tab_yours">Sizinki</string>
+    <string name="community_tab_yours_unsaved">Sizinki · kaydedilmedi</string>
     <string name="approvals_empty">Bekleyen yok</string>
     <string name="approvals_load_failed">Bekleyen listeler yüklenemedi.</string>
     <string name="moderation_open_site">Sitedeki tam moderasyon panelini aç</string>

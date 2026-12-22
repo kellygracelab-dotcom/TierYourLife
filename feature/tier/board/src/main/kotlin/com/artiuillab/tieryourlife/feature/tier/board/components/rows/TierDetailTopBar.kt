@@ -183,17 +183,20 @@ fun TierScreenTopBar(
                 subline != null -> MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp)
                 else -> MaterialTheme.typography.titleLarge
             }
-            if (renames) {
-                EditableListTitle(
-                    title = title,
-                    editing = editing,
-                    onEditingChange = { editing = it },
-                    onRename = onRenameList,
-                    style = titleStyle,
-                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                )
-            } else {
-                ReadTitle(title, titleStyle, subline, subtitle.takeIf { roomy && subline == null }?.let { withLink(it, subtitleLink) })
+            val titleRoom = Modifier.weight(1f).padding(horizontal = 4.dp)
+            ScrollSpotOr(editing, titleStyle, titleRoom) {
+                if (renames) {
+                    EditableListTitle(
+                        title = title,
+                        editing = editing,
+                        onEditingChange = { editing = it },
+                        onRename = onRenameList,
+                        style = titleStyle,
+                        modifier = titleRoom,
+                    )
+                } else {
+                    ReadTitle(title, titleStyle, subline, subtitle.takeIf { roomy && subline == null }?.let { withLink(it, subtitleLink) })
+                }
             }
             trailing?.invoke(this)
             BarActions(publish, shareLink, play, playWorded = roomy, shareWorded = !compact)
@@ -670,7 +673,9 @@ fun OwnBoardTopBar(
             // The short title only once the long one is mostly gone; until then it would be said twice.
             val titleUp = folded > FOLDED_TITLE_FROM
             Box(Modifier.weight(1f).padding(start = if (readerActions == null) 4.dp else 12.dp, end = 4.dp)) {
-                TopRowTitle(title, reader, folded, onRename = startRename)
+                ScrollSpotOr(editing, MaterialTheme.typography.titleMedium) {
+                    TopRowTitle(title, reader, folded, onRename = startRename)
+                }
             }
             // With the title up the actions are icons, so it is the title that has the room.
             // A reader's Share stands beside Play below; folded, it is in the menu (Designer, reader brief 09.12).

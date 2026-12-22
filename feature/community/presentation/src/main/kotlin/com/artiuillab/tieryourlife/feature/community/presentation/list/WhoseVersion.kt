@@ -1,31 +1,50 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
+import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 
 /** The reader's version on screen over a placing of somebody's: theirs is a tap away, to look at. */
@@ -38,8 +57,14 @@ internal val CommunityListUiState.Success.statusAboveTiers: Boolean
 
 /** The displayed ranking and its comparison action keep the same slots through a drop. */
 @Composable
-internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, modifier: Modifier = Modifier) {
+internal fun YourVersionLine(
+    state: CommunityListUiState.Success,
+    onSeeTheirs: () -> Unit,
+    modifier: Modifier = Modifier,
+    onShowMine: () -> Unit = {},
+) {
     if (!state.twoHalves || state.own) return
+    if (state.arranged) return VersionTabs(state, onSeeTheirs, onShowMine, modifier)
     val trial = state.mineOverTheirs && state.unsaved
     val unsavedLabel = stringResource(R.string.community_version_unsaved)
     val sourceLabel = when {
@@ -99,6 +124,75 @@ internal fun YourVersionLine(state: CommunityListUiState.Success, onSeeTheirs: (
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/**
+ * Once the reader has a version, whose placing is on screen is a pair of tabs, theirs and the reader's, which says
+ * whether theirs is saved (Codex review 22.12, point 2; Designer). As tall as the line it replaced, 48 dp, so the
+ * header does not grow, and the indicator as wide as its label, as under Your lists and Community.
+ */
+@Composable
+private fun VersionTabs(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, onShowMine: () -> Unit, modifier: Modifier) {
+    val theirs = when {
+        state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
+        state.chosenRanking != null -> stringResource(
+            R.string.community_theirs_ranking,
+            com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName),
+        )
+        else -> stringResource(R.string.community_theirs_ranking_unnamed)
+    }
+    val yours = stringResource(if (state.unsaved) R.string.community_tab_yours_unsaved else R.string.community_tab_yours)
+    val mineShown = state.showing == Showing.Mine
+    val density = LocalDensity.current
+    val widths = remember { mutableStateListOf(0.dp, 0.dp) }
+    // The divider inside the 48 dp, not under it: the header keeps its height to the pixel. It crosses the
+    // window; the tabs keep to a reading width, as Your lists and Community do on a wide window.
+    Box(modifier.fillMaxWidth()) {
+        HorizontalDivider(Modifier.align(Alignment.BottomStart), color = MaterialTheme.colorScheme.outlineVariant)
+        BoxWithConstraints(Modifier.align(Alignment.Center).atMost(ContentWidth.Reading).selectableGroup()) {
+            val tab = maxWidth / 2
+            Row(Modifier.fillMaxWidth().height(48.dp)) {
+                listOf(theirs to !mineShown, yours to mineShown).forEachIndexed { index, (label, selected) ->
+                    val tag = when {
+                        index == 0 && state.mineOverTheirs -> CommunityListTestTags.SEE_THEIRS
+                        index == 1 && state.statusAboveTiers -> CommunityListTestTags.STATUS
+                        else -> null
+                    }
+                    Box(
+                        Modifier
+                            .width(tab)
+                            .height(48.dp)
+                            .selectable(selected = selected, role = Role.Tab, onClick = if (index == 0) onSeeTheirs else onShowMine)
+                            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            modifier = Modifier.padding(horizontal = 8.dp).onSizeChanged { widths[index] = with(density) { it.width.toDp() } },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            val chosen = if (mineShown) 1 else 0
+            val width = widths[chosen]
+            if (width > 0.dp) {
+                val start by animateDpAsState(tab * chosen + (tab - width) / 2, label = "versionTabStart")
+                val wide by animateDpAsState(width, label = "versionTabWidth")
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .offset { IntOffset(start.roundToPx(), 0) }
+                        .width(wide)
+                        .height(3.dp)
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)),
+                )
+            }
+        }
     }
 }
 

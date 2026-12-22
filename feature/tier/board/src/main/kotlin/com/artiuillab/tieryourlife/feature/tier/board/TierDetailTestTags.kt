@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.board
 
 object TierDetailTestTags {
+    const val SCROLL_SPOT = "tier_detail_scroll_spot"
     const val MORE = "community_list_more"
     const val TILE_RETRY = "tier_tile_retry"
     const val PLAY = "tier_detail_play"
