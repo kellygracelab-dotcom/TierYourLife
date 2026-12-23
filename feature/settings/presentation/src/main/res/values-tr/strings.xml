@@ -36,7 +36,7 @@
     </plurals>
     <string name="settings_account">Hesap</string>
     <string name="settings_account_offer_action">Oturum aç</string>
-    <string name="settings_account_offer_body">Uygulama hesapsız da tam çalışır.</string>
+    <string name="settings_account_offer_body">Hesapsız da çalışır.</string>
     <string name="settings_account_offer_title">Haklarınızı koruyun</string>
     <string name="settings_account_offer_title_lists">Listelerinizi koruyun</string>
     <string name="settings_account_signed_in">Oturum açıldı</string>
