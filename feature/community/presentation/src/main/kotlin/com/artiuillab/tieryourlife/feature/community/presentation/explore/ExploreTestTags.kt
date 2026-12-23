@@ -21,6 +21,7 @@ internal object ExploreTestTags {
     const val SEARCH_BROWSE_TOPICS = "explore_search_browse_topics"
     const val SEARCH_RESULTS = "explore_search_results"
     const val SEARCH_NOTHING = "explore_search_nothing"
+    const val MAKE_SEARCHED = "explore_make_searched"
     const val STRIP = "following_strip"
     const val STRIP_MANAGE = "following_strip_manage"
     const val FOLLOWING_EMPTY = "following_empty"

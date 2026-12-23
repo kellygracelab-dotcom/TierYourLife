@@ -131,6 +131,8 @@ class CommunityDestinations(
     val onOpenSection: (sectionId: String) -> Unit = {},
     val onOpenTopic: (Topic) -> Unit = {},
     val onOpenAllSections: () -> Unit = {},
+    /** A list of one's own under the name an empty search was for. */
+    val onMakeList: (title: String) -> Unit = {},
 )
 
 /**
@@ -150,10 +152,13 @@ fun CommunityHomeScreen(
     tabs: @Composable () -> Unit = {},
     onOpenAllSections: () -> Unit = {},
     onSignIn: () -> Unit = {},
+    /** A list just made from an empty search, to be opened. */
+    onListMade: (id: Long) -> Unit = {},
     explore: ExploreViewModel = hiltViewModel(),
     following: FollowingFeedViewModel = hiltViewModel(),
     ownFace: OwnFaceViewModel = hiltViewModel(),
     notifyMe: NotifyMeViewModel = hiltViewModel(),
+    searched: MakeSearchedListViewModel = hiltViewModel(),
 ) {
     val exploreState by explore.state.collectAsStateWithLifecycle()
     SignInToFollow(explore.signInRequests, onSignIn)
@@ -227,6 +232,7 @@ fun CommunityHomeScreen(
                 onOpenSection = { onOpenSection(CommunityRoute.Section(it)) },
                 onOpenTopic = { onOpenTopic(CommunityRoute.Topic.of(it)) },
                 onOpenAllSections = onOpenAllSections,
+                onMakeList = { title -> searched.make(title, onListMade) },
             ),
             tabs = tabs,
             notices = remember(explore, following) { merge(explore.notices, following.notices) },
@@ -412,7 +418,12 @@ private fun HomeBody(
                 onOpenTopic = destinations.onOpenTopic,
                 sections = explore.sections,
                 onOpenSection = destinations.onOpenSection,
-                browse = SearchBrowse(explore.sections, explore.popularTopics),
+                browse = SearchBrowse(
+                    sections = explore.sections,
+                    topics = explore.popularTopics,
+                    lists = explore.feed.lists.filterNot { it.id in explore.feed.justHidden }.take(POPULAR_UNDER_SEARCH),
+                    onMake = destinations.onMakeList,
+                ),
             )
         }
     } else {
@@ -615,7 +626,7 @@ internal fun SearchResultsGrid(
                 if (results.partFailed) {
                     item(span = full) { SearchPartFailed(onRetry) }
                 } else if (found.isEmpty()) {
-                    item(span = full) { SearchNothing(query) }
+                    if (browse != null) emptySearchItems(query, browse, cards) else item(span = full) { SearchNothing() }
                 }
 
             else -> answerItems(results, alpha, cards, onRetry, onOpenTopic)
@@ -676,8 +687,16 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.foundSectionItem
     }
 }
 
-/** An empty search everywhere: every section, and the biggest topics with their sections. */
-internal class SearchBrowse(val sections: List<Section>, val topics: List<Topic>)
+/**
+ * What a search everywhere shows around its answer: with nothing typed every section and the biggest topics,
+ * with nothing found the popular [lists] and [onMake], a list of one's own under the name asked for.
+ */
+internal class SearchBrowse(
+    val sections: List<Section>,
+    val topics: List<Topic>,
+    val lists: List<PublishedListSummary> = emptyList(),
+    val onMake: (title: String) -> Unit = {},
+)
 
 /** Nothing typed yet (design audit 16.11): the sections as chips, then the popular topics, each a tap away. */
 private fun androidx.compose.foundation.lazy.grid.LazyGridScope.browseItems(
@@ -753,30 +772,27 @@ private fun matchingSections(sections: List<Section>, query: String): List<Secti
 }
 
 @Composable
-private fun SearchHeading(text: String) {
+internal fun SearchHeading(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = modifier.padding(top = 4.dp),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
     )
 }
 
 @Composable
-private fun SearchNothing(query: String) {
-    Column {
-        Text(
-            text = stringResource(R.string.explore_search_nothing),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 32.dp)
-                .testTag(ExploreTestTags.SEARCH_NOTHING),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        LocalNotifyMe.current?.let { NotifyMeBlock(query, it) }
-    }
+private fun SearchNothing() {
+    Text(
+        text = stringResource(R.string.explore_search_nothing),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 32.dp)
+            .testTag(ExploreTestTags.SEARCH_NOTHING),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** A waiting topic survives rotation by what the sheet shows: its id and name. */

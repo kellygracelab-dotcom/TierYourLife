@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -70,8 +72,7 @@ internal fun NotifyMeBlock(query: String, notifyMe: NotifyMe) {
     val waiting = SearchWaits.key(query) in notifyMe.waiting
     val problem = notifyMe.problem?.takeIf { SearchWaits.key(it.query) == SearchWaits.key(query) }?.kind
     Column(
-        Modifier.fillMaxWidth().padding(top = 16.dp, start = 16.dp, end = 16.dp).testTag(ExploreTestTags.NOTIFY_ME),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxWidth().padding(top = 8.dp).testTag(ExploreTestTags.NOTIFY_ME),
     ) {
         when {
             waiting -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,10 +96,15 @@ internal fun NotifyMeBlock(query: String, notifyMe: NotifyMe) {
             }
 
             else -> {
-                Line(stringResource(R.string.search_notify_note))
-                Spacer(Modifier.height(12.dp))
-                FilledTonalButton(onClick = { notifyMe.onNotify(query) }, modifier = Modifier.testTag(ExploreTestTags.NOTIFY_BUTTON)) {
-                    Text(stringResource(R.string.search_notify_me))
+                FilledTonalButton(
+                    onClick = { notifyMe.onNotify(query) },
+                    modifier = Modifier
+                        .widthIn(max = EMPTY_SEARCH_BUTTON)
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag(ExploreTestTags.NOTIFY_BUTTON),
+                ) {
+                    Text(stringResource(R.string.search_notify_me), textAlign = TextAlign.Center)
                 }
                 problem?.let { kind ->
                     Spacer(Modifier.height(8.dp))
@@ -125,6 +131,5 @@ private fun Line(text: String, error: Boolean = false) {
         modifier = Modifier.fillMaxWidth(),
         style = MaterialTheme.typography.bodyMedium,
         color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
     )
 }

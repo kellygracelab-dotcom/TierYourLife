@@ -523,7 +523,6 @@
     <string name="admin_notify_text">Sizi bekleyen listeler, güncellemeler veya şikayetler olduğunda tek bir özet.</string>
     <string name="feed_badge_featured">Öne çıkan</string>
     <string name="feed_badge_staff_pick">Seçimimiz</string>
-    <string name="search_notify_note">Boş kalan aramaları okuyup insanların istediği listeleri yapıyoruz.</string>
     <string name="search_notify_me">Yapılınca haber ver</string>
     <string name="search_notify_waiting">Size haber vereceğiz</string>
     <string name="search_notify_cancel">İptal</string>
@@ -570,6 +569,10 @@
         <item quantity="one">%1$d liste</item>
         <item quantity="other">%1$d liste</item>
     </plurals>
+    <string name="search_make_list">“%1$s” oluştur</string>
+    <string name="search_no_lists_yet">“%1$s” için henüz liste yok</string>
+    <string name="search_be_first">İlkini siz yapın: bir dakika sürer.</string>
+    <string name="search_popular_now">Şu an popüler</string>
     <string name="community_picked_up">Kaldığınız yerden devam</string>
     <string name="community_start_over">Baştan başla</string>
     <string name="community_started_over">Baştan başlandı</string>

@@ -531,7 +531,6 @@
     <string name="admin_notify_text">Un seul récapitulatif quand des listes, des mises à jour ou des signalements vous attendent.</string>
     <string name="feed_badge_featured">À la une</string>
     <string name="feed_badge_staff_pick">Coup de cœur</string>
-    <string name="search_notify_note">Nous lisons les recherches vides et faisons les listes que les gens demandent.</string>
     <string name="search_notify_me">Me prévenir quand elle sera faite</string>
     <string name="search_notify_waiting">Nous vous préviendrons</string>
     <string name="search_notify_cancel">Annuler</string>
@@ -580,6 +579,10 @@
         <item quantity="many">%1$d listes</item>
         <item quantity="other">%1$d listes</item>
     </plurals>
+    <string name="search_make_list">Créer « %1$s »</string>
+    <string name="search_no_lists_yet">Pas encore de liste pour « %1$s »</string>
+    <string name="search_be_first">Créez la première : ça prend une minute.</string>
+    <string name="search_popular_now">Populaires en ce moment</string>
     <string name="community_picked_up">Vous reprenez là où vous en étiez</string>
     <string name="community_start_over">Recommencer</string>
     <string name="community_started_over">Classement recommencé</string>

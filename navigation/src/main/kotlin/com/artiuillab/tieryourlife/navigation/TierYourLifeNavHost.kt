@@ -245,6 +245,7 @@ private fun NavGraphBuilder.homeScreen(navController: NavHostController, openLis
                     tabs = tabs,
                     onOpenAllSections = { navController.navigateToAllSections() },
                     onSignIn = { navController.navigateToAccount() },
+                    onListMade = { id -> navController.navigateToTierDetail(id, fresh = true) },
                 )
             },
         )

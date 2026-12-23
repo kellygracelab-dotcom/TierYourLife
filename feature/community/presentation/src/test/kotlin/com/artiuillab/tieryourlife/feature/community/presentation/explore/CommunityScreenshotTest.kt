@@ -214,6 +214,26 @@ class CommunityScreenshotTest {
         )
     }
 
+    // UX review 23.12, item 11: nothing found is where a list of one's own begins, with popular ones under it.
+    @Composable
+    private fun EmptySearch() = CompositionLocalProvider(LocalNotifyMe provides NotifyMe(emptySet(), null, {}, {}, {})) {
+        CommunityHomeContent(explore.copy(query = "sneakers", results = SearchResults()), following)
+    }
+
+    @Test
+    fun search_foundNothing() = capture("search_nothing") { EmptySearch() }
+
+    @Test
+    fun search_foundNothing_dark() = capture("search_nothing_dark", dark = true) { EmptySearch() }
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h640dp-mdpi", fontScale = 1.3f)
+    fun search_foundNothing_smallestPhone_inGerman_inLargeType() = capture("search_nothing_320_de_large") { EmptySearch() }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-mdpi")
+    fun search_foundNothing_tablet() = capture("search_nothing_tablet") { EmptySearch() }
+
     // Codex BU02: the lists came, the topics could not be read; what came stays, and the part that failed says so.
     @Test
     fun search_partFailed() = capture("search_part_failed") {
