@@ -1,0 +1,54 @@
+{
+  "about": "The game inside a board's fingerprint (23.12.2026): shared by Proxy, Android and Web, which copy this file into their tests unchanged. `game` is what the API stores and answers, `canonical` the one line the fingerprint takes from it, `boardText` the whole text for a board with uid \"u\", title \"T\", displayMode \"WRAP\" and nothing else, `sha256` its digest in hex.",
+  "cases": [
+    {
+      "about": "a known game, as before",
+      "game": {"kind": "swiss", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [[0, 1, 0], [2, 3, null]], "round": 1, "startedAt": 1793146000000, "scope": ["t-s"], "keepTier": true},
+      "canonical": "{\"kind\":\"swiss\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,1,0],[2,3,null]],\"round\":1,\"startedAt\":1793146000000,\"scope\":[\"t-s\"],\"keepTier\":true}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|173:{\"kind\":\"swiss\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,1,0],[2,3,null]],\"round\":1,\"startedAt\":1793146000000,\"scope\":[\"t-s\"],\"keepTier\":true}|",
+      "sha256": "433f663b7c66f34cc195f5bdaa1a1aa1270bdf9facb9036846f312aafde98c12"
+    },
+    {
+      "about": "Smart with Place into: tiers, into and leaveRest stay out",
+      "game": {"kind": "smart", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [[0, 1, 0]], "round": 0, "startedAt": 1798000000000, "tiers": 3, "into": ["t-s", "t-a"], "leaveRest": true},
+      "canonical": "{\"kind\":\"smart\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,1,0]],\"round\":0,\"startedAt\":1798000000000}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|130:{\"kind\":\"smart\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,1,0]],\"round\":0,\"startedAt\":1798000000000}|",
+      "sha256": "92409a2824f6b7764ded55fd6e8e839c0bce81f7bc5e5c5ef3f80a6ec2bcc87e"
+    },
+    {
+      "about": "Quick sort just started: an empty sorted is written",
+      "game": {"kind": "quick", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [], "sorted": [], "round": 0, "startedAt": 1798000000000, "tiers": 3, "into": ["t-s", "t-a", "t-b"]},
+      "canonical": "{\"kind\":\"quick\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[],\"sorted\":[],\"round\":0,\"startedAt\":1798000000000}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|135:{\"kind\":\"quick\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[],\"sorted\":[],\"round\":0,\"startedAt\":1798000000000}|",
+      "sha256": "31db0571303e907f18a517050351b68fe74a92598a7ab4ad20f6e88868cd52e5"
+    },
+    {
+      "about": "Quick sort, tapping, one card skipped",
+      "game": {"kind": "quick", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [], "sorted": [0, -1, 2], "round": 0, "startedAt": 1798000000000, "tiers": 3, "into": ["t-s", "t-a", "t-b"]},
+      "canonical": "{\"kind\":\"quick\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[],\"sorted\":[0,-1,2],\"round\":0,\"startedAt\":1798000000000}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|141:{\"kind\":\"quick\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[],\"sorted\":[0,-1,2],\"round\":0,\"startedAt\":1798000000000}|",
+      "sha256": "76eff15369e4e25db68e1d948b3c68ad66b6fa85d2a9c9a39c779d560ecc7219"
+    },
+    {
+      "about": "Quick sort, duels inside the first tier, drawn from Cards left",
+      "game": {"kind": "quick", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [[0, 2, 2], [1, 2, null]], "sorted": [0, 0, 0, 1], "round": 0, "startedAt": 1798000000000, "tiers": 3, "scope": ["pool"], "into": ["t-s", "t-a", "t-b"]},
+      "canonical": "{\"kind\":\"quick\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,2,2],[1,2,null]],\"sorted\":[0,0,0,1],\"round\":0,\"startedAt\":1798000000000,\"scope\":[\"pool\"]}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|177:{\"kind\":\"quick\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,2,2],[1,2,null]],\"sorted\":[0,0,0,1],\"round\":0,\"startedAt\":1798000000000,\"scope\":[\"pool\"]}|",
+      "sha256": "1c59ee386c7e4c4a661d578ca84417a6c3d69c6f9bf512650b50f2bae56985cf"
+    },
+    {
+      "about": "Place the new cards",
+      "game": {"kind": "place", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [[0, 2, 0]], "round": 0, "startedAt": 1798000000000, "tiers": 2, "into": ["t-s", "t-a"]},
+      "canonical": "{\"kind\":\"place\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,2,0]],\"round\":0,\"startedAt\":1798000000000}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|130:{\"kind\":\"place\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[0,2,0]],\"round\":0,\"startedAt\":1798000000000}|",
+      "sha256": "c84bae706d364fe6c5a672b7d81a872c0cc0af1a0a805a06cbc2d8a0ae477364"
+    },
+    {
+      "about": "Check the tier edges: groups stay out",
+      "game": {"kind": "edges", "count": 4, "seed": 7, "refine": false, "ids": ["a", "b", "c", "d"], "history": [[1, 2, 1]], "round": 0, "startedAt": 1798000000000, "tiers": 2, "groups": [2, 2], "into": ["t-s", "t-a"]},
+      "canonical": "{\"kind\":\"edges\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[1,2,1]],\"round\":0,\"startedAt\":1798000000000}",
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|130:{\"kind\":\"edges\",\"count\":4,\"seed\":7,\"refine\":false,\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"history\":[[1,2,1]],\"round\":0,\"startedAt\":1798000000000}|",
+      "sha256": "388081d2d20297bad4ea8799dfd8cef3f418650cdf90158a1fc7e6d400ad0529"
+    }
+  ]
+}

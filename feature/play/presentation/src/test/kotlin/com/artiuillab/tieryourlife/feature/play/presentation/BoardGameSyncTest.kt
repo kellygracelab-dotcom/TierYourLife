@@ -123,7 +123,7 @@ class BoardGameSyncTest {
         viewModel.open()
 
         val offer = viewModel.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
-        viewModel.picker.resume()
+        viewModel.offers.resume()
 
         assertEquals(3, offer.played)
         assertEquals(4, (viewModel.state.value.stage as PlayStage.Dueling).duel.number)
@@ -270,7 +270,7 @@ class BoardGameSyncTest {
 
     @Test
     fun aSyncThatWritesEveryRowAfresh_keepsTheGame_withEveryAnswer() = runBlocking {
-        GameKind.entries.forEach { kind ->
+        PlayGames.forEach { kind ->
             val games = FakeSavedGames()
             val repository = MovingTierRepository(unranked)
             val before = viewModel(games, repository)
@@ -290,7 +290,7 @@ class BoardGameSyncTest {
             val after = viewModel(games, repository)
             after.open()
             val offer = after.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
-            after.picker.resume()
+            after.offers.resume()
 
             assertEquals(kind.name, 2, offer.played)
             assertFalse(kind.name, offer.changed)
@@ -307,7 +307,7 @@ class BoardGameSyncTest {
         viewModel.open()
 
         val offer = viewModel.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
-        viewModel.picker.resume()
+        viewModel.offers.resume()
 
         assertEquals(0, offer.joined)
         assertEquals(3, (viewModel.state.value.stage as PlayStage.Dueling).duel.number)
@@ -331,7 +331,7 @@ class BoardGameSyncTest {
         viewModel.open()
         viewModel.state.firstWithin { picker(it)?.resume != null }
 
-        viewModel.picker.resume()
+        viewModel.offers.resume()
 
         assertTrue(viewModel.state.value.stage is PlayStage.Picking)
         assertTrue(picker(viewModel.state.value)!!.resume!!.changed)

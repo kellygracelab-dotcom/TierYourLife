@@ -1,6 +1,7 @@
-package com.artiuillab.tieryourlife.feature.tier.data.local
+package com.artiuillab.tieryourlife.feature.tier.domain.model
 
-internal object DefaultTierColors {
+/** S to D as a new board has them, and the pool. */
+object DefaultTierColors {
     const val S_LIGHT = "#B03A32"
     const val S_DARK = "#F1948C"
     const val A_LIGHT = "#C06A25"

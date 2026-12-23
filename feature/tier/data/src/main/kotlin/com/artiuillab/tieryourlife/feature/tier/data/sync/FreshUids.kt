@@ -24,7 +24,7 @@ internal class FreshUids(val tiers: Map<String, String>, val items: Map<String, 
         val renamed = game.mapValues { (key, value) ->
             when (key) {
                 "ids" -> value.renamedBy(items) ?: return null
-                "scope" -> if (value is JsonNull) value else value.renamedBy(tiers) ?: return null
+                "scope", "into" -> if (value is JsonNull) value else value.renamedBy(tiers) ?: return null
                 else -> value
             }
         }

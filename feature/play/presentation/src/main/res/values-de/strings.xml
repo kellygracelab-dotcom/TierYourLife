@@ -19,7 +19,6 @@
         <item quantity="one">%1$d Duell</item>
         <item quantity="other">%1$d Duelle</item>
     </plurals>
-    <string name="play_resume">Fortsetzen</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d neue Karte steigt ab der nächsten Runde ein</item>
         <item quantity="other">%1$d neue Karten steigen ab der nächsten Runde ein</item>
@@ -79,12 +78,6 @@
     <string name="play_start_game">%1$s starten · %2$s</string>
     <string name="play_start_new_game">Neues Spiel · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · Duell %2$d von %3$d</string>
-    <string name="play_your_game_today">Dein Spiel · heute begonnen</string>
-    <string name="play_your_game_yesterday">Dein Spiel · gestern begonnen</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Dein Spiel · vor %1$d Tag begonnen</item>
-        <item quantity="other">Dein Spiel · vor %1$d Tagen begonnen</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">Alle Karten: %1$d</item>
         <item quantity="other">Alle Karten: %1$d</item>
@@ -139,5 +132,82 @@
     <plurals name="play_chosen_cards">
         <item quantity="one">%1$d ausgewählte Karte</item>
         <item quantity="other">%1$d ausgewählte Karten</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">Füllt %1$s · %2$d Duell</item>
+        <item quantity="other">Füllt %1$s · %2$d Duelle</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Das Spiel ordnet %1$d Karte neu in %2$s ein.</item>
+        <item quantity="other">Das Spiel ordnet %1$d Karten neu in %2$s ein.</item>
+    </plurals>
+    <string name="play_place_into">Einordnen in</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">%1$s bis %2$s · %3$d Stufe. Tippe auf einen Buchstaben, um die Grenze zu verschieben.</item>
+        <item quantity="other">%1$s bis %2$s · %3$d Stufen. Tippe auf einen Buchstaben, um die Grenze zu verschieben.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Nur %1$s. Tippe auf einen Buchstaben, um die Grenze zu verschieben.</string>
+    <string name="play_below_stay">Karten, die es nicht bis %1$s schaffen, bleiben auf dem Stapel</string>
+    <string name="play_game_quick">Schnellsortierung</string>
+    <string name="play_game_quick_line">Ein Tipp pro Karte: ihre Stufe. Danach „Clevere Auswahl“ in %1$s.</string>
+    <string name="play_card_of">Karte %1$d von %2$d</string>
+    <string name="play_quick_into">Schnellsortierung · in %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">Unsicher? Überspring sie – sie bleibt auf dem Stapel.</string>
+    <string name="play_tier_too">Auch %1$s spielen</string>
+    <string name="play_paused_card">Karte %1$d von %2$d · deine Stufen bisher</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">%1$d Karte in Stufen einsortiert</item>
+        <item quantity="other">%1$d Karten in Stufen einsortiert</item>
+    </plurals>
+    <string name="play_snack_sorted">Deine Liste ist in Stufen sortiert</string>
+    <string name="play_your_game_saved_today">Dein Spiel · heute gespeichert</string>
+    <string name="play_your_game_saved_yesterday">Dein Spiel · gestern gespeichert</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Dein Spiel · vor %1$d Tag gespeichert</item>
+        <item quantity="other">Dein Spiel · vor %1$d Tagen gespeichert</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · Runde %2$d von %3$d · %4$d von %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d von %3$d</string>
+    <string name="play_stage_sort">In Stufen sortieren</string>
+    <string name="play_stage_duels_inside">Duelle in %1$s</string>
+    <string name="play_so_far">Bisher:</string>
+    <string name="play_put_on_my_list_now">Jetzt in meine Liste übernehmen</string>
+    <string name="play_start_over_game">Von vorn: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">%1$d neue Karte einordnen</item>
+        <item quantity="other">%1$d neue Karten einordnen</item>
+    </plurals>
+    <string name="play_check_edges">Stufengrenzen prüfen</string>
+    <string name="play_resume">Fortsetzen</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d Karte ist eine Stufe tiefer gerutscht</item>
+        <item quantity="other">%1$d Karten sind eine Stufe tiefer gerutscht</item>
+    </plurals>
+    <string name="play_ready_edges_held">Alle Karten haben ihre Stufe gehalten</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">%1$d Karte ist platziert.</item>
+        <item quantity="other">%1$d Karten sind platziert.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d neue wartet auf dem Stapel.</item>
+        <item quantity="other">%1$d neue warten auf dem Stapel.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">Höchstens %1$d Duell · jede neue Karte findet ihren Platz, die anderen bleiben</item>
+        <item quantity="other">Höchstens %1$d Duelle · jede neue Karte findet ihren Platz, die anderen bleiben</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">Höchstens %1$d Duell · eine Karte rutscht nur ab, wenn sie immer wieder verliert</item>
+        <item quantity="other">Höchstens %1$d Duelle · eine Karte rutscht nur ab, wenn sie immer wieder verliert</item>
+    </plurals>
+    <string name="play_start_minutes">Starten · %1$s</string>
+    <string name="play_place_into_range">In %1$s–%2$s einordnen</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">Wähle mindestens %1$d Karte aus.</item>
+        <item quantity="other">Wähle mindestens %1$d Karten aus.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">%1$d Karte vom Stapel</item>
+        <item quantity="other">%1$d Karten vom Stapel</item>
     </plurals>
 </resources>

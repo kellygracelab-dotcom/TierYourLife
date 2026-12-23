@@ -16,7 +16,6 @@
     <plurals name="play_estimate_duels">
         <item quantity="other">%1$d 回の対戦</item>
     </plurals>
-    <string name="play_resume">再開</string>
     <plurals name="play_new_cards_join">
         <item quantity="other">新しいカード %1$d 枚が次のラウンドから参加します</item>
     </plurals>
@@ -71,11 +70,6 @@
     <string name="play_start_game">%1$sを開始 · %2$s</string>
     <string name="play_start_new_game">新しく開始 · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · 対戦 %2$d / %3$d</string>
-    <string name="play_your_game_today">あなたのゲーム · 今日開始</string>
-    <string name="play_your_game_yesterday">あなたのゲーム · 昨日開始</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="other">あなたのゲーム · %1$d 日前に開始</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="other">全 %1$d 枚</item>
     </plurals>
@@ -122,5 +116,69 @@
     </plurals>
     <plurals name="play_chosen_cards">
         <item quantity="other">選んだカード %1$d 枚</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="other">%1$s を埋める · 対戦 %2$d 回</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="other">ゲームで%1$d枚のカードが%2$sに並べ替わります。</item>
+    </plurals>
+    <string name="play_place_into">振り分け先</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="other">%1$s〜%2$s · %3$dティア。文字をタップして境界を動かします。</item>
+    </plurals>
+    <string name="play_place_into_one_hint">%1$sのみ。文字をタップして境界を動かします。</string>
+    <string name="play_below_stay">%1$s に届かないカードは山札に残す</string>
+    <string name="play_game_quick">クイック仕分け</string>
+    <string name="play_game_quick_line">カード1枚につき1タップでティアを決定。その後、%1$s内で「スマート」。</string>
+    <string name="play_card_of">カード %1$d/%2$d</string>
+    <string name="play_quick_into">クイック仕分け · %1$s〜%2$s へ</string>
+    <string name="play_quick_skip_hint">迷ったらスキップ。カードは山札に残ります。</string>
+    <string name="play_tier_too">%1$s もプレイ</string>
+    <string name="play_paused_card">カード %1$d/%2$d · 現時点のティア</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="other">%1$d枚のカードをティアに仕分けました</item>
+    </plurals>
+    <string name="play_snack_sorted">リストをティアに仕分けました</string>
+    <string name="play_your_game_saved_today">あなたのゲーム · 今日保存</string>
+    <string name="play_your_game_saved_yesterday">あなたのゲーム · 昨日保存</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="other">あなたのゲーム · %1$d 日前に保存</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · ラウンド %2$d/%3$d · %4$d/%5$d</string>
+    <string name="play_saved_count">%1$s · %2$d / %3$d</string>
+    <string name="play_stage_sort">ティアに仕分け</string>
+    <string name="play_stage_duels_inside">%1$s 内の対戦</string>
+    <string name="play_so_far">現時点:</string>
+    <string name="play_put_on_my_list_now">今すぐ自分のリストに反映</string>
+    <string name="play_start_over_game">最初からやり直す: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="other">新しいカード%1$d枚を配置</item>
+    </plurals>
+    <string name="play_check_edges">ティアの境界を確認</string>
+    <string name="play_resume">再開</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="other">%1$d枚のカードが1つ下のティアに移動しました</item>
+    </plurals>
+    <string name="play_ready_edges_held">すべてのカードがティアを守りました</string>
+    <plurals name="play_board_placed">
+        <item quantity="other">%1$d枚のカードを配置済みです。</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="other">新しいカードが%1$d枚、山札にあります。</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="other">対戦は最大%1$d回 · 新しいカードの位置を決め、ほかは動きません</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="other">対戦は最大%1$d回 · 負け続けたカードだけが動きます</item>
+    </plurals>
+    <string name="play_start_minutes">開始 · %1$s</string>
+    <string name="play_place_into_range">%1$s〜%2$s に振り分ける</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="other">カードを%1$d枚以上選んでください。</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="other">山札のカード %1$d 枚</item>
     </plurals>
 </resources>

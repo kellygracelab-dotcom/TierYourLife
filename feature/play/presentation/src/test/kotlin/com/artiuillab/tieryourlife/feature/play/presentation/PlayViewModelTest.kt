@@ -36,7 +36,7 @@ class PlayViewModelTest {
 
     @Test
     fun allMeansExactlyEveryCardAcrossEveryMode_andNeverRoundsOrClips() = runBlocking {
-        for (kind in GameKind.entries) {
+        for (kind in PlayGames) {
             for (count in listOf(65, 91, 128, 129)) {
                 val whole = board(1L to emptyList(), POOL to (1L..count.toLong()).toList())
                 val games = FakeSavedGames()
@@ -63,6 +63,7 @@ class PlayViewModelTest {
         val chosen = picker(vm.state.value)!!.selectedCards.map { it.item.id }
         assertEquals(16, chosen.toSet().size)
         vm.picker.choose(GameKind.Hill)
+        vm.picker.tapInto(0)
         vm.picker.start()
         vm.playToTheEnd()
         val arranged = vm.events.firstWithin { it is PlayEvent.Arranged } as PlayEvent.Arranged
@@ -218,7 +219,7 @@ class PlayViewModelTest {
         val offer = viewModel.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
         assertEquals(2, offer.played)
 
-        viewModel.picker.resume()
+        viewModel.offers.resume()
 
         assertEquals(3, (viewModel.state.value.stage as PlayStage.Dueling).duel.number)
     }
@@ -232,7 +233,7 @@ class PlayViewModelTest {
         viewModel.open()
 
         val offer = viewModel.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
-        viewModel.picker.resume()
+        viewModel.offers.resume()
 
         assertEquals(0, offer.joined)
         assertFalse(offer.changed)
@@ -248,7 +249,7 @@ class PlayViewModelTest {
         val offer = viewModel.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
         assertTrue(offer.changed)
 
-        viewModel.picker.startAgain()
+        viewModel.offers.startAgain()
 
         val said = viewModel.events.firstWithin { it is PlayEvent.Said } as PlayEvent.Said
         assertEquals(PlayNotice.SavedGameDiscarded, said.notice)
@@ -267,7 +268,7 @@ class PlayViewModelTest {
         viewModel.open()
 
         val offer = viewModel.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
-        viewModel.picker.startAgain()
+        viewModel.offers.startAgain()
 
         assertTrue(offer.changed)
         assertFalse(offer.canStartAgain)
@@ -563,10 +564,6 @@ class PlayViewModelTest {
     )
 
     private fun picker(state: PlayState): Picker? = (state.stage as? PlayStage.Picking)?.picker
-
-    private fun PlayViewModel.playToTheEnd(first: Boolean = true) {
-        while (state.value.stage is PlayStage.Dueling) duel.pick(first)
-    }
 
     /** For what the view model writes from its own coroutines, which no state says it has done. */
     private suspend fun eventually(condition: () -> Boolean) {

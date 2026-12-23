@@ -44,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -104,7 +103,7 @@ internal fun PickOnList(picker: Picker, actions: PickActions) {
                 LazyColumn(Modifier.fillMaxSize().testTag(PlayTestTags.PICK_ROWS), contentPadding = PaddingValues(start = SIDE, end = SIDE, bottom = 8.dp)) {
                     item(key = "hint") {
                         Text(
-                            text = stringResource(R.string.play_pick_hint),
+                            text = pickHint(picker.picked.size),
                             modifier = Modifier.padding(vertical = 12.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -122,6 +121,15 @@ internal fun PickOnList(picker: Picker, actions: PickActions) {
         }
     }
 }
+
+/** How to pick, and once something is, how many cards a game needs while there are too few. */
+@Composable
+private fun pickHint(picked: Int): String =
+    if (picked in 1 until MIN_PLAY_CARDS) {
+        pluralStringResource(R.plurals.play_pick_at_least, MIN_PLAY_CARDS, MIN_PLAY_CARDS)
+    } else {
+        stringResource(R.string.play_pick_hint)
+    }
 
 private fun columns(room: Dp): Int = (room / (TILE_WIDTH + GAP)).toInt().coerceAtLeast(1)
 
@@ -171,15 +179,7 @@ private fun TierLetter(group: CardGroup, whole: Boolean, onToggle: () -> Unit) {
             .testTag(PlayTestTags.pickTier(group.tierId)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = group.label,
-            modifier = Modifier.padding(horizontal = 2.dp),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = colors.onBand,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        TierName(group.label, MaterialTheme.typography.titleMedium, colors.onBand, Modifier.padding(horizontal = 2.dp))
     }
 }
 

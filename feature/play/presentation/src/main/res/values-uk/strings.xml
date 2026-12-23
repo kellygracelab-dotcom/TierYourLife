@@ -25,7 +25,6 @@
         <item quantity="many">%1$d дуелей</item>
         <item quantity="other">%1$d дуелі</item>
     </plurals>
-    <string name="play_resume">Продовжити</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d нова картка приєднається з наступного раунду</item>
         <item quantity="few">%1$d нові картки приєднаються з наступного раунду</item>
@@ -95,14 +94,6 @@
     <string name="play_start_game">Почати: %1$s · %2$s</string>
     <string name="play_start_new_game">Почати нову · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · дуель %2$d з %3$d</string>
-    <string name="play_your_game_today">Ваша гра · почата сьогодні</string>
-    <string name="play_your_game_yesterday">Ваша гра · почата вчора</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Ваша гра · почата %1$d день тому</item>
-        <item quantity="few">Ваша гра · почата %1$d дні тому</item>
-        <item quantity="many">Ваша гра · почата %1$d днів тому</item>
-        <item quantity="other">Ваша гра · почата %1$d дня тому</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">Усі картки: %1$d</item>
         <item quantity="few">Усі картки: %1$d</item>
@@ -173,5 +164,108 @@
         <item quantity="few">Вибрані картки: %1$d</item>
         <item quantity="many">Вибрані картки: %1$d</item>
         <item quantity="other">Вибрані картки: %1$d</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">Заповнить %1$s · %2$d дуель</item>
+        <item quantity="few">Заповнить %1$s · %2$d дуелі</item>
+        <item quantity="many">Заповнить %1$s · %2$d дуелей</item>
+        <item quantity="other">Заповнить %1$s · %2$d дуелі</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Гра розкладе %1$d картку по рівнях %2$s.</item>
+        <item quantity="few">Гра розкладе %1$d картки по рівнях %2$s.</item>
+        <item quantity="many">Гра розкладе %1$d карток по рівнях %2$s.</item>
+        <item quantity="other">Гра розкладе %1$d картки по рівнях %2$s.</item>
+    </plurals>
+    <string name="play_place_into">Куди розкладати</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">Від %1$s до %2$s · %3$d рівень. Торкніться літери, щоб зсунути межу.</item>
+        <item quantity="few">Від %1$s до %2$s · %3$d рівні. Торкніться літери, щоб зсунути межу.</item>
+        <item quantity="many">Від %1$s до %2$s · %3$d рівнів. Торкніться літери, щоб зсунути межу.</item>
+        <item quantity="other">Від %1$s до %2$s · %3$d рівні. Торкніться літери, щоб зсунути межу.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Лише %1$s. Торкніться літери, щоб зсунути межу.</string>
+    <string name="play_below_stay">Картки, що не дотягнули до %1$s, лишаються в колоді</string>
+    <string name="play_game_quick">Швидка розкладка</string>
+    <string name="play_game_quick_line">Один дотик на картку — її рівень. Потім «Розумний вибір» усередині %1$s.</string>
+    <string name="play_card_of">Картка %1$d з %2$d</string>
+    <string name="play_quick_into">Швидка розкладка · по рівнях %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">Не впевнені? Пропустіть — картка лишиться в колоді.</string>
+    <string name="play_tier_too">Зіграти й рівень %1$s</string>
+    <string name="play_paused_card">Картка %1$d з %2$d · ваші рівні на цей момент</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">%1$d картку розкладено по рівнях</item>
+        <item quantity="few">%1$d картки розкладено по рівнях</item>
+        <item quantity="many">%1$d карток розкладено по рівнях</item>
+        <item quantity="other">%1$d картки розкладено по рівнях</item>
+    </plurals>
+    <string name="play_snack_sorted">Ваш список розкладено по рівнях</string>
+    <string name="play_your_game_saved_today">Ваша гра · збережено сьогодні</string>
+    <string name="play_your_game_saved_yesterday">Ваша гра · збережено вчора</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Ваша гра · збережено %1$d день тому</item>
+        <item quantity="few">Ваша гра · збережено %1$d дні тому</item>
+        <item quantity="many">Ваша гра · збережено %1$d днів тому</item>
+        <item quantity="other">Ваша гра · збережено %1$d дні тому</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · раунд %2$d з %3$d · %4$d з %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d з %3$d</string>
+    <string name="play_stage_sort">Розкладка по рівнях</string>
+    <string name="play_stage_duels_inside">Дуелі всередині %1$s</string>
+    <string name="play_so_far">Зараз:</string>
+    <string name="play_put_on_my_list_now">Перенести в мій список зараз</string>
+    <string name="play_start_over_game">Почати заново: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">Розкласти %1$d нову картку</item>
+        <item quantity="few">Розкласти %1$d нові картки</item>
+        <item quantity="many">Розкласти %1$d нових карток</item>
+        <item quantity="other">Розкласти %1$d нові картки</item>
+    </plurals>
+    <string name="play_check_edges">Перевірити межі рівнів</string>
+    <string name="play_resume">Продовжити</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d картка опустилася на рівень нижче</item>
+        <item quantity="few">%1$d картки опустилися на рівень нижче</item>
+        <item quantity="many">%1$d карток опустилося на рівень нижче</item>
+        <item quantity="other">%1$d картки опустилося на рівень нижче</item>
+    </plurals>
+    <string name="play_ready_edges_held">Усі картки втримали свої рівні</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">%1$d картку розкладено.</item>
+        <item quantity="few">%1$d картки розкладено.</item>
+        <item quantity="many">%1$d карток розкладено.</item>
+        <item quantity="other">%1$d картки розкладено.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d нова чекає в колоді.</item>
+        <item quantity="few">%1$d нові чекають у колоді.</item>
+        <item quantity="many">%1$d нових чекають у колоді.</item>
+        <item quantity="other">%1$d нової чекає в колоді.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">До %1$d дуелі · кожна нова картка займе своє місце, решта не зрушить</item>
+        <item quantity="few">До %1$d дуелей · кожна нова картка займе своє місце, решта не зрушить</item>
+        <item quantity="many">До %1$d дуелей · кожна нова картка займе своє місце, решта не зрушить</item>
+        <item quantity="other">До %1$d дуелі · кожна нова картка займе своє місце, решта не зрушить</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">До %1$d дуелі · картка зрушить, лише якщо весь час програє</item>
+        <item quantity="few">До %1$d дуелей · картка зрушить, лише якщо весь час програє</item>
+        <item quantity="many">До %1$d дуелей · картка зрушить, лише якщо весь час програє</item>
+        <item quantity="other">До %1$d дуелі · картка зрушить, лише якщо весь час програє</item>
+    </plurals>
+    <string name="play_start_minutes">Почати · %1$s</string>
+    <string name="play_place_into_range">Розкласти по рівнях %1$s–%2$s</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">Виберіть щонайменше %1$d картку.</item>
+        <item quantity="few">Виберіть щонайменше %1$d картки.</item>
+        <item quantity="many">Виберіть щонайменше %1$d карток.</item>
+        <item quantity="other">Виберіть щонайменше %1$d картки.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">%1$d картка з колоди</item>
+        <item quantity="few">%1$d картки з колоди</item>
+        <item quantity="many">%1$d карток з колоди</item>
+        <item quantity="other">%1$d картки з колоди</item>
     </plurals>
 </resources>

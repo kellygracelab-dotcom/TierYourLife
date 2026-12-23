@@ -31,7 +31,6 @@
         <item quantity="many">%1$d مواجهة</item>
         <item quantity="other">%1$d مواجهة</item>
     </plurals>
-    <string name="play_resume">متابعة</string>
     <plurals name="play_new_cards_join">
         <item quantity="zero">لا بطاقات جديدة تنضم</item>
         <item quantity="one">بطاقة جديدة واحدة تنضم من الجولة التالية</item>
@@ -111,16 +110,6 @@
     <string name="play_start_game">ابدأ: %1$s · %2$s</string>
     <string name="play_start_new_game">لعبة جديدة · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · المواجهة %2$d من %3$d</string>
-    <string name="play_your_game_today">لعبتك · بدأت اليوم</string>
-    <string name="play_your_game_yesterday">لعبتك · بدأت أمس</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="zero">لعبتك · بدأت اليوم</item>
-        <item quantity="one">لعبتك · بدأت قبل يوم</item>
-        <item quantity="two">لعبتك · بدأت قبل يومين</item>
-        <item quantity="few">لعبتك · بدأت قبل %1$d أيام</item>
-        <item quantity="many">لعبتك · بدأت قبل %1$d يومًا</item>
-        <item quantity="other">لعبتك · بدأت قبل %1$d يوم</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="zero">كل البطاقات: %1$d</item>
         <item quantity="one">كل البطاقات: %1$d</item>
@@ -207,5 +196,134 @@
         <item quantity="few">البطاقات المختارة: %1$d</item>
         <item quantity="many">البطاقات المختارة: %1$d</item>
         <item quantity="other">البطاقات المختارة: %1$d</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="zero">يملأ %1$s · %2$d مواجهة</item>
+        <item quantity="one">يملأ %1$s · مواجهة واحدة</item>
+        <item quantity="two">يملأ %1$s · مواجهتان</item>
+        <item quantity="few">يملأ %1$s · %2$d مواجهات</item>
+        <item quantity="many">يملأ %1$s · %2$d مواجهة</item>
+        <item quantity="other">يملأ %1$s · %2$d مواجهة</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="zero">ستوزّع اللعبة %1$d بطاقة على %2$s.</item>
+        <item quantity="one">ستوزّع اللعبة بطاقة واحدة على %2$s.</item>
+        <item quantity="two">ستوزّع اللعبة بطاقتين على %2$s.</item>
+        <item quantity="few">ستوزّع اللعبة %1$d بطاقات على %2$s.</item>
+        <item quantity="many">ستوزّع اللعبة %1$d بطاقة على %2$s.</item>
+        <item quantity="other">ستوزّع اللعبة %1$d بطاقة على %2$s.</item>
+    </plurals>
+    <string name="play_place_into">التوزيع على</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="zero">من %1$s إلى %2$s · %3$d مستوى. انقر حرفًا لتحريك الحد.</item>
+        <item quantity="one">من %1$s إلى %2$s · مستوى واحد. انقر حرفًا لتحريك الحد.</item>
+        <item quantity="two">من %1$s إلى %2$s · مستويان. انقر حرفًا لتحريك الحد.</item>
+        <item quantity="few">من %1$s إلى %2$s · %3$d مستويات. انقر حرفًا لتحريك الحد.</item>
+        <item quantity="many">من %1$s إلى %2$s · %3$d مستوى. انقر حرفًا لتحريك الحد.</item>
+        <item quantity="other">من %1$s إلى %2$s · %3$d مستوى. انقر حرفًا لتحريك الحد.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">%1$s فقط. انقر حرفًا لتحريك الحد.</string>
+    <string name="play_below_stay">البطاقات التي لا تبلغ %1$s تبقى في الرزمة</string>
+    <string name="play_game_quick">فرز سريع</string>
+    <string name="play_game_quick_line">نقرة واحدة لكل بطاقة: مستواها. ثم «اختيار ذكي» داخل %1$s.</string>
+    <string name="play_card_of">البطاقة %1$d من %2$d</string>
+    <string name="play_quick_into">فرز سريع · إلى %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">غير متأكد؟ تخطَّها، وستبقى في الرزمة.</string>
+    <string name="play_tier_too">العب %1$s أيضًا</string>
+    <string name="play_paused_card">البطاقة %1$d من %2$d · مستوياتك حتى الآن</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="zero">فُرزت %1$d بطاقة إلى مستويات</item>
+        <item quantity="one">فُرزت بطاقة واحدة إلى مستويات</item>
+        <item quantity="two">فُرزت بطاقتان إلى مستويات</item>
+        <item quantity="few">فُرزت %1$d بطاقات إلى مستويات</item>
+        <item quantity="many">فُرزت %1$d بطاقة إلى مستويات</item>
+        <item quantity="other">فُرزت %1$d بطاقة إلى مستويات</item>
+    </plurals>
+    <string name="play_snack_sorted">فُرزت قائمتك إلى مستويات</string>
+    <string name="play_your_game_saved_today">لعبتك · حُفظت اليوم</string>
+    <string name="play_your_game_saved_yesterday">لعبتك · حُفظت أمس</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="zero">لعبتك · حُفظت قبل %1$d يوم</item>
+        <item quantity="one">لعبتك · حُفظت قبل يوم واحد</item>
+        <item quantity="two">لعبتك · حُفظت قبل يومين</item>
+        <item quantity="few">لعبتك · حُفظت قبل %1$d أيام</item>
+        <item quantity="many">لعبتك · حُفظت قبل %1$d يومًا</item>
+        <item quantity="other">لعبتك · حُفظت قبل %1$d يوم</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · الجولة %2$d من %3$d · %4$d من %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d من %3$d</string>
+    <string name="play_stage_sort">الفرز إلى مستويات</string>
+    <string name="play_stage_duels_inside">مواجهات داخل %1$s</string>
+    <string name="play_so_far">حتى الآن:</string>
+    <string name="play_put_on_my_list_now">ضعها في قائمتي الآن</string>
+    <string name="play_start_over_game">البدء من جديد: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="zero">ضع %1$d بطاقة جديدة</item>
+        <item quantity="one">ضع البطاقة الجديدة</item>
+        <item quantity="two">ضع البطاقتين الجديدتين</item>
+        <item quantity="few">ضع %1$d بطاقات جديدة</item>
+        <item quantity="many">ضع %1$d بطاقة جديدة</item>
+        <item quantity="other">ضع %1$d بطاقة جديدة</item>
+    </plurals>
+    <string name="play_check_edges">راجع حدود المستويات</string>
+    <string name="play_resume">متابعة</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="zero">نزلت %1$d بطاقة مستوى واحدًا</item>
+        <item quantity="one">نزلت بطاقة واحدة مستوى واحدًا</item>
+        <item quantity="two">نزلت بطاقتان مستوى واحدًا</item>
+        <item quantity="few">نزلت %1$d بطاقات مستوى واحدًا</item>
+        <item quantity="many">نزلت %1$d بطاقة مستوى واحدًا</item>
+        <item quantity="other">نزلت %1$d بطاقة مستوى واحدًا</item>
+    </plurals>
+    <string name="play_ready_edges_held">حافظت كل البطاقات على مستوياتها</string>
+    <plurals name="play_board_placed">
+        <item quantity="zero">%1$d بطاقة موضوعة.</item>
+        <item quantity="one">بطاقة واحدة موضوعة.</item>
+        <item quantity="two">بطاقتان موضوعتان.</item>
+        <item quantity="few">%1$d بطاقات موضوعة.</item>
+        <item quantity="many">%1$d بطاقة موضوعة.</item>
+        <item quantity="other">%1$d بطاقة موضوعة.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="zero">%1$d بطاقة جديدة تنتظر في الرزمة.</item>
+        <item quantity="one">بطاقة جديدة واحدة تنتظر في الرزمة.</item>
+        <item quantity="two">بطاقتان جديدتان تنتظران في الرزمة.</item>
+        <item quantity="few">%1$d بطاقات جديدة تنتظر في الرزمة.</item>
+        <item quantity="many">%1$d بطاقة جديدة تنتظر في الرزمة.</item>
+        <item quantity="other">%1$d بطاقة جديدة تنتظر في الرزمة.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="zero">%1$d مواجهة على الأكثر · تجد كل بطاقة جديدة مكانها، وتبقى البقية كما هي</item>
+        <item quantity="one">مواجهة واحدة على الأكثر · تجد كل بطاقة جديدة مكانها، وتبقى البقية كما هي</item>
+        <item quantity="two">مواجهتان على الأكثر · تجد كل بطاقة جديدة مكانها، وتبقى البقية كما هي</item>
+        <item quantity="few">%1$d مواجهات على الأكثر · تجد كل بطاقة جديدة مكانها، وتبقى البقية كما هي</item>
+        <item quantity="many">%1$d مواجهة على الأكثر · تجد كل بطاقة جديدة مكانها، وتبقى البقية كما هي</item>
+        <item quantity="other">%1$d مواجهة على الأكثر · تجد كل بطاقة جديدة مكانها، وتبقى البقية كما هي</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="zero">%1$d مواجهة على الأكثر · لا تتحرك البطاقة إلا إذا استمرت في الخسارة</item>
+        <item quantity="one">مواجهة واحدة على الأكثر · لا تتحرك البطاقة إلا إذا استمرت في الخسارة</item>
+        <item quantity="two">مواجهتان على الأكثر · لا تتحرك البطاقة إلا إذا استمرت في الخسارة</item>
+        <item quantity="few">%1$d مواجهات على الأكثر · لا تتحرك البطاقة إلا إذا استمرت في الخسارة</item>
+        <item quantity="many">%1$d مواجهة على الأكثر · لا تتحرك البطاقة إلا إذا استمرت في الخسارة</item>
+        <item quantity="other">%1$d مواجهة على الأكثر · لا تتحرك البطاقة إلا إذا استمرت في الخسارة</item>
+    </plurals>
+    <string name="play_start_minutes">ابدأ · %1$s</string>
+    <string name="play_place_into_range">التوزيع على %1$s–%2$s</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="zero">اختر %1$d بطاقة على الأقل.</item>
+        <item quantity="one">اختر بطاقة واحدة على الأقل.</item>
+        <item quantity="two">اختر بطاقتين على الأقل.</item>
+        <item quantity="few">اختر %1$d بطاقات على الأقل.</item>
+        <item quantity="many">اختر %1$d بطاقة على الأقل.</item>
+        <item quantity="other">اختر %1$d بطاقة على الأقل.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="zero">%1$d بطاقة من الرزمة</item>
+        <item quantity="one">بطاقة واحدة من الرزمة</item>
+        <item quantity="two">بطاقتان من الرزمة</item>
+        <item quantity="few">%1$d بطاقات من الرزمة</item>
+        <item quantity="many">%1$d بطاقة من الرزمة</item>
+        <item quantity="other">%1$d بطاقة من الرزمة</item>
     </plurals>
 </resources>

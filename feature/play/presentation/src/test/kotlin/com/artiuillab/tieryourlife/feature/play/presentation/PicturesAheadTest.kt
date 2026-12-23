@@ -26,7 +26,7 @@ class PicturesAheadTest {
 
     @Test
     fun theNextDuels_whateverIsPicked_areAmongThePicturesAhead() {
-        GameKind.entries.forEach { kind ->
+        PlayGames.forEach { kind ->
             val game = session(kind, 16)
             val pair = nextPair(game.game.spec, game.game.history)!!
             val ahead = picturesAhead(game, pair)
@@ -41,7 +41,7 @@ class PicturesAheadTest {
 
     @Test
     fun theCardsOnScreen_areNotFetchedAgain_andNoneTwice() {
-        GameKind.entries.forEach { kind ->
+        PlayGames.forEach { kind ->
             val game = session(kind, 16)
             val pair = nextPair(game.game.spec, game.game.history)!!
             val ahead = picturesAhead(game, pair)
@@ -52,7 +52,7 @@ class PicturesAheadTest {
 
     @Test
     fun aLongGame_findsItsNextPictures_quickly() {
-        GameKind.entries.forEach { kind ->
+        PlayGames.forEach { kind ->
             var history = emptyList<Outcome>()
             val spec = session(kind, 256).game.spec
             repeat(150) {

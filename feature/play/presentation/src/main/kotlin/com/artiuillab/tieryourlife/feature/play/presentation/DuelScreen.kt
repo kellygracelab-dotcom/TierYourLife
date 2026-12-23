@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -132,8 +133,8 @@ private fun UprightDuel(duel: DuelState, metrics: DuelMetrics, actions: DuelActi
             onQuit = actions.quit,
             trailing = { UndoButton(duel.canUndo, actions.undo) },
         )
-        DuelProgress(
-            duel,
+        GameProgress(
+            duel.progress,
             Modifier
                 .padding(horizontal = 16.dp)
                 .clip(RoundedCornerShape(UPRIGHT_PROGRESS / 2)),
@@ -163,23 +164,13 @@ private fun SideDuel(duel: DuelState, actions: DuelActions) {
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
     ) {
-        DuelProgress(duel)
+        GameProgress(duel.progress)
         Row(
             Modifier
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
-            Column(
-                Modifier
-                    .width(SIDE_STRIP)
-                    .fillMaxHeight()
-                    .padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                QuitButton(actions.quit)
-                UndoButton(duel.canUndo, actions.undo)
-            }
+            SideStrip(duel.canUndo, actions.undo, actions.quit)
             BoxWithConstraints(
                 Modifier
                     .weight(1f)
@@ -197,6 +188,22 @@ private fun SideDuel(duel: DuelState, actions: DuelActions) {
 }
 
 private val SIDE_STRIP = 64.dp
+
+/** Quit and Undo at the start of a window held sideways. */
+@Composable
+internal fun SideStrip(canUndo: Boolean, onUndo: () -> Unit, onQuit: () -> Unit) {
+    Column(
+        Modifier
+            .width(SIDE_STRIP)
+            .fillMaxHeight()
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        QuitButton(onQuit)
+        UndoButton(canUndo, onUndo)
+    }
+}
 
 @Composable
 private fun DuelCentre(duel: DuelState, height: Dp, onSkip: () -> Unit) {
@@ -231,8 +238,8 @@ private val CENTRE_COUNT = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontW
 
 /** Over every duel the game is expected to take, the same count the header and the picker give. */
 @Composable
-private fun DuelProgress(duel: DuelState, modifier: Modifier = Modifier, height: Dp = 4.dp) {
-    val progress by animateFloatAsState(duel.progress, tween(PROGRESS_MILLIS), label = "duel progress")
+internal fun GameProgress(value: Float, modifier: Modifier = Modifier, height: Dp = 4.dp) {
+    val progress by animateFloatAsState(value, tween(PROGRESS_MILLIS), label = "duel progress")
     LinearProgressIndicator(
         progress = { progress },
         modifier = modifier
@@ -248,7 +255,7 @@ private fun DuelProgress(duel: DuelState, modifier: Modifier = Modifier, height:
 private const val PROGRESS_MILLIS = 200
 
 /** Upright there is height to spare for a bar that reads at a glance; sideways it stays thin. */
-private val UPRIGHT_PROGRESS = 6.dp
+internal val UPRIGHT_PROGRESS = 6.dp
 
 @Composable
 internal fun QuitButton(onQuit: () -> Unit) {
@@ -263,7 +270,7 @@ internal fun QuitButton(onQuit: () -> Unit) {
 }
 
 @Composable
-private fun UndoButton(canUndo: Boolean, onUndo: () -> Unit) {
+internal fun UndoButton(canUndo: Boolean, onUndo: () -> Unit) {
     val undo = stringResource(R.string.play_undo_pick)
     IconButton(
         onClick = onUndo,
@@ -289,9 +296,10 @@ private fun duelLine(duel: DuelState): String = when {
 /** The game's name; Losers stay's round beside it, and on the last duel the count the title no longer says. */
 @Composable
 private fun gameLine(duel: DuelState): String {
-    val name = stringResource(duel.kind.nameRes)
+    val name = duel.kind.title(duel.cards)
     return when {
         duel.refining -> name
+        duel.inside != null -> name + " · " + stringResource(R.string.play_stage_duels_inside, duel.inside)
         duel.last -> name + " · " + stringResource(R.string.play_duel_of, duel.number, duel.total)
         duel.rounds > 0 -> name + " · " + stringResource(R.string.play_round_of, duel.round, duel.rounds)
         else -> name
@@ -300,12 +308,12 @@ private fun gameLine(duel: DuelState): String {
 
 /** The bar over the duels: Quit, the count, and the game under it. */
 @Composable
-private fun PlayHeader(title: String, line: String, onQuit: () -> Unit, trailing: @Composable () -> Unit) {
+internal fun PlayHeader(title: String, line: String, onQuit: () -> Unit, trailing: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -329,7 +337,7 @@ private fun PlayHeader(title: String, line: String, onQuit: () -> Unit, trailing
                 text = line,
                 style = HEADER_LINE,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -350,6 +358,9 @@ internal data class DuelMetrics(
     val nameGap: Dp = 12.dp,
 ) {
     companion object {
+        /** Quick sort's one card. */
+        fun single(width: Dp) = DuelMetrics(width, width / CARD_RATIO, 0.dp, MEDIUM.name, 2)
+
         fun of(width: Dp): DuelMetrics = when {
             width >= WindowShape.WideFrom -> WIDE
             width >= WindowShape.MediumFrom -> MEDIUM
@@ -373,7 +384,7 @@ internal data class DuelMetrics(
     }
 }
 
-private const val CARD_RATIO = 0.711f
+internal const val CARD_RATIO = 0.711f
 private const val PHONE_NAME_LINES = 3
 
 private val SIDE_CENTRE = 196.dp
@@ -427,7 +438,7 @@ private fun DuelStage(
 
 /** The next duels' pictures, fetched at the size the cards draw them, cropped as they crop. */
 @Composable
-private fun PicturesAhead(urls: List<String>, metrics: DuelMetrics) {
+internal fun PicturesAhead(urls: List<String>, metrics: DuelMetrics) {
     val context = LocalContext.current
     val density = LocalDensity.current
     LaunchedEffect(urls, metrics.width, metrics.height, density) {
@@ -470,17 +481,12 @@ private fun DuelCard(card: TierItem, metrics: DuelMetrics, chosen: Boolean?, sti
     val description = stringResource(R.string.play_pick, card.title.ifBlank { stringResource(R.string.play_card_unnamed) })
     val scale by animateFloatAsState(if (chosen == true && !still) CHOSEN_SCALE else 1f, tween(CHOSEN_MILLIS), label = "chosen scale")
     val fade by animateFloatAsState(if (chosen == false) PASSED_ALPHA else 1f, tween(CHOSEN_MILLIS), label = "passed fade")
-    var broken by remember(card.imageUrl) { mutableStateOf(false) }
-    val picture = card.imageUrl.takeUnless { broken }
-    val ring = when {
-        chosen == true -> Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape)
-        picture == null -> Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-        else -> Modifier
-    }
+    val ring = if (chosen == true) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier
     val press = remember { MutableInteractionSource() }
-    Column(
+    CardFace(
+        card = card,
+        metrics = metrics,
         modifier = Modifier
-            .width(metrics.width)
             .alpha(fade)
             // The press shows on the card, not over its name under it.
             .clickable(interactionSource = press, indication = null, onClick = onPick)
@@ -493,24 +499,35 @@ private fun DuelCard(card: TierItem, metrics: DuelMetrics, chosen: Boolean?, sti
                     true
                 }
             },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+        picture = Modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .indication(press, ripple())
+            .then(ring),
+    )
+}
+
+/** A card as the games draw it: its picture with the name under it, or the name alone on a plate. */
+@Composable
+internal fun CardFace(card: TierItem, metrics: DuelMetrics, modifier: Modifier = Modifier, picture: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
+    var broken by remember(card.imageUrl) { mutableStateOf(false) }
+    val url = card.imageUrl.takeUnless { broken }
+    Column(modifier.width(metrics.width), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
                 .size(metrics.width, metrics.height)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
+                .then(picture)
                 .clip(shape)
-                .background(TierYourLifeMedia.current.tilePlaceholder)
-                .indication(press, ripple())
-                .then(ring),
+                .background(TierYourLifeMedia.current.tilePlaceholder),
             contentAlignment = Alignment.Center,
         ) {
-            if (picture != null) {
+            if (url != null) {
                 AsyncImage(
-                    model = picture,
+                    model = url,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
@@ -521,6 +538,7 @@ private fun DuelCard(card: TierItem, metrics: DuelMetrics, chosen: Boolean?, sti
                     Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                         .padding(12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -535,7 +553,7 @@ private fun DuelCard(card: TierItem, metrics: DuelMetrics, chosen: Boolean?, sti
             }
         }
         // A card without a picture already wears its name.
-        if (picture != null) {
+        if (url != null) {
             Text(
                 text = card.title,
                 modifier = Modifier.padding(top = metrics.nameGap),
@@ -568,7 +586,7 @@ private fun DuelFooter(duel: DuelState, onSkip: () -> Unit) {
 }
 
 @Composable
-private fun SkipButton(onSkip: () -> Unit) {
+internal fun SkipButton(onSkip: () -> Unit) {
     OutlinedButton(
         onClick = onSkip,
         modifier = Modifier

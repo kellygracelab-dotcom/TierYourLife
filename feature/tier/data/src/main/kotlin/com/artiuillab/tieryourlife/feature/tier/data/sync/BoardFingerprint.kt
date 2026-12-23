@@ -99,7 +99,7 @@ object BoardFingerprint {
 
     /**
      * The saved game as both clients write it, not as the server's bytes
-     * happen to come: no whitespace, the keys in one order, `scope` only when
+     * happen to come: no whitespace, the keys in one order, `sorted` in quick sort alone, `scope` only when
      * present and not empty, and `keepTier` only when true. Null when the text is not a game.
      */
     internal fun canonicalPlay(raw: String): String? {
@@ -110,7 +110,7 @@ object BoardFingerprint {
         return fields.joinToString(",", "{", "}") { (key, value) -> "${JsonPrimitive(key)}:$value" }
     }
 
-    private val PLAY_KEYS = listOf("kind", "count", "seed", "refine", "ids", "history", "round", "startedAt")
+    private val PLAY_KEYS = listOf("kind", "count", "seed", "refine", "ids", "history", "sorted", "round", "startedAt")
 
     /**
      * Fields go in with their lengths, so "Sci" + "fi" is not "Scifi" + "".

@@ -19,6 +19,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,6 +93,7 @@ internal fun PlayLayer(
 
     val stage = state.stage
     val picker = pickerOver(stage)
+    val playing = stage is PlayStage.Dueling || stage is PlayStage.Sorting
     Box(Modifier.fillMaxSize()) {
         when (stage) {
             PlayStage.Closed, is PlayStage.Picking, is PlayStage.Ready -> Unit
@@ -105,17 +107,13 @@ internal fun PlayLayer(
                     onUndo = viewModel.duel::undo,
                     onQuit = viewModel.duel::stop,
                 )
-                stage.paused?.let { paused ->
-                    PausedSheet(
-                        paused = paused,
-                        duel = stage.duel,
-                        actions = PausedActions(
-                            onPutOnList = viewModel.duel::putOnList,
-                            onKeepPlaying = viewModel.duel::keepPlaying,
-                            onContinueLater = viewModel.duel::quit,
-                        ),
-                    )
-                }
+                Paused(stage.paused, stringResource(R.string.play_paused_progress, stage.duel.number, stage.duel.total), viewModel.duel)
+            }
+            is PlayStage.Sorting -> {
+                FullScreenTask()
+                BackHandler(onBack = viewModel.duel::quit)
+                SortScreen(stage.sort, SortActions(viewModel.duel::sort, viewModel.duel::undo, viewModel.duel::stop))
+                Paused(stage.paused, stringResource(R.string.play_paused_card, stage.sort.number, stage.sort.total), viewModel.duel)
             }
         }
         if (picker?.page == PickerPage.OnList) {
@@ -140,13 +138,19 @@ internal fun PlayLayer(
                     onShowGames = { viewModel.picker.show(PickerPage.Games) },
                     onPickOnList = viewModel.selection::pickOnList,
                     onSample = viewModel.selection::sample,
+                    onTapInto = viewModel.picker::tapInto,
+                    onLeaveRest = viewModel.picker::leaveRest,
+                    onSpread = viewModel.picker::spread,
                     onToggle = viewModel.picker::toggle,
                     onToggleEverything = viewModel.picker::toggleEverything,
                     onToggleRanked = viewModel.picker::toggleRanked,
                     onDismiss = viewModel.picker::dismiss,
                     onStart = viewModel.picker::start,
-                    onResume = viewModel.picker::resume,
-                    onStartAgain = viewModel.picker::startAgain,
+                    onResume = viewModel.offers::resume,
+                    onStartAgain = viewModel.offers::startAgain,
+                    onPutOnList = viewModel.offers::putOnList,
+                    onPlaceNew = viewModel.offers::placeNew,
+                    onCheckEdges = viewModel.offers::checkEdges,
                     onDiscard = viewModel.notices::discardStored,
                     onUndoDiscard = viewModel.notices::undoDiscard,
                 ),
@@ -164,6 +168,7 @@ internal fun PlayLayer(
                     share(stage.ready.board)
                 },
                 onAgain = viewModel.ready::again,
+                onPlayNext = viewModel.ready::playNext,
                 pushAsk = pushAsk,
             )
         }
@@ -173,9 +178,23 @@ internal fun PlayLayer(
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 // Over the duels, clear of Skip, which a short window puts between the cards instead.
-                .padding(start = 16.dp, end = 16.dp, bottom = if (stage is PlayStage.Dueling && !isShortWindow) 96.dp else 16.dp),
+                .padding(start = 16.dp, end = 16.dp, bottom = if (playing && !isShortWindow) 96.dp else 16.dp),
         )
     }
+}
+
+@Composable
+private fun Paused(paused: PausedState?, progress: String, controls: PlayViewModel.DuelControls) {
+    if (paused == null) return
+    PausedSheet(
+        paused = paused,
+        progress = progress,
+        actions = PausedActions(
+            onPutOnList = controls::putOnList,
+            onKeepPlaying = controls::keepPlaying,
+            onContinueLater = controls::quit,
+        ),
+    )
 }
 
 /**
@@ -187,7 +206,7 @@ internal fun PlayLayer(
 @Composable
 private fun pickerOver(stage: PlayStage): Picker? {
     var before by remember { mutableStateOf(stage) }
-    val covering = stage is PlayStage.Dueling
+    val covering = stage is PlayStage.Dueling || stage is PlayStage.Sorting
     LaunchedEffect(stage) {
         if (covering && before is PlayStage.Picking) repeat(FRAMES_UNDER_THE_SHEET) { withFrameNanos { } }
         before = stage
@@ -201,15 +220,20 @@ private fun noticeText(notice: PlayNotice, resources: android.content.res.Resour
     is PlayNotice.GameSaved ->
         resources.getString(R.string.play_snack_game_saved, notice.played, notice.total) to resources.getString(R.string.play_snack_discard)
     is PlayNotice.BoardArranged ->
-        resources.getQuantityString(R.plurals.play_snack_arranged, notice.duels, notice.duels) to resources.getString(R.string.play_snack_undo)
+        arrangedText(notice.duels, resources) to resources.getString(R.string.play_snack_undo)
     PlayNotice.SavedGameDiscarded ->
         resources.getString(R.string.play_snack_saved_discarded) to resources.getString(R.string.play_snack_undo)
-    is PlayNotice.GameUndone -> resources.getString(R.string.play_snack_game_undone) to resources.getString(R.string.play_snack_redo)
+    is PlayNotice.GameUndone ->
+        resources.getString(R.string.play_snack_game_undone) to if (notice.canRedo) resources.getString(R.string.play_snack_redo) else null
     PlayNotice.NothingAnswered -> resources.getString(R.string.play_snack_nothing_answered) to null
     PlayNotice.Failed -> resources.getString(ThemeR.string.snack_action_failed) to null
     PlayNotice.NotSaved -> resources.getString(R.string.play_snack_not_saved) to null
     PlayNotice.ListUpdated -> resources.getString(R.string.play_snack_list_updated) to null
 }
+
+/** Quick sort can fill the tiers without one duel. */
+private fun arrangedText(duels: Int, resources: android.content.res.Resources): String =
+    if (duels == 0) resources.getString(R.string.play_snack_sorted) else resources.getQuantityString(R.plurals.play_snack_arranged, duels, duels)
 
 private fun act(notice: PlayNotice, viewModel: PlayViewModel) {
     when (notice) {

@@ -22,14 +22,22 @@ fun estimatedDuels(kind: GameKind, count: Int): Int = when {
  * estimate while the game runs, and what it took once it is over. It never
  * grows: smart stops at its estimate.
  */
-fun expectedDuels(spec: GameSpec, progress: GameProgress): Int =
-    if (progress.mainOver) progress.played else estimatedDuels(spec.kind, spec.count)
+fun expectedDuels(spec: GameSpec, progress: GameProgress): Int = when {
+    progress.mainOver -> progress.played
+    spec.kind in PLANNED -> progress.planned
+    else -> estimatedDuels(spec.kind, spec.count)
+}
 
-fun expectedDuels(spec: GameSpec, history: List<Outcome>): Int = expectedDuels(spec, progress(spec, history))
+fun expectedDuels(spec: GameSpec, history: List<Outcome>, sorted: List<Int> = emptyList()): Int =
+    expectedDuels(spec, progress(spec, history, sorted))
+
+/** These say the most they can still take, which only falls as cards settle early. */
+private val PLANNED = setOf(GameKind.Quick, GameKind.Place, GameKind.Edges)
 
 /** At 4 seconds a duel, the pace a person keeps looking at two pictures, in whole minutes rounded half up, never under one. */
-fun estimatedMinutes(duels: Int): Int =
-    maxOf(1, (duels * TENTHS_PER_DUEL + TENTHS_PER_MINUTE / 2) / TENTHS_PER_MINUTE)
+fun estimatedMinutes(duels: Int): Int = minutesOf(duels * TENTHS_PER_DUEL)
 
-private const val TENTHS_PER_DUEL = 40
+internal fun minutesOf(tenths: Int): Int = maxOf(1, (tenths + TENTHS_PER_MINUTE / 2) / TENTHS_PER_MINUTE)
+
+internal const val TENTHS_PER_DUEL = 40
 private const val TENTHS_PER_MINUTE = 600

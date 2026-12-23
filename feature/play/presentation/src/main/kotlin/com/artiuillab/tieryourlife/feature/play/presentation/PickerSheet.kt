@@ -1,6 +1,5 @@
 package com.artiuillab.tieryourlife.feature.play.presentation
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,7 +34,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,13 +42,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -73,11 +71,9 @@ import com.artiuillab.tieryourlife.core.theme.ui.ChevronDownIcon
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedDuels
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedMinutes
+import com.artiuillab.tieryourlife.feature.play.domain.quickMinutes
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
-import java.time.Instant
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
 /** What the picker's controls do; a screenshot passes none of them. */
@@ -87,6 +83,9 @@ internal data class PickerActions(
     val onShowGames: () -> Unit = {},
     val onPickOnList: () -> Unit = {},
     val onSample: (Int) -> Unit = {},
+    val onTapInto: (Int) -> Unit = {},
+    val onLeaveRest: (Boolean) -> Unit = {},
+    val onSpread: () -> Unit = {},
     val onToggle: (Long) -> Unit = {},
     val onToggleEverything: () -> Unit = {},
     val onToggleRanked: () -> Unit = {},
@@ -94,6 +93,9 @@ internal data class PickerActions(
     val onStart: () -> Unit = {},
     val onResume: () -> Unit = {},
     val onStartAgain: () -> Unit = {},
+    val onPutOnList: () -> Unit = {},
+    val onPlaceNew: () -> Unit = {},
+    val onCheckEdges: () -> Unit = {},
     val onDiscard: () -> Unit = {},
     val onUndoDiscard: () -> Unit = {},
 )
@@ -106,21 +108,27 @@ internal data class PickerActions(
 @Composable
 internal fun PickerSheet(picker: Picker, actions: PickerActions) {
     val wide = isShortWindow && currentWindowShape.hasRail
+    val low = isLowWindow()
     AdaptiveSheet(
         onDismiss = actions.onDismiss,
         width = if (wide) WIDE_PICKER_WIDTH else SheetWidth.Working,
         maxHeight = if (wide) WIDE_PICKER_MAX_HEIGHT else PICKER_MAX_HEIGHT,
     ) {
-        PickerContent(picker, actions, wide)
+        PickerContent(picker, actions, wide, low)
     }
 }
 
 private val PICKER_MAX_HEIGHT = 720.dp
 private val WIDE_PICKER_WIDTH = 760.dp
 private val WIDE_PICKER_MAX_HEIGHT = 363.dp
+private val LOW_WINDOW = 700.dp
+
+/** Too low for the games and what is offered above them to be seen together. */
+@Composable
+private fun isLowWindow(): Boolean = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < LOW_WINDOW
 
 @Composable
-internal fun ColumnScope.PickerContent(picker: Picker, actions: PickerActions, wide: Boolean = false) {
+internal fun ColumnScope.PickerContent(picker: Picker, actions: PickerActions, wide: Boolean = false, low: Boolean = isLowWindow()) {
     // In the middle of a window the sheet has no handle above the title to keep it off the edge.
     if (wide) {
         Spacer(Modifier.height(12.dp))
@@ -130,7 +138,7 @@ internal fun ColumnScope.PickerContent(picker: Picker, actions: PickerActions, w
     when {
         wide && picker.page == PickerPage.Games -> WideGamesPage(picker, actions)
         wide -> WideCardsPage(picker, actions)
-        picker.page == PickerPage.Games -> GamesPage(picker, actions)
+        picker.page == PickerPage.Games -> GamesPage(picker, actions, startScrolls = low && picker.offersFirst)
         else -> CardsPage(picker, actions)
     }
 }
@@ -141,7 +149,7 @@ internal fun ColumnScope.PickerContent(picker: Picker, actions: PickerActions, w
  * new game sits under it (Danylo, 28.11: «на андроиде вариант B давай тоже»).
  */
 @Composable
-private fun ColumnScope.GamesPage(picker: Picker, actions: PickerActions) {
+private fun ColumnScope.GamesPage(picker: Picker, actions: PickerActions, startScrolls: Boolean) {
     Column(
         Modifier
             .weight(1f, fill = false)
@@ -152,15 +160,18 @@ private fun ColumnScope.GamesPage(picker: Picker, actions: PickerActions) {
     ) {
         PlayHeading(picker, actions)
         NewGameHeader(picker, actions)
+        PlaceIntoRow(picker, actions)
         GameChoice(picker, actions)
+        if (startScrolls) StartUnderGames(picker, actions, Modifier.padding(bottom = 16.dp))
     }
     // Under the games, not among them: on a short window Start stays in reach without scrolling (Codex AD23).
-    Column(
-        Modifier
-            .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    // With an offer above, that one is in reach, and Start belongs beside the games it starts (the Designer, 23.12).
+    if (!startScrolls) StartUnderGames(picker, actions, Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp))
+}
+
+@Composable
+private fun StartUnderGames(picker: Picker, actions: PickerActions, modifier: Modifier) {
+    Column(Modifier.navigationBarsPadding().then(modifier), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PlayNotes(picker)
         StartButton(picker, actions.onStart, Modifier.fillMaxWidth())
     }
@@ -173,7 +184,7 @@ private fun PlayHeading(picker: Picker, actions: PickerActions, style: TextStyle
         Text(text = stringResource(R.string.play_title), style = style, color = MaterialTheme.colorScheme.onSurface)
         if (picker.resume == null && !picker.discarded) {
             Text(
-                text = stringResource(R.string.play_how_it_works),
+                text = picker.keeps?.let { placedLine(it) } ?: stringResource(R.string.play_how_it_works),
                 modifier = Modifier.padding(top = 4.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -185,12 +196,13 @@ private fun PlayHeading(picker: Picker, actions: PickerActions, style: TextStyle
         offer != null -> SavedGameCard(offer, actions)
         picker.discarded -> DiscardedRow(actions.onUndoDiscard)
     }
+    picker.keeps?.let { PlacedGames(it, actions.onPlaceNew, actions.onCheckEdges) }
 }
 
 /** "Or a new game" beside a saved one, and the cards the new one is played over, which open Choose cards. */
 @Composable
 private fun NewGameHeader(picker: Picker, actions: PickerActions) {
-    val label = picker.resume?.let { stringResource(R.string.play_or_new_game) }
+    val label = if (picker.offersFirst) stringResource(R.string.play_or_new_game) else null
     SideBySideOrStacked(Modifier.fillMaxWidth()) {
         if (label != null) {
             Text(
@@ -257,6 +269,7 @@ private fun cardsText(picker: Picker): String {
     return when {
         picker.everything -> pluralStringResource(R.plurals.play_cards_all, count, count)
         picker.selectedIds != null -> pluralStringResource(R.plurals.play_chosen_cards, count, count)
+        picker.poolOnly -> pluralStringResource(R.plurals.play_cards_from_pool, count, count)
         else -> pluralStringResource(R.plurals.play_cards_from, count, count, picker.areaName())
     }
 }
@@ -288,7 +301,7 @@ private const val LARGE_FONT_SCALE = 1.3f
 @Composable
 private fun GameTiles(picker: Picker, actions: PickerActions, columns: Int) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
-        PlayGames.chunked(columns).forEach { row ->
+        picker.games.chunked(columns).forEach { row ->
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -298,8 +311,8 @@ private fun GameTiles(picker: Picker, actions: PickerActions, columns: Int) {
                 row.forEach { kind ->
                     GameTile(
                         kind = kind,
-                        count = picker.count,
-                        selected = kind == picker.kind,
+                        picker = picker,
+                        selected = kind == picker.game,
                         onSelect = { actions.onChoose(kind) },
                         modifier = Modifier
                             .weight(1f)
@@ -312,7 +325,7 @@ private fun GameTiles(picker: Picker, actions: PickerActions, columns: Int) {
 }
 
 @Composable
-private fun GameTile(kind: GameKind, count: Int, selected: Boolean, onSelect: () -> Unit, modifier: Modifier) {
+private fun GameTile(kind: GameKind, picker: Picker, selected: Boolean, onSelect: () -> Unit, modifier: Modifier) {
     val colors = optionColors(selected, filled = true)
     Column(
         modifier
@@ -328,11 +341,11 @@ private fun GameTile(kind: GameKind, count: Int, selected: Boolean, onSelect: ()
                     .weight(1f)
                     .widthIn(min = 8.dp),
             )
-            Text(text = minutesText(kind, count), style = TILE_TIME, color = colors.content)
+            Text(text = minutesText(kind, picker), style = TILE_TIME, color = colors.content)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(kind.nameRes), style = GAME_NAME, color = colors.content)
-            Text(gameLine(kind, count), style = GAME_LINE, color = colors.quiet)
+            Text(kind.title(), style = GAME_NAME, color = colors.content)
+            Text(gameLine(kind, picker), style = GAME_LINE, color = colors.quiet)
         }
     }
 }
@@ -340,14 +353,14 @@ private fun GameTile(kind: GameKind, count: Int, selected: Boolean, onSelect: ()
 @Composable
 private fun GameRows(picker: Picker, actions: PickerActions) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PlayGames.forEach { kind ->
-            GameRow(kind = kind, count = picker.count, selected = kind == picker.kind, onSelect = { actions.onChoose(kind) })
+        picker.games.forEach { kind ->
+            GameRow(kind = kind, picker = picker, selected = kind == picker.game, onSelect = { actions.onChoose(kind) })
         }
     }
 }
 
 @Composable
-private fun GameRow(kind: GameKind, count: Int, selected: Boolean, onSelect: () -> Unit) {
+private fun GameRow(kind: GameKind, picker: Picker, selected: Boolean, onSelect: () -> Unit) {
     val colors = optionColors(selected, filled = false)
     Row(
         modifier = Modifier
@@ -360,11 +373,11 @@ private fun GameRow(kind: GameKind, count: Int, selected: Boolean, onSelect: () 
         GameMark(kind, selected, colors)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(stringResource(kind.nameRes), style = GAME_NAME, color = colors.content)
-            Text(gameLine(kind, count), style = GAME_LINE, color = colors.quiet)
+            Text(kind.title(), style = GAME_NAME, color = colors.content)
+            Text(gameLine(kind, picker), style = GAME_LINE, color = colors.quiet)
         }
         Spacer(Modifier.width(12.dp))
-        Text(text = minutesText(kind, count), style = ROW_TIME, color = colors.content)
+        Text(text = minutesText(kind, picker), style = ROW_TIME, color = colors.content)
     }
 }
 
@@ -387,39 +400,53 @@ private fun GameMark(kind: GameKind, selected: Boolean, colors: OptionColors) {
 
 /** Smart says what it fills and its count, which it never goes past; the others what kind of tiers they give. */
 @Composable
-private fun gameLine(kind: GameKind, count: Int): String = when (kind) {
-    GameKind.Smart -> estimatedDuels(kind, count).let { pluralStringResource(R.plurals.play_game_smart_line, it, it) }
+private fun gameLine(kind: GameKind, picker: Picker): String = when (kind) {
+    GameKind.Smart -> {
+        val duels = estimatedDuels(kind, picker.count)
+        // One tier is named: "every tier" would promise more.
+        if (picker.intoAll && picker.placeInto.tiers.size != 1) {
+            pluralStringResource(R.plurals.play_game_smart_line, duels, duels)
+        } else {
+            pluralStringResource(R.plurals.play_game_smart_line_into, duels, tierNames(picker.into), duels)
+        }
+    }
     GameKind.Swiss -> stringResource(R.string.play_game_swiss_line)
     GameKind.Hill -> stringResource(R.string.play_game_hill_line)
     GameKind.Bracket -> stringResource(R.string.play_game_bracket_line)
+    GameKind.Quick -> stringResource(R.string.play_game_quick_line, picker.into.first().label)
+    GameKind.Place, GameKind.Edges -> ""
 }
 
 private val TILE_TIME = TextStyle(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
 private val ROW_TIME = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
-private val GAME_NAME = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
-private val GAME_LINE = TextStyle(fontSize = 12.sp, lineHeight = 17.sp)
+internal val GAME_NAME = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+internal val GAME_LINE = TextStyle(fontSize = 12.sp, lineHeight = 17.sp)
 
 /** "21 min": what the game is expected to take over the cards chosen. */
 @Composable
-private fun minutesText(kind: GameKind, count: Int): String {
-    val minutes = estimatedMinutes(estimatedDuels(kind, count))
+private fun minutesText(kind: GameKind, picker: Picker): String {
+    val minutes = if (kind == GameKind.Quick) quickMinutes(picker.count, picker.into.size) else estimatedMinutes(estimatedDuels(kind, picker.count))
     return pluralStringResource(R.plurals.play_minutes, minutes, minutes)
 }
 
 /** «Start Smart · 21 min», or «Start new · …» beside a saved game, where it is outlined and Resume is filled. */
 @Composable
 private fun StartButton(picker: Picker, onStart: () -> Unit, modifier: Modifier) {
-    val name = stringResource(picker.kind.nameRes)
-    val minutes = minutesText(picker.kind, picker.count)
+    val name = picker.game.title()
+    val minutes = minutesText(picker.game, picker)
     val saved = picker.resume != null
-    val label = stringResource(if (saved) R.string.play_start_new_game else R.string.play_start_game, name, minutes)
+    val label = when {
+        picker.resume?.kind == picker.game -> stringResource(R.string.play_start_over_game, name)
+        saved -> stringResource(R.string.play_start_new_game, name, minutes)
+        else -> stringResource(R.string.play_start_game, name, minutes)
+    }
     val buttonModifier = modifier
         .heightIn(min = 52.dp)
         .testTag(PlayTestTags.START)
     val text: @Composable RowScope.() -> Unit = {
         Text(text = label, style = MaterialTheme.typography.titleSmall, color = LocalContentColor.current, textAlign = TextAlign.Center)
     }
-    if (saved) {
+    if (saved || picker.keeps != null) {
         OutlinedButton(
             onClick = onStart,
             enabled = picker.canPlay,
@@ -459,6 +486,10 @@ private fun RearrangeNote(picker: Picker) {
         picker.intoMine -> listOfNotNull(
             stringResource(R.string.play_only_yours_changes),
             if (placed > 0) pluralStringResource(R.plurals.play_rearranges_undo, placed, placed) else null,
+        )
+        placed > 0 && !picker.intoAll -> listOf(
+            pluralStringResource(R.plurals.play_rearrange_into, picker.count, picker.count, tierNames(picker.into)),
+            stringResource(R.string.play_undo_restores),
         )
         placed > 0 -> listOf(
             // "All" only when every card of the game is placed: the chip above may count more.
@@ -541,113 +572,6 @@ private fun DiscardedRow(onUndo: () -> Unit) {
             }
         }
     }
-}
-
-/**
- * The game put down for this board: when it began, how far it got, and a filled Resume.
- * One that cannot go on as it was keeps today's Start again or Discard, and no progress.
- */
-@Composable
-private fun SavedGameCard(offer: ResumeOffer, actions: PickerActions) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(PlayTestTags.RESUME_ROW),
-    ) {
-        BoxWithConstraints(Modifier.padding(14.dp)) {
-            // A narrow window leaves the text too little beside the button: then it goes under the text.
-            val stacked = maxWidth < SAVED_SIDE_BY_SIDE_WIDTH
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (stacked) {
-                    SavedGameText(offer)
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { SavedGameButton(offer, actions) }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SavedGameText(offer, Modifier.weight(1f))
-                        Spacer(Modifier.width(12.dp))
-                        SavedGameButton(offer, actions)
-                    }
-                }
-            if (!offer.changed && offer.total > 0) {
-                LinearProgressIndicator(
-                    progress = { (offer.played.toFloat() / offer.total).coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp),
-                    drawStopIndicator = {},
-                )
-            }
-            }
-        }
-    }
-}
-
-private val SAVED_SIDE_BY_SIDE_WIDTH = 280.dp
-
-@Composable
-private fun SavedGameText(offer: ResumeOffer, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = savedFirstLine(offer), style = SAVED_FIRST, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val name = stringResource(offer.kind.nameRes)
-        Text(
-            text = if (offer.changed) name else stringResource(R.string.play_saved_progress, name, offer.played, offer.total),
-            style = SAVED_SECOND,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        savedProblem(offer)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
-}
-
-@Composable
-private fun SavedGameButton(offer: ResumeOffer, actions: PickerActions) {
-    val modifier = Modifier.heightIn(min = 44.dp)
-    if (offer.changed && !offer.canStartAgain) {
-        // Nothing can pick it up again: letting it go is the one thing left to do.
-        FilledTonalButton(onClick = actions.onDiscard, modifier = modifier.testTag(PlayTestTags.DISCARD_SAVED)) {
-            Text(stringResource(R.string.play_snack_discard))
-        }
-    } else {
-        Button(
-            onClick = if (offer.changed) actions.onStartAgain else actions.onResume,
-            modifier = modifier.testTag(PlayTestTags.RESUME),
-        ) {
-            Text(stringResource(if (offer.changed) R.string.play_start_again else R.string.play_resume))
-        }
-    }
-}
-
-private val SAVED_FIRST = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
-private val SAVED_SECOND = TextStyle(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
-
-/** «Your game · started 5 days ago», and the cards that joined a Swiss game since it was put down. */
-@Composable
-private fun savedFirstLine(offer: ResumeOffer): String {
-    val days = remember(offer.startedAt) { daysSince(offer.startedAt) }
-    val started = when (days) {
-        0 -> stringResource(R.string.play_your_game_today)
-        1 -> stringResource(R.string.play_your_game_yesterday)
-        else -> pluralStringResource(R.plurals.play_your_game_days_ago, days, days)
-    }
-    if (offer.changed || offer.joined == 0) return started
-    return started + " · " + pluralStringResource(R.plurals.play_new_cards_join, offer.joined, offer.joined)
-}
-
-/** Why a game put down cannot go on as it was. */
-@Composable
-private fun savedProblem(offer: ResumeOffer): String? = when {
-    offer.tierGone -> stringResource(R.string.play_tier_gone)
-    offer.changed && !offer.canStartAgain -> stringResource(R.string.play_too_few_to_start_again)
-    offer.changed -> stringResource(R.string.play_board_changed)
-    else -> null
-}
-
-/** Calendar days, not periods of 24 hours: a game begun last night was begun yesterday. */
-internal fun daysSince(startedAt: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Int {
-    val then = Instant.ofEpochMilli(startedAt).atZone(zone).toLocalDate()
-    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    return ChronoUnit.DAYS.between(then, today).toInt().coerceAtLeast(0)
 }
 
 /** The colours of a game, chosen or not: a tile sits on the container colour, a row on an outline. */
@@ -825,14 +749,17 @@ private fun CheckRow(
     }
 }
 
-@get:StringRes
-internal val GameKind.nameRes: Int
-    get() = when (this) {
-        GameKind.Smart -> R.string.play_game_smart
-        GameKind.Swiss -> R.string.play_game_swiss
-        GameKind.Hill -> R.string.play_game_hill
-        GameKind.Bracket -> R.string.play_game_bracket
-    }
+/** A game's name; placing new cards is named with how many. */
+@Composable
+internal fun GameKind.title(cards: Int = 0): String = when (this) {
+    GameKind.Smart -> stringResource(R.string.play_game_smart)
+    GameKind.Swiss -> stringResource(R.string.play_game_swiss)
+    GameKind.Hill -> stringResource(R.string.play_game_hill)
+    GameKind.Bracket -> stringResource(R.string.play_game_bracket)
+    GameKind.Quick -> stringResource(R.string.play_game_quick)
+    GameKind.Place -> pluralStringResource(R.plurals.play_place_new_cards, cards, cards)
+    GameKind.Edges -> stringResource(R.string.play_check_edges)
+}
 
 private val WIDE_TITLE = TextStyle(fontSize = 22.sp, lineHeight = 28.sp)
 private val WIDE_SUBTITLE = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
@@ -852,8 +779,11 @@ private fun ColumnScope.WideGamesPage(picker: Picker, actions: PickerActions) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PlayHeading(picker, actions, style = WIDE_TITLE)
-        GameChoice(picker, actions, across = PlayGames.size)
+        if (picker.offersFirst) NewGameHeader(picker, actions)
+        PlaceIntoRow(picker, actions, wide = true)
+        GameChoice(picker, actions, across = picker.games.size)
         PlayNotes(picker)
+        if (picker.offersFirst) StartButton(picker, actions.onStart, Modifier.align(Alignment.End))
     }
     Row(
         modifier = Modifier
@@ -863,10 +793,10 @@ private fun ColumnScope.WideGamesPage(picker: Picker, actions: PickerActions) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CardsChip(picker, actions.onShowCards)
+        if (!picker.offersFirst) CardsChip(picker, actions.onShowCards)
         Spacer(Modifier.weight(1f))
         TextButton(onClick = actions.onDismiss) { Text(stringResource(R.string.play_cancel)) }
-        StartButton(picker, actions.onStart, Modifier)
+        if (!picker.offersFirst) StartButton(picker, actions.onStart, Modifier)
     }
 }
 
