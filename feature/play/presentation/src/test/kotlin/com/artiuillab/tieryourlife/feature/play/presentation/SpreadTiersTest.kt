@@ -5,6 +5,9 @@ import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,6 +94,21 @@ class SpreadTiersTest {
         assertEquals(7, labels.size)
         vm.duel.quit()
         vm.events.firstWithin { it is PlayEvent.Arranged && it.undone }
+        assertEquals(films.ids(), boards.board.ids())
+    }
+
+    /** The game knows its new tiers from the moment it is shown, not a line later. */
+    @Test
+    fun aGameLeftAsItAppears_leavesNoTiers() = runBlocking {
+        val vm = viewModel()
+        val leaving = launch(Dispatchers.Unconfined) {
+            vm.state.first { it.stage is PlayStage.Dueling }
+            vm.duel.quit()
+        }
+        vm.picker.spread()
+        vm.picker.start()
+        vm.events.firstWithin { it is PlayEvent.Arranged && it.undone }
+        leaving.join()
         assertEquals(films.ids(), boards.board.ids())
     }
 

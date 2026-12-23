@@ -195,17 +195,16 @@ class PlayViewModel @Inject constructor(
                 val now = request.copy(board = spread.board)
                 this@PlayViewModel.request = now
                 _events.send(PlayEvent.Arranged(spread.board))
-                startOn(picker.copy(placeInto = picker.placeInto.copy(tiers = destinationsOf(spread.board))), now)
-                session = session?.copy(added = spread.added)
+                startOn(picker.copy(placeInto = picker.placeInto.copy(tiers = destinationsOf(spread.board))), now, spread.added)
             }
         }
 
-        private fun startOn(picker: Picker, request: PlayRequest) {
+        private fun startOn(picker: Picker, request: PlayRequest, added: List<Long> = emptyList()) {
             val allGroups = picker.groups.all { it.tierId in picker.chosen }
             val scope = if (allGroups && !picker.keepsTier) null else picker.groups.map { it.tierId }.filter { it in picker.chosen }
             val quick = picker.game == GameKind.Quick
             val into = if (!quick && (picker.keepsTier || picker.intoAll)) null else picker.into.map { it.tierId }
-            begin(request, picker.game, GamePlan(scope, picker.keepsTier, into, picker.leaveRest && !quick), picker.selectedCards.map { it.item.id })
+            begin(request, picker.game, GamePlan(scope, picker.keepsTier, into, picker.leaveRest && !quick), picker.selectedCards.map { it.item.id }, added)
         }
     }
 
@@ -453,7 +452,7 @@ class PlayViewModel @Inject constructor(
         }
     }
 
-    private fun begin(request: PlayRequest, kind: GameKind, plan: GamePlan, ids: List<Long>) {
+    private fun begin(request: PlayRequest, kind: GameKind, plan: GamePlan, ids: List<Long>, added: List<Long> = emptyList()) {
         val available = request.board.cardsIn(null).associateBy { it.id }
         val cards = ids.distinct().mapNotNull { available[it] }
         if (cards.size < MIN_PLAY_CARDS) return
@@ -473,7 +472,7 @@ class PlayViewModel @Inject constructor(
         stored = null
         arranged = null
         if (!kind.keepsBoard) lastKind = kind
-        show(Session(request.key, request.board, game, own = !request.intoMine))
+        show(Session(request.key, request.board, game, own = !request.intoMine, added = added))
         usage.count(UsageFeature.game(kind.mode, done = false))
         viewModelScope.launch {
             if (!kind.keepsBoard) games.rememberKind(kind)
