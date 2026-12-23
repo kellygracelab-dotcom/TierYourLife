@@ -305,6 +305,9 @@ sealed interface PlayEvent {
     data class Arranged(val board: TierList, val undone: Boolean = false) : PlayEvent
 
     data class Said(val notice: PlayNotice) : PlayEvent
+
+    /** The game "Game saved" spoke of is played on, replaced or gone: its Discard has nothing left to mean. */
+    data object SavedGameTaken : PlayEvent
 }
 
 /** What Play says on the board once it has stepped aside, each with the one thing that can be done about it. */
