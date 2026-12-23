@@ -539,7 +539,6 @@
     <string name="admin_notify_text">Одне зведення, коли на вас чекають списки, оновлення або скарги.</string>
     <string name="feed_badge_featured">Вибране</string>
     <string name="feed_badge_staff_pick">Наш вибір</string>
-    <string name="search_notify_note">Ми читаємо порожні пошуки й робимо списки, яких просять люди.</string>
     <string name="search_notify_me">Сповістити, коли буде готово</string>
     <string name="search_notify_waiting">Ми Вам повідомимо</string>
     <string name="search_notify_cancel">Скасувати</string>
@@ -590,6 +589,10 @@
         <item quantity="many">%1$d списків</item>
         <item quantity="other">%1$d списку</item>
     </plurals>
+    <string name="search_make_list">Створити «%1$s»</string>
+    <string name="search_no_lists_yet">За запитом «%1$s» списків поки немає</string>
+    <string name="search_be_first">Створіть перший: це займе хвилину.</string>
+    <string name="search_popular_now">Зараз популярне</string>
     <string name="community_picked_up">Продовжуємо з того самого місця</string>
     <string name="community_start_over">Почати заново</string>
     <string name="community_started_over">Почато заново</string>

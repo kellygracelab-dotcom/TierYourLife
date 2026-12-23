@@ -555,7 +555,6 @@
     <string name="admin_notify_text">ملخص واحد عندما تنتظرك قوائم أو تحديثات أو بلاغات.</string>
     <string name="feed_badge_featured">مميّزة</string>
     <string name="feed_badge_staff_pick">اختيارنا</string>
-    <string name="search_notify_note">نقرأ عمليات البحث الفارغة ونصنع القوائم التي يطلبها الناس.</string>
     <string name="search_notify_me">أبلغني عند إنجازها</string>
     <string name="search_notify_waiting">سنبلغك</string>
     <string name="search_notify_cancel">إلغاء</string>
@@ -610,6 +609,10 @@
         <item quantity="many">%1$d قائمة</item>
         <item quantity="other">%1$d قائمة</item>
     </plurals>
+    <string name="search_make_list">إنشاء «%1$s»</string>
+    <string name="search_no_lists_yet">لا توجد قوائم لـ«%1$s» بعد</string>
+    <string name="search_be_first">أنشئ أول قائمة: يستغرق ذلك دقيقة.</string>
+    <string name="search_popular_now">الرائج الآن</string>
     <string name="community_picked_up">نتابع من حيث توقفت</string>
     <string name="community_start_over">البدء من جديد</string>
     <string name="community_started_over">تم البدء من جديد</string>

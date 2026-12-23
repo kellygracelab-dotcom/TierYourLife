@@ -526,7 +526,6 @@
     <string name="admin_notify_text">One summary when lists, updates or reports wait for you.</string>
     <string name="feed_badge_featured">Featured</string>
     <string name="feed_badge_staff_pick">Staff pick</string>
-    <string name="search_notify_note">We read empty searches and make the lists people ask for.</string>
     <string name="search_notify_me">Notify me when it’s made</string>
     <string name="search_notify_waiting">We’ll let you know</string>
     <string name="search_notify_cancel">Cancel</string>
@@ -573,4 +572,8 @@
         <item quantity="one">%1$d list</item>
         <item quantity="other">%1$d lists</item>
     </plurals>
+    <string name="search_make_list">Make “%1$s”</string>
+    <string name="search_no_lists_yet">No lists for “%1$s” yet</string>
+    <string name="search_be_first">Be the first: make it in a minute.</string>
+    <string name="search_popular_now">Popular now</string>
 </resources>

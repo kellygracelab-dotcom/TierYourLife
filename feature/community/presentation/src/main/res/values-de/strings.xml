@@ -523,7 +523,6 @@
     <string name="admin_notify_text">Eine Übersicht, wenn Listen, Aktualisierungen oder Meldungen auf dich warten.</string>
     <string name="feed_badge_featured">Empfohlen</string>
     <string name="feed_badge_staff_pick">Unsere Wahl</string>
-    <string name="search_notify_note">Wir lesen leere Suchen und machen die Listen, nach denen Leute fragen.</string>
     <string name="search_notify_me">Bescheid geben, wenn sie fertig ist</string>
     <string name="search_notify_waiting">Wir sagen dir Bescheid</string>
     <string name="search_notify_cancel">Abbrechen</string>
@@ -570,6 +569,10 @@
         <item quantity="one">%1$d Liste</item>
         <item quantity="other">%1$d Listen</item>
     </plurals>
+    <string name="search_make_list">„%1$s“ erstellen</string>
+    <string name="search_no_lists_yet">Noch keine Listen für „%1$s“</string>
+    <string name="search_be_first">Erstelle die erste: Das dauert nur eine Minute.</string>
+    <string name="search_popular_now">Gerade beliebt</string>
     <string name="community_picked_up">Weiter, wo du aufgehört hast</string>
     <string name="community_start_over">Von vorn</string>
     <string name="community_started_over">Von vorn begonnen</string>

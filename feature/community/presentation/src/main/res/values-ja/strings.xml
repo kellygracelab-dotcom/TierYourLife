@@ -515,7 +515,6 @@
     <string name="admin_notify_text">リスト、更新、通報が確認待ちのとき、まとめて1回お知らせします。</string>
     <string name="feed_badge_featured">おすすめ</string>
     <string name="feed_badge_staff_pick">イチオシ</string>
-    <string name="search_notify_note">結果のなかった検索を読み、求められているリストを作ります。</string>
     <string name="search_notify_me">できたら知らせる</string>
     <string name="search_notify_waiting">できたらお知らせします</string>
     <string name="search_notify_cancel">キャンセル</string>
@@ -560,6 +559,10 @@
     <plurals name="admin_stats_lists_count">
         <item quantity="other">%1$d件のリスト</item>
     </plurals>
+    <string name="search_make_list">「%1$s」を作る</string>
+    <string name="search_no_lists_yet">「%1$s」のリストはまだありません</string>
+    <string name="search_be_first">最初のリストを作りましょう。1分でできます。</string>
+    <string name="search_popular_now">今人気のリスト</string>
     <string name="community_picked_up">前回の続きから再開しました</string>
     <string name="community_start_over">最初からやり直す</string>
     <string name="community_started_over">最初からやり直しました</string>
