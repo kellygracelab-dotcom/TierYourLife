@@ -33,22 +33,19 @@ fun TierYourLifeContent(
 ) {
     var handOff by rememberSaveable(stateSaver = HandOffSaver) { mutableStateOf<HandOff?>(null) }
     var boardOnMain by rememberSaveable { mutableStateOf<Long?>(null) }
-    val modes = rememberSaveableStateHolder()
 
     ProvideSections {
-        if (LocalWindowShape.current.isGlanceable) {
-            modes.SaveableStateProvider(COVER_STATE) {
+        CoverOrMain(
+            glanceable = LocalWindowShape.current.isGlanceable,
+            cover = {
                 CoverHost(
                     handOff = handOff,
                     onHandOff = { subject -> handOff = HandOff(subject, System.currentTimeMillis()) },
                     onCancelHandOff = { handOff = null },
                     boardOnMain = boardOnMain,
                 )
-            }
-        } else {
-            // The cover starts afresh each time the phone shuts: where it was last
-            // time is not where the person is now. The main screen keeps its place.
-            LaunchedEffect(Unit) { modes.removeState(COVER_STATE) }
+            },
+        ) {
             val wanted = HandOffRules.stillWanted(handOff, System.currentTimeMillis())
             // Too late is dropped here, not shown again the next time the phone shuts.
             if (handOff != null && wanted == null) LaunchedEffect(handOff) { handOff = null }
@@ -56,22 +53,39 @@ fun TierYourLifeContent(
             val startOnCommunity = rememberStartOnCommunity()
             if (startOnCommunity != null) {
                 TierYourLifeNavHost(
-                themeChoice = themeChoice,
-                onThemeChoiceChange = onThemeChoiceChange,
-                languageTag = languageTag,
-                onLanguageTagChange = onLanguageTagChange,
-                // The phone opening is the signal: the window stops being a cover.
-                handOff = wanted,
-                onHandOffDone = { handOff = null },
-                onBoardShown = { boardOnMain = it },
-                startOnCommunity = startOnCommunity,
-                opening = opening,
-                onOpened = onOpened,
-            )
+                    themeChoice = themeChoice,
+                    onThemeChoiceChange = onThemeChoiceChange,
+                    languageTag = languageTag,
+                    onLanguageTagChange = onLanguageTagChange,
+                    // The phone opening is the signal: the window stops being a cover.
+                    handOff = wanted,
+                    onHandOffDone = { handOff = null },
+                    onBoardShown = { boardOnMain = it },
+                    startOnCommunity = startOnCommunity,
+                    opening = opening,
+                    onOpened = onOpened,
+                )
             }
         }
         AccountErasedNoticeHost()
     }
 }
 
+/**
+ * One of the two apps. The cover starts afresh each time the phone shuts: where it was last time
+ * is not where the person is now. The main screen keeps its place, also when the window turns into
+ * a cover and back without the activity being made again.
+ */
+@Composable
+internal fun CoverOrMain(glanceable: Boolean, cover: @Composable () -> Unit, main: @Composable () -> Unit) {
+    val modes = rememberSaveableStateHolder()
+    if (glanceable) {
+        modes.SaveableStateProvider(COVER_STATE, cover)
+    } else {
+        LaunchedEffect(Unit) { modes.removeState(COVER_STATE) }
+        modes.SaveableStateProvider(MAIN_STATE, main)
+    }
+}
+
 private const val COVER_STATE = "cover"
+private const val MAIN_STATE = "main"

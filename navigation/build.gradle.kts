@@ -6,6 +6,9 @@ plugins {
 
 android {
     namespace = "com.artiuillab.tieryourlife.navigation"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -22,6 +25,9 @@ dependencies {
     // Play is handed to the board screens here; its contract lives with the board.
     implementation(projects.feature.play.presentation)
     implementation(projects.feature.tier.board)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
     // The tablet pictures in the README are drawn here, because the rail is
     // here, and they are drawn from fixtures of the domain's own types.
     androidTestImplementation(projects.feature.tier.board)
