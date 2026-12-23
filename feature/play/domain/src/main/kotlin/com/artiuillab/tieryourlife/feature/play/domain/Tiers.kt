@@ -62,38 +62,18 @@ fun tiers(standing: Standing, tierCount: Int): List<List<Int>> {
 /**
  * Exactly [count] groups of consecutive values with the least spread within
  * them, by Fisher's exact method; among equal splits the earliest wins, so
- * both platforms pick the same one.
+ * both platforms pick the same one. The values lie in 0..1, in order.
  */
 internal fun groupsOf(values: List<Double>, count: Int): List<IntRange> {
     val n = values.size
-    val sums = DoubleArray(n + 1)
-    val squares = DoubleArray(n + 1)
-    for (i in 0 until n) {
-        sums[i + 1] = sums[i] + values[i]
-        squares[i + 1] = squares[i] + values[i] * values[i]
-    }
-    fun spread(from: Int, to: Int): Double {
-        val size = to - from + 1
-        val sum = sums[to + 1] - sums[from]
-        return max(0.0, squares[to + 1] - squares[from] - sum * sum / size)
-    }
-    val cost = Array(count + 1) { DoubleArray(n) }
+    val spreads = Spreads(values)
+    var fewer = DoubleArray(n) { spreads.of(0, it) }
     val start = Array(count + 1) { IntArray(n) }
-    for (i in 0 until n) cost[1][i] = spread(0, i)
     for (groups in 2..count) {
-        for (i in groups - 1 until n) {
-            var best = Double.MAX_VALUE
-            var bestStart = groups - 1
-            for (s in groups - 1..i) {
-                val candidate = cost[groups - 1][s - 1] + spread(s, i)
-                if (candidate < best) {
-                    best = candidate
-                    bestStart = s
-                }
-            }
-            cost[groups][i] = best
-            start[groups][i] = bestStart
-        }
+        val cost = DoubleArray(n)
+        // Every group still to come takes at least one value, so no split ends this one further on.
+        for (last in groups - 1 until n - (count - groups)) cost[last] = spreads.split(fewer, groups - 1, last, start[groups])
+        fewer = cost
     }
     val ranges = ArrayDeque<IntRange>()
     var end = n - 1
@@ -104,3 +84,43 @@ internal fun groupsOf(values: List<Double>, count: Int): List<IntRange> {
     }
     return ranges.toList()
 }
+
+private class Spreads(values: List<Double>) {
+    private val sums = values.runningFold(0.0) { sum, value -> sum + value }.toDoubleArray()
+    private val squares = values.runningFold(0.0) { sum, value -> sum + value * value }.toDoubleArray()
+
+    /** Far over what rounding can take from a spread. */
+    private val slack = values.size.toDouble() * values.size * Math.ulp(1.0) * ROUNDINGS
+
+    fun of(from: Int, to: Int): Double {
+        val size = to - from + 1
+        val sum = sums[to + 1] - sums[from]
+        return max(0.0, squares[to + 1] - squares[from] - sum * sum / size)
+    }
+
+    /**
+     * The least spread of the values up to [last] with one more group than
+     * [fewer] has; where that group starts goes into [starts]. It is tried from
+     * its shortest up, and given up once it alone spreads more than the best
+     * whole split: a longer one only spreads further. With [slack] over that,
+     * the answer is the full search's, bit for bit; without giving up, 400
+     * cards ordered in one tier took seconds a duel.
+     */
+    fun split(fewer: DoubleArray, first: Int, last: Int, starts: IntArray): Double {
+        var best = Double.MAX_VALUE
+        var from = last
+        while (from >= first) {
+            val alone = of(from, last)
+            if (alone > best + slack) break
+            val whole = fewer[from - 1] + alone
+            if (whole <= best) {
+                best = whole
+                starts[last] = from
+            }
+            from--
+        }
+        return best
+    }
+}
+
+private const val ROUNDINGS = 16

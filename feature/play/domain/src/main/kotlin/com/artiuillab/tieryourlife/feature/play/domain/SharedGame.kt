@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonArray
@@ -29,20 +30,27 @@ data class SharedGame(
     val spec: GameSpec,
     val ids: List<String>,
     val history: List<Outcome>,
+    /** Quick sort's answers, as [SavedGame.sorted]. */
+    val sorted: List<Int> = emptyList(),
     /** The Swiss round being asked, as [progress] says it; 0 in the other games and after the main game. */
     val round: Int,
     val startedAt: Long,
     /** The tiers the cards came from, the pool by its uid too; null for the whole board. */
     val scope: List<String>? = null,
     val keepTier: Boolean = false,
+    /** The tiers the result goes into, by uid; null for all of them. */
+    val into: List<String>? = null,
+    val leaveRest: Boolean = false,
 )
 
 /**
  * The JSON both clients write and the proxy checks (readPlay in its sync.ts),
- * in its one normal form: compact, the keys in the order below, `tiers` only
- * in smart, which needs it, `scope` only for part of a board (an empty one is
- * the whole board, as the website writes it) and `keepTier` only when true
- * over a single tier. A
+ * in its one normal form: compact, the keys in the order below, `sorted` only
+ * in quick sort, `tiers` only in the kinds that need it, `groups` only when
+ * the edges are checked, `scope` only for part of a board (an empty one is
+ * the whole board, as the website writes it), `keepTier` only when true
+ * over a single tier, then `into` only for some of the board's tiers and
+ * `leaveRest` only when true beside it. A
  * game written any other way the proxy writes back differently, and the
  * board's fingerprint would never settle.
  */
@@ -63,48 +71,84 @@ object SharedGameJson {
                 }
             }
         }
+        if (game.spec.kind == GameKind.Quick) putJsonArray("sorted") { game.sorted.forEach { add(it) } }
         put("round", game.round)
         put("startedAt", game.startedAt)
-        if (game.spec.kind == GameKind.Smart) put("tiers", (game.spec.tiers ?: 1).coerceIn(1, game.ids.size))
+        if (game.spec.kind.keepsTiers) put("tiers", tiersOf(game))
+        if (game.spec.kind == GameKind.Edges) putJsonArray("groups") { game.spec.groups.orEmpty().forEach { add(it) } }
+        putPlaces(game)
+    }.toString()
+
+    /** Where the cards come from and where they go. */
+    private fun JsonObjectBuilder.putPlaces(game: SharedGame) {
         game.scope?.takeIf { it.isNotEmpty() }?.let { tiers -> putJsonArray("scope") { tiers.forEach { add(it) } } }
         if (game.keepTier && game.scope?.size == 1) put("keepTier", true)
-    }.toString()
+        game.into?.takeIf { it.isNotEmpty() }?.let { tiers ->
+            putJsonArray("into") { tiers.forEach { add(it) } }
+            if (game.leaveRest) put("leaveRest", true)
+        }
+    }
+
+    /** Smart never has more tiers than cards; the others have as many as their result goes into. */
+    private fun tiersOf(game: SharedGame): Int {
+        val tiers = game.spec.tiers ?: 1
+        return if (game.spec.kind == GameKind.Smart) tiers.coerceIn(1, game.ids.size) else tiers
+    }
 
     /** Read as strictly as the proxy reads it: anything that is not a whole, valid game is no game. */
     fun decode(raw: String): SharedGame? {
         val game = runCatching { Json.parseToJsonElement(raw) }.getOrNull() as? JsonObject ?: return null
-        val kind = GameKind.entries.firstOrNull { it.wireName == game.text("kind") } ?: return null
         val ids = uids(game["ids"], MAX_SHARED_GAME_CARDS)?.takeIf { it.size >= MIN_SHARED_CARDS } ?: return null
-        val count = game.whole("count")?.takeIf { it == ids.size } ?: return null
-        val seed = game.whole("seed") ?: return null
-        val refine = (game["refine"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: return null
+        val spec = specOf(game, ids.size) ?: return null
         val round = game.whole("round")?.takeIf { it >= 0 } ?: return null
         val startedAt = (game["startedAt"] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull?.takeIf { it >= 1 } ?: return null
-        // Read for smart alone, which cannot go on without it; the board's fingerprint leaves it out.
-        val tiers = game.whole("tiers").takeIf { kind == GameKind.Smart }
-        val history = (game["history"] as? JsonArray)?.takeIf { it.size <= MAX_SHARED_GAME_HISTORY }
-            ?.map { outcome(it, count) ?: return null } ?: return null
-        val scope = when (val tiers = game["scope"]) {
-            null, JsonNull -> null
-            else -> uids(tiers, MAX_SHARED_GAME_SCOPE)?.takeIf { it.isNotEmpty() } ?: return null
-        }
+        val sorted = if (spec.kind == GameKind.Quick) wholes(game["sorted"]) ?: return null else emptyList()
+        val history = historyOf(game, spec.count) ?: return null
+        val scope = tierUids(game["scope"]) ?: return null
+        val into = tierUids(game["into"]) ?: return null
         return SharedGame(
-            spec = GameSpec(kind, count, seed, refine, tiers),
+            spec = spec,
             ids = ids,
             history = history,
+            sorted = sorted,
             round = round,
             startedAt = startedAt,
-            scope = scope,
-            keepTier = game["keepTier"] == JsonPrimitive(true) && scope?.size == 1,
-        ).takeIf(::wellTiered)
+            scope = scope.ifEmpty { null },
+            keepTier = game["keepTier"] == JsonPrimitive(true) && scope.size == 1,
+            into = into.ifEmpty { null },
+            leaveRest = game["leaveRest"] == JsonPrimitive(true),
+        ).takeIf { isSoundGame(it.spec, it.history, it.sorted, it.into?.size) && wellPlaced(it) }
     }
 
-    /** Smart is cut into 1 to count tiers; the other games are not cut until they end. */
-    private fun wellTiered(game: SharedGame): Boolean = game.spec.kind != GameKind.Smart || game.spec.tiers in 1..game.ids.size
+    private fun specOf(game: JsonObject, cards: Int): GameSpec? {
+        val kind = GameKind.entries.firstOrNull { it.wireName == game.text("kind") } ?: return null
+        val count = game.whole("count")?.takeIf { it == cards } ?: return null
+        val seed = game.whole("seed") ?: return null
+        val refine = (game["refine"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: return null
+        val groups = if (kind == GameKind.Edges) wholes(game["groups"]) ?: return null else null
+        // Read for the kinds that cannot go on without it; the board's fingerprint leaves it out.
+        return GameSpec(kind, count, seed, refine, game.whole("tiers").takeIf { kind.keepsTiers }, groups)
+    }
+
+    private fun historyOf(game: JsonObject, count: Int): List<Outcome>? =
+        (game["history"] as? JsonArray)?.takeIf { it.size <= MAX_SHARED_GAME_HISTORY }?.map { outcome(it, count) ?: return null }
+
+    /** Empty when the game names no tiers; null when what it names is not a list of them, an empty one included. */
+    private fun tierUids(element: JsonElement?): List<String>? =
+        if (element == null || element is JsonNull) emptyList() else uids(element, MAX_SHARED_GAME_SCOPE)?.takeIf { it.isNotEmpty() }
+
+    /** A game that orders one tier goes nowhere else, and the rest is left only by a game sent into some tiers. */
+    private fun wellPlaced(game: SharedGame): Boolean = if (game.into == null) !game.leaveRest else !game.keepTier
 
     private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     private fun JsonObject.whole(key: String): Int? = (this[key] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+
+    /** Whole numbers, no more of them than a game has cards; null when the list is anything else. */
+    private fun wholes(element: JsonElement?): List<Int>? {
+        val list = (element as? JsonArray)?.takeIf { it.size <= MAX_SHARED_GAME_CARDS } ?: return null
+        return list.map { (it as? JsonPrimitive)?.takeUnless { value -> value.isString }?.intOrNull ?: return null }
+    }
 
     /** Distinct, non-blank strings, at most [most] of them; null when the list is anything else. */
     private fun uids(element: JsonElement?, most: Int): List<String>? {
@@ -138,14 +182,18 @@ fun SavedGame.shared(itemUid: (Long) -> String?, tierUid: (Long) -> String?, now
     if (ids.size > MAX_SHARED_GAME_CARDS || history.size > MAX_SHARED_GAME_HISTORY) return null
     val uids = ids.map { id -> itemUid(id)?.takeIf { it.isNotBlank() } ?: return null }
     val tiers = scope?.map { id -> tierUid(id)?.takeIf { it.isNotBlank() } ?: return null }
+    val target = into?.map { id -> tierUid(id)?.takeIf { it.isNotBlank() } ?: return null }
     return SharedGame(
         spec = spec.copy(count = uids.size),
         ids = uids,
         history = history,
+        sorted = sorted,
         round = round,
         startedAt = minOf(startedAt, now),
         scope = tiers,
         keepTier = keepTier && tiers?.size == 1,
+        into = target,
+        leaveRest = leaveRest && target != null,
     )
 }
 
@@ -158,10 +206,13 @@ fun SharedGame.local(itemId: (String) -> Long?, tierId: (String) -> Long?): Save
     spec = spec,
     ids = ids.mapIndexed { at, uid -> itemId(uid) ?: (MISSING_CARD - at) },
     history = history,
+    sorted = sorted,
     round = round,
     startedAt = startedAt,
     scope = scope?.mapIndexed { at, uid -> tierId(uid) ?: (MISSING_TIER - at) },
     keepTier = keepTier,
+    into = into?.mapIndexed { at, uid -> tierId(uid) ?: (MISSING_TIER - at) },
+    leaveRest = leaveRest,
     onBoard = true,
 )
 
@@ -178,6 +229,6 @@ internal const val MISSING_CARD = -1L
 fun latestGame(onBoard: SavedGame?, inFile: SavedGame?): SavedGame? = when {
     onBoard == null -> inFile?.takeUnless { it.onBoard }
     inFile == null -> onBoard
-    compareValuesBy(inFile, onBoard, { it.startedAt }, { it.history.size }) > 0 -> inFile
+    compareValuesBy(inFile, onBoard, { it.startedAt }, { it.answers }) > 0 -> inFile
     else -> onBoard
 }

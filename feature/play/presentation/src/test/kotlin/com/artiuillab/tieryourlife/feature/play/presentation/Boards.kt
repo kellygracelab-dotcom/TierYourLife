@@ -61,4 +61,21 @@ internal class MovingTierRepository(
         board = board.copy(tiers = board.tiers.map { it.copy(items = target.getValue(it.id).map(cards::getValue)) })
         return true
     }
+
+    override suspend fun addTiers(id: Long, rows: List<Tier>): List<Long> {
+        val own = board.tiers.associateBy { it.id }
+        val ranked = rows.map { row -> own[row.id] ?: row.copy(id = ADDED - row.id, uid = "t${ADDED - row.id}") }
+        board = board.copy(tiers = ranked + board.tiers.filter { it.isPool })
+        return ranked.map { it.id }.filter { it !in own }
+    }
+
+    override suspend fun removeEmptyTiers(id: Long, tierIds: List<Long>): Boolean {
+        if (board.tiers.any { it.id in tierIds && it.items.isNotEmpty() }) return false
+        board = board.copy(tiers = board.tiers.filterNot { it.id in tierIds })
+        return true
+    }
+
+    private companion object {
+        const val ADDED = 500L
+    }
 }

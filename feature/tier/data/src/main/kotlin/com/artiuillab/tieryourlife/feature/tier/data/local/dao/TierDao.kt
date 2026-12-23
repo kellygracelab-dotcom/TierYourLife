@@ -4,12 +4,12 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
-import com.artiuillab.tieryourlife.feature.tier.data.local.DefaultTierColors
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierItemEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.relation.TierListWithTiers
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
+import com.artiuillab.tieryourlife.feature.tier.domain.model.DefaultTierColors
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
@@ -523,8 +523,8 @@ interface TierDao {
         return deleteTierById(tierId) == 1
     }
 
-    @Query("UPDATE tiers SET position = position + 1 WHERE tierListId = :tierListId AND position >= :fromPosition")
-    suspend fun shiftTiersFrom(tierListId: Long, fromPosition: Int)
+    @Query("UPDATE tiers SET position = position + :by WHERE tierListId = :tierListId AND position >= :fromPosition")
+    suspend fun shiftTiersFrom(tierListId: Long, fromPosition: Int, by: Int = 1)
 
     @Transaction
     suspend fun addTier(
@@ -717,6 +717,29 @@ interface TierDao {
                 if (item.tierId != tier || item.position != position) updateTierItemTierAndPosition(id, tier, position)
             }
         }
+        return true
+    }
+
+    /** [rows] are the board's ranked tiers top to bottom, new ones with no id yet; the ids of the new, or none when nothing was changed. */
+    @Transaction
+    suspend fun addTiers(id: Long, owner: String?, rows: List<TierEntity>): List<Long> {
+        if (rows.size > TierList.MAX_RANKED_TIERS || getTierListWithTiers(id, owner) == null) return emptyList()
+        val ranked = getAllTiersByTierListId(id).filterNot { it.isPool }
+        if (ranked.map { it.id } != rows.map { it.id }.filter { it > 0 }) return emptyList()
+        shiftTiersFrom(id, ranked.size, by = rows.size - ranked.size)
+        return rows.mapIndexedNotNull { position, row ->
+            if (row.id > 0) updateTierPosition(row.id, position)
+            if (row.id > 0) null else insertTier(row.copy(position = position))
+        }
+    }
+
+    /** A card in the trash counts too: it goes back to its tier when it is restored. */
+    @Transaction
+    suspend fun removeEmptyTiers(id: Long, owner: String?, tierIds: List<Long>): Boolean {
+        if (getTierListWithTiers(id, owner) == null) return false
+        val gone = getAllTiersByTierListId(id).filter { !it.isPool && it.id in tierIds }
+        if (gone.isEmpty() || gone.any { getAllTierItemsByTierId(it.id).isNotEmpty() || getTrashedItemsByTierId(it.id).isNotEmpty() }) return false
+        gone.forEach { deleteTierById(it.id) }
         return true
     }
 

@@ -14,6 +14,15 @@ enum class GameKind {
 
     /** Swiss's first rounds, then only pairs across the tiers' edges, until they stop moving. */
     Smart,
+
+    /** A tier named for each card, then smart inside the first one. */
+    Quick,
+
+    /** New cards find their tier on a board already placed. */
+    Place,
+
+    /** Cards at the tiers' edges meet; one that keeps losing goes a tier down. */
+    Edges,
 }
 
 /** What a game is: which, over how many cards, from which shuffle, and whether close calls are asked at the end. */
@@ -25,8 +34,11 @@ data class GameSpec(
     /**
      * Smart only: the tiers the cards are cut into, fixed when the game starts,
      * so the next pair never hangs on the board (the count itself to order one tier).
+     * Quick, place and edges: how many tiers they go into.
      */
     val tiers: Int? = null,
+    /** Edges only: how many of the cards stand in each tier, top to bottom. */
+    val groups: List<Int>? = null,
 )
 
 /** One asked duel: the pair shown, and who won it, or null when it was skipped. */
@@ -47,11 +59,12 @@ fun List<Outcome>.duels(): List<Duel> = mapNotNull { it.duel }
 /**
  * The next pair to ask, or null when the game is over. A game is its spec and
  * its history alone: nothing else is kept, so it resumes anywhere, on either
- * platform, from the same answers.
+ * platform, from the same answers. [sorted] is quick sort's: its duels begin
+ * once every card is sorted ([nextToSort]).
  */
-fun nextPair(spec: GameSpec, history: List<Outcome>): Pair<Int, Int>? {
+fun nextPair(spec: GameSpec, history: List<Outcome>, sorted: List<Int> = emptyList()): Pair<Int, Int>? {
     if (spec.count < 2) return null
-    val main = mainProgress(spec, history)
+    val main = mainProgress(spec, history, sorted)
     if (main.next != null || !spec.refine) return main.next
     val refining = history.drop(main.used)
     return refinePairs(spec.count, history.take(main.used)).getOrNull(refining.size)
@@ -71,15 +84,16 @@ data class GameProgress(
     val planned: Int = played,
 )
 
-fun progress(spec: GameSpec, history: List<Outcome>): GameProgress {
+fun progress(spec: GameSpec, history: List<Outcome>, sorted: List<Int> = emptyList()): GameProgress {
     if (spec.count < 2) return GameProgress(played = 0, round = 0, mainOver = true)
-    val main = mainProgress(spec, history)
+    if (spec.kind == GameKind.Quick && sorted.size < spec.count) return GameProgress(played = 0, round = 0, mainOver = false)
+    val main = mainProgress(spec, history, sorted)
     val over = main.next == null
     val refineTotal = if (over && spec.refine) refinePairs(spec.count, history.take(main.used)).size else 0
     return GameProgress(
         played = main.used,
-        // Smart's batches are no rounds anybody counts: the account keeps 0 for it.
-        round = if (over || spec.kind == GameKind.Smart) 0 else main.round,
+        // Only Losers stay's rounds are ones anybody counts: the account keeps 0 for the others.
+        round = if (over || spec.kind != GameKind.Swiss) 0 else main.round,
         mainOver = over,
         refineTotal = refineTotal,
         refineAsked = minOf(history.size - main.used, refineTotal),
@@ -90,11 +104,14 @@ fun progress(spec: GameSpec, history: List<Outcome>): GameProgress {
 /** How many close calls Refine would ask after this history: what the result offers before it is chosen. */
 fun refineDuels(count: Int, history: List<Outcome>): Int = if (count < 2) 0 else refinePairs(count, history).size
 
-private fun mainProgress(spec: GameSpec, history: List<Outcome>): Progress = when (spec.kind) {
+private fun mainProgress(spec: GameSpec, history: List<Outcome>, sorted: List<Int>): Progress = when (spec.kind) {
     GameKind.Hill -> hillPairs(spec, history)
     GameKind.Bracket -> bracketPairs(spec, history)
     GameKind.Swiss -> swissPairs(spec, history)
     GameKind.Smart -> smartPairs(spec, history)
+    GameKind.Quick -> quickPairs(spec, history, sorted)
+    GameKind.Place -> placePairs(spec, history)
+    GameKind.Edges -> edgeCheckPairs(spec, history)
 }
 
 /**
@@ -130,6 +147,19 @@ private fun bracketPairs(spec: GameSpec, history: List<Outcome>): Progress {
         round = next
     }
     return Progress(used, null, planned = spec.count - 1)
+}
+
+/** Where a bracket stands: the round, how many there are, and the duels asked and held in that round. */
+data class BracketRound(val round: Int, val rounds: Int, val asked: Int, val duels: Int)
+
+fun bracketRound(count: Int, played: Int): BracketRound {
+    val sizes = generateSequence(count) { (it + 1) / 2 }.takeWhile { it > 1 }.map { it / 2 }.toList()
+    var left = played
+    sizes.forEachIndexed { at, duels ->
+        if (left < duels || at == sizes.lastIndex) return BracketRound(at + 1, sizes.size, left, duels)
+        left -= duels
+    }
+    return BracketRound(0, 0, 0, 0)
 }
 
 /** ceil(log2 n) + 2 rounds, counted in integers: the smallest r with 2^r >= n, plus two. */

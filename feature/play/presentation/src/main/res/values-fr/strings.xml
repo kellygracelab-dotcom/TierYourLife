@@ -22,7 +22,6 @@
         <item quantity="many">%1$d duels</item>
         <item quantity="other">%1$d duels</item>
     </plurals>
-    <string name="play_resume">Reprendre</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d nouvelle carte rejoint la partie à la prochaine manche</item>
         <item quantity="many">%1$d nouvelles cartes rejoignent la partie à la prochaine manche</item>
@@ -87,13 +86,6 @@
     <string name="play_start_game">Lancer : %1$s · %2$s</string>
     <string name="play_start_new_game">Nouvelle partie · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · duel %2$d sur %3$d</string>
-    <string name="play_your_game_today">Votre partie · commencée aujourd’hui</string>
-    <string name="play_your_game_yesterday">Votre partie · commencée hier</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Votre partie · commencée il y a %1$d jour</item>
-        <item quantity="many">Votre partie · commencée il y a %1$d jours</item>
-        <item quantity="other">Votre partie · commencée il y a %1$d jours</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">Toutes les cartes : %1$d</item>
         <item quantity="many">Toutes les cartes : %1$d</item>
@@ -156,5 +148,95 @@
         <item quantity="one">%1$d carte choisie</item>
         <item quantity="many">%1$d cartes choisies</item>
         <item quantity="other">%1$d cartes choisies</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">Remplit %1$s · %2$d duel</item>
+        <item quantity="many">Remplit %1$s · %2$d duels</item>
+        <item quantity="other">Remplit %1$s · %2$d duels</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Le jeu répartira %1$d carte dans %2$s.</item>
+        <item quantity="many">Le jeu répartira %1$d cartes dans %2$s.</item>
+        <item quantity="other">Le jeu répartira %1$d cartes dans %2$s.</item>
+    </plurals>
+    <string name="play_place_into">Répartir dans</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">De %1$s à %2$s · %3$d rang. Touchez une lettre pour déplacer la limite.</item>
+        <item quantity="many">De %1$s à %2$s · %3$d rangs. Touchez une lettre pour déplacer la limite.</item>
+        <item quantity="other">De %1$s à %2$s · %3$d rangs. Touchez une lettre pour déplacer la limite.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Uniquement %1$s. Touchez une lettre pour déplacer la limite.</string>
+    <string name="play_below_stay">Les cartes qui n’atteignent pas %1$s restent dans la pioche</string>
+    <string name="play_game_quick">Tri rapide</string>
+    <string name="play_game_quick_line">Un appui par carte : son rang. Puis « Choix malin » dans %1$s.</string>
+    <string name="play_card_of">Carte %1$d sur %2$d</string>
+    <string name="play_quick_into">Tri rapide · dans %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">Un doute ? Passez — elle reste dans la pioche.</string>
+    <string name="play_tier_too">Jouer aussi %1$s</string>
+    <string name="play_paused_card">Carte %1$d sur %2$d · vos rangs pour l’instant</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">%1$d carte répartie dans les rangs</item>
+        <item quantity="many">%1$d cartes réparties dans les rangs</item>
+        <item quantity="other">%1$d cartes réparties dans les rangs</item>
+    </plurals>
+    <string name="play_snack_sorted">Votre liste est répartie en rangs</string>
+    <string name="play_your_game_saved_today">Votre partie · enregistrée aujourd’hui</string>
+    <string name="play_your_game_saved_yesterday">Votre partie · enregistrée hier</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Votre partie · enregistrée il y a %1$d jour</item>
+        <item quantity="many">Votre partie · enregistrée il y a %1$d jours</item>
+        <item quantity="other">Votre partie · enregistrée il y a %1$d jours</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · manche %2$d sur %3$d · %4$d sur %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d sur %3$d</string>
+    <string name="play_stage_sort">Tri par rangs</string>
+    <string name="play_stage_duels_inside">Duels dans %1$s</string>
+    <string name="play_so_far">Pour l’instant :</string>
+    <string name="play_put_on_my_list_now">Mettre dans ma liste maintenant</string>
+    <string name="play_start_over_game">Recommencer : %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">Placer %1$d nouvelle carte</item>
+        <item quantity="many">Placer les %1$d nouvelles cartes</item>
+        <item quantity="other">Placer les %1$d nouvelles cartes</item>
+    </plurals>
+    <string name="play_check_edges">Vérifier les limites des rangs</string>
+    <string name="play_resume">Reprendre</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d carte est descendue d’un rang</item>
+        <item quantity="many">%1$d cartes sont descendues d’un rang</item>
+        <item quantity="other">%1$d cartes sont descendues d’un rang</item>
+    </plurals>
+    <string name="play_ready_edges_held">Toutes les cartes ont gardé leur rang</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">%1$d carte est placée.</item>
+        <item quantity="many">%1$d cartes sont placées.</item>
+        <item quantity="other">%1$d cartes sont placées.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d nouvelle attend dans la pioche.</item>
+        <item quantity="many">%1$d nouvelles attendent dans la pioche.</item>
+        <item quantity="other">%1$d nouvelles attendent dans la pioche.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">Jusqu’à %1$d duel · chaque nouvelle carte trouve sa place, les autres ne bougent pas</item>
+        <item quantity="many">Jusqu’à %1$d duels · chaque nouvelle carte trouve sa place, les autres ne bougent pas</item>
+        <item quantity="other">Jusqu’à %1$d duels · chaque nouvelle carte trouve sa place, les autres ne bougent pas</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">Jusqu’à %1$d duel · une carte ne bouge que si elle perd à chaque fois</item>
+        <item quantity="many">Jusqu’à %1$d duels · une carte ne bouge que si elle perd à chaque fois</item>
+        <item quantity="other">Jusqu’à %1$d duels · une carte ne bouge que si elle perd à chaque fois</item>
+    </plurals>
+    <string name="play_start_minutes">Commencer · %1$s</string>
+    <string name="play_place_into_range">Répartir dans %1$s–%2$s</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">Choisissez au moins %1$d carte.</item>
+        <item quantity="many">Choisissez au moins %1$d cartes.</item>
+        <item quantity="other">Choisissez au moins %1$d cartes.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">%1$d carte de la pioche</item>
+        <item quantity="many">%1$d cartes de la pioche</item>
+        <item quantity="other">%1$d cartes de la pioche</item>
     </plurals>
 </resources>

@@ -59,4 +59,33 @@ class LargeArrangementTest {
             context.deleteDatabase(name)
         }
     }
+
+    @Test
+    fun lettersComeAboveTheOnlyTier_inOneStep_andGoOnlyWhileEmpty() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), TierDatabase::class.java).build()
+        try {
+            val dao = db.tierDao()
+            val id = dao.createTierListWithDefaultTier("Films", emptyList(), "ann")
+            val own = dao.getAllTiersByTierListId(id).first { !it.isPool }
+            dao.getAllTiersByTierListId(id).filter { !it.isPool && it.id != own.id }.forEach { dao.deleteTierById(it.id) }
+            val card = dao.insertTierItem(TierItemEntity(tierId = own.id, position = 0, title = "Card", imageUrl = null))
+            val rows = listOf("S", "A").map { own.copy(id = 0, uid = UUID.randomUUID().toString(), label = it) } + own
+            assertEquals(emptyList<Long>(), dao.addTiers(id, "bob", rows))
+            assertEquals(emptyList<Long>(), dao.addTiers(id, "ann", rows.dropLast(1)))
+
+            val added = dao.addTiers(id, "ann", rows)
+            val tiers = dao.getAllTiersByTierListId(id)
+            assertEquals(added + own.id, tiers.filterNot { it.isPool }.map { it.id })
+            assertTrue(tiers.last().isPool)
+
+            dao.moveItem(card, added.last(), 0)
+            assertFalse(dao.removeEmptyTiers(id, "ann", added))
+            dao.moveItem(card, own.id, 0)
+            assertFalse(dao.removeEmptyTiers(id, "bob", added))
+            assertTrue(dao.removeEmptyTiers(id, "ann", added))
+            assertEquals(listOf(own.id), dao.getAllTiersByTierListId(id).filterNot { it.isPool }.map { it.id })
+        } finally {
+            db.close()
+        }
+    }
 }

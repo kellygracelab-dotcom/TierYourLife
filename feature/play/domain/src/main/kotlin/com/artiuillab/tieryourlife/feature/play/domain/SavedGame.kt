@@ -10,6 +10,8 @@ data class SavedGame(
     /** Card ids in game order: the engine's index i is ids[i]. */
     val ids: List<Long>,
     val history: List<Outcome>,
+    /** Quick sort's answers, one a card in the order the seed shuffles them: a place in [into], or [QUICK_SKIPPED]. */
+    val sorted: List<Int> = emptyList(),
     /** The Swiss round it had reached, to say so before it is resumed; 0 in the other games. */
     val round: Int,
     val startedAt: Long,
@@ -17,21 +19,29 @@ data class SavedGame(
     val scope: List<Long>? = null,
     /** One tier's cards, only being ordered inside it. */
     val keepTier: Boolean = false,
+    /** The tiers the result goes into, top to bottom, never the pool; null for all of the board's. */
+    val into: List<Long>? = null,
+    /** The result is cut into one group more than [into], and the lowest goes to the pool: cards that did not make its last tier. */
+    val leaveRest: Boolean = false,
     /**
      * This copy has been written to the board as well, so the account carries
      * it. Once it has, a board without the game means the game ended elsewhere.
      */
     val onBoard: Boolean = false,
     /**
-     * The uids of the cards in [ids] and of the tiers in [scope], when each has
+     * The uids of the cards in [ids] and of the tiers in [scope] and [into], when each has
      * one: a sync that takes the account's board writes every row afresh, and
      * these find the cards again.
      */
     val uids: List<String>? = null,
     val scopeUids: List<String>? = null,
+    val intoUids: List<String>? = null,
     /** When this copy was last written. */
     val touchedAt: Long = startedAt,
 )
+
+/** Everything answered so far, a card sorted or a duel: how far this copy of a game has gone. */
+val SavedGame.answers: Int get() = sorted.size + history.size
 
 const val SAVED_GAME_DAYS = 30
 private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
@@ -42,9 +52,15 @@ fun SavedGame.isExpired(now: Long): Boolean = now - touchedAt > SAVED_GAME_DAYS 
 /** This copy on the board's rows as they are now, found by [uids]; as it is when it kept none. */
 fun SavedGame.foundBy(itemId: (String) -> Long?, tierId: (String) -> Long?): SavedGame {
     val cards = uids?.takeIf { it.size == ids.size } ?: return this
-    val tiers = scope?.let { kept -> scopeUids?.takeIf { it.size == kept.size }?.mapIndexed { at, uid -> tierId(uid) ?: (MISSING_TIER - at) } ?: kept }
-    return copy(ids = cards.mapIndexed { at, uid -> itemId(uid) ?: (MISSING_CARD - at) }, scope = tiers)
+    return copy(
+        ids = cards.mapIndexed { at, uid -> itemId(uid) ?: (MISSING_CARD - at) },
+        scope = scope?.foundBy(scopeUids, tierId),
+        into = into?.foundBy(intoUids, tierId),
+    )
 }
+
+private fun List<Long>.foundBy(uids: List<String>?, tierId: (String) -> Long?): List<Long> =
+    uids?.takeIf { it.size == size }?.mapIndexed { at, uid -> tierId(uid) ?: (MISSING_TIER - at) } ?: this
 
 /** What a saved game can be on the board as it is now. */
 sealed interface Resumption {
@@ -71,8 +87,8 @@ fun SavedGame.resumeOn(cards: List<Long>, tiers: Collection<Long>? = null): Resu
     }
 }
 
-/** A tier of this game's area is not on the board any more: the area can no longer be told. */
-fun SavedGame.lostTier(tiers: Collection<Long>): Boolean = scope.orEmpty().any { it !in tiers }
+/** A tier of this game's area, or one its result goes into, is not on the board any more. */
+fun SavedGame.lostTier(tiers: Collection<Long>): Boolean = (scope.orEmpty() + into.orEmpty()).any { it !in tiers }
 
 /** Row ids count up from 1; a tier that is not on this board takes one of these, counting down from -1. */
 const val MISSING_TIER = -1L

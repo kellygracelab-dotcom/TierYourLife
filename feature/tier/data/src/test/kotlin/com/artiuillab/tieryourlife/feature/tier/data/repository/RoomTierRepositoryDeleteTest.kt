@@ -424,7 +424,7 @@ private class RecordingTierDao : TierDao {
         return if (tiers.removeAll { it.id == id }) 1 else 0
     }
 
-    override suspend fun shiftTiersFrom(tierListId: Long, fromPosition: Int) = Unit
+    override suspend fun shiftTiersFrom(tierListId: Long, fromPosition: Int, by: Int) = Unit
 
     override suspend fun insertTierItem(tierItem: TierItemEntity): Long {
         val id = tierItem.id.takeIf { it != 0L } ?: nextItemId++

@@ -74,7 +74,7 @@ class ProgressTest {
 
     @Test
     fun theWholeGamesCount_atTheStart_isWhatThePickerPromises() {
-        for (kind in GameKind.entries) {
+        for (kind in wholeGames) {
             for (count in listOf(3, 6, 25, 34, 91)) {
                 val spec = GameSpec(kind, count, seed = 7, tiers = 5)
                 assertEquals("$kind over $count", estimatedDuels(kind, count), expectedDuels(spec, emptyList()))
@@ -84,7 +84,7 @@ class ProgressTest {
 
     @Test
     fun duringAGame_theCountIsOfTheWholeGame_andNoDuelPassesIt() {
-        for (kind in GameKind.entries) {
+        for (kind in wholeGames) {
             val spec = GameSpec(kind, 25, seed = 3, tiers = 5)
             val history = mutableListOf<Outcome>()
             val totals = mutableSetOf<Int>()

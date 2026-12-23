@@ -25,7 +25,6 @@
         <item quantity="many">%1$d pojedynków</item>
         <item quantity="other">%1$d pojedynku</item>
     </plurals>
-    <string name="play_resume">Wznów</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d nowa karta dołączy od następnej rundy</item>
         <item quantity="few">%1$d nowe karty dołączą od następnej rundy</item>
@@ -95,14 +94,6 @@
     <string name="play_start_game">Zacznij: %1$s · %2$s</string>
     <string name="play_start_new_game">Nowa gra · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · pojedynek %2$d z %3$d</string>
-    <string name="play_your_game_today">Twoja gra · rozpoczęta dziś</string>
-    <string name="play_your_game_yesterday">Twoja gra · rozpoczęta wczoraj</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Twoja gra · rozpoczęta %1$d dzień temu</item>
-        <item quantity="few">Twoja gra · rozpoczęta %1$d dni temu</item>
-        <item quantity="many">Twoja gra · rozpoczęta %1$d dni temu</item>
-        <item quantity="other">Twoja gra · rozpoczęta %1$d dnia temu</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">Wszystkie karty: %1$d</item>
         <item quantity="few">Wszystkie karty: %1$d</item>
@@ -173,5 +164,108 @@
         <item quantity="few">Wybrane karty: %1$d</item>
         <item quantity="many">Wybrane karty: %1$d</item>
         <item quantity="other">Wybrane karty: %1$d</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">Wypełnia %1$s · %2$d pojedynek</item>
+        <item quantity="few">Wypełnia %1$s · %2$d pojedynki</item>
+        <item quantity="many">Wypełnia %1$s · %2$d pojedynków</item>
+        <item quantity="other">Wypełnia %1$s · %2$d pojedynku</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Gra rozłoży %1$d kartę na poziomy %2$s.</item>
+        <item quantity="few">Gra rozłoży %1$d karty na poziomy %2$s.</item>
+        <item quantity="many">Gra rozłoży %1$d kart na poziomy %2$s.</item>
+        <item quantity="other">Gra rozłoży %1$d karty na poziomy %2$s.</item>
+    </plurals>
+    <string name="play_place_into">Rozłóż na</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">Od %1$s do %2$s · %3$d poziom. Dotknij litery, aby przesunąć granicę.</item>
+        <item quantity="few">Od %1$s do %2$s · %3$d poziomy. Dotknij litery, aby przesunąć granicę.</item>
+        <item quantity="many">Od %1$s do %2$s · %3$d poziomów. Dotknij litery, aby przesunąć granicę.</item>
+        <item quantity="other">Od %1$s do %2$s · %3$d poziomy. Dotknij litery, aby przesunąć granicę.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Tylko %1$s. Dotknij litery, aby przesunąć granicę.</string>
+    <string name="play_below_stay">Karty, które nie sięgają %1$s, zostają w talii</string>
+    <string name="play_game_quick">Szybkie sortowanie</string>
+    <string name="play_game_quick_line">Jedno dotknięcie na kartę: jej poziom. Potem „Sprytny wybór” w %1$s.</string>
+    <string name="play_card_of">Karta %1$d z %2$d</string>
+    <string name="play_quick_into">Szybkie sortowanie · na poziomy %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">Nie masz pewności? Pomiń — karta zostanie w talii.</string>
+    <string name="play_tier_too">Zagraj też %1$s</string>
+    <string name="play_paused_card">Karta %1$d z %2$d · Twoje poziomy do tej pory</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">Rozłożono %1$d kartę na poziomy</item>
+        <item quantity="few">Rozłożono %1$d karty na poziomy</item>
+        <item quantity="many">Rozłożono %1$d kart na poziomy</item>
+        <item quantity="other">Rozłożono %1$d karty na poziomy</item>
+    </plurals>
+    <string name="play_snack_sorted">Twoja lista jest rozłożona na poziomy</string>
+    <string name="play_your_game_saved_today">Twoja gra · zapisana dzisiaj</string>
+    <string name="play_your_game_saved_yesterday">Twoja gra · zapisana wczoraj</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Twoja gra · zapisana %1$d dzień temu</item>
+        <item quantity="few">Twoja gra · zapisana %1$d dni temu</item>
+        <item quantity="many">Twoja gra · zapisana %1$d dni temu</item>
+        <item quantity="other">Twoja gra · zapisana %1$d dni temu</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · runda %2$d z %3$d · %4$d z %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d z %3$d</string>
+    <string name="play_stage_sort">Sortowanie na poziomy</string>
+    <string name="play_stage_duels_inside">Pojedynki w %1$s</string>
+    <string name="play_so_far">Na teraz:</string>
+    <string name="play_put_on_my_list_now">Przenieś na moją listę teraz</string>
+    <string name="play_start_over_game">Zacznij od nowa: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">Rozłóż %1$d nową kartę</item>
+        <item quantity="few">Rozłóż %1$d nowe karty</item>
+        <item quantity="many">Rozłóż %1$d nowych kart</item>
+        <item quantity="other">Rozłóż %1$d nowe karty</item>
+    </plurals>
+    <string name="play_check_edges">Sprawdź granice poziomów</string>
+    <string name="play_resume">Wznów</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d karta spadła o jeden poziom</item>
+        <item quantity="few">%1$d karty spadły o jeden poziom</item>
+        <item quantity="many">%1$d kart spadło o jeden poziom</item>
+        <item quantity="other">%1$d karty spadło o jeden poziom</item>
+    </plurals>
+    <string name="play_ready_edges_held">Wszystkie karty utrzymały swój poziom</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">Umieszczono %1$d kartę.</item>
+        <item quantity="few">Umieszczono %1$d karty.</item>
+        <item quantity="many">Umieszczono %1$d kart.</item>
+        <item quantity="other">Umieszczono %1$d karty.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d nowa czeka w talii.</item>
+        <item quantity="few">%1$d nowe czekają w talii.</item>
+        <item quantity="many">%1$d nowych czeka w talii.</item>
+        <item quantity="other">%1$d nowej czeka w talii.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">Do %1$d pojedynku · każda nowa karta znajdzie swoje miejsce, reszta się nie ruszy</item>
+        <item quantity="few">Do %1$d pojedynków · każda nowa karta znajdzie swoje miejsce, reszta się nie ruszy</item>
+        <item quantity="many">Do %1$d pojedynków · każda nowa karta znajdzie swoje miejsce, reszta się nie ruszy</item>
+        <item quantity="other">Do %1$d pojedynku · każda nowa karta znajdzie swoje miejsce, reszta się nie ruszy</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">Do %1$d pojedynku · karta przesunie się tylko, jeśli ciągle przegrywa</item>
+        <item quantity="few">Do %1$d pojedynków · karta przesunie się tylko, jeśli ciągle przegrywa</item>
+        <item quantity="many">Do %1$d pojedynków · karta przesunie się tylko, jeśli ciągle przegrywa</item>
+        <item quantity="other">Do %1$d pojedynku · karta przesunie się tylko, jeśli ciągle przegrywa</item>
+    </plurals>
+    <string name="play_start_minutes">Zacznij · %1$s</string>
+    <string name="play_place_into_range">Rozłóż na poziomy %1$s–%2$s</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">Wybierz co najmniej %1$d kartę.</item>
+        <item quantity="few">Wybierz co najmniej %1$d karty.</item>
+        <item quantity="many">Wybierz co najmniej %1$d kart.</item>
+        <item quantity="other">Wybierz co najmniej %1$d karty.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">%1$d karta z talii</item>
+        <item quantity="few">%1$d karty z talii</item>
+        <item quantity="many">%1$d kart z talii</item>
+        <item quantity="other">%1$d karty z talii</item>
     </plurals>
 </resources>
