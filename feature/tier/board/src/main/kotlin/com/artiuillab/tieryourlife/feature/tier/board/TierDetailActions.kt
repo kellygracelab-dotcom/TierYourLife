@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.StarterTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
@@ -108,6 +109,8 @@ data class TierDetailActions(
     val poolCountsCardsLeft: Boolean = false,
     /** A reader's tray with nothing left in it; null keeps the board's own words and what stands above them. */
     val placedTray: PlacedTray? = null,
+    /** Popular cards in the tray of a list just started with a theme. */
+    val starters: StarterTray? = null,
     /** The card in «Your list is live» asking for notifications; null where it is not offered. */
     val pushAsk: PushAsk? = null,
 )

@@ -389,4 +389,7 @@
     <string name="lists_public_updating">Публічний · оновлюємо</string>
     <string name="lists_public_placed">Публічний · %1$s</string>
     <string name="lists_rename">Перейменувати</string>
+    <string name="suggest_popular_films">Популярні фільми · торкніться, щоб додати</string>
+    <string name="suggest_popular_games">Популярні ігри · торкніться, щоб додати</string>
+    <string name="suggest_popular_books">Популярні книги · торкніться, щоб додати</string>
 </resources>

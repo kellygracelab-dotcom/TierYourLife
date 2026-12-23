@@ -70,7 +70,8 @@ internal fun BoardTips(
             },
         )
     }
-    val tip = memory.tipFor(list, readOnly, canAdd = actions.onAddClick != null, canPlay = actions.onPlay != null)
+    // Popular cards in the tray say themselves where the first card comes from.
+    val tip = memory.tipFor(list, readOnly, canAdd = actions.onAddClick != null && actions.starters == null, canPlay = actions.onPlay != null)
     TipHost(
         shown = tip?.let { ShownTip(it, tipText(it, list.tiers.sumOf { tier -> tier.items.size })) },
         onClose = { tip?.let(memory::markSeen) },

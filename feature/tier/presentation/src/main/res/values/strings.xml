@@ -350,4 +350,7 @@
     <string name="lists_public_updating">Public · updating</string>
     <string name="lists_public_placed">Public · %1$s</string>
     <string name="lists_rename">Rename</string>
+    <string name="suggest_popular_films">Popular films · tap to add</string>
+    <string name="suggest_popular_games">Popular games · tap to add</string>
+    <string name="suggest_popular_books">Popular books · tap to add</string>
 </resources>

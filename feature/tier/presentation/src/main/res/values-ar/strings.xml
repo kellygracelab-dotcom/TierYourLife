@@ -429,4 +429,7 @@
     <string name="lists_public_updating">عامة · جارٍ التحديث</string>
     <string name="lists_public_placed">عامة · %1$s</string>
     <string name="lists_rename">إعادة التسمية</string>
+    <string name="suggest_popular_films">أفلام رائجة · انقر للإضافة</string>
+    <string name="suggest_popular_games">ألعاب رائجة · انقر للإضافة</string>
+    <string name="suggest_popular_books">كتب رائجة · انقر للإضافة</string>
 </resources>

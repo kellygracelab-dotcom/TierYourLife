@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.StarterCards
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushAsks
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushSettings
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
@@ -94,7 +95,13 @@ class PublicationPreviewUiTest {
         val links = OriginalLinkViewModel(FakeAppPreferences())
         lateinit var asks: PushAskViewModel
         compose.runOnUiThread { asks = PushAskViewModel(FakePushSettings(), FakePushAsks(), Usage.None) }
-        compose.setContent { TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, pushAsks = asks) } }
+        val none = object : StarterCards {
+            override suspend fun listFor(section: String) = null
+        }
+        val starters = StarterCardsViewModel(boards, none, FakeAppPreferences(), Usage.None)
+        compose.setContent {
+            TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, pushAsks = asks, starterCards = starters) }
+        }
         compose.waitUntil(5_000) { vm.screen.value.board is TierDetailUiState.Success }
         return boards
     }

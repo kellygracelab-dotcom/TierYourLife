@@ -329,4 +329,7 @@
     <string name="lists_public_updating">公開 · 更新中</string>
     <string name="lists_public_placed">公開 · %1$s</string>
     <string name="lists_rename">名前を変更</string>
+    <string name="suggest_popular_films">人気の映画 · タップして追加</string>
+    <string name="suggest_popular_games">人気のゲーム · タップして追加</string>
+    <string name="suggest_popular_books">人気の本 · タップして追加</string>
 </resources>

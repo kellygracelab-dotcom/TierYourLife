@@ -143,18 +143,21 @@ fun PoolSheet(
     openAtStart: Boolean = false,
     savedPoolEmpty: Boolean = pool.items.isEmpty(),
     placedTray: PlacedTray? = null,
+    /** Popular cards to start with, in the place of the pool's own; null once the person has begun, or where there are none. */
+    starters: StarterTray? = null,
 ) {
     var expanded by rememberSheetExpanded(pool, side, readOnly, openAtStart, anyPlaced, savedPoolEmpty, dragController.isDragging)
     val returnCard = LocalReturnToPool.current
     val returnHint = returnCard?.let { stringResource(R.string.tier_detail_move_sheet_pool_title) }
     val memory = LocalBoardLayoutMemory.current
     OpenPoolAfterAdd { expanded = true }
+    LaunchedEffect(starters != null) { if (starters != null) expanded = true }
     val dockRows = memory.poolDockRows.takeIf { it in BoardLayoutMemory.DockRowChoices } ?: BoardLayoutMemory.DEFAULT_DOCK_ROWS
     val lifting = docked && dragController.draggedPayload != null && !readOnly
     val toggle = oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)
     val isHovered = dragController.isDragging && dragController.hoveredTierId == pool.id
     val count = pool.items.size
-    val panelInTray = panelInTray(docked, offered = oneByOnePanel != null, memory.oneCardAtATime, expanded, count)
+    val panelInTray = panelInTray(docked, offered = oneByOnePanel != null && starters == null, memory.oneCardAtATime, expanded, count)
     val description = poolDescription(expanded, count)
 
     DisposableEffect(pool.id) {
@@ -220,6 +223,7 @@ fun PoolSheet(
             docked = docked,
             lines = dockRows,
             panel = oneByOnePanel.takeIf { memory.oneCardAtATime },
+            starters = starters,
             onOpen = { expanded = true },
             dragController = dragController,
             onMoveItem = onMoveItem,
@@ -373,6 +377,7 @@ private fun SheetCards(
     docked: Boolean,
     lines: Int,
     panel: (@Composable (beside: Boolean) -> Unit)?,
+    starters: StarterTray?,
     onOpen: () -> Unit,
     dragController: TierDragController,
     onMoveItem: (itemId: Long, toTierId: Long, toPosition: Int) -> Unit,
@@ -383,6 +388,7 @@ private fun SheetCards(
     LaunchedEffect(oneByOne) { if (oneByOne && pool.items.isNotEmpty()) onOpen() }
     when {
         !expanded -> Unit
+        starters != null -> StarterRow(starters, docked, TrayCalls(pool.id, dragController, onMoveItem, onDeleteItem, onDoubleTap))
         panel != null -> panel(true)
         docked -> PoolCardsWrapped(
             pool = pool,

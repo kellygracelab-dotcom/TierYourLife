@@ -349,4 +349,7 @@
     <string name="lists_public_updating">Herkese açık · güncelleniyor</string>
     <string name="lists_public_placed">Herkese açık · %1$s</string>
     <string name="lists_rename">Yeniden adlandır</string>
+    <string name="suggest_popular_films">Popüler filmler · eklemek için dokunun</string>
+    <string name="suggest_popular_games">Popüler oyunlar · eklemek için dokunun</string>
+    <string name="suggest_popular_books">Popüler kitaplar · eklemek için dokunun</string>
 </resources>

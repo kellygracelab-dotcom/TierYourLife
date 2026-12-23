@@ -96,7 +96,7 @@ fun DraggableTile(
     val detailsLabel = stringResource(R.string.tier_detail_card_details)
     // A screen reader picks the card the way a tap does (Codex AU03); the tier then takes it with its own action.
     val pickLabel = stringResource(
-        if (picking?.selectedId == item.id) R.string.tier_detail_card_let_go else R.string.tier_detail_card_pick,
+        picking?.label ?: if (picking?.selectedId == item.id) R.string.tier_detail_card_let_go else R.string.tier_detail_card_pick,
     )
     val dragViewConfiguration = remember(baseViewConfiguration) {
         ShortLongPressViewConfiguration(baseViewConfiguration, DRAG_LONG_PRESS_TIMEOUT_MILLIS)

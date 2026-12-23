@@ -27,6 +27,7 @@ private const val KEY_PICTURES_ON_WIFI_ONLY = "pictures_on_wifi_only"
 private const val KEY_COVER_IDS_LEARNED = "cover_ids_learned"
 private const val KEY_LAST_SYNCED_AT = "last_synced_at"
 private const val KEY_CONFLICTS_SEEN = "conflicts_seen"
+private const val KEY_STARTER = "starter_section"
 private const val KEY_ORIGINAL_LINKS_HIDDEN = "original_links_hidden"
 private const val KEY_UPDATES_GOING_OVER = "updates_going_over"
 private const val KEY_SENT_BASES = "sent_bases"
@@ -103,8 +104,14 @@ class SharedPreferencesAppPreferences @Inject constructor(
             remove(KEY_LAST_KNOWN_REPORTS)
             remove(KEY_LAST_KNOWN_TRASH)
             remove(KEY_CONFLICTS_SEEN)
-            prefs.all.keys.filter { it.startsWith("$KEY_BOARD_REFUSAL:") }.forEach(::remove)
+            prefs.all.keys.filter { it.startsWith("$KEY_BOARD_REFUSAL:") || it.startsWith("$KEY_STARTER:") }.forEach(::remove)
         }
+    }
+
+    override fun starterSection(boardId: Long): String? = prefs.getString("$KEY_STARTER:$boardId", null)
+
+    override fun setStarterSection(boardId: Long, section: String?) {
+        prefs.edit { putString("$KEY_STARTER:$boardId", section) }
     }
 
     override fun lastKnownCredits(): Int? =

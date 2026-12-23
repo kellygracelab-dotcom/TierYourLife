@@ -133,6 +133,8 @@ fun PoolColumn(
     /** The pool ranked one card at a time, offered by a switch in the head; null where the board is not one's own. */
     oneByOnePanel: (@Composable (beside: Boolean) -> Unit)? = null,
     openAtStart: Boolean = false,
+    /** Popular cards to start with, in the place of the pool's own. */
+    starters: StarterTray? = null,
 ) {
     val memory = LocalBoardLayoutMemory.current
     val count = pool.items.size
@@ -151,7 +153,8 @@ fun PoolColumn(
     val collapsed = choice ?: !poolInitiallyExpanded(count, openAtStart)
     val choose: (Boolean) -> Unit = { fold -> if (side != null) sideChoice = fold else memory.poolColumnCollapsed = fold }
     OpenPoolAfterAdd { choose(false) }
-    val panel = oneByOnePanel.takeIf { memory.oneCardAtATime }
+    OpenForStarters(starters) { choose(false) }
+    val panel = oneByOnePanel.takeIf { memory.oneCardAtATime && starters == null }
     // In a short window the panel brings its own count and switch; the head keeps only the way to fold.
     val panelOwnsHead = panelOwnsHead(panel != null, roomy)
     val openWidth = openColumnWidth(roomy, indexBeside, panelOwnsHead)
@@ -200,20 +203,15 @@ fun PoolColumn(
             onGenerateClick = onGenerateClick,
             cardsLeft = panelOwnsHead,
         )
-        if (panel != null) {
-            Box(Modifier.weight(1f, fill = false).scrollUnless(panelOwnsHead, rememberScrollState())) { panel(false) }
-        } else {
-            PoolColumnCards(
-                pool = pool,
-                roomy = roomy,
-                slot = if (isHovered) dragController.hoverIndex else null,
-                dragController = dragController,
-                onMoveItem = onMoveItem,
-                onDeleteItem = onDeleteItem,
-                onDoubleTap = onDoubleTap,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
+        OpenColumnBody(
+            pool = pool,
+            roomy = roomy,
+            starters = starters,
+            panel = panel,
+            panelOwnsHead = panelOwnsHead,
+            calls = TrayCalls(pool.id, dragController, onMoveItem, onDeleteItem, onDoubleTap),
+            modifier = Modifier.weight(1f, fill = false),
+        )
         // At the foot, so the head leaves a short window's cards their room.
         if (!panelOwnsHead) {
             oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)?.let { Box(Modifier.padding(bottom = 10.dp)) { it(true) } }
@@ -222,6 +220,42 @@ fun PoolColumn(
 }
 
 /** The open column's cards, three or four abreast; while a card hovers, its slot takes a cell and the lifted card goes last. */
+@Composable
+private fun OpenForStarters(starters: StarterTray?, open: () -> Unit) {
+    val offered = starters != null
+    LaunchedEffect(offered) { if (offered) open() }
+}
+
+/** What an open column holds: popular cards to start with, one card at a time, or the pool's own cards. */
+@Composable
+private fun OpenColumnBody(
+    pool: Tier,
+    roomy: Boolean,
+    starters: StarterTray?,
+    panel: (@Composable (beside: Boolean) -> Unit)?,
+    panelOwnsHead: Boolean,
+    calls: TrayCalls,
+    modifier: Modifier = Modifier,
+) {
+    val controller = calls.dragController
+    when {
+        starters != null -> StarterGrid(starters, roomy, calls, modifier)
+
+        panel != null -> Box(modifier.scrollUnless(panelOwnsHead, rememberScrollState())) { panel(false) }
+
+        else -> PoolColumnCards(
+            pool = pool,
+            roomy = roomy,
+            slot = controller.hoverIndex.takeIf { controller.isDragging && controller.hoveredTierId == pool.id },
+            dragController = controller,
+            onMoveItem = calls.onMoveItem,
+            onDeleteItem = calls.onDeleteItem,
+            onDoubleTap = calls.onDoubleTap,
+            modifier = modifier,
+        )
+    }
+}
+
 @Composable
 private fun PoolColumnCards(
     pool: Tier,

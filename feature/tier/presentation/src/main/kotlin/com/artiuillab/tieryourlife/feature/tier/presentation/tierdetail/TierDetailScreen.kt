@@ -60,6 +60,7 @@ fun TierDetailScreen(
     viewModel: TierDetailViewModel = hiltViewModel(),
     originalLinks: OriginalLinkViewModel = hiltViewModel(),
     pushAsks: PushAskViewModel = hiltViewModel(),
+    starterCards: StarterCardsViewModel = hiltViewModel(),
 ) {
     val pushAsk = rememberPushAsk(pushAsks.card)
     val screen by viewModel.screen.collectAsStateWithLifecycle()
@@ -92,6 +93,7 @@ fun TierDetailScreen(
     }
 
     val loadedList = (state as? TierDetailUiState.Success)?.list
+    val starters = starterTray(loadedList, starterCards, onChanged = viewModel::loadTierList)
     val originalLink = originalLinkOf(loadedList, originalLinks, onOpenPublishedList)
 
     CompositionLocalProvider(LocalPictureLost provides viewModel::pictureLost) {
@@ -160,7 +162,11 @@ fun TierDetailScreen(
                 },
                 onUndoAddedItem = viewModel::removeAddedItems,
                 focusTierId = focusTierId,
-                onPlay = { playOpen = true },
+                onPlay = {
+                    starterCards.leave()
+                    playOpen = true
+                },
+                starters = starters,
                 playSaved = playRequest?.let { play.isSaved(it.key) } == true,
                 onPublish = barPublish(viewModel, screen.signedIn, onSignIn),
             ),
