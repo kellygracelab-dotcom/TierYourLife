@@ -16,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 
 private const val KEY = "board:1"
+private const val SETTLE_MS = 100L
 
 /** ✕ during a game opens "Paused" (design brief of 22.12): the tiers so far, Put on my list, Keep playing, Continue later. */
 class PausedTest {
@@ -101,6 +102,26 @@ class PausedTest {
         val said = vm.events.firstWithin { it is PlayEvent.Said } as PlayEvent.Said
         assertEquals(PlayNotice.GameSaved(1, 15), said.notice)
         assertEquals(PlayStage.Closed, vm.state.value.stage)
+    }
+
+    /** The message's Discard, tapped once the game is played on, is about nothing any more. */
+    @Test
+    fun discardAfterTheGameIsPlayedOn_leavesItsSavedCopy() = runBlocking {
+        vm.open()
+        vm.picker.start()
+        vm.duel.pick(first = true)
+        vm.duel.quit()
+        vm.events.firstWithin { it is PlayEvent.Said }
+        assertNotNull(games.games[KEY])
+
+        vm.open()
+        vm.state.firstWithin { (it.stage as? PlayStage.Picking)?.picker?.resume != null }
+        vm.offers.resume()
+        vm.notices.discardSaved()
+        delay(SETTLE_MS)
+
+        assertNotNull(games.games[KEY])
+        assertNotNull(dueling)
     }
 
     /** A bracket's end names its winner and says its tiers are rough (design brief of 22.12). */

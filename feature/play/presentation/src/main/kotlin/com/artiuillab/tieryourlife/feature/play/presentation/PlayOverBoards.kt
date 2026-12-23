@@ -77,15 +77,20 @@ internal fun PlayLayer(
     val close by rememberUpdatedState(onClose)
 
     LaunchedEffect(viewModel) {
+        var said: PlayNotice? = null
         viewModel.events.collect { event ->
             when (event) {
                 PlayEvent.Closed -> close()
                 is PlayEvent.Arranged -> arranged(event.board, event.undone)
-                is PlayEvent.Said -> launch {
-                    snackbar.currentSnackbarData?.dismiss()
-                    val (message, action) = noticeText(event.notice, resources)
-                    val answer = snackbar.showSnackbar(message, actionLabel = action, duration = durationOf(event.notice))
-                    if (answer == SnackbarResult.ActionPerformed) act(event.notice, viewModel)
+                PlayEvent.SavedGameTaken -> if (said is PlayNotice.GameSaved) snackbar.currentSnackbarData?.dismiss()
+                is PlayEvent.Said -> {
+                    said = event.notice
+                    launch {
+                        snackbar.currentSnackbarData?.dismiss()
+                        val (message, action) = noticeText(event.notice, resources)
+                        val answer = snackbar.showSnackbar(message, actionLabel = action, duration = durationOf(event.notice))
+                        if (answer == SnackbarResult.ActionPerformed) act(event.notice, viewModel)
+                    }
                 }
             }
         }

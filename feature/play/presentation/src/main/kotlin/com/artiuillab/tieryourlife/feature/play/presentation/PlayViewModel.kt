@@ -335,9 +335,12 @@ class PlayViewModel @Inject constructor(
                 when (persist(current)) {
                     Shelved.Kept -> {
                         stored = current.game
-                        quitted = current
                         val (played, total) = howFar(current.game)
-                        if (current.own) say(PlayNotice.GameSaved(played, total))
+                        // Unless another game began while it was being saved.
+                        if (current.own && session == null) {
+                            quitted = current
+                            say(PlayNotice.GameSaved(played, total))
+                        }
                     }
                     Shelved.Lost -> say(PlayNotice.NotSaved)
                     Shelved.NothingToKeep -> takeBack(current.added)
@@ -399,6 +402,7 @@ class PlayViewModel @Inject constructor(
             val request = request ?: return
             val saved = stored ?: return
             stored = null
+            savedGameTaken()
             updatePicker { it.copy(resume = null, discarded = true) }
             val gone = Session(request.key, request.board, saved, own = !request.intoMine)
             discarded = gone
@@ -552,7 +556,15 @@ class PlayViewModel @Inject constructor(
         if (boards.arrangeBoard(now.id, now.itemLayout(), target.itemLayout())) target else null
     }.onFailure { Timber.w(it, "Putting the board back failed") }.getOrNull()
 
+    /** What "Game saved" offered to discard is no longer a game put down. */
+    private fun savedGameTaken() {
+        if (quitted == null) return
+        quitted = null
+        viewModelScope.launch { _events.send(PlayEvent.SavedGameTaken) }
+    }
+
     private fun show(next: Session) {
+        savedGameTaken()
         session = next
         val duel = sortingOf(next) ?: stageOf(next)
         if (duel != null) stage = duel else finish(next, resultOf(next, request?.intoMine == true))
