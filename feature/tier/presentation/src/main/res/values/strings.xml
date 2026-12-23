@@ -102,7 +102,7 @@
     <string name="trash_title">Trash</string>
     <string name="trash_load_error">Couldn’t load the trash.</string>
     <string name="trash_subtitle">Deleted lists stay here until you remove them.</string>
-    <string name="trash_row_list_meta">%1$s · deleted %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Restore</string>
     <string name="trash_time_just_now">just now</string>
     <plurals name="trash_time_minutes_ago">

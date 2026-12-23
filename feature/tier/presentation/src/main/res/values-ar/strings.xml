@@ -130,7 +130,7 @@
     <string name="trash_title">سلة المهملات</string>
     <string name="trash_load_error">تعذّر تحميل سلة المهملات.</string>
     <string name="trash_subtitle">تبقى القوائم المحذوفة هنا حتى تزيلها.</string>
-    <string name="trash_row_list_meta">%1$s · حُذفت %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">استعادة</string>
     <string name="trash_time_just_now">الآن</string>
     <plurals name="trash_time_minutes_ago">
