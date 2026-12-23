@@ -375,6 +375,8 @@
     <string name="author_show_again">إظهار مجددًا</string>
     <string name="community_remove_tier_body">هل تريد إزالة الفئة «%1$s» من نسختك؟ ستُنقل بطاقاتها إلى مجموعتك.</string>
     <string name="community_version_unsaved">نسختك · غير محفوظة</string>
+    <string name="community_tab_yours">ترتيبك</string>
+    <string name="community_tab_yours_unsaved">ترتيبك · غير محفوظ</string>
     <string name="approvals_empty">لا شيء بالانتظار</string>
     <string name="approvals_load_failed">تعذّر تحميل القوائم المنتظرة.</string>
     <string name="moderation_open_site">فتح لوحة الإشراف الكاملة على الموقع</string>

@@ -357,9 +357,9 @@
     <string name="publish_sheet_name_hint">Дайте списку назву</string>
     <string name="publish_sheet_name_first">Спершу дайте списку назву.</string>
     <string name="item_search_add_own">Або додайте своє</string>
-    <string name="item_search_own_link">Вставте посилання на картинку</string>
-    <string name="item_search_own_link_sub">З будь-якого сайту — картка візьме цю картинку</string>
-    <string name="item_search_own_photo">Своє фото</string>
+    <string name="item_search_own_link_paste">Вставити посилання на зображення</string>
+    <string name="item_search_own_link_paste_sub">Взяти зображення з сайту</string>
+    <string name="item_search_own_photo_choose">Вибрати фото</string>
     <string name="item_search_own_photo_sub">З галереї</string>
     <string name="item_search_own_name">Лише назва</string>
     <string name="item_search_own_name_sub">Введіть її в поле вище й натисніть «Додати»</string>

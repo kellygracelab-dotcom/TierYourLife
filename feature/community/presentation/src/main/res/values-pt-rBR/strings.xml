@@ -354,6 +354,8 @@
     <string name="author_show_again">Mostrar de novo</string>
     <string name="community_remove_tier_body">Remover %1$s da sua cópia? As cartas vão para a sua reserva.</string>
     <string name="community_version_unsaved">Sua versão · não salva</string>
+    <string name="community_tab_yours">A sua</string>
+    <string name="community_tab_yours_unsaved">A sua · não salva</string>
     <string name="approvals_empty">Nada aguardando</string>
     <string name="approvals_load_failed">Não foi possível carregar as listas aguardando.</string>
     <string name="moderation_open_site">Abrir a moderação completa no site</string>

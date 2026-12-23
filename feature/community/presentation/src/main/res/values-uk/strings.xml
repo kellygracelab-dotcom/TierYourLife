@@ -361,6 +361,8 @@
     <string name="author_show_again">Показати знову</string>
     <string name="community_remove_tier_body">Видалити тир «%1$s» з вашої копії? Його картки перемістяться до вашого пулу.</string>
     <string name="community_version_unsaved">Ваша версія · не збережено</string>
+    <string name="community_tab_yours">Ваш</string>
+    <string name="community_tab_yours_unsaved">Ваш · не збережено</string>
     <string name="approvals_empty">Нічого не чекає</string>
     <string name="approvals_load_failed">Не вдалося завантажити списки, що чекають.</string>
     <string name="moderation_open_site">Відкрити повну модерацію на сайті</string>

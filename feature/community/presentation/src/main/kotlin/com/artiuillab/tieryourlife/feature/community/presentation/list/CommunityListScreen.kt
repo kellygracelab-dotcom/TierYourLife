@@ -329,6 +329,7 @@ fun CommunityListScreenContent(
                                     loaded = loaded,
                                     onOpenList = onOpenList,
                                     onSeeTheirs = { onShow(Showing.Theirs) },
+                                    onShowMine = { onShow(Showing.Mine) },
                                 )
                             },
                             // In the pool sheet's strip, in reach whether the pool is folded or open.

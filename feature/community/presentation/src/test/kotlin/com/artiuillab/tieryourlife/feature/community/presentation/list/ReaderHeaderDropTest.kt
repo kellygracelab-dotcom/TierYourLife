@@ -116,8 +116,8 @@ class ReaderHeaderDropTest {
             assertEquals("Settled Sea poster", before, tile(3).top, 2f)
             rule.onNodeWithText(if (existingCopy) "Update saved copy" else "Save my version").assertIsDisplayed()
             rule.onNodeWithText("by poster-author").assertIsDisplayed()
-            rule.onNodeWithText("Your version · not saved").assertIsDisplayed()
-            if (!participant) rule.onNodeWithText("View author’s ranking").assertIsDisplayed()
+            rule.onNodeWithText("Yours · Unsaved").assertIsDisplayed()
+            if (!participant) rule.onNodeWithText("Author’s ranking").assertIsDisplayed()
             assertEquals(share, rule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).fetchSemanticsNode().boundsInRoot)
             if (capture) root.captureRoboImage("src/test/screenshots/reader_header_360_trial.png")
         } finally {
@@ -187,7 +187,7 @@ class ReaderHeaderDropTest {
             assertEquals("Settled destination ($headerBottom header, $top viewport, end $end)", before, tile(900).top, 2f)
             author.assertIsNotDisplayed()
             assertTrue(state.value.mine.tiers.single { it.id == 9L }.items.any { it.id == 805L })
-            rule.onNodeWithText("Your version · not saved").assertExists()
+            rule.onNodeWithText("Yours · Unsaved").assertExists()
         } finally {
             rule.mainClock.autoAdvance = true
         }

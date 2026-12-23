@@ -340,6 +340,8 @@
     <string name="author_show_again">再表示</string>
     <string name="community_remove_tier_body">自分のコピーから「%1$s」を削除しますか？このランクのカードはプールに移動します。</string>
     <string name="community_version_unsaved">あなたのバージョン · 未保存</string>
+    <string name="community_tab_yours">自分の</string>
+    <string name="community_tab_yours_unsaved">自分の · 未保存</string>
     <string name="approvals_empty">承認待ちはありません</string>
     <string name="approvals_load_failed">承認待ちのリストを読み込めませんでした。</string>
     <string name="moderation_open_site">ウェブの管理画面を開く</string>

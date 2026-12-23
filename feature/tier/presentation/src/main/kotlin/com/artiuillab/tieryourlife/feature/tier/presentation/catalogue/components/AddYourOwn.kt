@@ -26,8 +26,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.artiuillab.tieryourlife.core.theme.ui.AddPhotoIcon
-import com.artiuillab.tieryourlife.core.theme.ui.PicturesIcon
+import com.artiuillab.tieryourlife.core.theme.ui.ChevronRightIcon
+import com.artiuillab.tieryourlife.core.theme.ui.ImagePlaceholderIcon
+import com.artiuillab.tieryourlife.core.theme.ui.LinkIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
@@ -50,22 +51,23 @@ internal fun AddYourOwn(fill: Color, onPasteLink: () -> Unit, onOwnPhoto: (() ->
             text = stringResource(R.string.item_search_add_own),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 6.dp),
         )
-        OwnRow(
-            title = stringResource(R.string.item_search_own_link),
-            subtitle = stringResource(R.string.item_search_own_link_sub),
-            fill = fill,
-            onClick = onPasteLink,
-            tag = CatalogueSearchTestTags.ITEM_SEARCH_OWN_LINK,
-        ) { PicturesIcon() }
+        // Codex review 22.12, point 5: a photo first, then a link, then only a name.
         if (onOwnPhoto != null) {
             OwnRow(
-                title = stringResource(R.string.item_search_own_photo),
+                title = stringResource(R.string.item_search_own_photo_choose),
                 subtitle = stringResource(R.string.item_search_own_photo_sub),
                 fill = fill,
                 onClick = onOwnPhoto,
                 tag = CatalogueSearchTestTags.ITEM_SEARCH_OWN_PHOTO,
-            ) { AddPhotoIcon() }
+            ) { ImagePlaceholderIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }
         }
+        OwnRow(
+            title = stringResource(R.string.item_search_own_link_paste),
+            subtitle = stringResource(R.string.item_search_own_link_paste_sub),
+            fill = fill,
+            onClick = onPasteLink,
+            tag = CatalogueSearchTestTags.ITEM_SEARCH_OWN_LINK,
+        ) { LinkIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }
         OwnRow(
             title = stringResource(R.string.item_search_own_name),
             subtitle = stringResource(R.string.item_search_own_name_sub),
@@ -105,5 +107,7 @@ private fun OwnRow(title: String, subtitle: String, fill: Color, onClick: () -> 
             Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        // The whole row is the button; the chevron says so.
+        ChevronRightIcon(20.dp, MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

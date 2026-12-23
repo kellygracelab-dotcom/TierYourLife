@@ -393,9 +393,9 @@
     <string name="publish_sheet_name_hint">أعطِ القائمة اسمًا</string>
     <string name="publish_sheet_name_first">أعطِ القائمة اسمًا أولًا.</string>
     <string name="item_search_add_own">أو أضف بنفسك</string>
-    <string name="item_search_own_link">الصق رابط صورة</string>
-    <string name="item_search_own_link_sub">من أي موقع — تأخذ البطاقة تلك الصورة</string>
-    <string name="item_search_own_photo">صورتك</string>
+    <string name="item_search_own_link_paste">الصق رابط صورة</string>
+    <string name="item_search_own_link_paste_sub">استخدم صورة من موقع ويب</string>
+    <string name="item_search_own_photo_choose">اختر صورة</string>
     <string name="item_search_own_photo_sub">من المعرض</string>
     <string name="item_search_own_name">اسم فقط</string>
     <string name="item_search_own_name_sub">اكتبه في الحقل أعلاه، ثم اضغط إضافة</string>

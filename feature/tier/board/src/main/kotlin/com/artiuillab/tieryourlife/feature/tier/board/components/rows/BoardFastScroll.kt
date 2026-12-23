@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -111,25 +113,33 @@ private fun FastScrollTrack(state: LazyListState, tiers: List<Tier>, map: TierSc
             visible = false
         }
     }
+    val fraction by remember(state, map, distance) {
+        derivedStateOf {
+            if (held) {
+                gripPosition
+            } else {
+                val offset = map.offset(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+                (offset.toFloat() / distance).coerceIn(0f, 1f)
+            }
+        }
+    }
+    val location by remember(state, map, distance, viewport, travel) {
+        derivedStateOf {
+            val gripCenter = fraction * travel + (viewport - travel) / 2f
+            val pixel = (fraction * distance + gripCenter - state.layoutInfo.beforeContentPadding).roundToInt().coerceIn(0, map.height - 1)
+            val tier = map.tierAt(pixel)
+            tier to map.lineAt(tier, pixel)
+        }
+    }
+    // The bar says where the grip is while a finger holds it; an ordinary scroll leaves the title there.
+    // Only a board with no bar to say it in keeps the label beside the grip.
+    val spot = LocalBoardScrollSpot.current
+    if (spot != null) {
+        val now = if (visible && held) location.let { (tier, line) -> BoardScrollSpot(tiers[tier], line, map.linesIn(tier)) } else null
+        SideEffect { spot.value = now }
+        DisposableEffect(spot) { onDispose { spot.value = null } }
+    }
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        val fraction by remember(state, map, distance) {
-            derivedStateOf {
-                if (held) {
-                    gripPosition
-                } else {
-                    val offset = map.offset(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
-                    (offset.toFloat() / distance).coerceIn(0f, 1f)
-                }
-            }
-        }
-        val location by remember(state, map, distance, viewport, travel) {
-            derivedStateOf {
-                val gripCenter = fraction * travel + (viewport - travel) / 2f
-                val pixel = (fraction * distance + gripCenter - state.layoutInfo.beforeContentPadding).roundToInt().coerceIn(0, map.height - 1)
-                val tier = map.tierAt(pixel)
-                tier to map.lineAt(tier, pixel)
-            }
-        }
         val (tier, line) = location
         val caption = stringResource(R.string.board_scroll_row, tiers[tier].label, line, map.linesIn(tier))
         fun seek(value: Float) {
@@ -149,15 +159,17 @@ private fun FastScrollTrack(state: LazyListState, tiers: List<Tier>, map: TierSc
                 Modifier.align(AbsoluteAlignment.TopRight).fillMaxWidth().offset { IntOffset(0, (fraction * travel).roundToInt()) },
                 contentAlignment = AbsoluteAlignment.CenterRight,
             ) {
-                Text(
-                    text = caption,
-                    modifier = Modifier.absolutePadding(right = 48.dp).background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 10.dp, vertical = 6.dp).testTag("board_scroll_label"),
-                    color = MaterialTheme.colorScheme.inverseOnSurface,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (spot == null) {
+                    Text(
+                        text = caption,
+                        modifier = Modifier.absolutePadding(right = 48.dp).background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp).testTag("board_scroll_label"),
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Box(
                     Modifier.size(48.dp, GripHeight).testTag("board_scroll_thumb")
                         .semantics {

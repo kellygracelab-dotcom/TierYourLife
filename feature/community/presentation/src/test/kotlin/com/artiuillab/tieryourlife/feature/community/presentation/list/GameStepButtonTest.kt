@@ -61,6 +61,7 @@ class GameStepButtonTest {
                     onSave = {},
                     onRetry = {},
                     onTurnGame = { turns++ },
+                    onPlay = {},
                 )
             }
         }
@@ -70,7 +71,7 @@ class GameStepButtonTest {
     fun afterAGame_thePageHasItsOwnUndo() {
         show(afterGame.copy(unsaved = true))
 
-        composeRule.onNodeWithText("Your version · not saved").assertIsDisplayed()
+        composeRule.onNodeWithText("Yours · Unsaved").assertIsDisplayed()
         composeRule.onNodeWithTag(CommunityListTestTags.GAME_STEP).assertTextEquals("Undo").performClick()
 
         composeRule.runOnIdle { assertEquals(1, turns) }
