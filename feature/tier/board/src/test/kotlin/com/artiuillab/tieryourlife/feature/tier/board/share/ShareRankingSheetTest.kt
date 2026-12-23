@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
@@ -77,6 +78,7 @@ class ShareRankingSheetTest {
         listOf(ShareTestTags.PREVIEW, ShareTestTags.SHARE_IMAGE, ShareTestTags.SHOW_IN_RANKINGS).forEach {
             assertTrue(it, composeRule.onAllNodes(hasTestTag(it)).fetchSemanticsNodes().isEmpty())
         }
+        composeRule.onNodeWithText("Share this list").assertExists()
         composeRule.onNodeWithTag(ShareTestTags.COPY_LINK).assertExists()
         capture("share_ranking_nothing_placed")
     }

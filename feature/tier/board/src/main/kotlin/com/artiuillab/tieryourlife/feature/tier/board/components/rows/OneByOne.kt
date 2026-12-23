@@ -222,8 +222,8 @@ internal fun rememberOneByOne(move: (itemId: Long, toTierId: Long, toPosition: I
     return remember { OneByOne { itemId, toTierId, toPosition -> latest(itemId, toTierId, toPosition) } }
 }
 
-/** The pool's switch where one at a time is [offered], or null. */
-internal fun oneByOneSwitch(offered: Boolean, memory: BoardLayoutMemory): (@Composable (worded: Boolean) -> Unit)? = if (offered) {
+/** The pool's switch where one at a time is [offered], or null; with nothing [waiting] in the pool only the way out of it. */
+internal fun oneByOneSwitch(offered: Boolean, waiting: Int, memory: BoardLayoutMemory): (@Composable (worded: Boolean) -> Unit)? = if (offered && (waiting > 0 || memory.oneCardAtATime)) {
     { worded -> OneByOneToggle(on = memory.oneCardAtATime, onToggle = { memory.oneCardAtATime = !memory.oneCardAtATime }, worded = worded) }
 } else {
     null

@@ -177,6 +177,18 @@ class OneByOneTest {
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
     }
 
+    // Designer, 23.12: under a tablet's rows too there is nothing to go through; a card back in the pool brings the switch back.
+    @Test
+    @Config(qualifiers = "w800dp-h1280dp-mdpi")
+    fun aTabletsCompletedPool_hasNoSwitch_untilACardIsBack() {
+        list = board(poolCards = 0)
+        setBoard()
+        composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertDoesNotExist()
+
+        composeRule.runOnIdle { move(RANKED, POOL, 0) }
+        composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertIsDisplayed()
+    }
+
     // Codex AU04: a new board with no cards showed "0 cards" and "All placed" together.
     @Test
     fun emptyBoardIsNotAnnouncedAsCompleted() {

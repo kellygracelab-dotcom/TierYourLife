@@ -19,9 +19,11 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlayButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderWideBar
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ShareButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.WideReaderHeader
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.boardCounts
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.publishingOf
@@ -48,6 +50,7 @@ internal fun BoardTopBar(
     readerAuthor: (@Composable () -> Unit)?,
     readerActions: ReaderHeaderActions?,
     readerSubline: (@Composable () -> Unit)?,
+    wideReader: WideReaderHeader?,
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)?,
     playButton: PlayButton?,
     ownShare: ShareButton?,
@@ -59,7 +62,9 @@ internal fun BoardTopBar(
     val poolBeside = layout.poolBeside
     val docked = layout.docked
     val barMode = layout.barMode
-    if (ownTwoStorey) {
+    if (wideReader != null) {
+        ReaderWideBar(list.title, wideReader, readerActions, playButton, onBack, onMoreClick = onReaderMoreClick ?: onMore)
+    } else if (ownTwoStorey) {
         val reader = onReaderMoreClick
         OwnBoardTopBar(
             title = list.title,

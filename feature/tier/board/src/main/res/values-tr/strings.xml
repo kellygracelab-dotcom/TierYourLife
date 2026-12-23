@@ -283,6 +283,7 @@
     <string name="update_btn_up_to_date">Güncel</string>
     <string name="update_check_failed">Liste kontrol edilemedi. Değişiklikleriniz güvende.</string>
     <string name="share_ranking_title">Sıralamanızı paylaşın</string>
+    <string name="share_unranked_title">Bu listeyi paylaşın</string>
     <string name="share_send_picture">Görseli gönder</string>
     <string name="share_link_sub">Başkalarının sıralaması için listeyi açar</string>
     <string name="share_rankings_sub">Adınız ve seviyeleriniz, özgün listenin yanında</string>

@@ -297,6 +297,7 @@
     <string name="update_btn_up_to_date">Em dia</string>
     <string name="update_check_failed">Não foi possível verificar a lista. Suas alterações estão seguras.</string>
     <string name="share_ranking_title">Compartilhe sua classificação</string>
+    <string name="share_unranked_title">Compartilhe esta lista</string>
     <string name="share_send_picture">Enviar imagem</string>
     <string name="share_link_sub">Abre a lista para outras pessoas classificarem</string>
     <string name="share_rankings_sub">Seu nome e seus níveis, ao lado do original</string>

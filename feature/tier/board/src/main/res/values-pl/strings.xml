@@ -311,6 +311,7 @@
     <string name="update_btn_up_to_date">Aktualna</string>
     <string name="update_check_failed">Nie udało się sprawdzić listy. Twoje zmiany są bezpieczne.</string>
     <string name="share_ranking_title">Udostępnij swój ranking</string>
+    <string name="share_unranked_title">Udostępnij tę listę</string>
     <string name="share_send_picture">Wyślij obraz</string>
     <string name="share_link_sub">Otwiera listę, by inni ułożyli ją po swojemu</string>
     <string name="share_rankings_sub">Twoja nazwa i poziomy obok oryginału</string>

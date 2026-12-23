@@ -214,7 +214,7 @@ fun PoolColumn(
         )
         // At the foot, so the head leaves a short window's cards their room.
         if (!panelOwnsHead) {
-            oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)?.let { Box(Modifier.padding(bottom = 10.dp)) { it(true) } }
+            oneByOneSwitch(offered = oneByOnePanel != null, waiting = count, memory = memory)?.let { Box(Modifier.padding(bottom = 10.dp)) { it(true) } }
         }
     }
 }

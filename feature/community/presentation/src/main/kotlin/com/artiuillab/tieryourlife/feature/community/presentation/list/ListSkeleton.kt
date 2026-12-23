@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,12 +72,6 @@ internal fun ListSkeleton(preview: ListPreview, onBack: () -> Unit, modifier: Mo
                 .testTag(CommunityListTestTags.SKELETON),
         ) {
             SkeletonBar(preview, authorName, short, docked, poolBeside, onBack)
-            val authorInBar = !poolBeside && !preview.mine
-            if (!short && !docked && !authorInBar) {
-                authorName?.let { name ->
-                    AuthorLine(name = name, photoUrl = null, follow = null, onOpenAuthor = {}, onToggleFollow = {})
-                }
-            }
             val bands: List<Color?> = preview.tierColors.map { it.toColorOrNull() }.ifEmpty { List(ROWS_WHEN_UNKNOWN) { null } }
             val tiles = skeletonTiles(preview.itemCount, bands.size)
             Row(Modifier.weight(1f)) {
@@ -105,38 +98,47 @@ private fun SkeletonBar(preview: ListPreview, authorName: String?, short: Boolea
     if (!short && !docked && !poolBeside) {
         SkeletonTwoStoreyBar(preview, authorName, onBack)
     } else {
-        SkeletonFlatBar(preview.title, authorName?.takeIf { docked }, short, docked, onBack)
+        SkeletonFlatBar(preview, authorName, short, onBack)
     }
 }
 
-/** The board's one-storey bar: held sideways, or docked beside the rows with the author under the title. */
+/** The board's one-storey bar: held sideways, or a tablet's with the author, the cards and the rankings under the title. */
 @Composable
-private fun SkeletonFlatBar(title: String, author: String?, short: Boolean, docked: Boolean, onBack: () -> Unit) {
+private fun SkeletonFlatBar(preview: ListPreview, author: String?, short: Boolean, onBack: () -> Unit) {
     TierScreenTopBar(
-        title = title,
+        title = preview.title,
         onBack = onBack,
         readOnly = true,
         compact = short,
-        barHeight = if (docked) 72.dp else null,
-        subline = author?.let { name ->
+        barHeight = if (short) null else 72.dp,
+        spanWindow = !short,
+        subline = if (short) {
+            null
+        } else {
             {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
+                WideSubline(
+                    author = author.takeUnless { preview.mine },
+                    follow = null,
+                    onToggleFollow = null,
+                    counts = skeletonCounts(preview),
+                    rankings = rankingsLinkText(preview.rankingCount).takeUnless { preview.mine },
                 )
             }
         },
     )
 }
 
+@Composable
+private fun skeletonCounts(preview: ListPreview): String {
+    val cards = pluralStringResource(BoardR.plurals.board_cards_count, preview.itemCount, preview.itemCount)
+    return preview.section?.let { stringResource(BoardR.string.board_header_counts, sectionLabel(it), cards) } ?: cards
+}
+
 /** A phone held upright: the board's bar in two storeys, the whole name and its section, as the board that replaces it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SkeletonTwoStoreyBar(preview: ListPreview, authorName: String?, onBack: () -> Unit) {
-    val cards = pluralStringResource(BoardR.plurals.board_cards_count, preview.itemCount, preview.itemCount)
-    val counts = preview.section?.let { stringResource(BoardR.string.board_header_counts, sectionLabel(it), cards) } ?: cards
+    val counts = skeletonCounts(preview)
     // The board's line ends in the rankings link: drawn here too, or the line grows as the board arrives.
     val rankings = if (preview.mine) null else SubtitleLink(rankingsLinkText(preview.rankingCount)) {}
     OwnBoardTopBar(
@@ -150,7 +152,7 @@ private fun SkeletonTwoStoreyBar(preview: ListPreview, authorName: String?, onBa
         publish = null,
         countsLink = rankings,
         readerActions = if (preview.mine) null else ReaderHeaderActions(
-            share = { ReaderShareAction(onClick = {}, enabled = false) },
+            share = { worded -> ReaderShareAction(onClick = {}, enabled = false, worded = worded) },
             copy = { Spacer(Modifier.height(48.dp)) },
         ),
         readerAuthor = authorName?.takeUnless { preview.mine }?.let { name ->

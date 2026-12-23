@@ -39,6 +39,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ProvideTex
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.WideReaderHeader
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -76,6 +77,8 @@ fun TierDetailScreenContent(
     poolNote: (@Composable (BoardBar) -> Unit)? = null,
     /** On a tablet held upright, the line under the title that takes [belowTopBar]'s place: who made it, in which section. */
     titleSubline: (@Composable () -> Unit)? = null,
+    /** Someone else's list on a tablet or an open fold: its header in one line. */
+    wideReader: WideReaderHeader? = null,
     /** On a phone held upright, a reader's Share action beside the title and private copy action beside Play. */
     readerActions: ReaderHeaderActions? = null,
     /** Under the last row, scrolling with them. */
@@ -118,6 +121,7 @@ fun TierDetailScreenContent(
                     barExtras = barExtras,
                     poolNote = poolNote,
                     titleSubline = titleSubline,
+                    wideReader = wideReader,
                     readerActions = readerActions,
                     footer = footer,
                     indexBeside = showsIndex,
@@ -147,6 +151,7 @@ private fun TierDetailPane(
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)?,
     poolNote: (@Composable (BoardBar) -> Unit)?,
     titleSubline: (@Composable () -> Unit)?,
+    wideReader: WideReaderHeader?,
     readerActions: ReaderHeaderActions?,
     footer: (@Composable () -> Unit)?,
     indexBeside: Boolean,
@@ -192,6 +197,7 @@ private fun TierDetailPane(
                     barExtras = barExtras,
                     poolNote = poolNote,
                     titleSubline = titleSubline,
+                    wideReader = wideReader,
                     readerActions = readerActions,
                     footer = footer,
                     indexBeside = indexBeside,

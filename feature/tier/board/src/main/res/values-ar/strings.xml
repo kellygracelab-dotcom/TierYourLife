@@ -339,6 +339,7 @@
     <string name="update_btn_up_to_date">محدّثة</string>
     <string name="update_check_failed">تعذّر التحقق من القائمة. تغييراتك محفوظة.</string>
     <string name="share_ranking_title">شارك ترتيبك</string>
+    <string name="share_unranked_title">شارك هذه القائمة</string>
     <string name="share_send_picture">إرسال الصورة</string>
     <string name="share_link_sub">يفتح القائمة ليرتّبها الآخرون</string>
     <string name="share_rankings_sub">اسمك ومستوياتك بجانب القائمة الأصلية</string>

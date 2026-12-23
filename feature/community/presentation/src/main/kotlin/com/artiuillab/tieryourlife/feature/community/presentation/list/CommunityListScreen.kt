@@ -377,7 +377,7 @@ fun CommunityListScreenContent(
                                 )
                             },
                             // The strip's sentence, under the side pool's title.
-                            poolNote = { mode -> ReaderStatusLine(loaded, lifted, onTurnGame, onStartOver, saidAbove = mode == BoardBar.Beside) },
+                            poolNote = { mode -> ReaderStatusLine(loaded, lifted, onTurnGame, onStartOver, saidAbove = mode != BoardBar.Compact) },
                             // The same, in the bar, when the pool sits beside the rows.
                             barExtras = { mode ->
                                 ReaderBarControls(
@@ -393,13 +393,16 @@ fun CommunityListScreenContent(
                             },
                             // Play, the private copy and Share under the title; folded, all three are in the menu (reader brief 09.12).
                             readerActions = loaded.headerActions(onSaveClick, onOpenSaved, shareOwn),
-                            // On a tablet held upright the bar grows and says who and where under the title.
-                            titleSubline = {
-                                AuthorAndSection(
-                                    state = loaded,
-                                    onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
-                                )
-                            },
+                            // One's own list on a tablet held upright says so under the title.
+                            titleSubline = ownSubline(loaded),
+                            wideReader = wideHeader(
+                                loaded = loaded,
+                                onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
+                                onToggleFollow = onToggleFollow,
+                                onOpenRankings = openRankings,
+                                onOpenList = onOpenList,
+                                onShow = onShow,
+                            ),
                             // The card's pictures start with the page, not after the list's answer.
                             picturesAhead = preview.picturesWhile(loaded.arriving),
                         )
