@@ -333,6 +333,7 @@ fun CommunityListScreenContent(
                             actions = TierDetailActions(
                                 onBack = onBack,
                                 onMoveItem = onMoveItem,
+                                placesWhenReadOnly = loaded.canEditPersonalCopy,
                                 onAddClick = editor.addCards,
                                 onEditTier = editor.editTier,
                                 readerTierEditable = editor.askToRemove != null,

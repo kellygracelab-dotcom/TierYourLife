@@ -350,7 +350,8 @@ internal fun TierScreenBody(
         // Off one at a time, a card is still picked by a tap and placed by a tap on a tier ("Start here").
         val moveOnBoard = poolMoves(list, pool?.id, snackbar, onMoveItem)
         val tapPlacing = rememberTapPlacing(moveOnBoard)
-        val tapOffered = !oneByOneOn && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
+        val arrangeable = !readOnly || actions.placesWhenReadOnly
+        val tapOffered = !oneByOneOn && arrangeable && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
         // The card "Start here" rings is picked for as long as the tip stands, so the tier it asks for takes it.
         val tipPicked = if (LocalTipShowing.current == Tip.Place) pool?.items?.firstOrNull()?.id else null
         val tapPicked = if (tapOffered) tapPlacing.picked(list) ?: tipPicked else null

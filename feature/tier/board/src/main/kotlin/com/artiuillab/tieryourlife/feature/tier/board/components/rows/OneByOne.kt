@@ -85,7 +85,7 @@ class CardPicking(
     @param:StringRes val label: Int? = null,
 )
 
-/** Null where cards are not picked by a tap (a reader's board, a cover): a double tap still opens a card. */
+/** Null where cards are not picked by a tap (a board only looked at, a cover): a double tap still opens a card. */
 val LocalCardPicking = compositionLocalOf<CardPicking?> { null }
 
 /**
