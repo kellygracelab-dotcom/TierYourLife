@@ -6,8 +6,11 @@ import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -91,13 +94,26 @@ class PlacedBoardTest {
     }
 
     @Test
-    fun edgesInOrder_moveNothing() = runBlocking {
+    fun edgesInOrder_moveNothing_andLeaveNothingToUndo() = runBlocking {
         val vm = viewModel(placed)
         vm.offers.checkEdges()
         vm.playByNumber()
-        assertEquals(placed.tiers.associate { tier -> tier.id to tier.items.map { it.id } }, vm.arranged())
         val ready = vm.result()
         assertEquals(GameKind.Edges to 0, ready.kind to ready.cards)
+        assertEquals(placed.tiers, ready.board.tiers)
+        vm.ready.dismiss()
+        val events = mutableListOf<PlayEvent>()
+        withTimeoutOrNull(200) { vm.events.first { !events.add(it) } }
+        assertEquals(listOf<PlayEvent>(PlayEvent.Closed), events)
+    }
+
+    @Test
+    fun edgesHeldSoFar_haveNothingToPutOnTheList() {
+        val vm = viewModel(placed)
+        vm.offers.checkEdges()
+        vm.duel.pick(first = vm.dueling!!.first.id < vm.dueling!!.second.id)
+        vm.duel.stop()
+        assertFalse((vm.state.value.stage as PlayStage.Dueling).paused!!.canApply)
     }
 
     @Test

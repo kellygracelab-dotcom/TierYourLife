@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -148,6 +149,36 @@ class PlayLayerTest {
         assertEquals(0, tagged(PlayTestTags.PAUSED))
         assertEquals(2, (viewModel.state.value.stage as PlayStage.Dueling).duel.number)
     }
+
+    /** Its Discard would throw away the game being played. */
+    @Test
+    fun gameSaved_leavesTheScreen_onceTheGameIsPlayedOn() {
+        val games = FakeSavedGames()
+        val viewModel = testPlayViewModel(games, MovingTierRepository(unranked))
+        composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
+        composeRule.onNodeWithTag(PlayTestTags.START).performClick()
+        composeRule.waitForIdle()
+        viewModel.duel.pick(first = true)
+        composeRule.mainClock.autoAdvance = false
+        viewModel.duel.quit()
+        composeRule.waitUntil(5_000) {
+            composeRule.mainClock.advanceTimeByFrame()
+            said("Discard") == 1
+        }
+
+        viewModel.open()
+        viewModel.offers.resume()
+        // Well before the message would have gone by itself.
+        composeRule.mainClock.advanceTimeBy(1_000)
+
+        assertEquals(1, tagged(PlayTestTags.DUEL))
+        assertEquals(0, said("Discard"))
+        viewModel.notices.discardSaved()
+        assertEquals(1, games.games.size)
+    }
+
+    private fun said(text: String): Int =
+        composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes(atLeastOneRootRequired = false).size
 
     @Test
     fun theFourGames_areOnTheSheet_andStartPlaysTheOneChosen() {

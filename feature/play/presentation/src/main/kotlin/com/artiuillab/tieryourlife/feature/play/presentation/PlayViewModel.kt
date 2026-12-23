@@ -300,7 +300,7 @@ class PlayViewModel @Inject constructor(
             val current = session ?: return
             val result = resultOf(current, request?.intoMine == true, partial = true)
             if (!result.canApply) return quit()
-            pause(PausedState(result.tiers.filterNot { it.isPool }, canApply = true, left = result.left))
+            pause(PausedState(result.tiers.filterNot { it.isPool }, canApply = result.moves, left = result.left))
         }
 
         /** Keep playing, or the sheet let go: the game as it was. */
@@ -332,9 +332,12 @@ class PlayViewModel @Inject constructor(
                 when (persist(current)) {
                     Shelved.Kept -> {
                         stored = current.game
-                        quitted = current
                         val (played, total) = howFar(current.game)
-                        if (current.own) say(PlayNotice.GameSaved(played, total))
+                        // Unless another game began while it was being saved.
+                        if (current.own && session == null) {
+                            quitted = current
+                            say(PlayNotice.GameSaved(played, total))
+                        }
                     }
                     Shelved.Lost -> say(PlayNotice.NotSaved)
                     Shelved.NothingToKeep -> takeBack(current.added)
@@ -354,7 +357,8 @@ class PlayViewModel @Inject constructor(
         fun dismiss() {
             val shown = (stage as? PlayStage.Ready)?.ready ?: return
             close()
-            if (!shown.intoMine) viewModelScope.launch { say(PlayNotice.BoardArranged(shown.duels)) }
+            // Edges that all held left nothing to undo.
+            if (!shown.intoMine && arranged != null) viewModelScope.launch { say(PlayNotice.BoardArranged(shown.duels)) }
             // Back on the board after "Your ranking is ready": the moment for Play's review card.
             if (shown.board.allPlaced()) {
                 reviewMoments.listFinished(shown.board.cardCount())
@@ -396,6 +400,7 @@ class PlayViewModel @Inject constructor(
             val request = request ?: return
             val saved = stored ?: return
             stored = null
+            savedGameTaken()
             updatePicker { it.copy(resume = null, discarded = true) }
             val gone = Session(request.key, request.board, saved, own = !request.intoMine)
             discarded = gone
@@ -492,7 +497,7 @@ class PlayViewModel @Inject constructor(
     private fun putSoFar(current: Session) {
         val request = request ?: return
         val shown = resultOf(current, request.intoMine, partial = true)
-        if (!shown.canApply) return
+        if (!shown.moves) return
         session = null
         close()
         viewModelScope.launch {
@@ -549,7 +554,15 @@ class PlayViewModel @Inject constructor(
         if (boards.arrangeBoard(now.id, now.itemLayout(), target.itemLayout())) target else null
     }.onFailure { Timber.w(it, "Putting the board back failed") }.getOrNull()
 
+    /** What "Game saved" offered to discard is no longer a game put down. */
+    private fun savedGameTaken() {
+        if (quitted == null) return
+        quitted = null
+        viewModelScope.launch { _events.send(PlayEvent.SavedGameTaken) }
+    }
+
     private fun show(next: Session) {
+        savedGameTaken()
         session = next
         val duel = sortingOf(next) ?: stageOf(next)
         if (duel != null) stage = duel else finish(next, resultOf(next, request?.intoMine == true))
@@ -597,6 +610,11 @@ class PlayViewModel @Inject constructor(
         val placement = shown.tiers.associate { tier -> tier.tierId to tier.cards.map { it.item.id } }
         val into = request.applyTo
         val area = current.game.scope
+        if (!shown.moves) {
+            arranged = null
+            forget(current)
+            return readyWith(shown, request.board, intoMine = into != null)
+        }
         val after = if (into != null) {
             intoMine(into, placement, shown.unplayedPolicy, area, shown.duels)
         } else {
@@ -610,11 +628,15 @@ class PlayViewModel @Inject constructor(
         arranged = arranged?.copy(added = current.added)
         forget(current)
         _events.send(PlayEvent.Arranged(after))
-        return ReadyState(
+        return readyWith(shown, after, intoMine = into != null)
+    }
+
+    private fun readyWith(shown: ResultState, after: TierList, intoMine: Boolean) =
+        ReadyState(
             cards = shown.moved ?: shown.tiers.filterNot { it.isPool }.sumOf { it.cards.size },
             duels = shown.duels,
             board = after,
-            intoMine = into != null,
+            intoMine = intoMine,
             winner = shown.winner,
             dashed = shown.tiers.flatMap { tier -> tier.cards.filter { it.dashed }.map { it.item.id } }.toSet(),
             rough = shown.kind == GameKind.Hill || shown.kind == GameKind.Bracket,
@@ -622,7 +644,6 @@ class PlayViewModel @Inject constructor(
             playNext = if (shown.kind == GameKind.Quick) nextToOrder(shown, after) else null,
             left = shown.left,
         )
-    }
 
     private suspend fun persist(current: Session): Shelved =
         shelf.put(current).also { shelved -> markSaved(current.key, shelved == Shelved.Kept) }

@@ -291,6 +291,9 @@ data class ResultState(
 
     /** Every duel skipped is no evidence at all: applying would only pile the cards into the first tier. */
     val canApply: Boolean get() = duels > 0 || sorted > 0
+
+    /** Whether putting it on the board would move a card: edges that held move none. */
+    val moves: Boolean get() = canApply && moved != 0
 }
 
 enum class UnplayedPolicy { Keep, Pool }
@@ -318,6 +321,9 @@ sealed interface PlayEvent {
     data class Arranged(val board: TierList, val undone: Boolean = false) : PlayEvent
 
     data class Said(val notice: PlayNotice) : PlayEvent
+
+    /** The game "Game saved" spoke of is played on, replaced or gone: its Discard has nothing left to mean. */
+    data object SavedGameTaken : PlayEvent
 }
 
 /** What Play says on the board once it has stepped aside, each with the one thing that can be done about it. */
