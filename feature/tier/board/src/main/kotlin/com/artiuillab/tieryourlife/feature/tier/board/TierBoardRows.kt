@@ -346,6 +346,7 @@ private fun DockedPool(rows: BoardRows, pool: Tier) {
             countsCardsLeft = actions.poolCountsCardsLeft,
             anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
             placedTray = actions.placedTray,
+            starters = actions.starters,
         )
     }
 }
@@ -384,6 +385,7 @@ private fun PoolBeside(rows: BoardRows) {
         note = poolNote?.let { note -> { note(barMode ?: BoardBar.Beside) } },
         side = actions.poolSide,
         oneByOnePanel = oneByOnePanel,
+        starters = actions.starters,
         modifier = Modifier
             .navigationBarsPadding()
             .padding(POOL_COLUMN_MARGIN),

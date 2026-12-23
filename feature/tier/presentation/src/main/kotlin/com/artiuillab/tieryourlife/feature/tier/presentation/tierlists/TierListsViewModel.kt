@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCa
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StartedSync
+import com.artiuillab.tieryourlife.feature.community.domain.repository.StarterLists
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGames
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
@@ -528,6 +529,7 @@ class TierListsViewModel @Inject constructor(
             messages.guard("Creating a list") {
                 val id = if (draft) repository.createDraft(title, captions) else repository.createTierList(title, captions)
                 if (section != null) repository.setCategory(id, section)
+                if (StarterLists.idFor(section) != null) preferences.setStarterSection(id, section)
                 createdId = id
             }
             loadTierListsInternal()

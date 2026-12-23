@@ -18,6 +18,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.api.HeldUpdates
 import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitCommunityAdmin
 import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.data.repository.RetrofitHeldUpdates
+import com.artiuillab.tieryourlife.feature.community.data.starter.HouseStarterCards
 import com.artiuillab.tieryourlife.feature.community.data.sync.StartedListsSync
 import com.artiuillab.tieryourlife.feature.community.domain.repository.AdminWaiting
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityAdmin
@@ -32,6 +33,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCa
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionPictures
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionStore
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StartedSync
+import com.artiuillab.tieryourlife.feature.community.domain.repository.StarterCards
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Binds
 import dagger.Module
@@ -73,6 +75,10 @@ abstract class CommunityModule {
     @Binds
     @Singleton
     abstract fun bindCommunityNetwork(implementation: SystemCommunityNetwork): CommunityNetwork
+
+    @Binds
+    @Singleton
+    abstract fun bindStarterCards(implementation: HouseStarterCards): StarterCards
 
     @Binds
     @Singleton

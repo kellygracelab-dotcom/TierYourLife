@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.rows
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,7 +78,12 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 /** A card on the board tapped while ranking one at a time: [selectedId] is drawn picked, [onPick] picks or lets go. */
 @Stable
-class CardPicking(val selectedId: Long?, val onPick: (itemId: Long) -> Unit)
+class CardPicking(
+    val selectedId: Long?,
+    val onPick: (itemId: Long) -> Unit,
+    /** What a screen reader calls [onPick], where it is not picking the card or letting it go. */
+    @param:StringRes val label: Int? = null,
+)
 
 /** Null where cards are not picked by a tap (a reader's board, a cover): a double tap still opens a card. */
 val LocalCardPicking = compositionLocalOf<CardPicking?> { null }

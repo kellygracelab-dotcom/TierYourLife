@@ -42,6 +42,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -204,6 +205,11 @@ interface CommunityApi {
 
     @GET("lists/{id}")
     suspend fun open(@Path("id") id: String, @Query("from") from: String? = null): PublishedListDto
+
+    /** Read for its cards, not opened by anybody: the header keeps it out of the list's "opened" and of Popular. */
+    @Headers("X-TYL-Service: starter")
+    @GET("lists/{id}")
+    suspend fun starter(@Path("id") id: String): PublishedListDto
 
     @POST("lists")
     suspend fun publish(@Body request: PublishListRequestDto, @Tag wait: PublicationResponse = PublicationResponse): PublishedIdDto

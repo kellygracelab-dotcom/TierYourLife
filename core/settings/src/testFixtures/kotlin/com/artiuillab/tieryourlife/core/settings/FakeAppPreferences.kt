@@ -182,6 +182,14 @@ class FakeAppPreferences(
         if (refusal == null) refusals.remove(account) else refusals[account] = refusal
     }
 
+    val starterSections = mutableMapOf<Long, String?>()
+
+    override fun starterSection(boardId: Long): String? = starterSections[boardId]
+
+    override fun setStarterSection(boardId: Long, section: String?) {
+        starterSections[boardId] = section
+    }
+
     override fun conflictsSeen(): Set<String> = emptySet()
 
     override fun markConflictSeen(listUid: String) = Unit

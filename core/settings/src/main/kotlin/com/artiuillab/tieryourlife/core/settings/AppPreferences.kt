@@ -156,6 +156,11 @@ interface AppPreferences {
     /** False when it could not be written: no copy is made without it, or the next sign-in would make a second. */
     fun setHeldBoardsCopied(copied: Map<String, Set<String>>): Boolean
 
+    /** The section a list here was started with, while popular cards may still be offered on it; null once they went for good. */
+    fun starterSection(boardId: Long): String? = null
+
+    fun setStarterSection(boardId: Long, section: String?) = Unit
+
     /** By uid rather than one flag: a second conflict months later is news again. */
     fun conflictsSeen(): Set<String>
 

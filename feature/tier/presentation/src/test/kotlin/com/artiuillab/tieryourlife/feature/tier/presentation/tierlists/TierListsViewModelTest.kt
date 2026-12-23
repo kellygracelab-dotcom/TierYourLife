@@ -89,7 +89,8 @@ class TierListsViewModelTest {
     @Test
     fun suggestedBoardKeepsCategory() = runBlocking {
         val repository = FakeTierRepository(initial = emptyList())
-        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+        val preferences = FakeAppPreferences()
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), preferences, FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
         val opened = kotlinx.coroutines.CompletableDeferred<Long>()
 
         viewModel.createTierList("Игры", emptyList(), { opened.complete(it) }, section = "games")
@@ -97,6 +98,8 @@ class TierListsViewModelTest {
         val board = repository.getTierListById(kotlinx.coroutines.withTimeout(5_000) { opened.await() })
         assertEquals("Игры", board?.title)
         assertEquals("games", board?.category)
+        // UX review 23.12, item 6: popular games are offered on it.
+        assertEquals("games", preferences.starterSection(checkNotNull(board).id))
     }
 
     @Test

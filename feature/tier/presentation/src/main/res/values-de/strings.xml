@@ -349,4 +349,7 @@
     <string name="lists_public_updating">Öffentlich · wird aktualisiert</string>
     <string name="lists_public_placed">Öffentlich · %1$s</string>
     <string name="lists_rename">Umbenennen</string>
+    <string name="suggest_popular_films">Beliebte Filme · zum Hinzufügen tippen</string>
+    <string name="suggest_popular_games">Beliebte Spiele · zum Hinzufügen tippen</string>
+    <string name="suggest_popular_books">Beliebte Bücher · zum Hinzufügen tippen</string>
 </resources>

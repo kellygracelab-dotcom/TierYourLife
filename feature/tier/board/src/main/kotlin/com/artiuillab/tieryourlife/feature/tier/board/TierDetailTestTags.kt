@@ -20,6 +20,7 @@ object TierDetailTestTags {
     const val TRAY_SHARE = "tier_detail_tray_share"
     const val GENERATE_CHIP = "tier_detail_generate_chip"
     const val POOL_ITEMS = "tier_detail_pool_items"
+    const val STARTERS = "tier_detail_starters"
     const val POOL_PANEL = "tier_detail_pool_panel"
     const val POOL_COLUMN = "tier_detail_pool_column"
     const val DROP_SLOT = "tier_detail_drop_slot"
@@ -122,6 +123,8 @@ object TierDetailTestTags {
     fun rankedPoolItem(itemId: Long): String = "tier_detail_ranked_pool_item_$itemId"
     fun tierItems(tierId: Long): String = "tier_detail_items_$tierId"
     fun tile(itemId: Long): String = "tier_detail_tile_$itemId"
+
+    fun starter(cardId: Long): String = "tier_detail_starter_$cardId"
     fun oneByOneTier(tierId: Long): String = "tier_detail_one_by_one_tier_$tierId"
     fun moveSheetTierOption(tierId: Long): String = "tier_detail_move_sheet_tier_$tierId"
     fun tierEditorPresetSwatch(index: Int): String = "tier_detail_tier_editor_preset_swatch_$index"

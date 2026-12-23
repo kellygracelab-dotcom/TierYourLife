@@ -369,4 +369,7 @@
     <string name="lists_public_updating">Publique · mise à jour</string>
     <string name="lists_public_placed">Publique · %1$s</string>
     <string name="lists_rename">Renommer</string>
+    <string name="suggest_popular_films">Films populaires · touchez pour ajouter</string>
+    <string name="suggest_popular_games">Jeux populaires · touchez pour ajouter</string>
+    <string name="suggest_popular_books">Livres populaires · touchez pour ajouter</string>
 </resources>
