@@ -300,7 +300,7 @@ class PlayViewModel @Inject constructor(
             val current = session ?: return
             val result = resultOf(current, request?.intoMine == true, partial = true)
             if (!result.canApply) return quit()
-            pause(PausedState(result.tiers.filterNot { it.isPool }, result.dashed, canApply = true))
+            pause(PausedState(result.tiers.filterNot { it.isPool }, canApply = true, left = result.left))
         }
 
         /** Keep playing, or the sheet let go: the game as it was. */
@@ -620,6 +620,7 @@ class PlayViewModel @Inject constructor(
             rough = shown.kind == GameKind.Hill || shown.kind == GameKind.Bracket,
             kind = shown.kind,
             playNext = if (shown.kind == GameKind.Quick) nextToOrder(shown, after) else null,
+            left = shown.left,
         )
     }
 

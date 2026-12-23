@@ -118,14 +118,8 @@ internal fun ReadyContent(
                 filled.take(TIERS_SHOWN).forEach { ReadyTier(it, ready.dashed) }
             }
             val more = filled.size - TIERS_SHOWN
-            if (more > 0) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = pluralStringResource(R.plurals.play_more_tiers, more, more),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            if (more > 0) UnderTiers(pluralStringResource(R.plurals.play_more_tiers, more, more))
+            if (ready.left > 0) UnderTiers(staysInPool(ready.left))
             if (ready.rough) RoughTiers()
             Spacer(Modifier.height(20.dp))
             Button(

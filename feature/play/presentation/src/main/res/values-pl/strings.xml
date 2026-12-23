@@ -268,4 +268,10 @@
         <item quantity="many">%1$d kart z talii</item>
         <item quantity="other">%1$d karty z talii</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d karta zostaje w talii.</item>
+        <item quantity="few">%1$d karty zostają w talii.</item>
+        <item quantity="many">%1$d kart zostaje w talii.</item>
+        <item quantity="other">%1$d karty zostaje w talii.</item>
+    </plurals>
 </resources>

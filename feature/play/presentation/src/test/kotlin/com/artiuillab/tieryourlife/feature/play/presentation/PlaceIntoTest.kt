@@ -75,6 +75,22 @@ class PlaceIntoTest {
         assertEquals((1L..12L).toSet(), cards.values.flatten().toSet())
         val ready = (vm.state.firstWithin { it.stage is PlayStage.Ready }.stage as PlayStage.Ready).ready
         assertEquals(12 - cards.getValue(POOL).size, ready.cards)
+        assertEquals(cards.getValue(POOL).size, ready.left)
+    }
+
+    /** "Paused" and the saved game say where the cards that did not make the tiers are. */
+    @Test
+    fun stoppedPartWay_theCardsThatDidNotMakeIt_areCounted() = runBlocking {
+        vm.open()
+        vm.picker.choose(GameKind.Swiss)
+        vm.picker.tapInto(0)
+        vm.picker.leaveRest(true)
+        vm.picker.start()
+        repeat(12) { vm.duel.pick(first = true) }
+        vm.duel.stop()
+        val paused = checkNotNull((vm.state.value.stage as PlayStage.Dueling).paused)
+        assertEquals(12, paused.tiers.sumOf { it.cards.size } + paused.left)
+        assertTrue(paused.left > 0)
     }
 
     @Test

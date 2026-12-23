@@ -239,4 +239,9 @@
         <item quantity="many">%1$d tarjetas del mazo</item>
         <item quantity="other">%1$d tarjetas del mazo</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d tarjeta se queda en el mazo.</item>
+        <item quantity="many">%1$d tarjetas se quedan en el mazo.</item>
+        <item quantity="other">%1$d tarjetas se quedan en el mazo.</item>
+    </plurals>
 </resources>

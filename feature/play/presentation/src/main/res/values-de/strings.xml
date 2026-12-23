@@ -210,4 +210,8 @@
         <item quantity="one">%1$d Karte vom Stapel</item>
         <item quantity="other">%1$d Karten vom Stapel</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d Karte bleibt auf dem Stapel.</item>
+        <item quantity="other">%1$d Karten bleiben auf dem Stapel.</item>
+    </plurals>
 </resources>

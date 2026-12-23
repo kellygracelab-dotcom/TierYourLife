@@ -253,7 +253,7 @@ class PlayScreenshotTest {
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(top = 24.dp),
         ) {
-            PausedContent(PausedState(tiers, dashed = 5, canApply = true), "Duel 31 of 63 · your tiers so far", PausedActions())
+            PausedContent(PausedState(tiers, canApply = true), "Duel 31 of 63 · your tiers so far", PausedActions())
         }
     }
 

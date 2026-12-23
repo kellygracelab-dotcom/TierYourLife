@@ -91,6 +91,7 @@ internal fun offerFor(saved: SavedGame, board: TierList): ResumeOffer {
         savedAt = saved.touchedAt,
         cards = game.newCards,
         tiers = soFar?.takeIf { it.canApply }?.tiers.orEmpty().filterNot { it.isPool },
+        left = soFar?.left ?: 0,
         sorting = if (game.spec.kind == GameKind.Quick) SortingOffer(game.sorted.size, game.spec.count, topLabel(game, board)) else null,
         bracket = if (game.spec.kind == GameKind.Bracket) bracketRound(game.spec.count, played) else null,
     )

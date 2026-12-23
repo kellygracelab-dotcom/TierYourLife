@@ -239,4 +239,9 @@
         <item quantity="many">%1$d cartes de la pioche</item>
         <item quantity="other">%1$d cartes de la pioche</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d carte reste dans la pioche.</item>
+        <item quantity="many">%1$d cartes restent dans la pioche.</item>
+        <item quantity="other">%1$d cartes restent dans la pioche.</item>
+    </plurals>
 </resources>

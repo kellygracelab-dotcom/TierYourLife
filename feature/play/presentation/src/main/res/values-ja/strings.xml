@@ -181,4 +181,7 @@
     <plurals name="play_cards_from_pool">
         <item quantity="other">山札のカード %1$d 枚</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="other">%1$d枚のカードは山札に残ります。</item>
+    </plurals>
 </resources>

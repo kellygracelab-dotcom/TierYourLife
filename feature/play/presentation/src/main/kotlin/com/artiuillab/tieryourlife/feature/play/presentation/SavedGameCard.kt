@@ -141,7 +141,7 @@ private fun SavedGameProgress(offer: ResumeOffer, onPutOnList: () -> Unit) {
     }
     offer.sorting?.let { Stages(it) }
     if (offer.tiers.isEmpty()) return
-    SoFar(offer.tiers)
+    SoFar(offer.tiers, offer.left)
     OutlinedButton(
         onClick = onPutOnList,
         modifier = Modifier
@@ -185,14 +185,15 @@ private val TILE_HEIGHT = 30.dp
 
 /** The first tiers with their first cards, and how many every tier holds. */
 @Composable
-private fun SoFar(tiers: List<ResultTier>) {
+private fun SoFar(tiers: List<ResultTier>, left: Int) {
     val filled = tiers.filter { it.cards.isNotEmpty() }
     // The line under it says the same in words.
     Column(Modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         filled.take(TIERS_SHOWN).forEach { SoFarTier(it) }
     }
+    val counts = filled.map { "${it.label} ${it.cards.size}" } + if (left > 0) listOf(stringResource(R.string.play_pool) + " $left") else emptyList()
     Text(
-        text = stringResource(R.string.play_so_far) + " " + filled.joinToString(" · ") { "${it.label} ${it.cards.size}" },
+        text = stringResource(R.string.play_so_far) + " " + counts.joinToString(" · "),
         style = SAVED_FIRST,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

@@ -210,4 +210,8 @@
         <item quantity="one">%1$d card from Cards left</item>
         <item quantity="other">%1$d cards from Cards left</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d card stays in Cards left.</item>
+        <item quantity="other">%1$d cards stay in Cards left.</item>
+    </plurals>
 </resources>

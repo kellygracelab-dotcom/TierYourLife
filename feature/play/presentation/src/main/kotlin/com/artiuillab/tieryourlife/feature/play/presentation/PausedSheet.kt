@@ -103,26 +103,39 @@ internal fun PausedContent(paused: PausedState, progress: String, actions: Pause
 @Composable
 private fun PausedTiers(paused: PausedState) {
     val filled = paused.tiers.filter { it.cards.isNotEmpty() }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        filled.take(TIERS_SHOWN).forEach { PausedTier(it) }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val rows = filled.take(TIERS_SHOWN).map { it to cardsShown(it.cards.size, maxWidth) }
+        Column {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                rows.forEach { (tier, shown) -> PausedTier(tier, shown) }
+            }
+            val more = filled.size - TIERS_SHOWN
+            if (more > 0) UnderTiers(pluralStringResource(R.plurals.play_more_tiers, more, more))
+            if (paused.left > 0) UnderTiers(staysInPool(paused.left))
+            // It explains the dashes, so only when one is on screen: a card inside «+N» shows none.
+            if (rows.any { (tier, shown) -> tier.cards.take(shown).any { it.dashed } }) UnderTiers(stringResource(R.string.play_paused_dashed))
+        }
     }
-    val more = filled.size - TIERS_SHOWN
-    if (more > 0) {
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = pluralStringResource(R.plurals.play_more_tiers, more, more),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    if (paused.dashed > 0) {
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.play_paused_dashed),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+}
+
+@Composable
+internal fun staysInPool(left: Int): String = pluralStringResource(R.plurals.play_stay_in_pool, left, left)
+
+/** A quiet line below a result's tiers. */
+@Composable
+internal fun UnderTiers(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** As many cards of a row as fit in [width], with room kept for «+N» when not all do. */
+private fun cardsShown(cards: Int, width: Dp): Int {
+    val all = BADGE_WIDTH + (TILE_WIDTH + GAP) * cards <= width
+    return if (all) cards else ((width - BADGE_WIDTH - COUNT_ROOM) / (TILE_WIDTH + GAP)).toInt().coerceAtLeast(1)
 }
 
 @Composable
@@ -145,35 +158,30 @@ private fun PausedButtons(canApply: Boolean, actions: PausedActions) {
 
 /** A tier's letter on its colour and as many of its cards as fit, the rest counted. */
 @Composable
-private fun PausedTier(tier: ResultTier) {
+private fun PausedTier(tier: ResultTier, shown: Int) {
     val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val room = ((maxWidth - BADGE_WIDTH - COUNT_ROOM) / (TILE_WIDTH + GAP)).toInt().coerceAtLeast(1)
-        val all = BADGE_WIDTH + (TILE_WIDTH + GAP) * tier.cards.size <= maxWidth
-        val shown = if (all) tier.cards.size else room
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GAP)) {
-            Box(
-                Modifier
-                    .size(width = BADGE_WIDTH, height = TILE_HEIGHT)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(colors.band),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = tier.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onBand,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                )
-            }
-            tier.cards.take(shown).forEach { ResultTile(it.item, it.dashed, TILE_WIDTH, TILE_HEIGHT) }
-            val hidden = tier.cards.size - shown
-            if (hidden > 0) {
-                Text(text = "+$hidden", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
-            }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GAP)) {
+        Box(
+            Modifier
+                .size(width = BADGE_WIDTH, height = TILE_HEIGHT)
+                .clip(RoundedCornerShape(8.dp))
+                .background(colors.band),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = tier.label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.onBand,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+        }
+        tier.cards.take(shown).forEach { ResultTile(it.item, it.dashed, TILE_WIDTH, TILE_HEIGHT) }
+        val hidden = tier.cards.size - shown
+        if (hidden > 0) {
+            Text(text = "+$hidden", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
         }
     }
 }

@@ -239,4 +239,9 @@
         <item quantity="many">%1$d cartões do monte</item>
         <item quantity="other">%1$d cartões do monte</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d cartão fica no monte.</item>
+        <item quantity="many">%1$d cartões ficam no monte.</item>
+        <item quantity="other">%1$d cartões ficam no monte.</item>
+    </plurals>
 </resources>

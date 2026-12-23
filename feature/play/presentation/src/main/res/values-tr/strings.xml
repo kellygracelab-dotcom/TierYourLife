@@ -210,4 +210,8 @@
         <item quantity="one">Desteden %1$d kart</item>
         <item quantity="other">Desteden %1$d kart</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d kart destede kalır.</item>
+        <item quantity="other">%1$d kart destede kalır.</item>
+    </plurals>
 </resources>

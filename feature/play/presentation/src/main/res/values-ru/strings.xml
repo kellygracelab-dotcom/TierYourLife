@@ -268,4 +268,10 @@
         <item quantity="many">%1$d карточек из колоды</item>
         <item quantity="other">%1$d карточки из колоды</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d карточка остаётся в колоде.</item>
+        <item quantity="few">%1$d карточки остаются в колоде.</item>
+        <item quantity="many">%1$d карточек остаются в колоде.</item>
+        <item quantity="other">%1$d карточки остаётся в колоде.</item>
+    </plurals>
 </resources>

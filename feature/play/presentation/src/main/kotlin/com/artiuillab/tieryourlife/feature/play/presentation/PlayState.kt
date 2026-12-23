@@ -33,7 +33,12 @@ sealed interface PlayStage {
 
 /** The tiers a game stopped part way would give, as "Paused" draws them; unsure cards dashed. */
 @Immutable
-data class PausedState(val tiers: List<ResultTier>, val dashed: Int, val canApply: Boolean)
+data class PausedState(
+    val tiers: List<ResultTier>,
+    val canApply: Boolean,
+    /** Cards that did not make the tiers chosen, and stay in Cards left. */
+    val left: Int = 0,
+)
 
 /** One card of quick sort: which it is, and the tiers it can go to with what each holds so far. */
 @Immutable
@@ -72,6 +77,8 @@ data class ReadyState(
     val kind: GameKind = GameKind.Smart,
     /** After quick sort: the second tier, to put in order as the first was. */
     val playNext: CardGroup? = null,
+    /** Cards that did not make the tiers chosen, and stay in Cards left. */
+    val left: Int = 0,
 )
 
 /** Games holds every game and Start; Cards and OnList choose what a game is played over, OnList card by card on the board itself. */
@@ -115,6 +122,8 @@ data class ResumeOffer(
     val cards: Int = 0,
     /** The tiers its answers give so far, as "Paused" draws them; none when it cannot go on. */
     val tiers: List<ResultTier> = emptyList(),
+    /** Cards that did not make the tiers chosen so far. */
+    val left: Int = 0,
     /** Quick sort only: how far the sorting is, and the tier whose cards then meet. */
     val sorting: SortingOffer? = null,
     val bracket: BracketRound? = null,
@@ -273,6 +282,9 @@ data class ResultState(
     val moved: Int? = null,
 ) {
     val canRefine: Boolean get() = refineDuels > 0
+
+    /** Cards sent to Cards left for not making the last tier chosen. */
+    val left: Int get() = tiers.filter { it.isPool }.sumOf { it.cards.size }
 
     /** Every duel skipped is no evidence at all: applying would only pile the cards into the first tier. */
     val canApply: Boolean get() = duels > 0 || sorted > 0

@@ -326,4 +326,12 @@
         <item quantity="many">%1$d بطاقة من الرزمة</item>
         <item quantity="other">%1$d بطاقة من الرزمة</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="zero">تبقى %1$d بطاقة في الرزمة.</item>
+        <item quantity="one">تبقى بطاقة واحدة في الرزمة.</item>
+        <item quantity="two">تبقى بطاقتان في الرزمة.</item>
+        <item quantity="few">تبقى %1$d بطاقات في الرزمة.</item>
+        <item quantity="many">تبقى %1$d بطاقة في الرزمة.</item>
+        <item quantity="other">تبقى %1$d بطاقة في الرزمة.</item>
+    </plurals>
 </resources>
