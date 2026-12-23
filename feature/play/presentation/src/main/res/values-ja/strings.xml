@@ -57,8 +57,6 @@
     <string name="play_snack_not_saved">ゲームを保存できませんでした</string>
     <string name="play_snack_list_updated">プレイ中にリストが更新されたため、ゲームを破棄しました</string>
     <string name="play_random_sample">ランダム選択</string>
-    <string name="play_individual_cards">カードを個別に選択</string>
-    <string name="play_select_candidates">候補をすべて選択</string>
     <string name="play_clear_selection">選択を解除</string>
     <string name="play_card_unnamed">カード</string>
     <string name="play_ready_title">ランキングが完成しました</string>
@@ -110,5 +108,19 @@
     <string name="play_rough_tiers_body">点線のカードは対戦が1回だけです。すべてのティアを埋めるには「スマート」をプレイしてください。</string>
     <plurals name="play_rearrange_placed">
         <item quantity="other">ゲームで配置済みの%1$d枚のカードが並べ替わります。</item>
+    </plurals>
+    <string name="play_pick_hint">カードをタップして選択。ティアの文字をタップすると、そのティア全体を選べます。</string>
+    <string name="play_pick_on_list">リスト上で選ぶ</string>
+    <string name="play_pick_cards_title">プレイするカードを選択</string>
+    <string name="play_select_all">すべて選択</string>
+    <string name="play_select_all_n">%1$d枚すべてを選択</string>
+    <plurals name="play_n_selected">
+        <item quantity="other">%1$d枚を選択</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="other">%1$d枚でプレイ</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="other">選んだカード %1$d 枚</item>
     </plurals>
 </resources>

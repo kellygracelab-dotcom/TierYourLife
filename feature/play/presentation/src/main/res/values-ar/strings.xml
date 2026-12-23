@@ -92,8 +92,6 @@
     <string name="play_snack_not_saved">تعذّر حفظ اللعبة</string>
     <string name="play_snack_list_updated">تم تحديث هذه القائمة أثناء اللعب، لذلك أُلغيت اللعبة</string>
     <string name="play_random_sample">اختيار عشوائي</string>
-    <string name="play_individual_cards">بطاقات منفردة</string>
-    <string name="play_select_candidates">اختيار جميع البطاقات المتاحة</string>
     <string name="play_clear_selection">إلغاء الاختيار</string>
     <string name="play_card_unnamed">بطاقة</string>
     <string name="play_ready_title">ترتيبك جاهز</string>
@@ -180,5 +178,34 @@
         <item quantity="few">ستعيد اللعبة ترتيب %1$d بطاقات وضعتها.</item>
         <item quantity="many">ستعيد اللعبة ترتيب %1$d بطاقة وضعتها.</item>
         <item quantity="other">ستعيد اللعبة ترتيب %1$d بطاقة وضعتها.</item>
+    </plurals>
+    <string name="play_pick_hint">انقر البطاقات، أو حرف المستوى لاختياره كاملًا.</string>
+    <string name="play_pick_on_list">اختر من القائمة</string>
+    <string name="play_pick_cards_title">اختر بطاقات اللعب</string>
+    <string name="play_select_all">تحديد الكل</string>
+    <string name="play_select_all_n">تحديد الكل (%1$d)</string>
+    <plurals name="play_n_selected">
+        <item quantity="zero">المحدَّد: %1$d</item>
+        <item quantity="one">المحدَّد: %1$d</item>
+        <item quantity="two">المحدَّد: %1$d</item>
+        <item quantity="few">المحدَّد: %1$d</item>
+        <item quantity="many">المحدَّد: %1$d</item>
+        <item quantity="other">المحدَّد: %1$d</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="zero">العب بـ%1$d بطاقة</item>
+        <item quantity="one">العب ببطاقة واحدة</item>
+        <item quantity="two">العب ببطاقتين</item>
+        <item quantity="few">العب بـ%1$d بطاقات</item>
+        <item quantity="many">العب بـ%1$d بطاقة</item>
+        <item quantity="other">العب بـ%1$d بطاقة</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="zero">البطاقات المختارة: %1$d</item>
+        <item quantity="one">البطاقات المختارة: %1$d</item>
+        <item quantity="two">البطاقات المختارة: %1$d</item>
+        <item quantity="few">البطاقات المختارة: %1$d</item>
+        <item quantity="many">البطاقات المختارة: %1$d</item>
+        <item quantity="other">البطاقات المختارة: %1$d</item>
     </plurals>
 </resources>

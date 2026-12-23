@@ -85,10 +85,8 @@ internal data class PickerActions(
     val onChoose: (GameKind) -> Unit = {},
     val onShowCards: () -> Unit = {},
     val onShowGames: () -> Unit = {},
-    val onShowIndividual: () -> Unit = {},
+    val onPickOnList: () -> Unit = {},
     val onSample: (Int) -> Unit = {},
-    val onToggleCard: (Long) -> Unit = {},
-    val onSelectCandidates: (Boolean) -> Unit = {},
     val onToggle: (Long) -> Unit = {},
     val onToggleEverything: () -> Unit = {},
     val onToggleRanked: () -> Unit = {},
@@ -130,7 +128,6 @@ internal fun ColumnScope.PickerContent(picker: Picker, actions: PickerActions, w
         Spacer(Modifier.height(24.dp))
     }
     when {
-        picker.page == PickerPage.Individual -> IndividualCardsPage(picker, actions)
         wide && picker.page == PickerPage.Games -> WideGamesPage(picker, actions)
         wide -> WideCardsPage(picker, actions)
         picker.page == PickerPage.Games -> GamesPage(picker, actions)
@@ -257,10 +254,10 @@ private val CHIP_TEXT = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeig
 @Composable
 private fun cardsText(picker: Picker): String {
     val count = picker.count
-    return if (picker.everything) {
-        pluralStringResource(R.plurals.play_cards_all, count, count)
-    } else {
-        pluralStringResource(R.plurals.play_cards_from, count, count, picker.areaName())
+    return when {
+        picker.everything -> pluralStringResource(R.plurals.play_cards_all, count, count)
+        picker.selectedIds != null -> pluralStringResource(R.plurals.play_chosen_cards, count, count)
+        else -> pluralStringResource(R.plurals.play_cards_from, count, count, picker.areaName())
     }
 }
 

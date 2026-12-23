@@ -64,8 +64,6 @@
     <string name="play_snack_not_saved">Oyun kaydedilemedi</string>
     <string name="play_snack_list_updated">Liste oyun sırasında güncellendi, bu yüzden oyun silindi</string>
     <string name="play_random_sample">Rastgele seçim</string>
-    <string name="play_individual_cards">Tek tek kartlar</string>
-    <string name="play_select_candidates">Tüm uygun kartları seç</string>
     <string name="play_clear_selection">Seçimi temizle</string>
     <string name="play_card_unnamed">Kart</string>
     <string name="play_ready_title">Sıralaman hazır</string>
@@ -124,5 +122,22 @@
     <plurals name="play_rearrange_placed">
         <item quantity="one">Oyun yerleştirdiğiniz %1$d kartı yeniden dizer.</item>
         <item quantity="other">Oyun yerleştirdiğiniz %1$d kartı yeniden dizer.</item>
+    </plurals>
+    <string name="play_pick_hint">Kartlara dokunun ya da tümünü seçmek için seviyenin harfine dokunun.</string>
+    <string name="play_pick_on_list">Listede seç</string>
+    <string name="play_pick_cards_title">Oynanacak kartları seçin</string>
+    <string name="play_select_all">Tümünü seç</string>
+    <string name="play_select_all_n">%1$d kartın tümünü seç</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">%1$d seçildi</item>
+        <item quantity="other">%1$d seçildi</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">%1$d kartla oyna</item>
+        <item quantity="other">%1$d kartla oyna</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">Seçilen kartlar: %1$d</item>
+        <item quantity="other">Seçilen kartlar: %1$d</item>
     </plurals>
 </resources>

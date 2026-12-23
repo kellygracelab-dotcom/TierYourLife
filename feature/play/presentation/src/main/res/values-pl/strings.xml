@@ -78,8 +78,6 @@
     <string name="play_snack_not_saved">Nie udało się zapisać gry</string>
     <string name="play_snack_list_updated">Lista została zaktualizowana w trakcie gry, więc grę odrzucono</string>
     <string name="play_random_sample">Losowy wybór</string>
-    <string name="play_individual_cards">Pojedyncze karty</string>
-    <string name="play_select_candidates">Wybierz wszystkie dostępne</string>
     <string name="play_clear_selection">Wyczyść wybór</string>
     <string name="play_card_unnamed">Karta</string>
     <string name="play_ready_title">Twój ranking jest gotowy</string>
@@ -152,5 +150,28 @@
         <item quantity="few">Gra przestawi %1$d umieszczone już karty.</item>
         <item quantity="many">Gra przestawi %1$d umieszczonych już kart.</item>
         <item quantity="other">Gra przestawi %1$d umieszczone już karty.</item>
+    </plurals>
+    <string name="play_pick_hint">Dotykaj kart albo litery poziomu, aby wybrać go w całości.</string>
+    <string name="play_pick_on_list">Wybierz na liście</string>
+    <string name="play_pick_cards_title">Wybierz karty do gry</string>
+    <string name="play_select_all">Zaznacz wszystkie</string>
+    <string name="play_select_all_n">Zaznacz wszystkie: %1$d</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">Zaznaczono: %1$d</item>
+        <item quantity="few">Zaznaczono: %1$d</item>
+        <item quantity="many">Zaznaczono: %1$d</item>
+        <item quantity="other">Zaznaczono: %1$d</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">Zagraj z %1$d kartą</item>
+        <item quantity="few">Zagraj z %1$d kartami</item>
+        <item quantity="many">Zagraj z %1$d kartami</item>
+        <item quantity="other">Zagraj z %1$d kartami</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">Wybrane karty: %1$d</item>
+        <item quantity="few">Wybrane karty: %1$d</item>
+        <item quantity="many">Wybrane karty: %1$d</item>
+        <item quantity="other">Wybrane karty: %1$d</item>
     </plurals>
 </resources>

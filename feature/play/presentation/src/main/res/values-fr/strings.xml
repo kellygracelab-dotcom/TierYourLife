@@ -71,8 +71,6 @@
     <string name="play_snack_not_saved">Impossible d’enregistrer la partie</string>
     <string name="play_snack_list_updated">La liste a été mise à jour pendant la partie, la partie a donc été abandonnée</string>
     <string name="play_random_sample">Sélection aléatoire</string>
-    <string name="play_individual_cards">Cartes individuelles</string>
-    <string name="play_select_candidates">Tout sélectionner parmi les candidates</string>
     <string name="play_clear_selection">Effacer la sélection</string>
     <string name="play_card_unnamed">Carte</string>
     <string name="play_ready_title">Votre classement est prêt</string>
@@ -138,5 +136,25 @@
         <item quantity="one">Le jeu replacera %1$d carte déjà placée.</item>
         <item quantity="many">Le jeu replacera vos %1$d cartes déjà placées.</item>
         <item quantity="other">Le jeu replacera vos %1$d cartes déjà placées.</item>
+    </plurals>
+    <string name="play_pick_hint">Touchez des cartes, ou la lettre d’un rang pour le prendre en entier.</string>
+    <string name="play_pick_on_list">Choisir dans la liste</string>
+    <string name="play_pick_cards_title">Choisissez les cartes à jouer</string>
+    <string name="play_select_all">Tout sélectionner</string>
+    <string name="play_select_all_n">Sélectionner les %1$d</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="many">%1$d sélectionnées</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">Jouer avec %1$d carte</item>
+        <item quantity="many">Jouer avec %1$d cartes</item>
+        <item quantity="other">Jouer avec %1$d cartes</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">%1$d carte choisie</item>
+        <item quantity="many">%1$d cartes choisies</item>
+        <item quantity="other">%1$d cartes choisies</item>
     </plurals>
 </resources>
