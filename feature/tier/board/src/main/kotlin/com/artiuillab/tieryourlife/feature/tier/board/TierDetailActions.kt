@@ -53,6 +53,8 @@ data class TierDetailActions(
     /** Null where cards cannot be added, as on someone else's list: no Add then. */
     val onAddClick: (() -> Unit)? = {},
     val onMoveItem: (itemId: Long, toTierId: Long, toPosition: Int) -> Unit = { _, _, _ -> },
+    /** A read-only board whose cards can still be picked and placed by taps, as they can be dragged: the first move starts the reader's own version. */
+    val placesWhenReadOnly: Boolean = false,
     val onReturnAllToPool: (() -> Unit)? = null,
     /** Into the trash from List settings; null where the list is not one's own. */
     val onDeleteList: (() -> Unit)? = null,
