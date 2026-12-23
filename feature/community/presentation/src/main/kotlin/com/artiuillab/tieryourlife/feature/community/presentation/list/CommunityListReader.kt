@@ -41,8 +41,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 /** "Anime · 25 cards" under the title: where the list is filed and how many cards it holds. */
 @Composable
 internal fun sectionAndCards(loaded: CommunityListUiState.Success): String {
-    val cards = loaded.list.tiers.sumOf { it.items.size }
-    val count = pluralStringResource(BoardR.plurals.board_cards_count, cards, cards)
+    val count = cardsText(loaded.list.tiers.sumOf { it.items.size })
     val section = loaded.section?.let { sectionLabel(it) } ?: return count
     return stringResource(BoardR.string.board_header_counts, section, count)
 }

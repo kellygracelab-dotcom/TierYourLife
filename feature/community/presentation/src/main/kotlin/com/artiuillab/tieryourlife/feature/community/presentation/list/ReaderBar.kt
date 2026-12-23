@@ -145,12 +145,14 @@ internal fun ReaderCopyAction(
 ) {
     val savedId = state.savedId.takeUnless { state.unsaved }
     val primary = state.unsaved && state.showing == Showing.Mine
+    // A guest's button has two lines, and in large type they would touch its edges.
+    val edge = if (state.signedIn) 0.dp else 4.dp
     Button(
         colors = if (primary) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
         border = if (primary) null else ButtonDefaults.outlinedButtonBorder(savedId != null || !state.saving),
         onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() },
         enabled = savedId != null || !state.saving,
-        contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
+        contentPadding = PaddingValues(start = 12.dp, top = edge, end = 16.dp, bottom = edge),
         modifier = Modifier
             .testTag(if (savedId != null) CommunityListTestTags.OPEN_SAVED else CommunityListTestTags.SAVE),
     ) {

@@ -102,7 +102,7 @@ internal fun ReaderWideBar(
                 val line = LINE_HEIGHT.roundToPx()
                 val gap = GAP.roundToPx()
                 val back = backs.first().measure(Constraints(maxHeight = line))
-                val end = ends.first().measure(Constraints(maxWidth = (width - back.width).coerceAtLeast(0), maxHeight = line))
+                val end = ends.first().measure(Constraints(maxWidth = (width - back.width).coerceAtLeast(0)))
                 val room = (width - back.width - end.width - gap).coerceAtLeast(0)
                 val name = names.first()
                 val nameWanted = name.maxIntrinsicWidth(line).coerceAtMost(NAME_BESIDE_TABS.roundToPx())
@@ -111,7 +111,7 @@ internal fun ReaderWideBar(
                 val beside = pair != null && nameWanted + gap + pairWanted <= room
                 val namePlaced = name.measure(Constraints(maxWidth = if (beside) room - gap - pairWanted else room))
                 // Taller only when large type needs it.
-                val tall = maxOf(line, namePlaced.height + gap)
+                val tall = maxOf(line, namePlaced.height + gap, end.height)
                 val pairPlaced = pair?.measure(
                     if (beside) Constraints.fixed(pairWanted, tall) else Constraints(maxWidth = width).copy(minHeight = TABS_LINE.roundToPx(), maxHeight = TABS_LINE.roundToPx()),
                 )
