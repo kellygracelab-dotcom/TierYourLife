@@ -86,7 +86,6 @@ private const val PALE = 0.3f
 /** "Place into": the board's letters with the chosen run outlined, what it is, and whether the rest stays in Cards left, which stands beside them in a [wide] dialog. */
 @Composable
 internal fun PlaceIntoRow(picker: Picker, actions: PickerActions, wide: Boolean = false) {
-    if (!picker.newGames) return
     picker.spread?.let { return SpreadButton(it, actions.onSpread) }
     if (picker.placeInto.tiers.size < 2) return
     val tag = Modifier.testTag(PlayTestTags.PLACE_INTO)
