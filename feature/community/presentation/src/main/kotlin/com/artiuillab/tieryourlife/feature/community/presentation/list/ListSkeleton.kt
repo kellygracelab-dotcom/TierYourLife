@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -120,7 +119,8 @@ private fun SkeletonFlatBar(preview: ListPreview, author: String?, short: Boolea
                     author = author.takeUnless { preview.mine },
                     follow = null,
                     onToggleFollow = null,
-                    counts = skeletonCounts(preview),
+                    section = preview.section?.let { sectionLabel(it) },
+                    cards = cardsText(preview.itemCount),
                     rankings = rankingsLinkText(preview.rankingCount).takeUnless { preview.mine },
                 )
             }
@@ -130,7 +130,7 @@ private fun SkeletonFlatBar(preview: ListPreview, author: String?, short: Boolea
 
 @Composable
 private fun skeletonCounts(preview: ListPreview): String {
-    val cards = pluralStringResource(BoardR.plurals.board_cards_count, preview.itemCount, preview.itemCount)
+    val cards = cardsText(preview.itemCount)
     return preview.section?.let { stringResource(BoardR.string.board_header_counts, sectionLabel(it), cards) } ?: cards
 }
 
