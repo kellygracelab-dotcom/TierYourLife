@@ -67,8 +67,10 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rememberNetwork
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileReveal
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileShimmer
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.BoardScrollSpot
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalBoardScrollSpot
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalReturnToPool
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierPlacing
@@ -401,11 +403,14 @@ internal fun TierScreenBody(
             )
         }
 
+        val scrollSpot = remember { mutableStateOf<BoardScrollSpot?>(null) }
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
             LocalCardDrawn provides cardDrawn,
             // Here rather than in one screen: a community list's board needs it as much as the person's own (QA 19.12, P1).
             LocalNetworkReturns provides rememberNetworkReturns(),
+            // A short window's bar slides away as the rows scroll, so there the grip keeps its own label.
+            LocalBoardScrollSpot provides scrollSpot.takeUnless { short },
             LocalTileReveal provides tileReveal,
             LocalTileShimmer provides tileShimmer,
             LocalAddedPoolCard provides added,

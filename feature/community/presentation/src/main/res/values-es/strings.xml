@@ -354,6 +354,8 @@
     <string name="author_show_again">Mostrar de nuevo</string>
     <string name="community_remove_tier_body">¿Quitar %1$s de tu copia? Sus tarjetas se moverán a tu reserva.</string>
     <string name="community_version_unsaved">Tu versión · sin guardar</string>
+    <string name="community_tab_yours">La tuya</string>
+    <string name="community_tab_yours_unsaved">La tuya · sin guardar</string>
     <string name="approvals_empty">Nada en espera</string>
     <string name="approvals_load_failed">No se pudieron cargar las listas en espera.</string>
     <string name="moderation_open_site">Abrir la moderación completa en la web</string>

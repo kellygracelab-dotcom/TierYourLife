@@ -347,6 +347,8 @@
     <string name="author_show_again">Show again</string>
     <string name="community_remove_tier_body">Remove %1$s from your copy? Its cards will move to your pool.</string>
     <string name="community_version_unsaved">Your version · not saved</string>
+    <string name="community_tab_yours">Yours</string>
+    <string name="community_tab_yours_unsaved">Yours · Unsaved</string>
     <string name="approvals_empty">Nothing waiting</string>
     <string name="approvals_load_failed">Couldn’t load the lists waiting.</string>
     <string name="moderation_open_site">Open full moderation site</string>

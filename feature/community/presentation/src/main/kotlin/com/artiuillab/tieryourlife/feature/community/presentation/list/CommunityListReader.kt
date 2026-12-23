@@ -57,6 +57,7 @@ internal fun UnderTheTitle(
     loaded: CommunityListUiState.Success,
     onOpenList: (String) -> Unit,
     onSeeTheirs: () -> Unit,
+    onShowMine: () -> Unit = {},
 ) {
     // One of the app's own lists has no line to pin here; somebody's anonymous one has a line that leads nowhere.
     if (loaded.own) {
@@ -67,7 +68,7 @@ internal fun UnderTheTitle(
         BasedOnLine(basedOn = basedOn, onOpen = { onOpenList(basedOn.id) })
     }
     loaded.source?.let { SourceLine(it) }
-    YourVersionLine(loaded, onSeeTheirs)
+    YourVersionLine(loaded, onSeeTheirs, onShowMine = onShowMine)
 }
 
 /**

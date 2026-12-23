@@ -347,6 +347,8 @@
     <string name="author_show_again">Wieder anzeigen</string>
     <string name="community_remove_tier_body">%1$s aus deiner Kopie entfernen? Die Karten werden in deinen Pool verschoben.</string>
     <string name="community_version_unsaved">Deine Version · nicht gespeichert</string>
+    <string name="community_tab_yours">Deins</string>
+    <string name="community_tab_yours_unsaved">Deins · offen</string>
     <string name="approvals_empty">Nichts wartet</string>
     <string name="approvals_load_failed">Die wartenden Listen konnten nicht geladen werden.</string>
     <string name="moderation_open_site">Moderationsbereich im Browser öffnen</string>

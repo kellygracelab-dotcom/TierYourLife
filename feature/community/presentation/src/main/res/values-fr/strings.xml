@@ -354,6 +354,8 @@
     <string name="author_show_again">Réafficher</string>
     <string name="community_remove_tier_body">Supprimer le rang « %1$s » de votre copie ? Ses cartes seront déplacées dans votre réserve.</string>
     <string name="community_version_unsaved">Votre version · non enregistrée</string>
+    <string name="community_tab_yours">Le vôtre</string>
+    <string name="community_tab_yours_unsaved">Le vôtre · brouillon</string>
     <string name="approvals_empty">Rien en attente</string>
     <string name="approvals_load_failed">Impossible de charger les listes en attente.</string>
     <string name="moderation_open_site">Ouvrir la modération complète sur le site</string>

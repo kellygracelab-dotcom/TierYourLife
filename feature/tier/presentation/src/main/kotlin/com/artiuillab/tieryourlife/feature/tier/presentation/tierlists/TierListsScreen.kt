@@ -77,6 +77,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.HomeTopBar
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchOffIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchTopBar
+import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
 import com.artiuillab.tieryourlife.core.theme.ui.rememberArrival
 import com.artiuillab.tieryourlife.core.theme.ui.text
 import com.artiuillab.tieryourlife.feature.tier.board.common.labelRes
@@ -325,12 +326,14 @@ fun TierListsScreenContent(
     // until there is more than one board.
     val top: @Composable () -> Unit = {
         Column {
-            if (!short) HomeHeader(totalListCount = totalListCount, rankedCount = rankedCount, publicCount = publicCount)
+            val controls = totalListCount > 1
+            if (!short && !controls) HomeHeader(totalListCount = totalListCount, rankedCount = rankedCount, publicCount = publicCount)
             if (continuing != null) {
                 Box(Modifier.padding(top = 8.dp, bottom = 4.dp).widthIn(max = ContentWidth.Reading)) { continuing() }
             }
-            if (totalListCount > 1) {
+            if (controls) {
                 BoardControlsRow(
+                    summary = if (short) null else homeSummary(totalListCount, rankedCount, publicCount),
                     sort = boardSort,
                     filters = boardFilters,
                     asPictures = asPictures,
@@ -900,13 +903,12 @@ private fun starredKey(id: Long): String = "starred-$id"
  */
 @Composable
 private fun GroupHeading(@StringRes labelRes: Int, testTag: String) {
-    Text(
+    // A section heading as everywhere else: caps and the quiet colour (Codex review 22.12, point 3; Designer).
+    SectionLabel(
         text = stringResource(labelRes),
         modifier = Modifier
-            .padding(top = 6.dp, bottom = 2.dp)
+            .padding(bottom = 2.dp)
             .testTag(testTag),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

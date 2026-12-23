@@ -147,7 +147,7 @@ class WhoseVersionTest {
     fun yourVersion_linksToTheirs() {
         show(yours)
 
-        composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).assertCountEquals(1)
+        composeRule.onAllNodesWithText("Yours · Unsaved", useUnmergedTree = true).assertCountEquals(1)
         // Reader brief 09.12: a 48 dp target.
         composeRule.onNodeWithTag(CommunityListTestTags.SEE_THEIRS).assertHeightIsAtLeast(48.dp).performClick()
 
@@ -168,7 +168,7 @@ class WhoseVersionTest {
     fun firstMoveKeepsUndoWithoutCoveringTheBoardWithAnotherByline() {
         show(yours, notices = flowOf(ListNotice.StartedFromTheirs("Olena M.", replaced = false)))
         composeRule.onNodeWithTag(CommunityListTestTags.GAME_STEP).assertIsDisplayed()
-        composeRule.onAllNodesWithText("Your version · not saved", useUnmergedTree = true).assertCountEquals(1)
+        composeRule.onAllNodesWithText("Yours · Unsaved", useUnmergedTree = true).assertCountEquals(1)
         composeRule.onNodeWithText("Your version starts from", substring = true).assertDoesNotExist()
     }
 

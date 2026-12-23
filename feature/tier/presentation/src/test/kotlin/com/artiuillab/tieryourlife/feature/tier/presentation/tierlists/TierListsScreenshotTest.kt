@@ -181,6 +181,23 @@ class TierListsScreenshotTest {
         lists = previewTierLists.mapIndexed { index, list -> if (index == 1) list.copy(favouritedAt = 1L) else list },
     )
 
+    // Codex review 22.12, point 3: FAVOURITES and ALL LISTS as section headings.
+    private val grouped = boards.copy(
+        favourites = previewTierLists.take(2).map { it.copy(favouritedAt = 1L) },
+        lists = previewTierLists.drop(2),
+        grouped = true,
+    )
+
+    @Test
+    fun grouped_headingsAreSectionLabels() = capture("lists_grouped_headings") {
+        TierListsScreenContent(grouped.copy(asPictures = true), onTierListClick = {})
+    }
+
+    @Test
+    fun grouped_headingsAreSectionLabels_dark() = capture("lists_grouped_headings_dark", dark = true) {
+        TierListsScreenContent(grouped, onTierListClick = {})
+    }
+
     @Test
     fun continue_phonePortrait_pictures() = capture("lists_continue_phone_portrait_pictures") {
         TierListsScreenContent(starred.copy(started = begun, asPictures = true), onTierListClick = {})

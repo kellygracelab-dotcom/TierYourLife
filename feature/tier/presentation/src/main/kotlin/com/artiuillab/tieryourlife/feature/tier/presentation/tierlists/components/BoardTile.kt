@@ -117,7 +117,9 @@ internal fun BoardTile(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                // Three lines' room in every tile, so the tiles of a row stand as tall as each other.
+                minLines = 3,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }

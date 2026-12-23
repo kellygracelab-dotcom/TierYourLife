@@ -361,6 +361,8 @@
     <string name="author_show_again">Pokaż ponownie</string>
     <string name="community_remove_tier_body">Usunąć poziom „%1$s” ze swojej kopii? Jego karty trafią do twojej puli.</string>
     <string name="community_version_unsaved">Twoja wersja · niezapisana</string>
+    <string name="community_tab_yours">Twój</string>
+    <string name="community_tab_yours_unsaved">Twój · niezapisany</string>
     <string name="approvals_empty">Nic nie czeka</string>
     <string name="approvals_load_failed">Nie udało się wczytać czekających list.</string>
     <string name="moderation_open_site">Otwórz pełny panel moderacji w witrynie</string>
