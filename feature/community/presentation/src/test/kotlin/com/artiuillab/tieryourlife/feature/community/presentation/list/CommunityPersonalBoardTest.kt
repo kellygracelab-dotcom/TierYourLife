@@ -94,7 +94,7 @@ class CommunityPersonalBoardTest {
         reader.saveToMyLists()
         reader.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }
         val before = copies.saved
-        reader.personalBoard.edit(ReaderBoardEdit.Manual("One more", emptyList()))
+        reader.personalBoard.edit(ReaderBoardEdit.Catalogue(listOf(PoolItemDraft("One more", null))))
         val other = viewModel(community, copies, signedIn)
         other.state.firstWithin { it is CommunityListUiState.Success }
         assertEquals(before, copies.saved)

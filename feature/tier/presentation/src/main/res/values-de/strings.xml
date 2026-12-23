@@ -352,4 +352,15 @@
     <string name="suggest_popular_films">Beliebte Filme · zum Hinzufügen tippen</string>
     <string name="suggest_popular_games">Beliebte Spiele · zum Hinzufügen tippen</string>
     <string name="suggest_popular_books">Beliebte Bücher · zum Hinzufügen tippen</string>
+    <string name="item_search_name_quoted">„%1$s“</string>
+    <string name="item_search_name_only">Nur der Name, kein Bild</string>
+    <string name="item_search_add_name">Name hinzufügen</string>
+    <string name="item_search_paste_names">Namensliste einfügen</string>
+    <string name="item_search_paste_names_sub">Eine Karte pro Zeile</string>
+    <plurals name="add_sheet_added">
+        <item quantity="one">%1$d hinzugefügt</item>
+        <item quantity="other">%1$d hinzugefügt</item>
+    </plurals>
+    <string name="photos_names_optional">Namen sind optional.</string>
+    <string name="photos_add_more">Weitere hinzufügen</string>
 </resources>

@@ -42,23 +42,8 @@
     <string name="list_settings_share_sub">このリストの画像とアプリへのリンク</string>
     <string name="list_settings_original">元のリストを開く</string>
     <string name="list_settings_original_sub">ランキングしたコミュニティのリスト</string>
-    <string name="manual_dialog_add">追加</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="other">%1$d 枚を追加</item>
-    </plurals>
-    <string name="manual_dialog_body">山札に入ります。あとでティアにドラッグできます。</string>
     <string name="manual_dialog_cancel">キャンセル</string>
-    <string name="manual_dialog_choose_photo">写真を選択</string>
-    <string name="manual_dialog_field_name">名前</string>
-    <string name="manual_dialog_photo_frame_chosen">写真を選択しました。変更するには「写真を変更」をタップしてください。</string>
-    <string name="manual_dialog_photo_frame_empty">写真が選択されていません</string>
-    <string name="manual_dialog_photo_optional">写真は任意です。</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="other">写真%1$d枚を選択</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">写真を削除</string>
-    <string name="manual_dialog_replace_photo">写真を変更</string>
-    <string name="manual_dialog_title">カードを追加</string>
     <string name="my_published_action_update">更新</string>
     <string name="share_caption">%1$s — TierYourLife でランク付け\n%2$s</string>
     <string name="share_rank_yourself">自分でランク付け · %1$s</string>

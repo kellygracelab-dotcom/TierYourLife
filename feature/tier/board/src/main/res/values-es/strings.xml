@@ -42,27 +42,8 @@
     <string name="list_settings_share_sub">Una imagen de esta lista, con enlace a la app</string>
     <string name="list_settings_original">Abrir el original</string>
     <string name="list_settings_original_sub">La lista de la Comunidad que clasificaste</string>
-    <string name="manual_dialog_add">Añadir</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">Añadir %1$d tarjeta</item>
-        <item quantity="many">Añadir %1$d tarjetas</item>
-        <item quantity="other">Añadir %1$d tarjetas</item>
-    </plurals>
-    <string name="manual_dialog_body">Va al mazo. Después puedes arrastrarla a un nivel.</string>
     <string name="manual_dialog_cancel">Cancelar</string>
-    <string name="manual_dialog_choose_photo">Elegir foto</string>
-    <string name="manual_dialog_field_name">Nombre</string>
-    <string name="manual_dialog_photo_frame_chosen">Foto elegida. Toca «Cambiar foto» para cambiarla.</string>
-    <string name="manual_dialog_photo_frame_empty">No se eligió ninguna foto</string>
-    <string name="manual_dialog_photo_optional">La foto es opcional.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">%1$d foto seleccionada</item>
-        <item quantity="many">%1$d fotos seleccionadas</item>
-        <item quantity="other">%1$d fotos seleccionadas</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Quitar foto</string>
-    <string name="manual_dialog_replace_photo">Cambiar foto</string>
-    <string name="manual_dialog_title">Añadir una tarjeta</string>
     <string name="my_published_action_update">Actualizar</string>
     <string name="share_caption">%1$s — ordenado en TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">Clasifícala tú · %1$s</string>

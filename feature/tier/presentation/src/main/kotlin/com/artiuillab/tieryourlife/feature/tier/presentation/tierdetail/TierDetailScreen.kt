@@ -206,7 +206,7 @@ fun TierDetailScreen(
     }
 
     if (addSheetVisible && loadedList != null) {
-        BoardCardPicker(loadedList, { addSheetVisible = false }, viewModel::addItemsToPool, viewModel::addManualItem, onSignIn)
+        BoardCardPicker(loadedList, { addSheetVisible = false }, viewModel::addItemsToPool, onSignIn)
     }
 }
 

@@ -6,8 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -219,7 +219,7 @@ class CatalogueSearchScreenContentTest {
     fun emptySelection_confirmIsUnavailable() {
         setContent(CatalogueSearchUiState.Success(listOf(dune)))
 
-        composeRule.onNodeWithTag(CatalogueSearchTestTags.ITEM_SEARCH_CONFIRM).assertHasNoClickAction()
+        composeRule.onNodeWithTag(CatalogueSearchTestTags.ITEM_SEARCH_CONFIRM).assertIsNotEnabled()
     }
 
     @Test

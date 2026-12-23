@@ -332,4 +332,14 @@
     <string name="suggest_popular_films">人気の映画 · タップして追加</string>
     <string name="suggest_popular_games">人気のゲーム · タップして追加</string>
     <string name="suggest_popular_books">人気の本 · タップして追加</string>
+    <string name="item_search_name_quoted">「%1$s」</string>
+    <string name="item_search_name_only">名前のみ、画像なし</string>
+    <string name="item_search_add_name">名前を追加</string>
+    <string name="item_search_paste_names">名前のリストを貼り付け</string>
+    <string name="item_search_paste_names_sub">1行に1枚</string>
+    <plurals name="add_sheet_added">
+        <item quantity="other">%1$d 枚追加済み</item>
+    </plurals>
+    <string name="photos_names_optional">名前は省略できます。</string>
+    <string name="photos_add_more">さらに追加</string>
 </resources>

@@ -42,27 +42,8 @@
     <string name="list_settings_share_sub">Uma imagem desta lista, com link para o app</string>
     <string name="list_settings_original">Abrir o original</string>
     <string name="list_settings_original_sub">A lista da Comunidade que você classificou</string>
-    <string name="manual_dialog_add">Adicionar</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">Adicionar %1$d cartão</item>
-        <item quantity="many">Adicionar %1$d cartões</item>
-        <item quantity="other">Adicionar %1$d cartões</item>
-    </plurals>
-    <string name="manual_dialog_body">Vai para o monte. Depois você pode arrastá-lo para um nível.</string>
     <string name="manual_dialog_cancel">Cancelar</string>
-    <string name="manual_dialog_choose_photo">Escolher foto</string>
-    <string name="manual_dialog_field_name">Nome</string>
-    <string name="manual_dialog_photo_frame_chosen">Foto escolhida. Toque em \"Trocar foto\" para alterá-la.</string>
-    <string name="manual_dialog_photo_frame_empty">Nenhuma foto escolhida</string>
-    <string name="manual_dialog_photo_optional">A foto é opcional.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">%1$d foto selecionada</item>
-        <item quantity="many">%1$d fotos selecionadas</item>
-        <item quantity="other">%1$d fotos selecionadas</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Remover foto</string>
-    <string name="manual_dialog_replace_photo">Trocar foto</string>
-    <string name="manual_dialog_title">Adicionar um cartão</string>
     <string name="my_published_action_update">Atualizar</string>
     <string name="share_caption">%1$s — classificado no TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">Classifique você · %1$s</string>

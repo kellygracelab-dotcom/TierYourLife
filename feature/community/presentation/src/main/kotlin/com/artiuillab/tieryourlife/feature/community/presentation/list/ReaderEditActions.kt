@@ -37,8 +37,7 @@ internal fun readerEditActions(
     var addingTier by rememberSaveable { mutableStateOf(false) }
     if (pickingCards && cardPicker != null) {
         cardPicker(
-            loaded.shown.copy(category = loaded.section), { pickingCards = false }, { edit(ReaderBoardEdit.Catalogue(it)) },
-            { title, photos -> edit(ReaderBoardEdit.Manual(title, photos)) }, signIn,
+            loaded.shown.copy(category = loaded.section), { pickingCards = false }, { edit(ReaderBoardEdit.Catalogue(it)) }, signIn,
         )
     }
     if (addingTier) {

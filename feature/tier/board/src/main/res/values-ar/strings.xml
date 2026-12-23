@@ -42,33 +42,8 @@
     <string name="list_settings_share_sub">صورة لهذه القائمة مع رابط للتطبيق</string>
     <string name="list_settings_original">فتح الأصل</string>
     <string name="list_settings_original_sub">قائمة المجتمع التي رتّبتها</string>
-    <string name="manual_dialog_add">إضافة</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="zero">إضافة %1$d بطاقة</item>
-        <item quantity="one">إضافة بطاقة واحدة</item>
-        <item quantity="two">إضافة بطاقتين</item>
-        <item quantity="few">إضافة %1$d بطاقات</item>
-        <item quantity="many">إضافة %1$d بطاقة</item>
-        <item quantity="other">إضافة %1$d بطاقة</item>
-    </plurals>
-    <string name="manual_dialog_body">تنتقل إلى الرزمة. يمكنك لاحقًا سحبها إلى مستوى.</string>
     <string name="manual_dialog_cancel">إلغاء</string>
-    <string name="manual_dialog_choose_photo">اختيار صورة</string>
-    <string name="manual_dialog_field_name">الاسم</string>
-    <string name="manual_dialog_photo_frame_chosen">تم اختيار الصورة. اضغط على «استبدال الصورة» لتغييرها.</string>
-    <string name="manual_dialog_photo_frame_empty">لم يتم اختيار صورة</string>
-    <string name="manual_dialog_photo_optional">الصورة اختيارية.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="zero">لم يُختَر أي صورة</item>
-        <item quantity="one">تم اختيار صورة واحدة</item>
-        <item quantity="two">تم اختيار صورتين</item>
-        <item quantity="few">تم اختيار %1$d صور</item>
-        <item quantity="many">تم اختيار %1$d صورة</item>
-        <item quantity="other">تم اختيار %1$d صورة</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">إزالة الصورة</string>
-    <string name="manual_dialog_replace_photo">استبدال الصورة</string>
-    <string name="manual_dialog_title">إضافة بطاقة</string>
     <string name="my_published_action_update">تحديث</string>
     <string name="share_caption">%1$s — مرتّبة في TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">رتّبها بنفسك · %1$s</string>

@@ -372,4 +372,16 @@
     <string name="suggest_popular_films">Filmes populares · toque para adicionar</string>
     <string name="suggest_popular_games">Jogos populares · toque para adicionar</string>
     <string name="suggest_popular_books">Livros populares · toque para adicionar</string>
+    <string name="item_search_name_quoted">“%1$s”</string>
+    <string name="item_search_name_only">Só o nome, sem imagem</string>
+    <string name="item_search_add_name">Adicionar nome</string>
+    <string name="item_search_paste_names">Colar uma lista de nomes</string>
+    <string name="item_search_paste_names_sub">Um cartão por linha</string>
+    <plurals name="add_sheet_added">
+        <item quantity="one">%1$d adicionado</item>
+        <item quantity="many">%1$d adicionados</item>
+        <item quantity="other">%1$d adicionados</item>
+    </plurals>
+    <string name="photos_names_optional">Os nomes são opcionais.</string>
+    <string name="photos_add_more">Adicionar mais</string>
 </resources>

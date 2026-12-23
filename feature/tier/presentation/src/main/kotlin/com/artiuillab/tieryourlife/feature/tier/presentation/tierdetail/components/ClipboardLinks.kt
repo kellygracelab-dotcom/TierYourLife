@@ -31,9 +31,14 @@ internal class ClipboardLinks(private val manager: ClipboardManager?) {
         offered = runCatching { manager?.primaryClipDescription?.mayHoldLink() == true }.getOrDefault(false)
     }
 
+    /** A list on the clipboard, one name to a line; empty for a single line, which nobody means as a list. */
+    fun names(): String = text()?.trim()?.takeIf { '\n' in it }.orEmpty()
+
+    private fun text(): String? = runCatching { manager?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString() }.getOrNull()
+
     /** The address on the clipboard, or whatever text is there to search for. */
     fun paste(): String? {
-        val text = runCatching { manager?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString() }.getOrNull()
+        val text = text()
         offered = false
         return text?.let { linkIn(it) ?: it.trim().takeIf { typed -> typed.isNotEmpty() } }
     }

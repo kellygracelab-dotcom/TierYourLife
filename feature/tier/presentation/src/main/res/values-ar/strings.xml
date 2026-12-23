@@ -432,4 +432,19 @@
     <string name="suggest_popular_films">أفلام رائجة · انقر للإضافة</string>
     <string name="suggest_popular_games">ألعاب رائجة · انقر للإضافة</string>
     <string name="suggest_popular_books">كتب رائجة · انقر للإضافة</string>
+    <string name="item_search_name_quoted">«%1$s»</string>
+    <string name="item_search_name_only">الاسم فقط، بلا صورة</string>
+    <string name="item_search_add_name">إضافة الاسم</string>
+    <string name="item_search_paste_names">الصق قائمة أسماء</string>
+    <string name="item_search_paste_names_sub">بطاقة واحدة في كل سطر</string>
+    <plurals name="add_sheet_added">
+        <item quantity="zero">أُضيفت %1$d بطاقة</item>
+        <item quantity="one">أُضيفت بطاقة واحدة</item>
+        <item quantity="two">أُضيفت بطاقتان</item>
+        <item quantity="few">أُضيفت %1$d بطاقات</item>
+        <item quantity="many">أُضيفت %1$d بطاقة</item>
+        <item quantity="other">أُضيفت %1$d بطاقة</item>
+    </plurals>
+    <string name="photos_names_optional">الأسماء اختيارية.</string>
+    <string name="photos_add_more">إضافة المزيد</string>
 </resources>

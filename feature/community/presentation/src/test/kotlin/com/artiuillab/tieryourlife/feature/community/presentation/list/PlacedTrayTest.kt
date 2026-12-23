@@ -118,7 +118,7 @@ class PlacedTrayTest {
                     onPlay = {},
                     onTurnGame = { undone++ },
                     onPersonalEdit = {},
-                    cardPicker = { _, _, _, _, _ -> },
+                    cardPicker = { _, _, _, _ -> },
                 )
             }
         }

@@ -9,7 +9,6 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.image.TierImageStore
 import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
-import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -70,7 +69,7 @@ class PoolInsertionOrderTest {
         val repository = open { it.byteInputStream() }
         val board = repository.createTierList("Mixed", emptyList())
         val old = repository.addItemToPool(board, "A", null)
-        val gallery = async(Dispatchers.IO) { repository.addItemsToPool(board, manualPoolItems("", listOf("photo:Y", "photo:X"))) }
+        val gallery = async(Dispatchers.IO) { repository.addItemsToPool(board, photos(listOf("photo:Y", "photo:X"))) }
         val search = async(Dispatchers.IO) { repository.addItemsToPool(board, listOf(PoolItemDraft("Q", null), PoolItemDraft("P", null))) }
         val photos = gallery.await()
         val hits = search.await()
@@ -94,7 +93,7 @@ class PoolInsertionOrderTest {
         val board = repository.createTierList("Nearly full", emptyList())
         repository.addItemsToPool(board, List(TierList.MAX_CARDS - 2) { PoolItemDraft("Old $it", null) })
         val gallery = async(Dispatchers.IO) {
-            runCatching { repository.addItemsToPool(board, manualPoolItems("", listOf("gallery:first", "gallery:second"))) }.exceptionOrNull()
+            runCatching { repository.addItemsToPool(board, photos(listOf("gallery:first", "gallery:second"))) }.exceptionOrNull()
         }
         try {
             withTimeout(10_000L) { copying.await() }
@@ -120,9 +119,11 @@ class PoolInsertionOrderTest {
         val repository = open { uri -> if (uri == "missing") broken else uri.byteInputStream() }
         val board = repository.createTierList("Gallery", emptyList())
         repository.addItemToPool(board, "Old", null)
-        val failure = runCatching { repository.addItemsToPool(board, manualPoolItems("", listOf("valid", "missing"))) }.exceptionOrNull()
+        val failure = runCatching { repository.addItemsToPool(board, photos(listOf("valid", "missing"))) }.exceptionOrNull()
         assertTrue(failure is IOException)
         assertTrue(images.root.listFiles()!!.isEmpty())
         assertEquals(listOf("Old"), requireNotNull(repository.getTierListById(board)).tiers.single { it.isPool }.items.map { it.title })
     }
+
+    private fun photos(uris: List<String>) = uris.map { PoolItemDraft("", imageUrl = null, galleryUri = it) }
 }

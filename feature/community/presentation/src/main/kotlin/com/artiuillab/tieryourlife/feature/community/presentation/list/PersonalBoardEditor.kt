@@ -23,11 +23,7 @@ internal class PersonalBoardEditor(
             val changed = edit.preview(current.shown)
             history.apply(changed)
             val added = changed.tiers.sumOf { it.items.size } - current.shown.tiers.sumOf { it.items.size }
-            val requested = when (edit) {
-                is ReaderBoardEdit.Catalogue -> edit.items.size
-                is ReaderBoardEdit.Manual -> maxOf(1, edit.photos.size)
-                else -> 0
-            }
+            val requested = (edit as? ReaderBoardEdit.Catalogue)?.items?.size ?: 0
             if (added < requested) scope.launch { messages.send(UserMessage.BoardFull(TierList.MAX_CARDS, true)) }
         } catch (_: BoardFull) {
             scope.launch { messages.send(UserMessage.BoardFull(TierList.MAX_CARDS, false)) }

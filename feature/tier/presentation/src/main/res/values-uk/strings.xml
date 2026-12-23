@@ -392,4 +392,17 @@
     <string name="suggest_popular_films">Популярні фільми · торкніться, щоб додати</string>
     <string name="suggest_popular_games">Популярні ігри · торкніться, щоб додати</string>
     <string name="suggest_popular_books">Популярні книги · торкніться, щоб додати</string>
+    <string name="item_search_name_quoted">«%1$s»</string>
+    <string name="item_search_name_only">Лише назва, без картинки</string>
+    <string name="item_search_add_name">Додати назву</string>
+    <string name="item_search_paste_names">Вставити список назв</string>
+    <string name="item_search_paste_names_sub">Одна картка в рядку</string>
+    <plurals name="add_sheet_added">
+        <item quantity="one">Додано: %1$d</item>
+        <item quantity="few">Додано: %1$d</item>
+        <item quantity="many">Додано: %1$d</item>
+        <item quantity="other">Додано: %1$d</item>
+    </plurals>
+    <string name="photos_names_optional">Назви можна не вказувати.</string>
+    <string name="photos_add_more">Додати ще</string>
 </resources>

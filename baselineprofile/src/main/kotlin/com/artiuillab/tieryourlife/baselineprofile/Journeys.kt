@@ -68,15 +68,9 @@ private fun MacrobenchmarkScope.dragFromPoolInto(row: Int) {
 
 private fun MacrobenchmarkScope.addItemByHand(title: String) {
     if (!tap(By.res("tier_detail_add_chip"), LONG_WAIT)) return
-    if (!tap(By.res("item_search_own_photo"))) {
-        device.pressBack()
-        return
-    }
-    // A dialog is a window of its own, which test tags do not reach.
-    val label = appString("manual_dialog_add").orEmpty()
-    val typed = label.isNotEmpty() && type(TEXT_FIELD, title)
-    val added = typed &&
-        fresh { device.findObject(TEXT_FIELD)?.windowRoot()?.findObject(By.text(label))?.click() } != null
+    val confirm = By.res("tier_detail_item_search_confirm")
+    // Adds the name; the window stays open, and the same button then says Done.
+    val added = type(By.res("tier_detail_item_search_field"), title) && tap(confirm) && tap(confirm)
     if (!added) device.pressBack()
     if (device.hasObject(TEXT_FIELD)) device.pressBack()
     device.wait(Until.gone(TEXT_FIELD), SHORT_WAIT)
