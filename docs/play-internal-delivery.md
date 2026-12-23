@@ -203,15 +203,15 @@ already exists for the still-current CI attempt, rerun that CD instead. Cache
 loss fails closed. Normal pushes and ordinary Internal testing need no manual
 hold or confirmation.
 
-## Before the production release
+## The review card's moment
 
-The closed-test build asks for Google's review card at the closed test's moment:
-the first list of five cards or more finished to the end, ten minutes after
-installing, once per install, one ask a session with the notifications card and
-none after a failed save or publish. Production uses Marketing's later moment
-(a finished list on the second day of use, or the third finished list). Before
-the first production release set `Features.REVIEW_MOMENT_PRODUCTION = true` in
-`core/settings/.../Features.kt`, in its own PR, and ship that build.
+Since 23.12.2026 every build, the closed test's included, asks for Google's review
+card at production's moment (Marketing, 12.12): a list of five cards or more
+finished to the end on the second day of use, or the third such list, whichever
+comes first. Still never in the first ten minutes after installing, once per
+install, one ask a session with the notifications card and none after a failed
+save or publish. The switch is `Features.REVIEW_MOMENT_PRODUCTION` in
+`core/settings/.../Features.kt`.
 
 ## Validation
 

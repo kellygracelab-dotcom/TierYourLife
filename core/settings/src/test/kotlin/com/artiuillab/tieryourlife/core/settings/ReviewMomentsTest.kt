@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.ZoneOffset
 
-/** Play's review card: the first finished list from five cards, not in the first ten minutes, once per install. */
+/** Play's review card: a list finished from five cards on the second day or the third such list, once per install. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
 class ReviewMomentsTest {
@@ -113,11 +113,11 @@ class ReviewMomentsTest {
         }
     }
 
-    // Danylo 12.12: on in the closed test, with the closed test's moment until production.
+    // The coordinator, 23.12: the build for production offers the card, at production's moment.
     @Test
-    fun theClosedTest_offersTheCard_atTheFirstFinishedList() {
+    fun theBuildForProduction_offersTheCard_atItsOwnMoment() {
         assertTrue(Features.REVIEW_CARD_OFFERED)
-        assertFalse(Features.REVIEW_MOMENT_PRODUCTION)
+        assertTrue(Features.REVIEW_MOMENT_PRODUCTION)
     }
 
     // Marketing 12.12, rule 2: the notifications card shown in this sitting was its one ask.
@@ -185,26 +185,62 @@ class ReviewMomentsTest {
         }
     }
 
-    // The production moment: a finished list on the second day of use, or the third finished list.
     @Test
-    fun productionMoment_waitsForTheSecondDayOrTheThirdList() {
+    fun onTheFirstDay_theThirdFinishedListAsks_andNotTheOnesBeforeIt() {
         runBlocking {
             val preferences = FakeAppPreferences()
             val firstDay = moments(preferences, production = true)
 
             firstDay.listFinished(10)
-            firstDay.listFinished(10)
             assertFalse(firstDay.asked())
-            firstDay.listFinished(10)
-            assertTrue(firstDay.asked())
-        }
-        runBlocking {
-            val preferences = FakeAppPreferences()
-            val nextDay = installed + 24 * 60 * 60 * 1000L
-            val secondDay = moments(preferences, now = nextDay, production = true)
+            // Too small to be a list, so not the second of the three.
+            firstDay.listFinished(4)
+            // Counted across starts of the app.
+            val afterARestart = moments(preferences, production = true)
+            afterARestart.listFinished(10)
+            assertFalse(afterARestart.asked())
+            assertFalse(preferences.reviewAsked)
 
+            afterARestart.listFinished(10)
+            assertTrue(afterARestart.asked())
+            assertTrue(preferences.reviewAsked)
+        }
+    }
+
+    @Test
+    fun theSecondDay_beginsAtMidnight_andItsFirstFinishedListAsks() {
+        runBlocking {
+            val midnight = Instant.ofEpochMilli(installed).atZone(utc).toLocalDate().plusDays(1).atStartOfDay(utc).toInstant().toEpochMilli()
+
+            val lastMinute = moments(now = midnight - 1, production = true)
+            lastMinute.listFinished(10)
+            assertFalse(lastMinute.asked())
+
+            val secondDay = moments(now = midnight, production = true)
             secondDay.listFinished(10)
             assertTrue(secondDay.asked())
+        }
+    }
+
+    // Waiting out a sitting does not lose the moment: the next calm one asks.
+    @Test
+    fun atProductionsMoment_theOtherRulesStillHold() {
+        runBlocking {
+            val preferences = FakeAppPreferences().apply { reviewLists = 2 }
+            val today = dayOf(later)
+
+            val troubled = moments(preferences, session = DailySessionAsks(preferences) { today }.apply { troubled() }, production = true)
+            troubled.listFinished(10)
+            assertFalse(troubled.asked())
+
+            val spent = moments(preferences, session = DailySessionAsks(preferences) { today }.apply { asked() }, production = true)
+            spent.listFinished(10)
+            assertFalse(spent.asked())
+            assertFalse(preferences.reviewAsked)
+
+            val calm = moments(preferences, session = DailySessionAsks(preferences) { today + 1 }, production = true)
+            calm.listFinished(10)
+            assertTrue(calm.asked())
         }
     }
 

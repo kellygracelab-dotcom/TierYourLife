@@ -13,12 +13,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * When to ask for Play's review card (Danylo 18.11, option B; the moment is Marketing's): the first list
- * finished to the end, one's own or someone else's, from five cards; never in the first ten minutes after
+ * When to ask for Play's review card (Danylo 18.11, option B; the moment is Marketing's): a list finished
+ * to the end, one's own or someone else's, from five cards, on the second day of use, or the third such
+ * list, whichever comes first ([Features.REVIEW_MOMENT_PRODUCTION]); never in the first ten minutes after
  * installing, once per install, and only where the screen changes, never from a button. Since 12.12 also
  * one ask a session with the notifications card, and none after a failed save or publish (SessionAsks).
- * The production moment waits for the second day of use or the third finished list
- * ([Features.REVIEW_MOMENT_PRODUCTION]).
  */
 interface ReviewMoments {
     /** A list was just finished: its last card placed, or a game's result closed back to the board. */
