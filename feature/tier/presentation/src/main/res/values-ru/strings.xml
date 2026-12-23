@@ -116,7 +116,7 @@
     <string name="trash_title">Корзина</string>
     <string name="trash_load_error">Не удалось загрузить корзину.</string>
     <string name="trash_subtitle">Удалённые списки остаются здесь, пока вы их не уберёте.</string>
-    <string name="trash_row_list_meta">%1$s · удалён %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Восстановить</string>
     <string name="trash_time_just_now">только что</string>
     <plurals name="trash_time_minutes_ago">

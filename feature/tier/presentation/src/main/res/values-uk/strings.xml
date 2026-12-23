@@ -116,7 +116,7 @@
     <string name="trash_title">Кошик</string>
     <string name="trash_load_error">Не вдалося завантажити кошик.</string>
     <string name="trash_subtitle">Видалені списки залишаються тут, доки ви їх не приберете.</string>
-    <string name="trash_row_list_meta">%1$s · видалено %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Відновити</string>
     <string name="trash_time_just_now">щойно</string>
     <plurals name="trash_time_minutes_ago">

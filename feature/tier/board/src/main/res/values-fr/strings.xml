@@ -315,4 +315,9 @@
     <string name="update_btn_updated">Actualisée</string>
     <string name="update_btn_up_to_date">À jour</string>
     <string name="update_check_failed">Impossible de vérifier la liste. Vos modifications sont en sécurité.</string>
+    <string name="share_ranking_title">Partager votre classement</string>
+    <string name="share_send_picture">Envoyer l’image</string>
+    <string name="share_link_sub">Ouvre la liste pour que d’autres la classent</string>
+    <string name="share_rankings_sub">Votre nom et vos rangs, à côté de l’original</string>
+    <string name="share_picture_my_ranking">Mon classement</string>
 </resources>

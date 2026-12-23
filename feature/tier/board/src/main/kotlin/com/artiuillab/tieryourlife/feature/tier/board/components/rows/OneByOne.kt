@@ -105,8 +105,9 @@ internal class TapPlacing(private val move: (itemId: Long, toTierId: Long, toPos
     /** The picked card, if it is still on [list]. */
     fun picked(list: TierList): Long? = selectedId?.takeIf { id -> list.where(id) != null }
 
-    fun place(list: TierList, tierId: Long) {
-        val itemId = picked(list)
+    /** The picked card into [tierId]; with none picked, [offered], the one a tip rings. */
+    fun place(list: TierList, tierId: Long, offered: Long? = null) {
+        val itemId = picked(list) ?: offered
         selectedId = null
         val tier = list.tiers.firstOrNull { it.id == tierId }
         val from = itemId?.let { list.where(it) }

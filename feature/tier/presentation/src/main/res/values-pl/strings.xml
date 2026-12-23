@@ -116,7 +116,7 @@
     <string name="trash_title">Kosz</string>
     <string name="trash_load_error">Nie udało się wczytać kosza.</string>
     <string name="trash_subtitle">Usunięte listy pozostają tutaj, dopóki ich nie usuniesz.</string>
-    <string name="trash_row_list_meta">%1$s · usunięto %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Przywróć</string>
     <string name="trash_time_just_now">przed chwilą</string>
     <plurals name="trash_time_minutes_ago">

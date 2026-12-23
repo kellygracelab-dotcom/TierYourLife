@@ -142,7 +142,7 @@ class OwnBarActionsTest {
                     onRenameList = null,
                     play = play,
                     publish = publish,
-                    shareLink = share,
+                    share = share?.let { ShareButton(ranking = false, primary = false, onClick = it) },
                     readerActions = if (reader) {
                         ReaderHeaderActions(share = { Text("Share") }, copy = { Text(readerLabel.value) })
                     } else {

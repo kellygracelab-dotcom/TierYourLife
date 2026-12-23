@@ -4,11 +4,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.tips.InMemoryTipMemory
 import com.artiuillab.tieryourlife.core.theme.tips.LocalTipMemory
@@ -96,6 +98,44 @@ class BoardTipsTest {
         composeRule.onNodeWithTag(TipTestTags.BUBBLE).assertDoesNotExist()
         assertTrue(memory.seen(Tip.Place))
         assertFalse(memory.off)
+    }
+
+    // UX review 23.12, item 15: the ring said the card was picked, and the tier it asked for opened its settings.
+    @Test
+    fun theRingedCard_isPicked_andTheTierTappedTakesIt() {
+        val memory = tips()
+        val moved = mutableListOf<Pair<Long, Long>>()
+        show(board(placed = 0, inPool = 10), memory, TierDetailActions(onMoveItem = { id, tier, _ -> moved += id to tier }))
+
+        composeRule.onNodeWithTag(TierDetailTestTags.tierBand(10)).performClick()
+
+        assertEquals(listOf(1L to 10L), moved)
+        composeRule.onNodeWithTag(TipTestTags.BUBBLE).assertDoesNotExist()
+        composeRule.onNodeWithText("Edit tier").assertDoesNotExist()
+        assertTrue(memory.seen(Tip.Place))
+    }
+
+    @Test
+    fun theTipPutAway_letsTheCardGo_andATierOpensItsSettings() {
+        val moved = mutableListOf<Long>()
+        show(board(placed = 0, inPool = 10), tips(), TierDetailActions(onMoveItem = { id, _, _ -> moved += id }))
+        composeRule.onNodeWithTag(TipTestTags.GOT_IT).performClick()
+
+        composeRule.onNodeWithTag(TierDetailTestTags.tierBand(10)).performClick()
+
+        composeRule.onNodeWithText("Edit tier").assertExists()
+        assertTrue(moved.isEmpty())
+    }
+
+    @Test
+    fun aTapPastTheTip_onNothing_letsTheCardGo() {
+        val moved = mutableListOf<Long>()
+        show(board(placed = 0, inPool = 10), tips(), TierDetailActions(onMoveItem = { id, _, _ -> moved += id }))
+        composeRule.onNodeWithTag(TierDetailTestTags.HEADER_TITLE).performTouchInput { longClick() }
+
+        composeRule.onNodeWithTag(TierDetailTestTags.tierBand(10)).performClick()
+
+        assertTrue(moved.isEmpty())
     }
 
     @Test

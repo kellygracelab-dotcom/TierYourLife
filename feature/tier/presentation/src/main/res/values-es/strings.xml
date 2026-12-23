@@ -109,7 +109,7 @@
     <string name="trash_title">Papelera</string>
     <string name="trash_load_error">No se pudo cargar la papelera.</string>
     <string name="trash_subtitle">Las listas eliminadas permanecen aquí hasta que las quites.</string>
-    <string name="trash_row_list_meta">%1$s · eliminada %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Restaurar</string>
     <string name="trash_time_just_now">ahora mismo</string>
     <plurals name="trash_time_minutes_ago">
