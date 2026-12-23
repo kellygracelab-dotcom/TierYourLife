@@ -289,5 +289,9 @@
     <string name="share_link_sub">Opens the list for others to rank</string>
     <string name="share_rankings_sub">Your name and rows, next to the original</string>
     <string name="share_picture_my_ranking">My ranking</string>
+    <string name="ranking_offer_sheet_title">Show your ranking</string>
+    <string name="ranking_offer_sheet_body">Others see your name and your rows next to the original list.</string>
+    <string name="ranking_offer_you">You</string>
+    <string name="ranking_offer_google">Sign in with Google</string>
     <string name="tray_all_placed">All placed</string>
 </resources>

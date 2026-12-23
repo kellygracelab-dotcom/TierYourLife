@@ -315,5 +315,9 @@
     <string name="share_link_sub">Otwiera listę, by inni ułożyli ją po swojemu</string>
     <string name="share_rankings_sub">Twoja nazwa i poziomy obok oryginału</string>
     <string name="share_picture_my_ranking">Mój ranking</string>
+    <string name="ranking_offer_sheet_title">Pokaż swój ranking</string>
+    <string name="ranking_offer_sheet_body">Inni zobaczą Twoją nazwę i Twoje poziomy obok oryginalnej listy.</string>
+    <string name="ranking_offer_you">Ty</string>
+    <string name="ranking_offer_google">Zaloguj się przez Google</string>
     <string name="tray_all_placed">Wszystkie umieszczone</string>
 </resources>

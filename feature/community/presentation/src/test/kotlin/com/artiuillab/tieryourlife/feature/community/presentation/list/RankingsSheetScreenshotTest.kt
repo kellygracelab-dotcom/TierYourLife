@@ -54,6 +54,7 @@ class RankingsSheetScreenshotTest {
                     onChoose = {},
                     onLoadMore = {},
                     onWithdraw = {},
+                    onPlay = {},
                 )
             }
         }
@@ -73,6 +74,14 @@ class RankingsSheetScreenshotTest {
 
     @Test
     fun nobodyYet() = capture("rankings_sheet_empty_dark", dark = true, state = house.copy(knowsTheirs = false))
+
+    // UX review 23.12, item 18: with one's cards placed, the button shows one's own.
+    @Test
+    fun nobodyYet_andMineIsPlaced() = capture("rankings_sheet_first_mine", dark = false, state = olenas.copy(rankings = emptyList(), rankingCount = 0, arranged = true))
+
+    @Test
+    @Config(qualifiers = "ru-w320dp-h640dp-mdpi", fontScale = 1.3f)
+    fun nobodyYet_onTheSmallestPhone() = capture("rankings_sheet_first_320_ru_large", dark = false, state = house.copy(knowsTheirs = false))
 
     // Codex BU05: the rankings that did not load say so in the sheet, with Try again.
     @Test

@@ -36,8 +36,6 @@ class PublicationRefusalScreenshotTest {
                     signedIn = true,
                     onConfirm = {},
                     onDismissPreview = {},
-                    onPublic = {},
-                    onDismissOffer = {},
                     onDismissError = {},
                     onRecheckOriginal = {},
                     onUpdateOverElsewhere = {},

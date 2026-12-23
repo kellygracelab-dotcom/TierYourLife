@@ -25,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRa
 import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
+import com.artiuillab.tieryourlife.feature.tier.board.share.ShareTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -51,7 +52,7 @@ class RankingChoiceUiJourneyTest {
     @Test fun completingTheBoardLeavesItVisibleAndOnlyTheSaveButtonMakesACopy() {
         val boards = show(signedIn = true)
         placeAll()
-        compose.onNodeWithTag("ranking_choice_dialog").assertDoesNotExist()
+        compose.onNodeWithTag(ShareTestTags.RANKING_SHEET).assertDoesNotExist()
         compose.onNodeWithTag(CommunityListTestTags.SAVE).assertIsDisplayed()
         compose.runOnIdle {
             assertEquals(null, (vm.state.value as CommunityListUiState.Success).savedId)
@@ -70,7 +71,7 @@ class RankingChoiceUiJourneyTest {
         var signIns = 0
         val boards = show(signedIn = false, onSignIn = { signIns++ })
         placeAll()
-        compose.onNodeWithTag("ranking_choice_dialog").assertDoesNotExist()
+        compose.onNodeWithTag(ShareTestTags.RANKING_SHEET).assertDoesNotExist()
         val more = InstrumentationRegistry.getInstrumentation().targetContext.getString(com.artiuillab.tieryourlife.core.theme.R.string.tier_detail_content_description_more)
         compose.onNodeWithContentDescription(more).performClick()
         compose.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertDoesNotExist()
@@ -81,6 +82,9 @@ class RankingChoiceUiJourneyTest {
             assertEquals(0, publicCalls)
         }
         compose.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).performClick()
+        compose.onNodeWithTag(ShareTestTags.RANKING_SHEET).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, signIns) }
+        compose.onNodeWithTag(ShareTestTags.RANKING_GO).performClick()
         compose.waitUntil(5_000) { signIns == 1 }
         compose.runOnIdle {
             assertTrue(boards.templates.isEmpty())

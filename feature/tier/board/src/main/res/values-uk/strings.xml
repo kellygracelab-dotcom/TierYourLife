@@ -315,5 +315,9 @@
     <string name="share_link_sub">Відкриє список, щоб інші розклали його самі</string>
     <string name="share_rankings_sub">Ваше імʼя та рівні поруч з оригіналом</string>
     <string name="share_picture_my_ranking">Мій рейтинг</string>
+    <string name="ranking_offer_sheet_title">Показати свій рейтинг</string>
+    <string name="ranking_offer_sheet_body">Інші побачать ваше імʼя та ваші рівні поруч з оригінальним списком.</string>
+    <string name="ranking_offer_you">Ви</string>
+    <string name="ranking_offer_google">Увійти через Google</string>
     <string name="tray_all_placed">Усі розкладено</string>
 </resources>

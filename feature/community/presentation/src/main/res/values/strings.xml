@@ -572,6 +572,14 @@
         <item quantity="one">%1$d list</item>
         <item quantity="other">%1$d lists</item>
     </plurals>
+    <plurals name="community_rankings_count">
+        <item quantity="one">%1$d ranking</item>
+        <item quantity="other">%1$d rankings</item>
+    </plurals>
+    <string name="community_rankings_first_title">Be the first</string>
+    <string name="community_rankings_first_body">Nobody has shown their ranking of this list yet. Place the cards, then show yours.</string>
+    <string name="community_rankings_first_body_mine">Nobody has shown their ranking of this list yet. Yours can be the first.</string>
+    <string name="community_rankings_show_mine">Show mine</string>
     <string name="search_make_list">Make “%1$s”</string>
     <string name="search_no_lists_yet">No lists for “%1$s” yet</string>
     <string name="search_be_first">Be the first: make it in a minute.</string>

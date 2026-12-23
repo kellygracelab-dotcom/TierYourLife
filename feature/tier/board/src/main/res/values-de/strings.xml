@@ -287,5 +287,9 @@
     <string name="share_link_sub">Öffnet die Liste, damit andere sie selbst einordnen</string>
     <string name="share_rankings_sub">Dein Name und deine Stufen neben dem Original</string>
     <string name="share_picture_my_ranking">Meine Rangliste</string>
+    <string name="ranking_offer_sheet_title">Deine Rangliste zeigen</string>
+    <string name="ranking_offer_sheet_body">Andere sehen deinen Namen und deine Stufen neben der Originalliste.</string>
+    <string name="ranking_offer_you">Du</string>
+    <string name="ranking_offer_google">Mit Google anmelden</string>
     <string name="tray_all_placed">Alle platziert</string>
 </resources>

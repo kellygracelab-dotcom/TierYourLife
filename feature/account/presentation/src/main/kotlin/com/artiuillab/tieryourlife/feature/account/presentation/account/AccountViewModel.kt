@@ -75,12 +75,15 @@ class AccountViewModel @Inject constructor(
     /** [pickAccount] opens Google's sheet; the screen owns it because the sheet needs the activity. */
     fun signIn(pickAccount: suspend () -> GoogleCredentialResult) {
         if (_state.value.signingIn) return
-        _state.update { it.copy(signingIn = true, notice = null) }
+        _state.update { it.copy(signingIn = true, signInOver = false, notice = null) }
         viewModelScope.launch {
             try {
                 when (val result = pickAccount()) {
-                    is GoogleCredentialResult.Token -> completeSignIn(result.idToken)
-                    GoogleCredentialResult.Cancelled -> _state.update { it.copy(signingIn = false) }
+                    is GoogleCredentialResult.Token -> {
+                        completeSignIn(result.idToken)
+                        settled()
+                    }
+                    GoogleCredentialResult.Cancelled -> _state.update { it.copy(signingIn = false, signInOver = true) }
                     GoogleCredentialResult.NoGoogleAccount -> finish(AccountNotice.NoGoogleAccount)
                     GoogleCredentialResult.Unavailable -> finish(AccountNotice.SignInUnavailable)
                 }
@@ -229,6 +232,7 @@ class AccountViewModel @Inject constructor(
             } else {
                 merge.moveIn(fromThisPhone)
             }
+            settled()
         }
     }
 
@@ -236,7 +240,10 @@ class AccountViewModel @Inject constructor(
     fun keepGuestBoardsHere() {
         val held = _state.value.merge?.fromAnotherAccount == true
         _state.update { it.copy(merge = null) }
-        viewModelScope.launch { if (held) askAfterHeldBoards() else merge.keepHere() }
+        viewModelScope.launch {
+            if (held) askAfterHeldBoards() else merge.keepHere()
+            settled()
+        }
     }
 
     /** The sign-in whose question about another account's boards came first. */
@@ -246,6 +253,12 @@ class AccountViewModel @Inject constructor(
         val outcome = afterHeldBoards
         afterHeldBoards = null
         if (outcome == null) merge.keepHere() else settleBoardsMadeWithoutAnAccount(outcome, repository.current() as? Account.SignedIn)
+    }
+
+    /** Over only with no question open and nothing gone wrong that has not been said. */
+    private fun settled() {
+        val signedIn = repository.current() is Account.SignedIn
+        _state.update { it.copy(signInOver = signedIn && it.merge == null && it.notice == null) }
     }
 
     private fun finish(notice: AccountNotice?) {

@@ -49,6 +49,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.board.share.ShowRankingSheet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
@@ -63,6 +64,8 @@ fun CommunityListScreen(
     onOpenList: (String) -> Unit = {},
     play: BoardPlay = NoPlay,
     onSignIn: () -> Unit = {},
+    /** Google's own sheet at once, and back here: the window asking has said what the account is for. */
+    onSignInAtOnce: () -> Unit = onSignIn,
     cardPicker: ReaderCardPicker? = null,
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     viewModel: CommunityListViewModel = hiltViewModel(),
@@ -72,6 +75,8 @@ fun CommunityListScreen(
     val state = remember(written, languageTag) { written.readIn(languageTag) }
     var playOpen by rememberSaveable { mutableStateOf(false) }
     var resumed by rememberSaveable { mutableStateOf(false) }
+    var showRanking by rememberSaveable { mutableStateOf(false) }
+    val loaded = state as? CommunityListUiState.Success
     // Their own list is played on their own board, not here; blank cards are not played at all.
     val playRequest = (state as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }?.let { loaded ->
         remember(loaded.shown, loaded.mine, loaded.version, loaded.reader) {
@@ -122,11 +127,9 @@ fun CommunityListScreen(
         onBackToTheirs = viewModel.theirsStart::backToTheirs,
         onPlay = { playOpen = true },
         playSaved = playRequest?.let { play.isSaved(it.key) } == true,
-        onShowMyRanking = viewModel::showMyRanking,
-        onRankingSignIn = {
-            viewModel.progress.keepTrialForRankingSignIn()
-            onSignIn()
-        },
+        // One already among them is only updated; the first time says what others will see.
+        onShowMyRanking = { if (loaded?.rankingShown == true) viewModel.showMyRanking() else showRanking = true },
+        onRankingSignIn = { showRanking = true },
         onSignIn = onSignIn,
         userMessages = viewModel.userMessages,
         rankingNotices = viewModel.rankingNotices,
@@ -141,16 +144,41 @@ fun CommunityListScreen(
         onTurnGame = viewModel.game::turn,
         onStartOver = viewModel.theirsStart::startOver,
     )
-    val loaded = state as? CommunityListUiState.Success
+    if (showRanking && loaded != null) {
+        MyRankingSheet(loaded, viewModel, onSignInAtOnce) { showRanking = false }
+    }
     if (playRequest != null) {
         play.Layer(
             request = playRequest,
             open = playOpen,
             onArranged = viewModel::putInMine,
             onClose = { playOpen = false },
-            rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = viewModel::showMyRanking),
+            rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = { showRanking = true }),
         )
     }
+}
+
+/** What others will see of Mine, and sign-in where it is needed; back from it the person is here again. */
+@Composable
+private fun MyRankingSheet(state: CommunityListUiState.Success, viewModel: CommunityListViewModel, onSignIn: () -> Unit, onDone: () -> Unit) {
+    if (!state.arriving && !state.canShowRanking) {
+        LaunchedEffect(Unit) { onDone() }
+        return
+    }
+    ShowRankingSheet(
+        list = state.mine,
+        signedIn = state.signedIn,
+        enabled = !state.arriving && !state.sendingRanking,
+        onShow = {
+            onDone()
+            viewModel.showMyRanking()
+        },
+        onSignIn = {
+            viewModel.progress.keepTrialForRankingSignIn()
+            onSignIn()
+        },
+        onDismiss = onDone,
+    )
 }
 
 @Composable
@@ -392,6 +420,12 @@ fun CommunityListScreenContent(
                     },
                     onLoadMore = onLoadMoreRankings,
                     onRetry = onRetryRankings,
+                    onPlay = onPlay?.takeUnless { loaded.own || loaded.arriving }?.let { play ->
+                        {
+                            rankingsVisible = false
+                            play()
+                        }
+                    },
                     onWithdraw = { removeRankingVisible = true },
                     onShowMine = { if (loaded.signedIn) onShowMyRanking() else onRankingSignIn() },
                     onLike = onLikeRanking,

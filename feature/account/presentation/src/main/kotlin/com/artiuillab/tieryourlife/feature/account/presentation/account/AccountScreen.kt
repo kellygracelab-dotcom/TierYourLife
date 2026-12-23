@@ -70,10 +70,13 @@ import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 fun AccountScreen(
     onClose: () -> Unit,
     viewModel: AccountViewModel = hiltViewModel(),
+    /** Google's sheet at once, and [onClose] as soon as it is done; the page itself shows only when something is to be said or asked. */
+    atOnce: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val googleCredential = rememberGoogleCredential()
+    val quiet = atOnce && signInAtOnce(state, onSignIn = { viewModel.signIn { googleCredential.request(context) } }, onOver = onClose)
     val fromThisPhone = stringResource(R.string.merge_name_suffix)
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.face.position(uri.toString(), fromGallery = true)
@@ -81,6 +84,7 @@ fun AccountScreen(
 
     AccountScreenContent(
         state = state,
+        quiet = quiet,
         onClose = onClose,
         onSignIn = { viewModel.signIn { googleCredential.request(context) } },
         onSignOut = viewModel::signOut,
@@ -99,6 +103,27 @@ fun AccountScreen(
     )
 }
 
+/** Asks once; true while Google's sheet speaks for the page, which stays empty behind it. */
+@Composable
+internal fun signInAtOnce(state: AccountUiState, onSignIn: () -> Unit, onOver: () -> Unit): Boolean {
+    var asked by rememberSaveable { mutableStateOf(false) }
+    // Drawn again after the process died, there is no sheet any more: the page takes over.
+    var quiet by remember { mutableStateOf(!asked) }
+    val ask by rememberUpdatedState(onSignIn)
+    val over by rememberUpdatedState(onOver)
+    LaunchedEffect(Unit) {
+        if (!asked) {
+            asked = true
+            ask()
+        }
+    }
+    LaunchedEffect(state.notice, state.signInOver) {
+        if (state.notice != null) quiet = false
+        if (state.signInOver) over()
+    }
+    return quiet
+}
+
 @Composable
 internal fun AccountScreenContent(
     state: AccountUiState,
@@ -106,6 +131,8 @@ internal fun AccountScreenContent(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Nothing but the way out and a question that must be answered. */
+    quiet: Boolean = false,
     onDeleteAccount: () -> Unit = {},
     onSetName: (String) -> Unit = {},
     onChooseFace: (String?) -> Unit = {},
@@ -177,6 +204,8 @@ internal fun AccountScreenContent(
                                 onMoveIn = onMoveGuestBoardsIn,
                                 onKeepHere = onKeepGuestBoardsHere,
                             )
+
+                            quiet -> Unit
 
                             else -> when (val account = state.account) {
                             // Painting either panel before Firebase answers means

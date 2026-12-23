@@ -5,14 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -35,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
 import com.artiuillab.tieryourlife.core.theme.ui.AppMark
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
+import com.artiuillab.tieryourlife.core.theme.ui.PlayArrowIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ThumbUpIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -48,6 +54,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
+import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 private const val LOAD_MORE_ROWS_AHEAD = 3
 
@@ -71,13 +78,15 @@ internal fun RankingsSheet(
     onLike: (Ranking) -> Unit = {},
     /** Reads the rankings again after a read that failed. */
     onRetry: () -> Unit = {},
+    /** The way to be the first here, before anything is placed; null where the list is not played. */
+    onPlay: (() -> Unit)? = null,
     /** Somebody else's placing reported on a long press; null where nothing can be reported. */
     onReport: ((Ranking) -> Unit)? = null,
     /** What the page has to say while the sheet covers it, a guest's Like answered first of all. */
     snackbars: SnackbarHostState? = null,
 ) {
     AdaptiveSheet(onDismiss = onDismiss, modifier = Modifier.testTag(CommunityListTestTags.RANKINGS_SHEET)) {
-        RankingsHeading(nobodyYet = state.nobodyRankedYet)
+        RankingsTop(state, onShowMine, onPlay)
 
         val listState = rememberLazyListState()
         val shown = state.rankings.size
@@ -87,7 +96,7 @@ internal fun RankingsSheet(
                 .collect { lastVisible -> if (lastVisible >= shown - LOAD_MORE_ROWS_AHEAD) onLoadMore() }
         }
         LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
-            if (!state.own && (state.canShowRanking || state.rankingShown)) item(key = "my-public-ranking") {
+            if (state.mineIsAmongOthers) item(key = "my-public-ranking") {
                 PublicRankingActions(state, onShowMine, onWithdraw)
             }
             if (state.knowsTheirs) {
@@ -203,6 +212,47 @@ private fun ReadFailed(onRetry: () -> Unit) {
 /** The author's pinned arrangement is separate from the participant count. */
 private val CommunityListUiState.Success.nobodyRankedYet: Boolean
     get() = rankingCount == 0 && rankings.isEmpty() && !rankingsLoading && !rankingsReadFailed
+
+/** Nobody but its author is here yet, and this reader may be the next. */
+private val CommunityListUiState.Success.waitsForTheFirst: Boolean
+    get() = nobodyRankedYet && !own
+
+/** The reader's own ranking is shown, or could be, on a list others have ranked too. */
+private val CommunityListUiState.Success.mineIsAmongOthers: Boolean
+    get() = !own && !waitsForTheFirst && (canShowRanking || rankingShown)
+
+@Composable
+private fun RankingsTop(state: CommunityListUiState.Success, onShowMine: () -> Unit, onPlay: (() -> Unit)?) {
+    if (state.waitsForTheFirst) BeTheFirst(state, onShowMine, onPlay) else RankingsHeading(nobodyYet = state.nobodyRankedYet)
+}
+
+/** Nobody's ranking here yet (UX review 23.12, item 18): the words say what to do, and the button does it. */
+@Composable
+private fun BeTheFirst(state: CommunityListUiState.Success, onShowMine: () -> Unit, onPlay: (() -> Unit)?) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)) {
+        Text(stringResource(R.string.community_rankings_first_title), style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = stringResource(if (state.canShowRanking) R.string.community_rankings_first_body_mine else R.string.community_rankings_first_body),
+            modifier = Modifier.padding(top = 4.dp).testTag(CommunityListTestTags.RANKINGS_EMPTY),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val button = Modifier.padding(top = 16.dp).fillMaxWidth().heightIn(min = 48.dp)
+        if (state.canShowRanking) {
+            Button(
+                onClick = onShowMine,
+                enabled = !state.sendingRanking && !state.arriving,
+                modifier = button.testTag(CommunityTestTags.ACTION_SHOW_RANKING),
+            ) { Text(stringResource(R.string.community_rankings_show_mine)) }
+        } else if (onPlay != null) {
+            Button(onClick = onPlay, modifier = button.testTag(CommunityListTestTags.RANKINGS_PLAY)) {
+                PlayArrowIcon(18.dp, LocalContentColor.current)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(BoardR.string.tier_detail_content_description_play))
+            }
+        }
+    }
+}
 
 @Composable
 private fun RankingsHeading(nobodyYet: Boolean) {

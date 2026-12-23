@@ -57,6 +57,7 @@ class RankingsInTheMenuTest {
 
     private var asked = 0
 
+    private var played = 0
     private val notices = MutableSharedFlow<RankingNotice>(extraBufferCapacity = 1)
 
     private fun show(state: CommunityListUiState.Success) {
@@ -69,6 +70,7 @@ class RankingsInTheMenuTest {
                     onSave = {},
                     onRetry = {},
                     onOpenRankings = { asked++ },
+                    onPlay = { played++ },
                     onLikeRanking = { notices.tryEmit(RankingNotice.SignInToLike) },
                     rankingNotices = notices,
                 )
@@ -81,7 +83,7 @@ class RankingsInTheMenuTest {
         show(theirs)
 
         composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_COUNTS).assertTextEquals("1 card · ")
-        val link = composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).assertTextEquals("Rankings")
+        val link = composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).assertTextEquals("13 rankings")
         // Reader brief 09.12: a whole 48 dp target, not only its letters.
         link.assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
 
@@ -95,7 +97,37 @@ class RankingsInTheMenuTest {
 
         composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).assertTextEquals("Rankings").performClick()
         composeRule.onNodeWithTag(CommunityListTestTags.RANKING_AUTHOR).assertExists()
-        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY).assertTextEquals("Participants’ rankings will appear here.")
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY).assertTextEquals("Nobody has shown their ranking of this list yet. Place the cards, then show yours.")
+    }
+
+    // UX review 23.12, item 18: nobody yet is an invitation, with the way to do it.
+    @Test
+    fun withNoRankings_playIsOffered_andPlacedCardsAreShownInstead() {
+        val state = mutableStateOf(theirs.copy(rankingCount = 0))
+        composeRule.setContent {
+            TierYourLifeTheme {
+                CommunityListScreenContent(
+                    state = state.value,
+                    onBack = {},
+                    onMoveItem = { _, _, _ -> },
+                    onSave = {},
+                    onRetry = {},
+                    onPlay = { played++ },
+                    onShowMyRanking = { asked++ },
+                    onRankingSignIn = { asked++ },
+                )
+            }
+        }
+        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).performClick()
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_PLAY).performClick()
+        composeRule.runOnIdle { assertEquals(1, played) }
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_SHEET).assertDoesNotExist()
+
+        state.value = state.value.copy(arranged = true)
+        composeRule.onNodeWithTag(TierDetailTestTags.OWN_BAR_RANKINGS).performClick()
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_PLAY).assertDoesNotExist()
+        composeRule.onNodeWithTag(CommunityTestTags.ACTION_SHOW_RANKING).assertTextEquals("Show mine").performClick()
+        composeRule.runOnIdle { assertEquals(1, asked) }
     }
 
     // Artboard 36: the check is on the placing the board shows.

@@ -8,6 +8,8 @@ import com.artiuillab.tieryourlife.feature.account.presentation.account.face.sam
 data class AccountUiState(
     val account: Account = Account.Unknown,
     val signingIn: Boolean = false,
+    /** A sign-in begun here has ended, with nothing left to say or to ask about: whoever asked for it can go on. */
+    val signInOver: Boolean = false,
     val savingName: Boolean = false,
     /** Generations left, or null where nothing is counted. */
     val credits: Int? = null,

@@ -44,7 +44,7 @@ class HouseAuthorInRankingsTest {
         show(house.copy(knowsTheirs = false))
 
         composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY)
-            .assertTextEquals("Participants’ rankings will appear here.")
+            .assertTextEquals("Nobody has shown their ranking of this list yet. Place the cards, then show yours.")
         composeRule.onNodeWithTag(CommunityListTestTags.RANKING_AUTHOR).assertDoesNotExist()
         composeRule.onNodeWithText("Someone").assertDoesNotExist()
     }
@@ -73,7 +73,7 @@ class HouseAuthorInRankingsTest {
             .assertIsDisplayed()
         composeRule.onNode(hasText("TierYourLife"), useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Someone").assertDoesNotExist()
-        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY).assertTextEquals("Participants’ rankings will appear here.")
+        composeRule.onNodeWithTag(CommunityListTestTags.RANKINGS_EMPTY).assertTextEquals("Nobody has shown their ranking of this list yet. Place the cards, then show yours.")
     }
 
     @Test

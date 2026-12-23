@@ -586,4 +586,13 @@
     <string name="community_picked_up">Continúas donde lo dejaste</string>
     <string name="community_start_over">Empezar de nuevo</string>
     <string name="community_started_over">Has empezado de nuevo</string>
+    <plurals name="community_rankings_count">
+        <item quantity="one">%1$d clasificación</item>
+        <item quantity="many">%1$d clasificaciones</item>
+        <item quantity="other">%1$d clasificaciones</item>
+    </plurals>
+    <string name="community_rankings_first_title">Empieza tú</string>
+    <string name="community_rankings_first_body">Nadie ha mostrado aún su clasificación de esta lista. Coloca las tarjetas y luego muestra la tuya.</string>
+    <string name="community_rankings_first_body_mine">Nadie ha mostrado aún su clasificación de esta lista. La tuya puede ser la primera.</string>
+    <string name="community_rankings_show_mine">Mostrar la mía</string>
 </resources>

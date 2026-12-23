@@ -566,4 +566,11 @@
     <string name="community_picked_up">前回の続きから再開しました</string>
     <string name="community_start_over">最初からやり直す</string>
     <string name="community_started_over">最初からやり直しました</string>
+    <plurals name="community_rankings_count">
+        <item quantity="other">%1$d件のランキング</item>
+    </plurals>
+    <string name="community_rankings_first_title">最初のひとりになりましょう</string>
+    <string name="community_rankings_first_body">このリストのランキングはまだ誰も表示していません。カードを配置して、あなたのランキングを表示しましょう。</string>
+    <string name="community_rankings_first_body_mine">このリストのランキングはまだ誰も表示していません。あなたのランキングを最初に表示できます。</string>
+    <string name="community_rankings_show_mine">自分のを表示</string>
 </resources>

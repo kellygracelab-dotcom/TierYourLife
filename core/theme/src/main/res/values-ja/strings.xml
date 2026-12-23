@@ -48,9 +48,7 @@
     <string name="community_return_to_pool_explanation">ランクの配置がリセットされます。</string>
     <string name="community_return_to_pool_confirm">山札に戻す</string>
     <string name="ranking_choice_sign_in">ログインして公開</string>
-    <string name="ranking_offer_title">自分の並べ方をほかの人に見せますか？</string>
     <string name="ranking_offer_show">ランキングに表示</string>
-    <string name="ranking_offer_sign_in">ログインして共有</string>
     <string name="ranking_offer_not_now">今はしない</string>
     <string name="publication_preview_title">公開方法の確認</string>
     <string name="publication_preview_ranking">元のリストの横に自分のランキングとして公開されます。非公開のコピーは引き続き編集できます。</string>

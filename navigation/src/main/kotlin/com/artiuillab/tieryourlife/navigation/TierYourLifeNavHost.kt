@@ -352,6 +352,7 @@ private fun NavContent(
         tierDetailScreen(
             onBack = { navController.popBackStack() },
             onSignIn = { navController.navigateToAccount() },
+            onSignInAtOnce = { navController.navigateToAccount(atOnce = true) },
             // Replaces the board rather than stacking: the column beside it
             // switches boards, it does not go deeper.
             onOpenList = { id ->
@@ -484,6 +485,7 @@ private fun NavContent(
             onAuthorClick = { uid, name, photoUrl -> navController.navigateToAuthor(uid, name, photoUrl) },
             play = PlayOverBoards,
             onSignIn = { navController.navigateToAccount() },
+            onSignInAtOnce = { navController.navigateToAccount(atOnce = true) },
         )
         // Not offered, not in the graph: no route reaches the screen, so the release does not carry it (Codex AD35).
         if (Features.GENERATION_OFFERED) {

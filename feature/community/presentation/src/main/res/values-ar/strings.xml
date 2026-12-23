@@ -616,4 +616,16 @@
     <string name="community_picked_up">نتابع من حيث توقفت</string>
     <string name="community_start_over">البدء من جديد</string>
     <string name="community_started_over">تم البدء من جديد</string>
+    <plurals name="community_rankings_count">
+        <item quantity="zero">%1$d تصنيف</item>
+        <item quantity="one">تصنيف واحد</item>
+        <item quantity="two">تصنيفان</item>
+        <item quantity="few">%1$d تصنيفات</item>
+        <item quantity="many">%1$d تصنيفًا</item>
+        <item quantity="other">%1$d تصنيف</item>
+    </plurals>
+    <string name="community_rankings_first_title">كن الأول</string>
+    <string name="community_rankings_first_body">لم يعرض أحد ترتيبه لهذه القائمة بعد. رتّب البطاقات، ثم اعرض ترتيبك.</string>
+    <string name="community_rankings_first_body_mine">لم يعرض أحد ترتيبه لهذه القائمة بعد. يمكن أن يكون ترتيبك هو الأول.</string>
+    <string name="community_rankings_show_mine">اعرض ترتيبي</string>
 </resources>

@@ -576,4 +576,12 @@
     <string name="community_picked_up">Weiter, wo du aufgehört hast</string>
     <string name="community_start_over">Von vorn</string>
     <string name="community_started_over">Von vorn begonnen</string>
+    <plurals name="community_rankings_count">
+        <item quantity="one">%1$d Rangliste</item>
+        <item quantity="other">%1$d Ranglisten</item>
+    </plurals>
+    <string name="community_rankings_first_title">Mach den Anfang</string>
+    <string name="community_rankings_first_body">Noch niemand hat eine Rangliste zu dieser Liste gezeigt. Platziere die Karten und zeig dann deine.</string>
+    <string name="community_rankings_first_body_mine">Noch niemand hat eine Rangliste zu dieser Liste gezeigt. Deine kann die erste sein.</string>
+    <string name="community_rankings_show_mine">Meine zeigen</string>
 </resources>

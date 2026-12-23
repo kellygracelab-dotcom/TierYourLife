@@ -203,6 +203,31 @@ class AccountViewModelTest {
         assertEquals(listOf("hold", "keepHere"), merge.calls)
     }
 
+    // UX review 23.12, item 8: the window that sent the person to sign in is told when it can go on.
+    @Test
+    fun signIn_isOverOnceNothingIsLeftToAsk() = runBlocking {
+        val cancelled = viewModel(FakeAccountRepository(), FakeGoogleCredential(GoogleCredentialResult.Cancelled))
+        cancelled.signIn(picker::request)
+        cancelled.state.firstWithin { it.signInOver }
+
+        val merge = RecordingMerge(guestBoards = 2)
+        val repository = FakeAccountRepository(outcome = SignInOutcome.SignedInToExistingAccount(guestCreditsLost = false))
+        val asked = viewModel(repository, FakeGoogleCredential(GoogleCredentialResult.Token("t")), merge = merge)
+        asked.signIn(picker::request)
+        assertEquals(false, asked.state.firstWithin { it.merge != null }.signInOver)
+        asked.moveGuestBoardsIn("(Pixel)")
+        asked.state.firstWithin { it.signInOver }
+        assertEquals(listOf("hold", "moveIn:(Pixel)"), merge.calls)
+    }
+
+    @Test
+    fun signIn_thatWentWrong_isNotOver_theyMayTryAgain() = runBlocking {
+        val viewModel = viewModel(FakeAccountRepository(), FakeGoogleCredential(GoogleCredentialResult.NoGoogleAccount))
+        viewModel.signIn(picker::request)
+        val state = viewModel.state.firstWithin { it.notice != null }
+        assertEquals(false, state.signInOver)
+    }
+
     // Closing the picker is a decision, not a fault: nothing should be said
     // about it, and the button has to come back to life.
     @Test

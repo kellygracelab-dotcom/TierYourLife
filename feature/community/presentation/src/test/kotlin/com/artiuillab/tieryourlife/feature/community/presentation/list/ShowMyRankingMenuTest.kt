@@ -38,7 +38,7 @@ class ShowMyRankingMenuTest {
             Tier(id = -1, label = "Unranked", colorLight = "#DAD7E0", colorDark = "#46464F", isPool = true, items = emptyList()),
         ),
     )
-    private val arranged = CommunityListUiState.Success(list = board, authorName = "Olena M.", authorUid = "olena", arranged = true, signedIn = true)
+    private val arranged = CommunityListUiState.Success(list = board, authorName = "Olena M.", authorUid = "olena", arranged = true, signedIn = true, rankingCount = 1)
 
     private var shown = 0
     private var signIns = 0

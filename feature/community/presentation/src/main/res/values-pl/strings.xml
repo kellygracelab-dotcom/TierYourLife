@@ -596,4 +596,14 @@
     <string name="community_picked_up">Wznowiono od ostatniego miejsca</string>
     <string name="community_start_over">Zacznij od nowa</string>
     <string name="community_started_over">Zaczęto od nowa</string>
+    <plurals name="community_rankings_count">
+        <item quantity="one">%1$d ranking</item>
+        <item quantity="few">%1$d rankingi</item>
+        <item quantity="many">%1$d rankingów</item>
+        <item quantity="other">%1$d rankingu</item>
+    </plurals>
+    <string name="community_rankings_first_title">Twój będzie pierwszy</string>
+    <string name="community_rankings_first_body">Nikt jeszcze nie pokazał swojego rankingu tej listy. Ułóż karty, a potem pokaż swój.</string>
+    <string name="community_rankings_first_body_mine">Nikt jeszcze nie pokazał swojego rankingu tej listy. Twój może być pierwszy.</string>
+    <string name="community_rankings_show_mine">Pokaż mój</string>
 </resources>

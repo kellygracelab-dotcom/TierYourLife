@@ -287,5 +287,9 @@
     <string name="share_link_sub">Başkalarının sıralaması için listeyi açar</string>
     <string name="share_rankings_sub">Adınız ve seviyeleriniz, özgün listenin yanında</string>
     <string name="share_picture_my_ranking">Sıralamam</string>
+    <string name="ranking_offer_sheet_title">Sıralamanızı gösterin</string>
+    <string name="ranking_offer_sheet_body">Başkaları adınızı ve seviyelerinizi özgün listenin yanında görür.</string>
+    <string name="ranking_offer_you">Siz</string>
+    <string name="ranking_offer_google">Google ile oturum aç</string>
     <string name="tray_all_placed">Hepsi yerleştirildi</string>
 </resources>

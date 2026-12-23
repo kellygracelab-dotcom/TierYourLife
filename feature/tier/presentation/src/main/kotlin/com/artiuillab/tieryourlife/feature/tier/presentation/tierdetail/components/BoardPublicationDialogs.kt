@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import com.artiuillab.tieryourlife.core.theme.ui.RankingChoiceDialog
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.publishErrorText
@@ -23,8 +22,6 @@ internal fun BoardPublicationDialogs(
     signedIn: Boolean,
     onConfirm: () -> Unit,
     onDismissPreview: () -> Unit,
-    onPublic: () -> Unit,
-    onDismissOffer: () -> Unit,
     onDismissError: () -> Unit,
     onRecheckOriginal: () -> Unit,
     onUpdateOverElsewhere: () -> Unit,
@@ -72,11 +69,6 @@ internal fun BoardPublicationDialogs(
                 null
             },
         )
-        return
-    }
-    val offer = state.offer
-    if (offer != null) {
-        RankingChoiceDialog(signedIn = signedIn, busy = state.busy, onShow = onPublic, onNotNow = onDismissOffer)
         return
     }
     val preview = state.preview ?: return

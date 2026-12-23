@@ -301,5 +301,9 @@
     <string name="share_link_sub">Ouvre la liste pour que d’autres la classent</string>
     <string name="share_rankings_sub">Votre nom et vos rangs, à côté de l’original</string>
     <string name="share_picture_my_ranking">Mon classement</string>
+    <string name="ranking_offer_sheet_title">Montrer votre classement</string>
+    <string name="ranking_offer_sheet_body">Les autres verront votre nom et vos rangs à côté de la liste d’origine.</string>
+    <string name="ranking_offer_you">Vous</string>
+    <string name="ranking_offer_google">Se connecter avec Google</string>
     <string name="tray_all_placed">Toutes placées</string>
 </resources>

@@ -60,9 +60,7 @@
     <string name="community_return_to_pool_explanation">A distribuição nos níveis será redefinida.</string>
     <string name="community_return_to_pool_confirm">Devolver ao monte</string>
     <string name="ranking_choice_sign_in">Entrar para publicar</string>
-    <string name="ranking_offer_title">Mostrar aos outros como você classificou?</string>
     <string name="ranking_offer_show">Mostrar em Classificações</string>
-    <string name="ranking_offer_sign_in">Entre para compartilhar</string>
     <string name="ranking_offer_not_now">Agora não</string>
     <string name="publication_preview_title">Como será publicado</string>
     <string name="publication_preview_ranking">Será seu ranking ao lado da lista original. Sua cópia particular continuará editável.</string>
