@@ -152,13 +152,14 @@
     <string name="play_game_quick_line">One tap a card: its tier. Then Smart inside %1$s.</string>
     <string name="play_card_of">Card %1$d of %2$d</string>
     <string name="play_quick_into">Quick sort · into %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">Not sure? Skip — it stays in Cards left.</string>
+    <string name="play_quick_skip_hint">Not sure? Skip — it stays where it is.</string>
     <string name="play_tier_too">Play %1$s too</string>
     <string name="play_paused_card">Card %1$d of %2$d · your tiers so far</string>
     <plurals name="play_ready_sorted">
         <item quantity="one">%1$d card sorted into tiers</item>
         <item quantity="other">%1$d cards sorted into tiers</item>
     </plurals>
+    <string name="play_sort_all_skipped">You skipped every card, so nothing changes.</string>
     <string name="play_snack_sorted">Your list is sorted into tiers</string>
     <string name="play_your_game_saved_today">Your game · saved today</string>
     <string name="play_your_game_saved_yesterday">Your game · saved yesterday</string>

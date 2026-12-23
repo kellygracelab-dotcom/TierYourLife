@@ -190,7 +190,7 @@
     <string name="play_game_quick_line">Jedno dotknięcie na kartę: jej poziom. Potem „Sprytny wybór” w %1$s.</string>
     <string name="play_card_of">Karta %1$d z %2$d</string>
     <string name="play_quick_into">Szybkie sortowanie · na poziomy %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">Nie masz pewności? Pomiń — karta zostanie w talii.</string>
+    <string name="play_quick_skip_hint">Nie masz pewności? Pomiń — karta zostanie na swoim miejscu.</string>
     <string name="play_tier_too">Zagraj też %1$s</string>
     <string name="play_paused_card">Karta %1$d z %2$d · Twoje poziomy do tej pory</string>
     <plurals name="play_ready_sorted">
@@ -274,4 +274,5 @@
         <item quantity="many">%1$d kart zostaje w talii.</item>
         <item quantity="other">%1$d karty zostaje w talii.</item>
     </plurals>
+    <string name="play_sort_all_skipped">Pominięto wszystkie karty, więc nic się nie zmieni.</string>
 </resources>

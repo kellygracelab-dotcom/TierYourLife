@@ -190,7 +190,7 @@
     <string name="play_game_quick_line">Одно касание на карточку — её уровень. Потом «Умный выбор» внутри %1$s.</string>
     <string name="play_card_of">Карточка %1$d из %2$d</string>
     <string name="play_quick_into">Быстрая раскладка · по уровням %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">Не уверены? Пропустите — карточка останется в колоде.</string>
+    <string name="play_quick_skip_hint">Не уверены? Пропустите — карточка останется на месте.</string>
     <string name="play_tier_too">Сыграть и уровень %1$s</string>
     <string name="play_paused_card">Карточка %1$d из %2$d · ваши уровни на этот момент</string>
     <plurals name="play_ready_sorted">
@@ -274,4 +274,5 @@
         <item quantity="many">%1$d карточек остаются в колоде.</item>
         <item quantity="other">%1$d карточки остаётся в колоде.</item>
     </plurals>
+    <string name="play_sort_all_skipped">Вы пропустили все карточки, поэтому ничего не изменится.</string>
 </resources>

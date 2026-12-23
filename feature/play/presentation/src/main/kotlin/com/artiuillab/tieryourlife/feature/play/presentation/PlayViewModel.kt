@@ -591,7 +591,7 @@ class PlayViewModel @Inject constructor(
         if (outdated(current)) return null
         if (!shown.canApply) {
             forget(current)
-            say(PlayNotice.NothingAnswered)
+            say(if (shown.kind == GameKind.Quick) PlayNotice.NothingSorted else PlayNotice.NothingAnswered)
             return null
         }
         val placement = shown.tiers.associate { tier -> tier.tierId to tier.cards.map { it.item.id } }

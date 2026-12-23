@@ -148,7 +148,7 @@ class QuickSortTest {
 
         vm.begin()
         repeat(cards) { vm.duel.sort(QUICK_SKIPPED) }
-        vm.events.firstWithin { it == PlayEvent.Said(PlayNotice.NothingAnswered) }
+        vm.events.firstWithin { it == PlayEvent.Said(PlayNotice.NothingSorted) }
         assertEquals(cards, boards.getTierListById(1)!!.tiers.first { it.isPool }.items.size)
     }
 

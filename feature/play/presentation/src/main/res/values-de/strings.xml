@@ -152,7 +152,7 @@
     <string name="play_game_quick_line">Ein Tipp pro Karte: ihre Stufe. Danach „Clevere Auswahl“ in %1$s.</string>
     <string name="play_card_of">Karte %1$d von %2$d</string>
     <string name="play_quick_into">Schnellsortierung · in %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">Unsicher? Überspring sie – sie bleibt auf dem Stapel.</string>
+    <string name="play_quick_skip_hint">Unsicher? Überspring sie – sie bleibt, wo sie ist.</string>
     <string name="play_tier_too">Auch %1$s spielen</string>
     <string name="play_paused_card">Karte %1$d von %2$d · deine Stufen bisher</string>
     <plurals name="play_ready_sorted">
@@ -214,4 +214,5 @@
         <item quantity="one">%1$d Karte bleibt auf dem Stapel.</item>
         <item quantity="other">%1$d Karten bleiben auf dem Stapel.</item>
     </plurals>
+    <string name="play_sort_all_skipped">Du hast alle Karten übersprungen, deshalb ändert sich nichts.</string>
 </resources>

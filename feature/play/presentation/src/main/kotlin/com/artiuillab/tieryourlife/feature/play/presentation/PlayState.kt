@@ -337,6 +337,9 @@ sealed interface PlayNotice {
     /** Every duel skipped: nothing moved. */
     data object NothingAnswered : PlayNotice
 
+    /** Quick sort with every card skipped. */
+    data object NothingSorted : PlayNotice
+
     data object Failed : PlayNotice
 
     /** Neither the file nor the board took the game. */
