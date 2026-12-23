@@ -211,12 +211,15 @@ data class Picker(
     val into: List<CardGroup> get() = placeInto.tiers.slice(intoRange)
     val intoAll: Boolean get() = intoRange == placeInto.tiers.indices
 
-    /** A run that stops short of the lowest tier can leave what does not make it in Cards left; on by itself but for one tier, which is ordered. */
+    /** A run that stops short of the lowest tier can leave what does not make it in Cards left; on by itself unless one tier's own cards are only put in order. */
     val canLeaveRest: Boolean get() = intoRange.last < placeInto.tiers.lastIndex
-    val leaveRest: Boolean get() = canLeaveRest && (placeInto.leaves ?: (into.size > 1))
+    val leaveRest: Boolean get() = canLeaveRest && (placeInto.leaves ?: !intoItself)
+
+    /** The one tier played is also the one filled. */
+    private val intoItself: Boolean get() = singleTier?.let { single -> into.singleOrNull()?.tierId == single.tierId } == true
 
     /** One tier's cards put in order inside it. */
-    val keepsTier: Boolean get() = singleTier?.let { single -> !leaveRest && (placeInto.tiers.isEmpty() || into.singleOrNull()?.tierId == single.tierId) } == true
+    val keepsTier: Boolean get() = singleTier?.let { !leaveRest && (placeInto.tiers.isEmpty() || intoItself) } == true
 
     /** Chosen cards that already stand in a tier: the game will move them. None when it only orders one tier of several. */
     val placedChosen: Int get() = when {

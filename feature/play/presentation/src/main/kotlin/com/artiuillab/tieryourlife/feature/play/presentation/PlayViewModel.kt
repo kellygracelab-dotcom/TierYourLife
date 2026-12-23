@@ -581,7 +581,7 @@ class PlayViewModel @Inject constructor(
                     usage.step(UsageStep.FirstGame)
                 }
                 // Unless the picker was opened again meanwhile, to apply it once more.
-                stage == PlayStage.Closed -> close()
+                stage == PlayStage.Closed -> _events.send(PlayEvent.Closed)
             }
         }
     }

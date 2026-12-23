@@ -108,15 +108,29 @@ class PlaceIntoTest {
         assertEquals(12, board.tiers.filter { it.id in setOf(1L, 2L) }.sumOf { it.items.size })
     }
 
-    /** One tier alone puts its cards in order unless the person asks for the rest to be left. */
+    /** "Only S" takes the best cards, not all of them, until the person says so (design brief, 23.12). */
     @Test
-    fun oneTier_isOrdered_untilTheRestIsLeft() {
+    fun oneTier_leavesTheRest_untilToldNotTo() {
         vm.open()
         vm.picker.tapInto(0)
         assertEquals(1, picker.into.size)
+        assertTrue(picker.leaveRest)
+        assertFalse(picker.keepsTier)
+        vm.picker.leaveRest(false)
         assertFalse(picker.leaveRest)
+    }
+
+    @Test
+    fun aTierPlayedIntoItself_isOnlyOrdered_unlessTheRestIsLeft() {
+        vm.offer(PlayRequest.ownBoard(board(1L to (1L..6L).toList(), 2L to listOf(7L), POOL to listOf(8L))))
+        vm.open()
+        listOf(2L, POOL).forEach(vm.picker::toggle)
+        assertTrue(picker.canLeaveRest)
+        assertFalse(picker.leaveRest)
+        assertTrue(picker.keepsTier)
         vm.picker.leaveRest(true)
         assertTrue(picker.leaveRest)
+        assertFalse(picker.keepsTier)
     }
 
     /** Every card in one tier and none waiting: the game spreads them over the board, unless that tier alone is chosen. */
