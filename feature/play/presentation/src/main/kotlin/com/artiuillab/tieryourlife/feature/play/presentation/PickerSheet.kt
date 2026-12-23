@@ -463,7 +463,11 @@ private fun RearrangeNote(picker: Picker) {
             stringResource(R.string.play_only_yours_changes),
             if (placed > 0) pluralStringResource(R.plurals.play_rearranges_undo, placed, placed) else null,
         )
-        placed > 0 -> listOf(pluralStringResource(R.plurals.play_rearrange_all, placed, placed), stringResource(R.string.play_undo_restores))
+        placed > 0 -> listOf(
+            // "All" only when every card of the game is placed: the chip above may count more.
+            pluralStringResource(if (placed == picker.count) R.plurals.play_rearrange_all else R.plurals.play_rearrange_placed, placed, placed),
+            stringResource(R.string.play_undo_restores),
+        )
         else -> emptyList()
     }
     if (lines.isEmpty()) return
@@ -475,6 +479,7 @@ private fun RearrangeNote(picker: Picker) {
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag(PlayTestTags.PLACED_WARNING),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = if (lines.size == 1) Alignment.CenterVertically else Alignment.Top,
     ) {
         InfoIcon(20.dp, MaterialTheme.colorScheme.onSurfaceVariant)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

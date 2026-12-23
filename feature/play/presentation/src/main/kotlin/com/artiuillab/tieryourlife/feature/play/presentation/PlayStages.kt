@@ -127,9 +127,12 @@ private const val AHEAD_DUELS = 2
  * across the board; otherwise the board's tiers take them as the engine cuts
  * them, the pool never.
  */
-internal fun resultOf(session: Session, intoMine: Boolean): ResultState {
+internal fun resultOf(session: Session, intoMine: Boolean, partial: Boolean = false): ResultState {
     val game = session.game
     val standing = standing(game.spec.count, game.history.duels())
+    // A game stopped part way leaves a card that has not played yet where it was, not in the middle (design brief of 22.12).
+    val played = game.history.filter { it.winner != null }.flatMap { listOf(it.first, it.second) }.toSet()
+    val shown = { card: Int -> !partial || card in played }
     val ranked = session.board.tiers.filterNot { it.isPool }
     val keptId = game.scope?.singleOrNull()?.takeIf { game.keepTier }
     val kept = keptId?.let { id -> ranked.firstOrNull { it.id == id } }
@@ -149,16 +152,24 @@ internal fun resultOf(session: Session, intoMine: Boolean): ResultState {
                 label = tier.label,
                 colorLight = tier.colorLight,
                 colorDark = tier.colorDark,
-                cards = cards.map { ResultCard(session.card(it), standing.isDashed(it)) },
+                cards = cards.filter(shown).map { ResultCard(session.card(it), standing.isDashed(it)) },
                 caption = tier.caption?.takeIf { it.isNotBlank() },
             )
         },
-        dashed = (0 until game.spec.count).count { standing.isDashed(it) },
+        dashed = (0 until game.spec.count).count { shown(it) && standing.isDashed(it) },
         thin = isThin(standing),
         refineDuels = if (game.spec.refine) 0 else refineDuels(game.spec.count, game.history),
         intoMine = intoMine,
         unplayedCount = unplayedIn(session.board, game, participants),
+        winner = winnerOf(session).takeUnless { partial },
     )
+}
+
+/** Who won a bracket's final; nobody when the final was skipped. */
+private fun winnerOf(session: Session): TierItem? {
+    val game = session.game
+    if (game.spec.kind != GameKind.Bracket || game.spec.refine) return null
+    return game.history.lastOrNull()?.winner?.let(session::card)
 }
 
 private const val FIRST_QUICK_COUNT = 16

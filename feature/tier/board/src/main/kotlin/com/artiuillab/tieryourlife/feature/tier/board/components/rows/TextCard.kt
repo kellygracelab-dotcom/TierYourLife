@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
@@ -66,7 +68,7 @@ internal fun ProvideTextCardRoom(items: List<TierItem>, width: Dp, height: Dp, g
  * cut in two; "Interstellar" split as "Interste / llar" read as two words.
  */
 @Composable
-internal fun TextCard(title: String, width: Dp, height: Dp, bordered: Boolean) {
+internal fun TextCard(title: String, width: Dp, height: Dp, bordered: Boolean, ownBackground: Color = Color.Unspecified) {
     val room = LocalTextCardRoom.current
     val fitter = rememberTextCardFitter(width, height, room.gap)
     val fitted = remember(fitter, title, room.titleSize) { fitter.fit(title, room.titleSize) }
@@ -74,7 +76,7 @@ internal fun TextCard(title: String, width: Dp, height: Dp, bordered: Boolean) {
     val textWidth = fitter.room.width + fitted.extra
     val lines = remember(fitter, fitted) { fitter.layOut(fitted) }
     val media = TierYourLifeMedia.current
-    val background = if (bordered) MaterialTheme.colorScheme.surfaceContainerHighest else media.tilePlaceholder
+    val background = ownBackground.takeOrElse { if (bordered) MaterialTheme.colorScheme.surfaceContainerHighest else media.tilePlaceholder }
     val color = if (bordered) MaterialTheme.colorScheme.onSurface else media.tileLabel
     Box(Modifier.size(width, height), contentAlignment = Alignment.Center) {
         Box(

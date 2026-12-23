@@ -224,7 +224,54 @@ class PlayViewModel @Inject constructor(
             record(current.withHistory(current.game.history.dropLast(1)))
         }
 
-        /** Close, Back or the system's back: no question asked, the game is kept and the board says so. */
+        /**
+         * ✕: "Paused", with the tiers the answers so far give, to put them on
+         * the list, play on or come back later. Before the first answer there
+         * is nothing to show, and it closes as Back does.
+         */
+        fun stop() {
+            val current = session ?: return
+            val dueling = stage as? PlayStage.Dueling ?: return
+            if (current.game.history.none { it.winner != null }) return quit()
+            val result = resultOf(current, request?.intoMine == true, partial = true)
+            stage = dueling.copy(paused = PausedState(result.tiers, result.dashed, result.canApply))
+        }
+
+        /** Keep playing, or the sheet let go: the duel as it was. */
+        fun keepPlaying() {
+            val dueling = stage as? PlayStage.Dueling ?: return
+            stage = dueling.copy(paused = null)
+        }
+
+        /**
+         * Put on my list: the tiers so far onto the board, one step Undo takes
+         * back, and the game kept where it stopped, to sharpen later.
+         */
+        fun putOnList() {
+            val current = session ?: return
+            val request = request ?: return
+            val shown = resultOf(current, request.intoMine, partial = true)
+            if (!shown.canApply) return
+            session = null
+            close()
+            viewModelScope.launch {
+                if (outdated(current)) return@launch
+                val placement = shown.tiers.associate { tier -> tier.tierId to tier.cards.map { it.item.id } }
+                val into = request.applyTo
+                val area = current.game.scope
+                val after = if (into != null) {
+                    intoMine(into, placement, shown.unplayedPolicy, area, shown.duels)
+                } else {
+                    ontoBoard(request.board, placement, shown.unplayedPolicy, area, shown.duels)
+                }
+                if (persist(current) == Shelved.Kept) stored = current.game
+                if (after == null) return@launch
+                _events.send(PlayEvent.Arranged(after))
+                if (current.own) say(PlayNotice.BoardArranged(shown.duels))
+            }
+        }
+
+        /** Continue later, Back or the system's back: no question asked, the game is kept and the board says so. */
         fun quit() {
             val current = session ?: return
             session = null
@@ -469,7 +516,15 @@ class PlayViewModel @Inject constructor(
         }
         forget(current)
         _events.send(PlayEvent.Arranged(after))
-        return ReadyState(cards = current.game.ids.size, duels = shown.duels, board = after, intoMine = into != null)
+        return ReadyState(
+            cards = current.game.ids.size,
+            duels = shown.duels,
+            board = after,
+            intoMine = into != null,
+            winner = shown.winner,
+            dashed = shown.tiers.flatMap { tier -> tier.cards.filter { it.dashed }.map { it.item.id } }.toSet(),
+            rough = shown.kind == GameKind.Hill || shown.kind == GameKind.Bracket,
+        )
     }
 
     private suspend fun persist(current: Session): Shelved =

@@ -9,10 +9,10 @@
     </plurals>
     <string name="play_how_it_works">Вибирайте улюблену картку в кожній парі. Гра сама заповнить рівні.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d хв</item>
-        <item quantity="few">%1$d хв</item>
-        <item quantity="many">%1$d хв</item>
-        <item quantity="other">%1$d хв</item>
+        <item quantity="one">%1$d\u00A0хв</item>
+        <item quantity="few">%1$d\u00A0хв</item>
+        <item quantity="many">%1$d\u00A0хв</item>
+        <item quantity="other">%1$d\u00A0хв</item>
     </plurals>
     <string name="play_choose_cards">Вибрати картки</string>
     <string name="play_game_smart">Розумний вибір</string>
@@ -137,4 +137,20 @@
     </plurals>
     <string name="play_last_duel">Остання дуель</string>
     <string name="play_final">Фінал</string>
+    <string name="play_paused">Пауза</string>
+    <string name="play_paused_progress">Дуель %1$d з %2$d · ваші рівні на цей момент</string>
+    <string name="play_paused_dashed">Картки з пунктиром поки під питанням.</string>
+    <string name="play_put_on_my_list">Перенести в мій список</string>
+    <string name="play_keep_playing">Грати далі</string>
+    <string name="play_continue_later">Продовжити пізніше</string>
+    <string name="play_paused_note">Гра в будь-якому разі збережеться: її можна буде уточнити пізніше.</string>
+    <string name="play_winner">Переможець</string>
+    <string name="play_rough_tiers">Приблизні рівні</string>
+    <string name="play_rough_tiers_body">У карток із пунктиром була лише одна дуель. Щоб заповнити всі рівні, зіграйте в «Розумний вибір».</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Гра переставить %1$d уже розкладену картку.</item>
+        <item quantity="few">Гра переставить %1$d уже розкладені картки.</item>
+        <item quantity="many">Гра переставить %1$d уже розкладених карток.</item>
+        <item quantity="other">Гра переставить %1$d уже розкладені картки.</item>
+    </plurals>
 </resources>

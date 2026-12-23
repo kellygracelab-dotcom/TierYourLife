@@ -103,8 +103,19 @@ internal fun PlayLayer(
                     onPick = viewModel.duel::pick,
                     onSkip = viewModel.duel::skip,
                     onUndo = viewModel.duel::undo,
-                    onQuit = viewModel.duel::quit,
+                    onQuit = viewModel.duel::stop,
                 )
+                stage.paused?.let { paused ->
+                    PausedSheet(
+                        paused = paused,
+                        duel = stage.duel,
+                        actions = PausedActions(
+                            onPutOnList = viewModel.duel::putOnList,
+                            onKeepPlaying = viewModel.duel::keepPlaying,
+                            onContinueLater = viewModel.duel::quit,
+                        ),
+                    )
+                }
             }
         }
         if (picker != null) {

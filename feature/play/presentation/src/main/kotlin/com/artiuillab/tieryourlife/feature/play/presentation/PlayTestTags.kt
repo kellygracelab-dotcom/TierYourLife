@@ -29,6 +29,12 @@ object PlayTestTags {
     const val SHARE_RESULT = "play_share_result"
     const val READY_RANKINGS = "play_ready_rankings"
     const val PLAY_AGAIN = "play_play_again"
+    const val PAUSED = "play_paused"
+    const val WINNER = "play_winner"
+    const val ROUGH_TIERS = "play_rough_tiers"
+    const val PUT_ON_LIST = "play_put_on_list"
+    const val KEEP_PLAYING = "play_keep_playing"
+    const val CONTINUE_LATER = "play_continue_later"
 
     fun game(kind: GameKind) = "play_game_${kind.name}"
 
