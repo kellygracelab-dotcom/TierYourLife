@@ -17,6 +17,7 @@ object TierDetailTestTags {
     const val RETRY_READ = "tier_detail_retry_read"
     const val HEADER_TITLE = "tier_detail_header_title"
     const val ADD_CHIP = "tier_detail_add_chip"
+    const val TRAY_SHARE = "tier_detail_tray_share"
     const val GENERATE_CHIP = "tier_detail_generate_chip"
     const val POOL_ITEMS = "tier_detail_pool_items"
     const val POOL_PANEL = "tier_detail_pool_panel"

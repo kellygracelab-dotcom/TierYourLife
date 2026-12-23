@@ -336,4 +336,5 @@
     <string name="share_link_sub">Otwiera listę, by inni ułożyli ją po swojemu</string>
     <string name="share_rankings_sub">Twoja nazwa i poziomy obok oryginału</string>
     <string name="share_picture_my_ranking">Mój ranking</string>
+    <string name="tray_all_placed">Wszystkie umieszczone</string>
 </resources>

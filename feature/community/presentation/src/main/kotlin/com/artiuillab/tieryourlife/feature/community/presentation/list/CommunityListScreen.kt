@@ -315,6 +315,7 @@ fun CommunityListScreenContent(
                                 poolSide = loaded.listId,
                                 emptyPoolCounted = false,
                                 poolCountsCardsLeft = !loaded.own,
+                                placedTray = placedTray(loaded, lifted, onTurnGame, shareOwn),
                             ),
                             // Theirs is theirs, and their own list changes on its board; a move
                             // on Theirs still arrives, and starts the reader's own version from it.
