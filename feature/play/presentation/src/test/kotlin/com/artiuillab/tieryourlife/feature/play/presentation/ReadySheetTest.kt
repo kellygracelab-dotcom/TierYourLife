@@ -1,5 +1,7 @@
 package com.artiuillab.tieryourlife.feature.play.presentation
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -27,7 +29,7 @@ class ReadySheetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    /** Five tiers with cards and one without: four are drawn (design brief of 22.12), the fifth counted. */
+    /** Five tiers with cards and one without: every one with cards is drawn. */
     private val result = board(
         1L to listOf(1L, 2L),
         2L to listOf(3L),
@@ -58,17 +60,28 @@ class ReadySheetTest {
     }
 
     @Test
-    fun saysWhatTheGameCameTo_drawsTheFirstFourTiersWithCards_andCountsTheRest() {
+    fun saysWhatTheGameCameTo_andDrawsEveryTierWithCards() {
         show(rankings = null)
 
         composeRule.onNodeWithText("Your ranking is ready").assertExists()
         composeRule.onNodeWithText("6 cards placed from 9 duels").assertExists()
-        listOf("T1", "T2", "T4", "T5").forEach { composeRule.onNodeWithText(it).assertExists() }
+        listOf("T1", "T2", "T4", "T5", "T6").forEach { composeRule.onNodeWithText(it).assertExists() }
         composeRule.onNodeWithText("T3").assertDoesNotExist()
-        composeRule.onNodeWithText("T6").assertDoesNotExist()
-        composeRule.onNodeWithText("and 1 more tier").assertExists()
         // One's own board: nothing about Rankings.
         composeRule.onNodeWithTag(PlayTestTags.READY_RANKINGS).assertDoesNotExist()
+    }
+
+    // UX review 23.12, item 10: on a small phone the tiers scroll and the buttons stay.
+    @Test
+    @Config(qualifiers = "w320dp-h400dp")
+    fun onASmallPhone_theTiersScroll_andEveryButtonIsInSight() {
+        show(PlayRankings(signedIn = false) { shown++ })
+
+        listOf(PlayTestTags.SEE_MY_LIST, PlayTestTags.SHARE_RESULT, PlayTestTags.READY_RANKINGS, PlayTestTags.PLAY_AGAIN).forEach {
+            composeRule.onNodeWithTag(it).assertIsDisplayed()
+        }
+        composeRule.onNodeWithText("T6").assertIsNotDisplayed()
+        composeRule.onNodeWithText("T6").performScrollTo().assertIsDisplayed()
     }
 
     /** Its cards were sorted by taps: the duels only ordered the first tier. */
@@ -82,9 +95,9 @@ class ReadySheetTest {
     fun eachButton_doesItsOneThing() {
         show(rankings = null)
 
-        composeRule.onNodeWithTag(PlayTestTags.SEE_MY_LIST).performScrollTo().performClick()
-        composeRule.onNodeWithTag(PlayTestTags.SHARE_RESULT).performScrollTo().performClick()
-        composeRule.onNodeWithTag(PlayTestTags.PLAY_AGAIN).performScrollTo().performClick()
+        composeRule.onNodeWithTag(PlayTestTags.SEE_MY_LIST).performClick()
+        composeRule.onNodeWithTag(PlayTestTags.SHARE_RESULT).performClick()
+        composeRule.onNodeWithTag(PlayTestTags.PLAY_AGAIN).performClick()
 
         assertEquals(listOf(1, 1, 1), listOf(dismissed, shared, again))
     }
@@ -93,7 +106,7 @@ class ReadySheetTest {
     fun onSomeoneElsesList_aGuestIsOfferedToSignIn_andTheWindowClosesFirst() {
         show(PlayRankings(signedIn = false) { shown++ })
 
-        composeRule.onNodeWithText("Sign in to show it in Rankings").performScrollTo().performClick()
+        composeRule.onNodeWithText("Sign in to show it in Rankings").performClick()
 
         assertEquals(1, dismissed)
         assertEquals(1, shown)
@@ -103,7 +116,7 @@ class ReadySheetTest {
     fun onSomeoneElsesList_signedIn_showsItInRankings() {
         show(PlayRankings(signedIn = true) { shown++ })
 
-        composeRule.onNodeWithText("Show in Rankings").performScrollTo().performClick()
+        composeRule.onNodeWithText("Show in Rankings").performClick()
 
         assertEquals(1, shown)
     }
@@ -123,7 +136,7 @@ class ReadySheetTest {
         composeRule.waitUntil(5_000) { tagged(PlayTestTags.READY) == 1 }
         assertEquals(0, closed)
 
-        composeRule.onNodeWithTag(PlayTestTags.SEE_MY_LIST).performScrollTo().performClick()
+        composeRule.onNodeWithTag(PlayTestTags.SEE_MY_LIST).performClick()
         composeRule.waitUntil(5_000) { tagged(PlayTestTags.READY) == 0 }
 
         assertEquals(1, closed)

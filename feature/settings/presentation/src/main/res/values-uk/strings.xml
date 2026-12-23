@@ -38,7 +38,7 @@
     </plurals>
     <string name="settings_account">Обліковий запис</string>
     <string name="settings_account_offer_action">Увійти</string>
-    <string name="settings_account_offer_body">Застосунок повністю працює й без нього.</string>
+    <string name="settings_account_offer_body">Працює й без облікового запису.</string>
     <string name="settings_account_offer_title">Збережіть свої кредити</string>
     <string name="settings_account_offer_title_lists">Збережіть свої списки</string>
     <string name="settings_account_signed_in">Вхід виконано</string>
