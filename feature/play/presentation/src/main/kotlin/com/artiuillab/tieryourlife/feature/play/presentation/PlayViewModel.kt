@@ -204,13 +204,28 @@ class PlayViewModel @Inject constructor(
             if (count !in quickCounts(ids.size)) picker else picker.copy(selectedIds = ids.shuffled().take(count))
         }
 
-        fun toggleCard(id: Long) = updatePicker { picker ->
-            val ids = picker.selectedCards.map { it.item.id }
-            if (picker.candidates.none { it.item.id == id }) picker
-            else picker.copy(selectedIds = if (id in ids) ids - id else ids + id)
+        /** To the list itself: a sample or an earlier pick comes along, whole tiers do not. */
+        fun pickOnList() = updatePicker { it.copy(page = PickerPage.OnList, picked = it.selectedIds.orEmpty().toSet()) }
+
+        fun leaveList() = updatePicker { it.copy(page = PickerPage.Cards, picked = emptySet()) }
+
+        fun toggleCard(id: Long) = updatePicker { it.toggled(setOf(id)) }
+
+        fun toggleTier(tierId: Long) = updatePicker { picker ->
+            picker.toggled(picker.cards.filter { it.tierId == tierId }.map { it.item.id }.toSet())
         }
 
-        fun selectCandidates(all: Boolean) = updatePicker { it.copy(selectedIds = if (all) null else emptyList()) }
+        fun toggleAll() = updatePicker { picker -> picker.toggled(picker.cards.map { it.item.id }.toSet()) }
+
+        /** The picked cards become the game's, in the board's order; every card of their tiers is the same as choosing the tiers. */
+        fun usePicked() = updatePicker { picker ->
+            val cards = picker.cards.filter { it.item.id in picker.picked }
+            val chosen = picker.copy(chosen = cards.map { it.tierId }.toSet(), page = PickerPage.Games, cardsFirst = false, picked = emptySet())
+            chosen.copy(selectedIds = cards.map { it.item.id }.takeIf { it.size < chosen.candidates.size })
+        }
+
+        /** All of [ids] let go when all are picked, else all picked. */
+        private fun Picker.toggled(ids: Set<Long>) = copy(picked = if (picked.containsAll(ids)) picked - ids else picked + ids)
     }
 
     inner class DuelControls {

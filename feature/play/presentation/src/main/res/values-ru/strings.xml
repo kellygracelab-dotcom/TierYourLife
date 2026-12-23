@@ -78,8 +78,6 @@
     <string name="play_snack_not_saved">Не удалось сохранить игру</string>
     <string name="play_snack_list_updated">Список обновился во время игры, поэтому игра отброшена</string>
     <string name="play_random_sample">Случайная выборка</string>
-    <string name="play_individual_cards">Отдельные карточки</string>
-    <string name="play_select_candidates">Выбрать всех кандидатов</string>
     <string name="play_clear_selection">Снять выбор</string>
     <string name="play_card_unnamed">Карточка</string>
     <string name="play_ready_title">Ваш рейтинг готов</string>
@@ -152,5 +150,28 @@
         <item quantity="few">Игра переставит %1$d уже разложенные карточки.</item>
         <item quantity="many">Игра переставит %1$d уже разложенных карточек.</item>
         <item quantity="other">Игра переставит %1$d уже разложенные карточки.</item>
+    </plurals>
+    <string name="play_pick_hint">Касайтесь карточек или буквы уровня, чтобы выбрать его целиком.</string>
+    <string name="play_pick_on_list">Выбрать в списке</string>
+    <string name="play_pick_cards_title">Выберите карточки для игры</string>
+    <string name="play_select_all">Выбрать все</string>
+    <string name="play_select_all_n">Выбрать все: %1$d</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="few">Выбрано: %1$d</item>
+        <item quantity="many">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">Играть с %1$d карточкой</item>
+        <item quantity="few">Играть с %1$d карточками</item>
+        <item quantity="many">Играть с %1$d карточками</item>
+        <item quantity="other">Играть с %1$d карточками</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">Выбранные карточки: %1$d</item>
+        <item quantity="few">Выбранные карточки: %1$d</item>
+        <item quantity="many">Выбранные карточки: %1$d</item>
+        <item quantity="other">Выбранные карточки: %1$d</item>
     </plurals>
 </resources>

@@ -1,6 +1,8 @@
 package com.artiuillab.tieryourlife.feature.play.presentation
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -98,6 +100,23 @@ class PlayLayerTest {
         showPickerOver(board(1L to listOf(1L, 2L), 2L to listOf(3L, 4L), POOL to emptyList()))
 
         composeRule.onNodeWithText("Play will rearrange all 4 cards.").assertExists()
+    }
+
+    /** Design brief of 22.12: Pick on the list, a tap on a card and on a letter, then the window with those cards. */
+    @Test
+    fun pickingOnTheList_bringsTheChosenCardsToTheWindow() {
+        showPickerOver(board(1L to listOf(1L, 2L), 2L to listOf(3L), POOL to (4L..6L).toList()))
+        composeRule.onNodeWithTag(PlayTestTags.CHOOSE_CARDS).performScrollTo().performClick()
+        composeRule.onNodeWithTag(PlayTestTags.PICK_ON_LIST_LINK).performScrollTo().performClick()
+        composeRule.onNodeWithTag(PlayTestTags.PICK_PLAY).assertIsNotEnabled()
+
+        composeRule.onNodeWithTag(PlayTestTags.pickTier(1L)).performClick()
+        composeRule.onNodeWithTag(PlayTestTags.pickCard(5L)).performClick()
+        composeRule.onNodeWithTag(PlayTestTags.pickCard(5L)).assertIsOn()
+        composeRule.onNodeWithTag(PlayTestTags.PICK_PLAY).assertTextContains("Play 3 cards").performClick()
+
+        composeRule.onNodeWithTag(PlayTestTags.CHOOSE_CARDS).assertTextContains("3 chosen cards")
+        composeRule.onNodeWithTag(PlayTestTags.PICK_ON_LIST).assertDoesNotExist()
     }
 
     private fun showPickerOver(board: TierList) {

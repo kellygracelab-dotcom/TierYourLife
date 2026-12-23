@@ -49,11 +49,11 @@ class LargeGameJourneyTest {
         compose.runOnIdle { vm.picker.show(PickerPage.Cards) }
         compose.onNodeWithTag("play_sample_16").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(16, picking().count) }
-        compose.onNodeWithTag("play_individual_cards").performScrollTo().performClick()
-        compose.onNodeWithTag("play_individual_list").assertIsDisplayed()
+        compose.onNodeWithTag(PlayTestTags.PICK_ON_LIST_LINK).performScrollTo().performClick()
+        compose.onNodeWithTag(PlayTestTags.PICK_ROWS).assertIsDisplayed()
+        compose.onNodeWithTag(PlayTestTags.PICK_PLAY).performClick()
         compose.runOnIdle {
             assertEquals(16, picking().selectedCards.map { it.item.id }.toSet().size)
-            vm.picker.show(PickerPage.Games)
             vm.picker.choose(GameKind.Hill)
         }
         compose.onNodeWithTag(PlayTestTags.START).performClick()

@@ -118,17 +118,28 @@ internal fun PlayLayer(
                 }
             }
         }
-        if (picker != null) {
+        if (picker?.page == PickerPage.OnList) {
+            FullScreenTask()
+            BackHandler(onBack = viewModel.selection::leaveList)
+            PickOnList(
+                picker = picker,
+                actions = PickActions(
+                    onToggleCard = viewModel.selection::toggleCard,
+                    onToggleTier = viewModel.selection::toggleTier,
+                    onToggleAll = viewModel.selection::toggleAll,
+                    onPlay = viewModel.selection::usePicked,
+                    onLeave = viewModel.selection::leaveList,
+                ),
+            )
+        } else if (picker != null) {
             PickerSheet(
                 picker = picker,
                 actions = PickerActions(
                     onChoose = viewModel.picker::choose,
                     onShowCards = { viewModel.picker.show(PickerPage.Cards) },
                     onShowGames = { viewModel.picker.show(PickerPage.Games) },
-                    onShowIndividual = { viewModel.picker.show(PickerPage.Individual) },
+                    onPickOnList = viewModel.selection::pickOnList,
                     onSample = viewModel.selection::sample,
-                    onToggleCard = viewModel.selection::toggleCard,
-                    onSelectCandidates = viewModel.selection::selectCandidates,
                     onToggle = viewModel.picker::toggle,
                     onToggleEverything = viewModel.picker::toggleEverything,
                     onToggleRanked = viewModel.picker::toggleRanked,

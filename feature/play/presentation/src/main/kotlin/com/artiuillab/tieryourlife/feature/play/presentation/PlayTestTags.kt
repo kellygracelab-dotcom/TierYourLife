@@ -35,8 +35,19 @@ object PlayTestTags {
     const val PUT_ON_LIST = "play_put_on_list"
     const val KEEP_PLAYING = "play_keep_playing"
     const val CONTINUE_LATER = "play_continue_later"
+    const val PICK_ON_LIST_LINK = "play_pick_on_list_link"
+    const val PICK_ON_LIST = "play_pick_on_list"
+    const val PICK_ROWS = "play_pick_rows"
+    const val PICK_LEAVE = "play_pick_leave"
+    const val PICK_ALL = "play_pick_all"
+    const val PICK_COUNT = "play_pick_count"
+    const val PICK_PLAY = "play_pick_play"
 
     fun game(kind: GameKind) = "play_game_${kind.name}"
 
     fun group(tierId: Long) = "play_group_$tierId"
+
+    fun pickTier(tierId: Long) = "play_pick_tier_$tierId"
+
+    fun pickCard(itemId: Long) = "play_pick_card_$itemId"
 }

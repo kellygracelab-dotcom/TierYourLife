@@ -71,8 +71,6 @@
     <string name="play_snack_not_saved">Não foi possível salvar o jogo</string>
     <string name="play_snack_list_updated">A lista foi atualizada durante o jogo, então o jogo foi descartado</string>
     <string name="play_random_sample">Seleção aleatória</string>
-    <string name="play_individual_cards">Cartões individuais</string>
-    <string name="play_select_candidates">Selecionar todas as disponíveis</string>
     <string name="play_clear_selection">Limpar seleção</string>
     <string name="play_card_unnamed">Cartão</string>
     <string name="play_ready_title">Seu ranking está pronto</string>
@@ -138,5 +136,25 @@
         <item quantity="one">O jogo vai reorganizar %1$d cartão já posicionado.</item>
         <item quantity="many">O jogo vai reorganizar seus %1$d cartões já posicionados.</item>
         <item quantity="other">O jogo vai reorganizar seus %1$d cartões já posicionados.</item>
+    </plurals>
+    <string name="play_pick_hint">Toque nos cartões ou na letra de um nível para escolher o nível inteiro.</string>
+    <string name="play_pick_on_list">Escolher na lista</string>
+    <string name="play_pick_cards_title">Escolha os cartões para jogar</string>
+    <string name="play_select_all">Selecionar todos</string>
+    <string name="play_select_all_n">Selecionar todos os %1$d</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">Jogar com %1$d cartão</item>
+        <item quantity="many">Jogar com %1$d cartões</item>
+        <item quantity="other">Jogar com %1$d cartões</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">%1$d cartão escolhido</item>
+        <item quantity="many">%1$d cartões escolhidos</item>
+        <item quantity="other">%1$d cartões escolhidos</item>
     </plurals>
 </resources>

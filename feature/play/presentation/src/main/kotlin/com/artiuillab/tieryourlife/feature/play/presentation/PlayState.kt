@@ -48,8 +48,8 @@ data class ReadyState(
     val rough: Boolean = false,
 )
 
-/** Games holds every game and Start; Cards and Individual choose what a game is played over. */
-enum class PickerPage { Games, Cards, Individual }
+/** Games holds every game and Start; Cards and OnList choose what a game is played over, OnList card by card on the board itself. */
+enum class PickerPage { Games, Cards, OnList }
 
 @Immutable
 data class CardOption(val item: TierItem, val tierId: Long)
@@ -102,6 +102,8 @@ data class Picker(
     val cards: List<CardOption> = emptyList(),
     /** Null means all current candidates; a list freezes a sample/manual cohort and its order. */
     val selectedIds: List<Long>? = null,
+    /** The cards picked so far on the list; nothing outside that page reads them. */
+    val picked: Set<Long> = emptySet(),
 ) {
     val candidates: List<CardOption> get() = cards.filter { it.tierId in chosen }.distinctBy { it.item.id }
     val selectedCards: List<CardOption> get() {

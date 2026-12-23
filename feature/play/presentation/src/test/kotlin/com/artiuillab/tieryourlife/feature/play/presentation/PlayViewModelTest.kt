@@ -73,21 +73,49 @@ class PlayViewModelTest {
     }
 
     @Test
-    fun manualSelectionAndSamplingUseOnlyTheChosenGroups() = runBlocking {
+    fun samplingUsesOnlyTheChosenGroups_andPickingOnTheListAnyCard() = runBlocking {
         val whole = board(1L to (1L..35L).toList(), POOL to (36L..91L).toList())
         val vm = viewModel(boards = MovingTierRepository(whole), request = PlayRequest.ownBoard(whole))
         vm.open()
         vm.picker.toggle(POOL)
         vm.selection.sample(32)
         assertTrue(picker(vm.state.value)!!.selectedCards.all { it.tierId == 1L })
-        vm.selection.selectCandidates(false)
-        listOf(3L, 17L, 29L).forEach(vm.selection::toggleCard)
-        assertEquals(listOf(3L, 17L, 29L), picker(vm.state.value)!!.selectedIds)
+        vm.selection.pickOnList()
+        assertEquals(32, picker(vm.state.value)!!.picked.size)
+        vm.selection.toggleAll()
+        vm.selection.toggleAll()
+        listOf(29L, 3L, 36L).forEach(vm.selection::toggleCard)
+        vm.selection.usePicked()
+        // The board's order, not the taps'.
+        assertEquals(listOf(3L, 29L, 36L), picker(vm.state.value)!!.selectedIds)
+        assertEquals(setOf(1L, POOL), picker(vm.state.value)!!.chosen)
+        assertEquals(PickerPage.Games, picker(vm.state.value)!!.page)
         assertTrue(picker(vm.state.value)!!.canPlay)
-        vm.selection.toggleCard(36L)
-        assertEquals(3, picker(vm.state.value)!!.count)
         vm.picker.toggleEverything()
         assertEquals(91, picker(vm.state.value)!!.count)
+    }
+
+    /** Design brief of 22.12: a tier's letter picks all of the tier, or lets it go; ✕ leaves the choice as it was. */
+    @Test
+    fun aTiersLetter_picksAllOfIt_andLeavingKeepsTheChoice() {
+        val whole = board(1L to listOf(1L, 2L, 3L), 2L to listOf(4L, 5L), POOL to listOf(6L))
+        val vm = viewModel(boards = MovingTierRepository(whole), request = PlayRequest.ownBoard(whole))
+        vm.open()
+        vm.selection.pickOnList()
+        vm.selection.toggleCard(2L)
+        vm.selection.toggleTier(1L)
+        assertEquals(setOf(1L, 2L, 3L), picker(vm.state.value)!!.picked)
+
+        vm.selection.leaveList()
+        assertEquals(PickerPage.Cards, picker(vm.state.value)!!.page)
+        assertTrue(picker(vm.state.value)!!.everything)
+
+        vm.selection.pickOnList()
+        vm.selection.toggleTier(1L)
+        vm.selection.usePicked()
+        // All of S is the same game as S chosen by its row.
+        assertEquals(null, picker(vm.state.value)!!.selectedIds)
+        assertEquals(1L, picker(vm.state.value)!!.singleTier?.tierId)
     }
 
     @Test

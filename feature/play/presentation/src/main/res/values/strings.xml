@@ -64,8 +64,6 @@
     <string name="play_snack_not_saved">Couldn’t save the game</string>
     <string name="play_snack_list_updated">This list was updated during the game, so the game was dropped</string>
     <string name="play_random_sample">Random selection</string>
-    <string name="play_individual_cards">Individual cards</string>
-    <string name="play_select_candidates">Select all candidates</string>
     <string name="play_clear_selection">Clear selection</string>
     <string name="play_card_unnamed">Card</string>
     <string name="play_ready_title">Your ranking is ready</string>
@@ -124,5 +122,22 @@
     <plurals name="play_rearrange_placed">
         <item quantity="one">Play will rearrange your %1$d placed card.</item>
         <item quantity="other">Play will rearrange your %1$d placed cards.</item>
+    </plurals>
+    <string name="play_pick_hint">Tap cards, or a tier’s letter for all of it.</string>
+    <string name="play_pick_on_list">Pick on the list</string>
+    <string name="play_pick_cards_title">Pick cards to play</string>
+    <string name="play_select_all">Select all</string>
+    <string name="play_select_all_n">Select all %1$d</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">Play %1$d card</item>
+        <item quantity="other">Play %1$d cards</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">%1$d chosen card</item>
+        <item quantity="other">%1$d chosen cards</item>
     </plurals>
 </resources>

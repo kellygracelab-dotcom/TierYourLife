@@ -78,8 +78,6 @@
     <string name="play_snack_not_saved">Не вдалося зберегти гру</string>
     <string name="play_snack_list_updated">Список оновився під час гри, тому гру відкинуто</string>
     <string name="play_random_sample">Випадкова вибірка</string>
-    <string name="play_individual_cards">Окремі картки</string>
-    <string name="play_select_candidates">Вибрати всіх кандидатів</string>
     <string name="play_clear_selection">Зняти вибір</string>
     <string name="play_card_unnamed">Картка</string>
     <string name="play_ready_title">Ваш рейтинг готовий</string>
@@ -152,5 +150,28 @@
         <item quantity="few">Гра переставить %1$d уже розкладені картки.</item>
         <item quantity="many">Гра переставить %1$d уже розкладених карток.</item>
         <item quantity="other">Гра переставить %1$d уже розкладені картки.</item>
+    </plurals>
+    <string name="play_pick_hint">Торкайтеся карток або літери рівня, щоб вибрати його повністю.</string>
+    <string name="play_pick_on_list">Вибрати в списку</string>
+    <string name="play_pick_cards_title">Виберіть картки для гри</string>
+    <string name="play_select_all">Вибрати всі</string>
+    <string name="play_select_all_n">Вибрати всі: %1$d</string>
+    <plurals name="play_n_selected">
+        <item quantity="one">Вибрано: %1$d</item>
+        <item quantity="few">Вибрано: %1$d</item>
+        <item quantity="many">Вибрано: %1$d</item>
+        <item quantity="other">Вибрано: %1$d</item>
+    </plurals>
+    <plurals name="play_play_n_cards">
+        <item quantity="one">Грати з %1$d карткою</item>
+        <item quantity="few">Грати з %1$d картками</item>
+        <item quantity="many">Грати з %1$d картками</item>
+        <item quantity="other">Грати з %1$d картками</item>
+    </plurals>
+    <plurals name="play_chosen_cards">
+        <item quantity="one">Вибрані картки: %1$d</item>
+        <item quantity="few">Вибрані картки: %1$d</item>
+        <item quantity="many">Вибрані картки: %1$d</item>
+        <item quantity="other">Вибрані картки: %1$d</item>
     </plurals>
 </resources>

@@ -27,6 +27,7 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ErrorResult
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.color.ThemeColour
+import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.testing.TestPictures
 import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
@@ -146,13 +147,31 @@ class PlayScreenshotTest {
     }
 
     @Test
-    fun individualCards_showTheActualSelectedComposition() = capture("play_individual_selection") {
-        val board = board(1L to (1L..91L).toList(), POOL to emptyList())
-        Surface(Modifier.fillMaxSize()) {
-            Column {
-                PickerContent(Picker(board.title, groupsOf(board), setOf(1L), cards = cardsOf(board), selectedIds = (1L..16L).toList(), page = PickerPage.Individual), PickerActions())
-            }
-        }
+    fun pickingOnTheList_cardsAndWholeTiers() = capture("play_pick_on_list") {
+        PickOnList(picking(setOf(1L, 2L, 3L, 4L, 12L, 21L, 22L)), PickActions())
+    }
+
+    @Test
+    fun pickingOnTheList_dark() = capture("play_pick_on_list_dark", dark = true) {
+        PickOnList(picking(setOf(1L, 2L, 3L, 4L, 12L, 21L, 22L)), PickActions())
+    }
+
+    @Test
+    @Config(qualifiers = "+ru-w320dp-h640dp")
+    fun pickingOnTheList_nothingRankedYet_narrowInRussian() = capture("play_pick_on_list_narrow_ru") {
+        val board = board(1L to emptyList(), POOL to (1L..40L).toList())
+        PickOnList(Picker(board.title, groupsOf(board), setOf(POOL), cards = cardsOf(board), page = PickerPage.OnList, picked = setOf(2L, 3L)), PickActions())
+    }
+
+    @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun pickingOnTheList_heldSideways() = capture("play_pick_on_list_landscape") {
+        CompositionLocalProvider(LocalShortWindow provides true) { PickOnList(picking(setOf(1L, 2L)), PickActions()) }
+    }
+
+    private fun picking(picked: Set<Long>): Picker {
+        val board = board(1L to (1L..4L).toList(), 2L to (5L..17L).toList(), 3L to listOf(18L, 19L, 20L), POOL to (21L..32L).toList())
+        return Picker(board.title, groupsOf(board), setOf(1L), cards = cardsOf(board), page = PickerPage.OnList, picked = picked)
     }
 
     @Test
