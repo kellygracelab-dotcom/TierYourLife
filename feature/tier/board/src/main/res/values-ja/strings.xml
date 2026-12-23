@@ -155,7 +155,7 @@
     <string name="list_settings_public_topic_unavailable">このトピックは使えなくなりました（統合、却下、または他の人のものです）。リストのトピックは外れました。別のトピックを選ぶか、トピックなしで公開してください。</string>
     <string name="list_settings_public_ranking_body">%1$sのリストのあなたのランキングとして公開中です。フィードに2つ目のリストは出ません。</string>
     <string name="tier_detail_add_card">カードを追加</string>
-    <string name="tier_detail_pool_count">残りのカード · %1$d</string>
+    <string name="tier_detail_pool_count">山札 · %1$d</string>
     <string name="tier_detail_drop_items_here">ここにドロップ</string>
     <string name="tier_detail_drop_to_delete">ドロップして削除</string>
     <string name="tier_detail_drop_unrank_column">下のカードにドロップすると山札に戻ります</string>
@@ -264,7 +264,7 @@
     <string name="update_sum_cover">カバーを変更</string>
     <string name="update_sum_topic">トピックを変更</string>
     <string name="update_sum_tiers">ティアを変更</string>
-    <string name="update_cards_left">残りのカード</string>
+    <string name="update_cards_left">山札</string>
     <string name="update_close">閉じる</string>
     <string name="update_under_review_short">更新を確認中</string>
     <string name="update_view_differences">違い</string>

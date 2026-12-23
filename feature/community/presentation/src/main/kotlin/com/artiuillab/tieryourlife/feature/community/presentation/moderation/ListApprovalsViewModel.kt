@@ -76,7 +76,7 @@ class ListApprovalsViewModel @Inject constructor(
         val ready = mutable.value as? ListApprovalState.Ready
         when {
             uid == null || ready == null -> load()
-            request?.isActive == true || ready.busy != null -> Unit
+            ready.refreshing || ready.busy != null -> Unit
             else -> refreshShown(uid, ready)
         }
     }
