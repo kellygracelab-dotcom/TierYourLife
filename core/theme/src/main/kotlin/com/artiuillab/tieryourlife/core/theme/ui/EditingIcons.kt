@@ -213,6 +213,28 @@ fun LinkIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
 }
 
 @Composable
+fun ClipboardIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    val stroke = Stroke(1.6f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val board = Path().apply {
+        moveTo(9f * scale, 5f * scale)
+        lineTo(5.5f * scale, 5f * scale)
+        lineTo(5.5f * scale, 20f * scale)
+        lineTo(18.5f * scale, 20f * scale)
+        lineTo(18.5f * scale, 5f * scale)
+        lineTo(15f * scale, 5f * scale)
+    }
+    val clip = Path().apply {
+        moveTo(9f * scale, 3.5f * scale)
+        lineTo(15f * scale, 3.5f * scale)
+        lineTo(15f * scale, 7.5f * scale)
+        lineTo(9f * scale, 7.5f * scale)
+        close()
+    }
+    drawPath(board, color, style = stroke)
+    drawPath(clip, color, style = stroke)
+}
+
+@Composable
 fun PhotoLibraryIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize, autoMirror = true) { scale ->
     val stroke = 1.4f * scale
     drawRoundRect(

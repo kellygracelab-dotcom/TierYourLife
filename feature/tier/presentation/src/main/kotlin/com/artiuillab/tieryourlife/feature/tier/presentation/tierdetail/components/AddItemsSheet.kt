@@ -36,11 +36,14 @@ internal fun AddItemsSheet(
     onDismiss: () -> Unit,
     /** The list's topic, when it has one: its names tell the server more than the section does. */
     topic: String? = null,
-    onItemsConfirmed: (List<PoolItemDraft>) -> Unit,
+    /** The names of the cards put in since the window opened; blank for one without a name. */
+    added: List<String> = emptyList(),
+    /** Puts the cards in; the window stays open for the next. */
+    onAdd: (List<PoolItemDraft>) -> Unit,
     /** From the end edge, the board left in view: for a board laid out in columns. */
     side: Boolean = false,
-    /** A picture from the device instead, when pictures from links are used up for the day. */
-    onUploadInstead: () -> Unit = {},
+    /** Pictures from the device: one of the ways in, and what is left when pictures from links are used up for the day. */
+    onOwnPhotos: () -> Unit = {},
     onSignIn: () -> Unit = {},
     searchViewModel: CatalogueSearchViewModel = hiltViewModel(),
 ) {
@@ -68,17 +71,30 @@ internal fun AddItemsSheet(
         searchViewModel.closePicker()
         onDismiss()
     }
-    val uploadInstead = {
+    val ownPhotos = {
         searchViewModel.closePicker()
-        onUploadInstead()
+        onOwnPhotos()
     }
+    var pasting by rememberSaveable { mutableStateOf(false) }
     val confirm = { drafts: List<PoolItemDraft> ->
-        searchViewModel.closePicker()
-        onItemsConfirmed(drafts)
+        query = ""
+        searchViewModel.closePicker(keepScope = true)
+        if (drafts.isNotEmpty()) onAdd(drafts)
     }
 
     val content: @Composable ColumnScope.() -> Unit = {
-        CatalogueSearchScreenContent(
+        if (pasting) {
+            PasteNames(
+                initial = rememberSaveable { clipboard.names() },
+                cards = searchViewModel.pasted,
+                onBack = { pasting = false },
+                onAdd = { drafts ->
+                    pasting = false
+                    confirm(drafts)
+                },
+            )
+        } else {
+            CatalogueSearchScreenContent(
             state = searchState,
             query = query,
             onQueryChange = {
@@ -122,13 +138,16 @@ internal fun AddItemsSheet(
                     countChosen()
                     confirm(selectedItems.values.map { it.draft() } + PoolItemDraft(title = title, imageUrl = null))
                 },
-                onUpload = uploadInstead,
+                onUpload = ownPhotos,
                 onSignIn = onSignIn,
                 onRetry = searchViewModel::retryLink,
             ),
-            onOwnPhoto = uploadInstead,
+            onOwnPhoto = ownPhotos,
+            onPasteNames = { pasting = true },
+            added = added,
             onAddName = { name -> confirm(listOf(PoolItemDraft(title = name, imageUrl = null))) },
         )
+        }
     }
     if (side) {
         EndSideSheet(onDismiss = dismiss, content = content)

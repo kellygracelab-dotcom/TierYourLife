@@ -42,29 +42,8 @@
     <string name="list_settings_share_sub">Obraz tej listy z linkiem do aplikacji</string>
     <string name="list_settings_original">Otwórz oryginał</string>
     <string name="list_settings_original_sub">Lista ze Społeczności, którą oceniasz</string>
-    <string name="manual_dialog_add">Dodaj</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">Dodaj %1$d kartę</item>
-        <item quantity="few">Dodaj %1$d karty</item>
-        <item quantity="many">Dodaj %1$d kart</item>
-        <item quantity="other">Dodaj %1$d karty</item>
-    </plurals>
-    <string name="manual_dialog_body">Trafia do talii. Później możesz przeciągnąć ją na poziom.</string>
     <string name="manual_dialog_cancel">Anuluj</string>
-    <string name="manual_dialog_choose_photo">Wybierz zdjęcie</string>
-    <string name="manual_dialog_field_name">Nazwa</string>
-    <string name="manual_dialog_photo_frame_chosen">Zdjęcie wybrane. Dotknij „Zmień zdjęcie”, aby je zmienić.</string>
-    <string name="manual_dialog_photo_frame_empty">Nie wybrano zdjęcia</string>
-    <string name="manual_dialog_photo_optional">Zdjęcie jest opcjonalne.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">wybrano %1$d zdjęcie</item>
-        <item quantity="few">wybrano %1$d zdjęcia</item>
-        <item quantity="many">wybrano %1$d zdjęć</item>
-        <item quantity="other">wybrano %1$d zdjęć</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Usuń zdjęcie</string>
-    <string name="manual_dialog_replace_photo">Zmień zdjęcie</string>
-    <string name="manual_dialog_title">Dodaj kartę</string>
     <string name="my_published_action_update">Aktualizuj</string>
     <string name="share_caption">%1$s — ułożone w TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">Oceń po swojemu · %1$s</string>

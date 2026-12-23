@@ -42,29 +42,8 @@
     <string name="list_settings_share_sub">Картинка цього списку та посилання на застосунок</string>
     <string name="list_settings_original">Відкрити оригінал</string>
     <string name="list_settings_original_sub">Список зі Спільноти, який ви оцінили</string>
-    <string name="manual_dialog_add">Додати</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">Додати %1$d картку</item>
-        <item quantity="few">Додати %1$d картки</item>
-        <item quantity="many">Додати %1$d карток</item>
-        <item quantity="other">Додати %1$d картки</item>
-    </plurals>
-    <string name="manual_dialog_body">Потрапляє в колоду. Потім можна перетягнути її в рівень.</string>
     <string name="manual_dialog_cancel">Скасувати</string>
-    <string name="manual_dialog_choose_photo">Вибрати фото</string>
-    <string name="manual_dialog_field_name">Назва</string>
-    <string name="manual_dialog_photo_frame_chosen">Фото вибрано. Натисніть «Замінити фото», щоб змінити.</string>
-    <string name="manual_dialog_photo_frame_empty">Фото не вибрано</string>
-    <string name="manual_dialog_photo_optional">Фото не обовʼязкове.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">вибрано %1$d фото</item>
-        <item quantity="few">вибрано %1$d фото</item>
-        <item quantity="many">вибрано %1$d фото</item>
-        <item quantity="other">вибрано %1$d фото</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Видалити фото</string>
-    <string name="manual_dialog_replace_photo">Замінити фото</string>
-    <string name="manual_dialog_title">Додати картку</string>
     <string name="my_published_action_update">Оновити</string>
     <string name="share_caption">%1$s — розкладено в TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">Розкладіть самі · %1$s</string>

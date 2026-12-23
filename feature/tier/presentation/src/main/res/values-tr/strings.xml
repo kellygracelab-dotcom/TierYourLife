@@ -352,4 +352,15 @@
     <string name="suggest_popular_films">Popüler filmler · eklemek için dokunun</string>
     <string name="suggest_popular_games">Popüler oyunlar · eklemek için dokunun</string>
     <string name="suggest_popular_books">Popüler kitaplar · eklemek için dokunun</string>
+    <string name="item_search_name_quoted">“%1$s”</string>
+    <string name="item_search_name_only">Yalnızca ad, görsel yok</string>
+    <string name="item_search_add_name">Adı ekle</string>
+    <string name="item_search_paste_names">Ad listesi yapıştır</string>
+    <string name="item_search_paste_names_sub">Her satıra bir kart</string>
+    <plurals name="add_sheet_added">
+        <item quantity="one">%1$d eklendi</item>
+        <item quantity="other">%1$d eklendi</item>
+    </plurals>
+    <string name="photos_names_optional">Adlar isteğe bağlıdır.</string>
+    <string name="photos_add_more">Daha fazla ekle</string>
 </resources>

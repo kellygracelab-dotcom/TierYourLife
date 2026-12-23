@@ -92,7 +92,12 @@ class CatalogueSearchViewModel internal constructor(
     private var plannedQuery: String? = null
     private var everywhere = false
     private var loadedPage = FIRST_PAGE
-    private var kind = ListKind()
+
+    /** What the list holds, sent with every search so its kind of picture comes first, whatever the scope. */
+    var kind = ListKind()
+
+    /** The cards of a pasted list, with the pictures their lines name. */
+    internal val pasted = PastedCards(links, viewModelScope)
 
     /** The whole search's answer never came under the quick one's: what Try again under the results asks for first. */
     private var restMissing = false
@@ -101,7 +106,7 @@ class CatalogueSearchViewModel internal constructor(
     fun start(category: String?, topic: String? = null) {
         if (_scope.value != null) return
         _scope.value = PictureScope.forCategory(category)
-        forList(category, topic)
+        kind = ListKind(category, topic)
     }
 
     /** Ticks [item], or unticks it; [place] is where it stood in the results, for the statistics. */
@@ -109,22 +114,20 @@ class CatalogueSearchViewModel internal constructor(
         _chosen.update { it.toggled(item, place) }
     }
 
-    /** End this picker session. Rotation retains it, an explicit close or confirm starts the next one fresh. */
-    fun closePicker() {
+    /**
+     * End this picker session. Rotation retains it, an explicit close starts the next one fresh; after a card went
+     * in the window goes on as if just opened, in the scope chosen there ([keepScope]).
+     */
+    fun closePicker(keepScope: Boolean = false) {
         cancelInFlight()
         linkJob?.cancel()
         _link.value = null
         _chosen.value = ChosenResults()
         _state.value = CatalogueSearchUiState.Initial
-        _scope.value = null
+        if (!keepScope) _scope.value = null
         typedQuery = ""
         searchedQuery = ""
         everywhere = false
-    }
-
-    /** What the list holds, sent with every search so its kind of picture comes first, whatever the scope. */
-    fun forList(section: String?, topic: String?) {
-        kind = ListKind(section, topic)
     }
 
     fun setScope(scope: PictureScope) {

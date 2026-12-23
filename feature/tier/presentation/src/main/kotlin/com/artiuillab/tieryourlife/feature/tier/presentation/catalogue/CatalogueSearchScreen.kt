@@ -24,6 +24,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureScope
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.AddBar
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.AddYourOwn
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.CaptionLine
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.CenteredMessage
@@ -37,7 +38,6 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.component
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.ScopeLine
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.SearchField
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.SearchedAsLine
-import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.SelectionBar
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.SourcesLine
 
 internal val FieldFillLight = Color(0xFFEFEDF4)
@@ -72,6 +72,10 @@ fun CatalogueSearchScreenContent(
     onOwnPhoto: (() -> Unit)? = null,
     /** A card of the typed name alone, when nothing in the results is picked; null leaves Add waiting for a pick. */
     onAddName: ((String) -> Unit)? = null,
+    /** Many names at once; null where the screen makes one card. */
+    onPasteNames: (() -> Unit)? = null,
+    /** The names of the cards that went in while the window stayed open. */
+    added: List<String> = emptyList(),
 ) {
     val isDark = TierYourLifeMedia.current.isDark
     val fieldFill = if (isDark) FieldFillDark else FieldFillLight
@@ -116,7 +120,7 @@ fun CatalogueSearchScreenContent(
                 return@Box
             }
             when (state) {
-                is CatalogueSearchUiState.Initial -> BeforeAnyResults(ownWays, fieldFill, links, onOwnPhoto) { focusField() }
+                is CatalogueSearchUiState.Initial -> BeforeAnyResults(ownWays, fieldFill, links, onOwnPhoto, onPasteNames) { focusField() }
 
                 is CatalogueSearchUiState.Loading -> {
                 }
@@ -170,7 +174,17 @@ fun CatalogueSearchScreenContent(
         }
 
         // The link's card has its own button, and it brings whatever was picked along.
-        if (links?.state == null) AddBar(query, selectedIds, fieldFill, onConfirmSelection, onAddName)
+        if (links?.state == null) {
+            AddBar(
+                name = query.trim().takeIf { it.isNotEmpty() && onAddName != null },
+                selected = selectedIds.size,
+                added = added,
+                fill = fieldFill,
+                onAddSelected = onConfirmSelection,
+                onAddName = { onAddName?.invoke(it) },
+                onDone = onClose,
+            )
+        }
     }
 }
 
@@ -182,7 +196,14 @@ private fun showsOwnWays(state: CatalogueSearchUiState, query: String, links: Li
 private fun offersPasteChip(links: LinkChoice, ownWays: Boolean): Boolean = links.pasteOffered && links.state == null && !ownWays
 
 @Composable
-private fun BeforeAnyResults(ownWays: Boolean, fill: Color, links: LinkChoice?, onOwnPhoto: (() -> Unit)?, focusField: () -> Unit) {
+private fun BeforeAnyResults(
+    ownWays: Boolean,
+    fill: Color,
+    links: LinkChoice?,
+    onOwnPhoto: (() -> Unit)?,
+    onPasteNames: (() -> Unit)?,
+    focusField: () -> Unit,
+) {
     if (!ownWays) {
         CenteredMessage(text = stringResource(R.string.item_search_min_query))
         return
@@ -193,19 +214,7 @@ private fun BeforeAnyResults(ownWays: Boolean, fill: Color, links: LinkChoice?, 
         onPasteLink = { if (links?.pasteOffered == true) links.onPaste() else focusField() },
         onOwnPhoto = onOwnPhoto,
         onJustAName = focusField,
-    )
-}
-
-/** Add takes what is picked; with nothing picked, a typed name becomes a card of its own. */
-@Composable
-private fun AddBar(query: String, selectedIds: Set<String>, fill: Color, onConfirmSelection: () -> Unit, onAddName: ((String) -> Unit)?) {
-    val name = query.trim().takeIf { it.isNotEmpty() && selectedIds.isEmpty() }
-    val addName = onAddName?.takeIf { name != null }
-    SelectionBar(
-        selectedCount = selectedIds.size,
-        fill = fill,
-        onConfirm = if (addName != null && name != null) ({ addName(name) }) else onConfirmSelection,
-        addsAName = addName != null,
+        onPasteNames = onPasteNames,
     )
 }
 

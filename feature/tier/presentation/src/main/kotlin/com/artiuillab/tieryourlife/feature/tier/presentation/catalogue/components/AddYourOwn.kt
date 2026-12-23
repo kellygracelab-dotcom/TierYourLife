@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronRightIcon
+import com.artiuillab.tieryourlife.core.theme.ui.ClipboardIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ImagePlaceholderIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LinkIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
@@ -36,11 +37,11 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.Catalogue
 /**
  * Before anything is typed: the other ways a card comes in, all in one place,
  * so nobody has to find the camera in the bar or the row in the settings.
- * A picture's link, a photo of one's own, or a name alone, which the field
- * above takes and Add makes into a card.
+ * A picture's link, a photo of one's own, a name alone, which the field
+ * above takes and Add makes into a card, or a whole list of names.
  */
 @Composable
-internal fun AddYourOwn(fill: Color, onPasteLink: () -> Unit, onOwnPhoto: (() -> Unit)?, onJustAName: () -> Unit) {
+internal fun AddYourOwn(fill: Color, onPasteLink: () -> Unit, onOwnPhoto: (() -> Unit)?, onJustAName: () -> Unit, onPasteNames: (() -> Unit)? = null) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -76,6 +77,15 @@ internal fun AddYourOwn(fill: Color, onPasteLink: () -> Unit, onOwnPhoto: (() ->
             tag = CatalogueSearchTestTags.ITEM_SEARCH_OWN_NAME,
         ) {
             Text(text = NAME_GLYPH, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (onPasteNames != null) {
+            OwnRow(
+                title = stringResource(R.string.item_search_paste_names),
+                subtitle = stringResource(R.string.item_search_paste_names_sub),
+                fill = fill,
+                onClick = onPasteNames,
+                tag = CatalogueSearchTestTags.ITEM_SEARCH_PASTE_NAMES,
+            ) { ClipboardIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }

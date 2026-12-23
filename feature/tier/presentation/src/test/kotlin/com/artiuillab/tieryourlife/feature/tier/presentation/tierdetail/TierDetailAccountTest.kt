@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
+import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -94,7 +95,7 @@ class TierDetailAccountTest {
         )
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
 
-        viewModel.addManualItem("", listOf("content://media/1", "content://media/2"))
+        viewModel.addItemsToPool(listOf("content://media/1", "content://media/2").map { PoolItemDraft("", imageUrl = null, galleryUri = it) })
 
         assertEquals(UserMessage.UploadsToday, viewModel.userMessages.firstWithin { true })
     }

@@ -42,25 +42,8 @@
     <string name="list_settings_share_sub">Bu listenin görseli ve uygulama bağlantısı</string>
     <string name="list_settings_original">Orijinali aç</string>
     <string name="list_settings_original_sub">Sıraladığınız Topluluk listesi</string>
-    <string name="manual_dialog_add">Ekle</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">%1$d kart ekle</item>
-        <item quantity="other">%1$d kart ekle</item>
-    </plurals>
-    <string name="manual_dialog_body">Desteye gider. Sonra bir seviyeye sürükleyebilirsiniz.</string>
     <string name="manual_dialog_cancel">İptal</string>
-    <string name="manual_dialog_choose_photo">Fotoğraf seç</string>
-    <string name="manual_dialog_field_name">Ad</string>
-    <string name="manual_dialog_photo_frame_chosen">Fotoğraf seçildi. Değiştirmek için \"Fotoğrafı değiştir\" öğesine dokunun.</string>
-    <string name="manual_dialog_photo_frame_empty">Fotoğraf seçilmedi</string>
-    <string name="manual_dialog_photo_optional">Fotoğraf isteğe bağlıdır.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">%1$d fotoğraf seçildi</item>
-        <item quantity="other">%1$d fotoğraf seçildi</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Fotoğrafı sil</string>
-    <string name="manual_dialog_replace_photo">Fotoğrafı değiştir</string>
-    <string name="manual_dialog_title">Kart ekle</string>
     <string name="my_published_action_update">Güncelle</string>
     <string name="share_caption">%1$s — TierYourLife’ta sıralandı\n%2$s</string>
     <string name="share_rank_yourself">Kendiniz sıralayın · %1$s</string>

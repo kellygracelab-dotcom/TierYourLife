@@ -467,8 +467,8 @@ private fun NavContent(
             onOpenSection = { route -> navController.navigateToSection(route) },
         )
         communityListScreen(
-            cardPicker = { board, dismiss, items, manual, signIn ->
-                BoardCardPicker(board, dismiss, items, manual, signIn)
+            cardPicker = { board, dismiss, items, signIn ->
+                BoardCardPicker(board, dismiss, items, signIn)
             },
             onBack = { navController.popBackStack() },
             onOpenList = { id -> navController.navigateToCommunityList(id) },

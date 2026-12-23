@@ -42,25 +42,8 @@
     <string name="list_settings_share_sub">A picture of this list, with a link to the app</string>
     <string name="list_settings_original">Open the original</string>
     <string name="list_settings_original_sub">The Community list you ranked</string>
-    <string name="manual_dialog_add">Add</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">Add %1$d card</item>
-        <item quantity="other">Add %1$d cards</item>
-    </plurals>
-    <string name="manual_dialog_body">Goes into Cards left. You can drag it into a tier afterwards.</string>
     <string name="manual_dialog_cancel">Cancel</string>
-    <string name="manual_dialog_choose_photo">Choose photo</string>
-    <string name="manual_dialog_field_name">Name</string>
-    <string name="manual_dialog_photo_frame_chosen">Photo chosen. Tap Replace photo to change it.</string>
-    <string name="manual_dialog_photo_frame_empty">No photo chosen</string>
-    <string name="manual_dialog_photo_optional">A photo is optional.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">%1$d photo chosen</item>
-        <item quantity="other">%1$d photos chosen</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Remove photo</string>
-    <string name="manual_dialog_replace_photo">Replace photo</string>
-    <string name="manual_dialog_title">Add a card</string>
     <string name="my_published_action_update">Update</string>
     <string name="share_caption">%1$s — ranked in TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">Rank it yourself · %1$s</string>

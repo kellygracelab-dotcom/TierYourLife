@@ -14,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
+import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -44,11 +45,11 @@ class TierDetailViewModelTest {
     val main = MainDispatcherRule()
 
     @Test
-    fun addManualItem_withTitleOnly_addsToThePoolWithNoImage() = runBlocking {
+    fun addItemsToPool_withTitleOnly_addsToThePoolWithNoImage() = runBlocking {
         val repository = FakeTierRepository(pool())
         val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
-        viewModel.addManualItem("Dune", photoUris = emptyList())
+        viewModel.addItemsToPool(listOf(PoolItemDraft("Dune", imageUrl = null)))
         val state = viewModel.board.firstWithin {
             it is TierDetailUiState.Success && it.list.tiers.single().items.isNotEmpty()
         } as TierDetailUiState.Success
@@ -60,11 +61,11 @@ class TierDetailViewModelTest {
     }
 
     @Test
-    fun addManualItem_withAPhoto_passesTheGalleryUriForAnOwnedCopy() = runBlocking {
+    fun addItemsToPool_withAPhoto_passesTheGalleryUriForAnOwnedCopy() = runBlocking {
         val repository = FakeTierRepository(pool())
         val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
 
-        viewModel.addManualItem("Dune", photoUris = listOf("content://gallery/42"))
+        viewModel.addItemsToPool(listOf(PoolItemDraft("Dune", imageUrl = null, galleryUri = "content://gallery/42")))
         viewModel.board.firstWithin {
             it is TierDetailUiState.Success && it.list.tiers.single().items.isNotEmpty()
         }
@@ -75,12 +76,12 @@ class TierDetailViewModelTest {
     }
 
     @Test
-    fun addManualItem_withSeveralPhotos_addsOneItemPerPhoto() = runBlocking {
+    fun addItemsToPool_withSeveralPhotos_addsOneItemPerPhoto() = runBlocking {
         val repository = FakeTierRepository(pool())
         val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         val picked = listOf("content://gallery/1", "content://gallery/2", "content://gallery/3")
 
-        viewModel.addManualItem("", photoUris = picked)
+        viewModel.addItemsToPool(picked.map { PoolItemDraft("", imageUrl = null, galleryUri = it) })
         val state = viewModel.board.firstWithin {
             it is TierDetailUiState.Success && it.list.tiers.single().items.size == picked.size
         } as TierDetailUiState.Success

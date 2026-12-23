@@ -353,4 +353,15 @@
     <string name="suggest_popular_films">Popular films · tap to add</string>
     <string name="suggest_popular_games">Popular games · tap to add</string>
     <string name="suggest_popular_books">Popular books · tap to add</string>
+    <string name="item_search_name_quoted">“%1$s”</string>
+    <string name="item_search_name_only">Name only, no picture</string>
+    <string name="item_search_add_name">Add name</string>
+    <string name="item_search_paste_names">Paste a list of names</string>
+    <string name="item_search_paste_names_sub">One card per line</string>
+    <plurals name="add_sheet_added">
+        <item quantity="one">%1$d added</item>
+        <item quantity="other">%1$d added</item>
+    </plurals>
+    <string name="photos_names_optional">Names are optional.</string>
+    <string name="photos_add_more">Add more</string>
 </resources>

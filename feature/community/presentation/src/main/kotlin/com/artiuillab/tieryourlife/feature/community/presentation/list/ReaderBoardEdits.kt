@@ -6,13 +6,11 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
-import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
 
 typealias ReaderCardPicker = @Composable (
     board: TierList,
     dismiss: () -> Unit,
     catalogue: (List<PoolItemDraft>) -> Unit,
-    manual: (String, List<String>) -> Unit,
     signIn: () -> Unit,
 ) -> Unit
 
@@ -21,7 +19,6 @@ sealed interface ReaderBoardEdit {
     data class TierDetails(val initial: Tier?, val label: String, val caption: String?, val light: String, val dark: String) : ReaderBoardEdit
     data class RemoveTier(val initial: Tier) : ReaderBoardEdit
     data class Catalogue(val items: List<PoolItemDraft>) : ReaderBoardEdit
-    data class Manual(val title: String, val photos: List<String>) : ReaderBoardEdit
 }
 
 internal fun ReaderBoardEdit.changesBoard(): Boolean = when (this) {
@@ -35,14 +32,13 @@ internal fun ReaderBoardEdit.changesBoard(): Boolean = when (this) {
         )
     is ReaderBoardEdit.RemoveTier -> !initial.isPool
     is ReaderBoardEdit.Catalogue -> items.isNotEmpty()
-    is ReaderBoardEdit.Manual -> title.isNotBlank() || photos.isNotEmpty()
 }
 
 internal fun ReaderBoardEdit.checkCapacity(board: TierList) {
     when (this) {
         is ReaderBoardEdit.TierDetails -> if (initial == null) check(board.hasRoomForATier)
         is ReaderBoardEdit.RemoveTier -> Unit
-        is ReaderBoardEdit.Catalogue, is ReaderBoardEdit.Manual -> if (board.tiers.sumOf { it.items.size } >= TierList.MAX_CARDS) throw BoardFull(0)
+        is ReaderBoardEdit.Catalogue -> if (board.tiers.sumOf { it.items.size } >= TierList.MAX_CARDS) throw BoardFull(0)
     }
 }
 
@@ -69,7 +65,6 @@ internal fun ReaderBoardEdit.preview(board: TierList): TierList {
             rows.filterNot { it.id == removed.id }.map { if (it.isPool) it.copy(items = it.items + removed.items) else it }
         }
         is ReaderBoardEdit.Catalogue -> board.withAdded(items)
-        is ReaderBoardEdit.Manual -> board.withAdded(manualPoolItems(title, photos))
     }
     return board.copy(tiers = result)
 }

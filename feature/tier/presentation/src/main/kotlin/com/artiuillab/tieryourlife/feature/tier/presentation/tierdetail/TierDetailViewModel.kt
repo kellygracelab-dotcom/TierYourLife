@@ -29,7 +29,6 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
-import com.artiuillab.tieryourlife.feature.tier.domain.model.manualPoolItems
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.fits
@@ -234,32 +233,26 @@ class TierDetailViewModel @Inject constructor(
     }
 
     fun addItemsToPool(items: List<PoolItemDraft>) {
+        val photos = items.count { it.galleryUri != null }
         mutate("Adding items to pool") {
             withinTheBoard {
-                repository.addItemsToPool(tierListId, items).firstOrNull()?.let {
+                val ids = try {
+                    repository.addItemsToPool(tierListId, items)
+                } catch (full: BoardFull) {
+                    countPhotos(items.take(full.added))
+                    throw full
+                }
+                countPhotos(items.take(ids.size))
+                ids.firstOrNull()?.let {
                     revealAdded(it)
                     usage.step(UsageStep.FirstCard)
                 }
             }
         }
+        if (photos > 0) sayWhenTheyWait(photos)
     }
 
-    fun addManualItem(title: String, photoUris: List<String>) {
-        mutate("Adding a manual item") {
-            withinTheBoard {
-                val ids = try {
-                    repository.addItemsToPool(tierListId, manualPoolItems(title, photoUris))
-                } catch (full: BoardFull) {
-                    if (photoUris.isNotEmpty()) repeat(full.added) { usage.count(UsageFeature.PictureOwn) }
-                    throw full
-                }
-                ids.firstOrNull()?.let(::revealAdded)
-                if (photoUris.isNotEmpty()) repeat(ids.size) { usage.count(UsageFeature.PictureOwn) }
-                if (ids.isNotEmpty()) usage.step(UsageStep.FirstCard)
-            }
-        }
-        if (photoUris.isNotEmpty()) sayWhenTheyWait(photoUris.size)
-    }
+    private fun countPhotos(items: List<PoolItemDraft>) = items.forEach { if (it.galleryUri != null) usage.count(UsageFeature.PictureOwn) }
 
     /** A full board is said as it is, with what to do: not the plain "That did not work". */
     private suspend fun withinTheBoard(add: suspend () -> Unit) {

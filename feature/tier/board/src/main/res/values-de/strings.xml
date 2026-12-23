@@ -42,25 +42,8 @@
     <string name="list_settings_share_sub">Ein Bild dieser Liste, mit Link zur App</string>
     <string name="list_settings_original">Original öffnen</string>
     <string name="list_settings_original_sub">Die Community-Liste, die du eingestuft hast</string>
-    <string name="manual_dialog_add">Hinzufügen</string>
-    <plurals name="manual_dialog_add_many">
-        <item quantity="one">%1$d Karte hinzufügen</item>
-        <item quantity="other">%1$d Karten hinzufügen</item>
-    </plurals>
-    <string name="manual_dialog_body">Landet auf dem Stapel. Du kannst sie danach in eine Stufe ziehen.</string>
     <string name="manual_dialog_cancel">Abbrechen</string>
-    <string name="manual_dialog_choose_photo">Foto auswählen</string>
-    <string name="manual_dialog_field_name">Name</string>
-    <string name="manual_dialog_photo_frame_chosen">Foto ausgewählt. Tippe auf \"Foto ersetzen\", um es zu ändern.</string>
-    <string name="manual_dialog_photo_frame_empty">Kein Foto ausgewählt</string>
-    <string name="manual_dialog_photo_optional">Ein Foto ist optional.</string>
-    <plurals name="manual_dialog_photos_chosen">
-        <item quantity="one">%1$d Foto ausgewählt</item>
-        <item quantity="other">%1$d Fotos ausgewählt</item>
-    </plurals>
     <string name="manual_dialog_remove_photo">Foto entfernen</string>
-    <string name="manual_dialog_replace_photo">Foto ersetzen</string>
-    <string name="manual_dialog_title">Karte hinzufügen</string>
     <string name="my_published_action_update">Aktualisieren</string>
     <string name="share_caption">%1$s — eingeordnet in TierYourLife\n%2$s</string>
     <string name="share_rank_yourself">Ordne sie selbst ein · %1$s</string>
