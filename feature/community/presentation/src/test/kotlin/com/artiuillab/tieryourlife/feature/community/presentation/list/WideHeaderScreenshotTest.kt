@@ -1,7 +1,9 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -59,7 +63,10 @@ class WideHeaderScreenshotTest {
     private fun capture(name: String, state: CommunityListUiState.Success, dark: Boolean = false, direction: LayoutDirection = LayoutDirection.Ltr) {
         composeRule.setContent {
             TierYourLifeTheme(darkTheme = dark) {
-                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                // As AppRoot says it: a Flip's cover is glanceable, without the side panel.
+                val window = LocalWindowInfo.current.containerSize
+                val shape = with(LocalDensity.current) { WindowShape.of(window.width.toDp(), window.height.toDp()) }
+                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalWindowShape provides shape) {
                 CommunityListScreenContent(
                     state = state,
                     onBack = {},

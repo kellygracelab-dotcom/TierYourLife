@@ -4,10 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -82,7 +84,10 @@ internal fun ReaderWideBar(
                     {
                         Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             actions?.share(worded)
+                            // With the margins the buttons have of their own: 12 dp after the word, 8 dp before Play.
+                            if (worded) Spacer(Modifier.width(8.dp))
                             actions?.copy()
+                            Spacer(Modifier.width(4.dp))
                             if (play != null) PlayAction(play, worded = true)
                             IconButton(
                                 onClick = onMoreClick,

@@ -808,7 +808,8 @@ private fun ReaderPlayAndCopy(play: PlayButton?, actions: ReaderHeaderActions) {
                     share?.placeRelative(wide(first) + wide(copy), (upper - share.height) / 2)
                 } else {
                     share?.placeRelative(wide(first), (upper - share.height) / 2)
-                    copy?.placeRelative(0, upper)
+                    // Play has a margin of its own; the copy under it starts where Play is seen to.
+                    copy?.placeRelative(if (first == null) 0 else PLAY_MARGIN.roundToPx(), upper)
                 }
             }
         }
@@ -826,6 +827,7 @@ private fun playAndShareWidth(): Dp {
 }
 
 private val ACTION_GAP = 4.dp
+private val PLAY_MARGIN = 4.dp
 
 /** Play: margins 8, padding 28, icon 18 and its gap 6. Share: padding 8, icon 18 and its gap 6. */
 private val PLAY_AND_SHARE_CHROME = 92.dp
