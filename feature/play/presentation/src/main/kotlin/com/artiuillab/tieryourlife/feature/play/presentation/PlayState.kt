@@ -36,7 +36,7 @@ sealed interface PlayStage {
 data class PausedState(
     val tiers: List<ResultTier>,
     val canApply: Boolean,
-    /** Cards that did not make the tiers chosen, and stay in Cards left. */
+    /** What Cards left will hold once this is put on the list, when only some tiers were chosen. */
     val left: Int = 0,
 )
 
@@ -77,7 +77,7 @@ data class ReadyState(
     val kind: GameKind = GameKind.Smart,
     /** After quick sort: the second tier, to put in order as the first was. */
     val playNext: CardGroup? = null,
-    /** Cards that did not make the tiers chosen, and stay in Cards left. */
+    /** What Cards left holds now, when only some tiers were chosen. */
     val left: Int = 0,
 )
 
@@ -122,7 +122,7 @@ data class ResumeOffer(
     val cards: Int = 0,
     /** The tiers its answers give so far, as "Paused" draws them; none when it cannot go on. */
     val tiers: List<ResultTier> = emptyList(),
-    /** Cards that did not make the tiers chosen so far. */
+    /** What Cards left would hold with [tiers] on the list, when only some tiers were chosen. */
     val left: Int = 0,
     /** Quick sort only: how far the sorting is, and the tier whose cards then meet. */
     val sorting: SortingOffer? = null,
@@ -286,8 +286,8 @@ data class ResultState(
 ) {
     val canRefine: Boolean get() = refineDuels > 0
 
-    /** Cards sent to Cards left for not making the last tier chosen. */
-    val left: Int get() = tiers.filter { it.isPool }.sumOf { it.cards.size }
+    /** The cards of each tier, as the board takes them. */
+    val placement: Map<Long, List<Long>> get() = tiers.associate { tier -> tier.tierId to tier.cards.map { it.item.id } }
 
     /** Every duel skipped is no evidence at all: applying would only pile the cards into the first tier. */
     val canApply: Boolean get() = duels > 0 || sorted > 0

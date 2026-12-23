@@ -78,19 +78,45 @@ class PlaceIntoTest {
         assertEquals(cards.getValue(POOL).size, ready.left)
     }
 
-    /** "Paused" and the saved game say where the cards that did not make the tiers are. */
+    /** "Paused" and the saved game count what the pool will hold: the cards that did not make the tiers, and those not played yet. */
     @Test
-    fun stoppedPartWay_theCardsThatDidNotMakeIt_areCounted() = runBlocking {
+    fun stoppedPartWay_theCountIsWhatThePoolHoldsOnceItIsPutOnTheList() = runBlocking {
         vm.open()
-        vm.picker.choose(GameKind.Swiss)
-        vm.picker.tapInto(0)
-        vm.picker.leaveRest(true)
+        vm.picker.tapInto(2)
+        assertTrue(picker.leaveRest)
         vm.picker.start()
-        repeat(12) { vm.duel.pick(first = true) }
+        repeat(3) { vm.duel.pick(first = true) }
         vm.duel.stop()
         val paused = checkNotNull((vm.state.value.stage as PlayStage.Dueling).paused)
+        vm.duel.putOnList()
+
+        val board = (vm.events.firstWithin { it is PlayEvent.Arranged } as PlayEvent.Arranged).board
+        val pool = board.tiers.first { it.isPool }.items.size
+        assertEquals(pool, paused.left)
         assertEquals(12, paused.tiers.sumOf { it.cards.size } + paused.left)
-        assertTrue(paused.left > 0)
+        vm.offer(PlayRequest.ownBoard(board))
+        vm.open()
+        val offer = vm.state.firstWithin { (it.stage as? PlayStage.Picking)?.picker?.resume != null }.let { (it.stage as PlayStage.Picking).picker.resume!! }
+        assertEquals(pool, offer.left)
+    }
+
+    /** The cards not chosen for the game stay there too. */
+    @Test
+    fun aGameOfSomeCards_countsTheOthersAtItsEnd() = runBlocking {
+        vm.open()
+        vm.selection.pickOnList()
+        (1L..8L).forEach(vm.selection::toggleCard)
+        vm.selection.usePicked()
+        vm.picker.tapInto(2)
+        assertTrue(picker.leaveRest)
+        vm.picker.start()
+        vm.playToTheEnd()
+
+        val ready = (vm.state.firstWithin { it.stage is PlayStage.Ready }.stage as PlayStage.Ready).ready
+        val pool = ready.board.tiers.first { it.isPool }.items.size
+        // Four were not chosen, and some of the eight fell short.
+        assertTrue("$pool in the pool", pool > 4)
+        assertEquals(pool, ready.left)
     }
 
     @Test
