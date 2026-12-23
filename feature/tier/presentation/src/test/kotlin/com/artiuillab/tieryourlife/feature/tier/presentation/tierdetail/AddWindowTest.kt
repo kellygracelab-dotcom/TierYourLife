@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -128,7 +129,7 @@ class AddWindowTest {
 
     @Test
     fun aListOfNames() {
-        show { PasteNamesContent("1. Tea\n2. Coffee\n3. Cocoa", {}, count = 3, working = false, field = FocusRequester(), onBack = {}, onAdd = { done++ }) }
+        show { PasteNamesContent("1. Tea\n2. Coffee\n3. Cocoa", {}, count = 3, working = false, field = remember { FocusRequester() }, onBack = {}, onAdd = { done++ }) }
         capture("paste_names")
         composeRule.onNodeWithTag(CatalogueSearchTestTags.PASTE_NAMES_ADD).assertTextEquals("Add 3 cards").performClick()
         assertEquals(1, done)
@@ -137,7 +138,7 @@ class AddWindowTest {
     @Test
     fun aListOfNames_empty_orOnItsWay_waits() {
         var working by mutableStateOf(false)
-        show { PasteNamesContent("", {}, count = if (working) 2 else 0, working = working, field = FocusRequester(), onBack = {}, onAdd = {}) }
+        show { PasteNamesContent("", {}, count = if (working) 2 else 0, working = working, field = remember { FocusRequester() }, onBack = {}, onAdd = {}) }
         composeRule.onNodeWithTag(CatalogueSearchTestTags.PASTE_NAMES_ADD).assertIsNotEnabled()
         working = true
         composeRule.onNodeWithTag(CatalogueSearchTestTags.PASTE_NAMES_ADD).assertIsNotEnabled()
