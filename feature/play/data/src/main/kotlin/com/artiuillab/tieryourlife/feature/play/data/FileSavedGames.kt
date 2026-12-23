@@ -5,6 +5,8 @@ import com.artiuillab.tieryourlife.feature.play.domain.GameSpec
 import com.artiuillab.tieryourlife.feature.play.domain.Outcome
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGames
+import com.artiuillab.tieryourlife.feature.play.domain.isSoundGame
+import com.artiuillab.tieryourlife.feature.play.domain.keepsTiers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -228,24 +230,34 @@ private data class GameRecord(
     val scopeUids: List<String>? = null,
     val touchedAt: Long? = null,
     val tiers: Int? = null,
+    val into: List<Long>? = null,
+    val leaveRest: Boolean = false,
+    val intoUids: List<String>? = null,
+    val sorted: List<Int> = emptyList(),
+    val groups: List<Int>? = null,
 ) {
     /** Null for a record this version cannot read: a game from a newer one is dropped, not guessed at. */
     fun toGame(): SavedGame? {
         val kind = kindNamed(kind) ?: return null
         if (count < 2 || count != ids.size || ids.toSet().size != count) return null
         val outcomes = history.map { readOutcome(it, count) ?: return null }
-        val smartTiers = if (kind == GameKind.Smart) tiers?.takeIf { it in 1..count } ?: return null else null
+        val spec = GameSpec(kind, count, seed, refine, tiers.takeIf { kind.keepsTiers }, groups)
+        if (!isSoundGame(spec, outcomes, sorted, into?.size)) return null
         return SavedGame(
-            spec = GameSpec(kind, count, seed, refine, smartTiers),
+            spec = spec,
             ids = ids,
             history = outcomes,
+            sorted = sorted,
             round = round,
             startedAt = startedAt,
             scope = scope,
             keepTier = keepTier,
+            into = into,
+            leaveRest = leaveRest,
             onBoard = onBoard,
             uids = uids,
             scopeUids = scopeUids,
+            intoUids = intoUids,
             touchedAt = touchedAt ?: startedAt,
         )
     }
@@ -267,6 +279,11 @@ private data class GameRecord(
             scopeUids = game.scopeUids,
             touchedAt = game.touchedAt,
             tiers = game.spec.tiers,
+            into = game.into,
+            leaveRest = game.leaveRest,
+            intoUids = game.intoUids,
+            sorted = game.sorted,
+            groups = game.spec.groups,
         )
     }
 }

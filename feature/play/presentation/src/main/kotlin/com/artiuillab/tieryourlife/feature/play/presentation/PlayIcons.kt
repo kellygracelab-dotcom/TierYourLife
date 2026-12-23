@@ -24,6 +24,17 @@ internal fun GameIcon(kind: GameKind, iconSize: Dp, color: Color) = when (kind) 
     GameKind.Swiss -> AutorenewIcon(iconSize, color)
     GameKind.Hill -> CrownIcon(iconSize, color)
     GameKind.Bracket -> BracketIcon(iconSize, color)
+    GameKind.Quick -> QuickSortIcon(iconSize, color)
+    // Begun from buttons of their own, which carry no picture.
+    GameKind.Place, GameKind.Edges -> Unit
+}
+
+/** Rows of a tier list, each shorter than the one above. */
+@Composable
+private fun QuickSortIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    listOf(6f to 20f, 12f to 16f, 18f to 11f).forEach { (y, end) ->
+        drawLine(color, Offset(4f * scale, y * scale), Offset(end * scale, y * scale), 2f * scale, StrokeCap.Round)
+    }
 }
 
 @Composable

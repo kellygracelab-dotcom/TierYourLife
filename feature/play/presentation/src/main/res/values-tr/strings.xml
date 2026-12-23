@@ -19,7 +19,6 @@
         <item quantity="one">%1$d düello</item>
         <item quantity="other">%1$d düello</item>
     </plurals>
-    <string name="play_resume">Devam et</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d yeni kart bir sonraki turdan itibaren katılır</item>
         <item quantity="other">%1$d yeni kart bir sonraki turdan itibaren katılır</item>
@@ -79,12 +78,6 @@
     <string name="play_start_game">Başlat: %1$s · %2$s</string>
     <string name="play_start_new_game">Yeni oyun · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · düello %2$d/%3$d</string>
-    <string name="play_your_game_today">Oyununuz · bugün başladı</string>
-    <string name="play_your_game_yesterday">Oyununuz · dün başladı</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Oyununuz · %1$d gün önce başladı</item>
-        <item quantity="other">Oyununuz · %1$d gün önce başladı</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">Tüm kartlar: %1$d</item>
         <item quantity="other">Tüm kartlar: %1$d</item>
@@ -139,5 +132,82 @@
     <plurals name="play_chosen_cards">
         <item quantity="one">Seçilen kartlar: %1$d</item>
         <item quantity="other">Seçilen kartlar: %1$d</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">%1$s doldurulur · %2$d düello</item>
+        <item quantity="other">%1$s doldurulur · %2$d düello</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Oyun %1$d kartı şu seviyelere yeniden dizer: %2$s.</item>
+        <item quantity="other">Oyun %1$d kartı şu seviyelere yeniden dizer: %2$s.</item>
+    </plurals>
+    <string name="play_place_into">Yerleştirilecek seviyeler</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">%1$s–%2$s · %3$d seviye. Sınırı taşımak için bir harfe dokunun.</item>
+        <item quantity="other">%1$s–%2$s · %3$d seviye. Sınırı taşımak için bir harfe dokunun.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Yalnızca %1$s. Sınırı taşımak için bir harfe dokunun.</string>
+    <string name="play_below_stay">%1$s seviyesine ulaşamayan kartlar destede kalır</string>
+    <string name="play_game_quick">Hızlı ayırma</string>
+    <string name="play_game_quick_line">Kart başına tek dokunuş: seviyesi. Sonra %1$s içinde “Akıllı seçim”.</string>
+    <string name="play_card_of">Kart %1$d/%2$d</string>
+    <string name="play_quick_into">Hızlı ayırma · %1$s–%2$s arasına</string>
+    <string name="play_quick_skip_hint">Emin değil misiniz? Atlayın, kart destede kalır.</string>
+    <string name="play_tier_too">%1$s seviyesini de oyna</string>
+    <string name="play_paused_card">Kart %1$d/%2$d · şimdilik seviyeleriniz</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">%1$d kart seviyelere ayrıldı</item>
+        <item quantity="other">%1$d kart seviyelere ayrıldı</item>
+    </plurals>
+    <string name="play_snack_sorted">Listeniz seviyelere ayrıldı</string>
+    <string name="play_your_game_saved_today">Oyununuz · bugün kaydedildi</string>
+    <string name="play_your_game_saved_yesterday">Oyununuz · dün kaydedildi</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Oyununuz · %1$d gün önce kaydedildi</item>
+        <item quantity="other">Oyununuz · %1$d gün önce kaydedildi</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · tur %2$d/%3$d · %4$d/%5$d</string>
+    <string name="play_saved_count">%1$s · %2$d/%3$d</string>
+    <string name="play_stage_sort">Seviyelere ayırma</string>
+    <string name="play_stage_duels_inside">%1$s içinde düellolar</string>
+    <string name="play_so_far">Şimdilik:</string>
+    <string name="play_put_on_my_list_now">Şimdi listeme uygula</string>
+    <string name="play_start_over_game">Baştan başla: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">%1$d yeni kartı yerleştir</item>
+        <item quantity="other">%1$d yeni kartı yerleştir</item>
+    </plurals>
+    <string name="play_check_edges">Seviye sınırlarını kontrol et</string>
+    <string name="play_resume">Devam et</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d kart bir seviye aşağı indi</item>
+        <item quantity="other">%1$d kart bir seviye aşağı indi</item>
+    </plurals>
+    <string name="play_ready_edges_held">Her kart seviyesini korudu</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">%1$d kart yerleştirildi.</item>
+        <item quantity="other">%1$d kart yerleştirildi.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d yeni kart destede bekliyor.</item>
+        <item quantity="other">%1$d yeni kart destede bekliyor.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">En fazla %1$d düello · her yeni kart yerini bulur, diğerleri yerinde kalır</item>
+        <item quantity="other">En fazla %1$d düello · her yeni kart yerini bulur, diğerleri yerinde kalır</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">En fazla %1$d düello · kart yalnızca hep kaybederse yer değiştirir</item>
+        <item quantity="other">En fazla %1$d düello · kart yalnızca hep kaybederse yer değiştirir</item>
+    </plurals>
+    <string name="play_start_minutes">Başla · %1$s</string>
+    <string name="play_place_into_range">%1$s–%2$s arasına yerleştir</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">En az %1$d kart seçin.</item>
+        <item quantity="other">En az %1$d kart seçin.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">Desteden %1$d kart</item>
+        <item quantity="other">Desteden %1$d kart</item>
     </plurals>
 </resources>

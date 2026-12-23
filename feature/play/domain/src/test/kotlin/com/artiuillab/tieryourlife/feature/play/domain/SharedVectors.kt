@@ -19,6 +19,9 @@ internal val vectorsFile: File = generateSequence(File("").absoluteFile) { it.pa
     .map { File(it, "docs/play-vectors.json") }
     .first { it.parentFile.isDirectory && File(it.parentFile.parentFile, "settings.gradle.kts").isFile }
 
+/** The games over all the cards chosen; quick, place and edges have cases of their own below. */
+internal val wholeGames = listOf(GameKind.Smart, GameKind.Swiss, GameKind.Hill, GameKind.Bracket)
+
 internal data class StandingCase(val name: String, val count: Int, val tierCount: Int, val duels: List<Duel>)
 
 internal data class GameCase(
@@ -102,6 +105,10 @@ internal val gameCases = listOf(
         "script",
         listOf("first", "second", "second", "first", "skip", "second", "first"),
     ),
+    // Place into (design brief of 22.12): fewer cards than groups, and one tier with the rest left in the pool.
+    GameCase("smart of three into five tiers", GameSpec(GameKind.Smart, 3, seed = 3, tiers = 3), 5, "lowerWins"),
+    GameCase("smart of three into five tiers, the rest left: the sixth group", GameSpec(GameKind.Smart, 3, seed = 3, tiers = 3), 6, "lowerWins"),
+    smartCase("smart of eight into one tier, the rest left: the second group", 8, seed = 8, tierCount = 2, "higherWins"),
 )
 
 /** A game stopped part way: its tiers from the duels so far, as Put on my list places them. */
@@ -152,7 +159,7 @@ internal fun play(case: GameCase): List<Outcome> {
 }
 
 internal fun buildVectors(): JsonObject = buildJsonObject {
-    put("version", 3)
+    put("version", 4)
     put("mulberry32", randomVectors())
     put("shuffle", shuffleVectors())
     put("standings", standingVectors())
@@ -160,6 +167,9 @@ internal fun buildVectors(): JsonObject = buildJsonObject {
     put("refine", refineVectors())
     put("firstRound", firstRoundVectors())
     put("stops", stopVectors())
+    put("quick", quickVectors())
+    put("place", placeVectors())
+    put("edges", edgeVectors())
 }
 
 private fun firstRoundVectors() = buildJsonArray {
@@ -304,6 +314,89 @@ private fun gameVectors() = buildJsonArray {
         )
     }
 }
+
+/**
+ * Answers for the games of 23.12.2026: the card with the lower rank wins, and
+ * the duels numbered in [skips], from 0, are skipped.
+ */
+internal data class RankedCase(val name: String, val spec: GameSpec, val rank: List<Int>, val sorted: List<Int> = emptyList(), val skips: Set<Int> = emptySet())
+
+private fun quickCase(name: String, count: Int, seed: Int, tiers: Int, sorted: List<Int>, skips: Set<Int> = emptySet()) =
+    RankedCase(name, GameSpec(GameKind.Quick, count, seed, tiers = tiers), shuffled(count, seed + 1), sorted, skips)
+
+internal val quickCases = listOf(
+    quickCase("half sorted: no duels yet", 8, seed = 3, tiers = 3, listOf(0, 2, 0, -1)),
+    quickCase("two cards in the first tier need no duels", 6, seed = 5, tiers = 2, listOf(0, 1, 1, 0, -1, 1)),
+    quickCase("all in the first tier", 7, seed = 11, tiers = 5, List(7) { 0 }),
+    quickCase("twenty into five, some skipped", 20, seed = -4, tiers = 5, List(20) { if (it % 7 == 6) -1 else (it * 3) % 5 % 3 }, skips = setOf(2)),
+    quickCase("fifty into four", 50, seed = 50, tiers = 4, List(50) { it % 4 }),
+)
+
+private fun placeCase(name: String, tiers: Int, rank: List<Int>, skips: Set<Int> = emptySet()) =
+    RankedCase(name, GameSpec(GameKind.Place, rank.size, seed = 1, tiers = tiers), rank, skips = skips)
+
+/** The new cards' ranks, then the tiers' lowest cards', best first. */
+internal val placeCases = listOf(
+    placeCase("one new card, two tiers", 2, listOf(5, 1, 9)),
+    placeCase("eight new cards, five tiers", 5, listOf(0, 11, 25, 31, 49, 60, 19, 38) + listOf(10, 20, 30, 40, 50)),
+    placeCase("three tiers, a skip leaves the card", 3, listOf(1, 15, 29) + listOf(10, 20, 30), skips = setOf(1)),
+    placeCase("six tiers", 6, listOf(5, 15, 25, 35, 45, 55) + listOf(10, 20, 30, 40, 50, 60)),
+)
+
+private fun edgeCase(name: String, groups: List<Int>, rank: List<Int>, skips: Set<Int> = emptySet()) =
+    RankedCase(name, GameSpec(GameKind.Edges, rank.size, seed = 1, tiers = groups.size, groups = groups), rank, skips = skips)
+
+internal val edgeCases = listOf(
+    edgeCase("in order: nobody moves", listOf(2, 4, 4, 4, 2), (0 until 16).toList()),
+    edgeCase("the lowest of the first tier drops", listOf(2, 2), listOf(0, 9, 1, 2)),
+    edgeCase("a card alone in its tier is both its edges", listOf(2, 1, 2), listOf(0, 5, 3, 1, 2)),
+    edgeCase("a skip holds the card", listOf(2, 2), listOf(0, 9, 1, 2), skips = setOf(1)),
+    edgeCase("the next lowest drops when the lowest won at once", listOf(2, 2), listOf(9, 0, 1, 2)),
+)
+
+/** Plays a ranked case to the end, with the count said before each duel. */
+internal fun play(case: RankedCase): Pair<List<Outcome>, List<Int>> {
+    val history = mutableListOf<Outcome>()
+    val planned = mutableListOf<Int>()
+    while (true) {
+        planned += expectedDuels(case.spec, history, case.sorted)
+        val (first, second) = nextPair(case.spec, history, case.sorted) ?: break
+        val better = if (case.rank[first] < case.rank[second]) first else second
+        history += Outcome(first, second, better.takeUnless { history.size in case.skips })
+    }
+    return history to planned
+}
+
+private fun ints(values: Collection<Int?>) = JsonArray(values.map { value -> value?.let { JsonPrimitive(it) } ?: JsonNull })
+
+private fun rankedVectors(cases: List<RankedCase>, expect: (RankedCase, List<Outcome>) -> Pair<String, JsonElement>) = buildJsonArray {
+    cases.forEach { case ->
+        val (history, planned) = play(case)
+        add(
+            buildJsonObject {
+                put("name", case.name)
+                put("count", case.spec.count)
+                put("seed", case.spec.seed)
+                put("tiers", case.spec.tiers)
+                case.spec.groups?.let { put("groups", ints(it)) }
+                put("rank", ints(case.rank))
+                if (case.spec.kind == GameKind.Quick) put("sorted", ints(case.sorted))
+                if (case.skips.isNotEmpty()) put("skips", ints(case.skips))
+                putJsonObject("expect") {
+                    put("history", historyJson(history))
+                    put("planned", ints(planned))
+                    expect(case, history).let { (key, value) -> put(key, value) }
+                }
+            },
+        )
+    }
+}
+
+private fun quickVectors() = rankedVectors(quickCases) { case, history -> "tiers" to tiersJson(quickResult(case.spec, history, case.sorted)) }
+
+private fun placeVectors() = rankedVectors(placeCases) { case, history -> "tierOf" to ints(placedTiers(case.spec, history)) }
+
+private fun edgeVectors() = rankedVectors(edgeCases) { case, history -> "dropped" to ints(droppedCards(case.spec, history)) }
 
 private fun historyJson(history: List<Outcome>): JsonElement = buildJsonArray {
     history.forEach { outcome ->

@@ -172,6 +172,16 @@ interface TierRepository {
     /** Atomically compare and replace only the layout. False means nothing was changed. */
     suspend fun arrangeBoard(id: Long, expected: Map<Long, List<Long>>, target: Map<Long, List<Long>>): Boolean = false
 
+    /**
+     * The board's ranked tiers as [rows] stand, top to bottom, in one step: those
+     * whose id is not positive are added empty. The ids of the added, or none
+     * when the board's own tiers are no longer those in [rows] and nothing was changed.
+     */
+    suspend fun addTiers(id: Long, rows: List<Tier>): List<Long> = emptyList()
+
+    /** Takes the tiers of [tierIds] off the board in one step, or none of them when one holds a card. */
+    suspend fun removeEmptyTiers(id: Long, tierIds: List<Long>): Boolean = false
+
     /** One editor action, retaining the pool's order and then the ranked tiers' reading order. */
     suspend fun returnAllToPool(id: Long) {
         val board = getTierListById(id) ?: return

@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.SharedGame
 import com.artiuillab.tieryourlife.feature.play.domain.SharedGameJson
+import com.artiuillab.tieryourlife.feature.play.domain.answers
 import com.artiuillab.tieryourlife.feature.play.domain.foundBy
 import com.artiuillab.tieryourlife.feature.play.domain.isExpired
 import com.artiuillab.tieryourlife.feature.play.domain.latestGame
@@ -31,8 +32,8 @@ internal class GameShelf(
 
     /** A game with nothing answered is not worth keeping. */
     suspend fun put(session: Session): Shelved {
-        val game = session.game.copy(round = progress(session.game.spec, session.game.history).round)
-        if (game.history.isEmpty()) {
+        val game = session.game.copy(round = progress(session.game.spec, session.game.history, session.game.sorted).round)
+        if (game.answers == 0) {
             clear(session)
             return Shelved.NothingToKeep
         }
@@ -42,7 +43,7 @@ internal class GameShelf(
         }
         val shared = shared(session.board, game)
         val onBoard = shared != null && write(session.board.id, SharedGameJson.encode(shared))
-        val kept = game.copy(onBoard = onBoard, uids = shared?.ids, scopeUids = shared?.scope, touchedAt = now())
+        val kept = game.copy(onBoard = onBoard, uids = shared?.ids, scopeUids = shared?.scope, intoUids = shared?.into, touchedAt = now())
         val inFile = runSuspendCatching { games.save(session.key, kept) }.getOrDefault(false)
         return if (inFile || onBoard) Shelved.Kept else Shelved.Lost
     }
@@ -115,7 +116,7 @@ internal class GameShelf(
 internal enum class Shelved { Kept, NothingToKeep, Lost }
 
 private fun SavedGame.newerThan(other: SavedGame): Boolean =
-    compareValuesBy(this, other, { it.startedAt }, { it.history.size }) > 0
+    compareValuesBy(this, other, { it.startedAt }, { it.answers }) > 0
 
 private fun TierList.itemIds(): Map<String, Long> =
     tiers.flatMap { it.items }.filter { it.uid.isNotEmpty() }.associate { it.uid to it.id }

@@ -80,7 +80,7 @@ class BoardArrangementTest {
     fun onlyAnAreaWhoseResultCanMoveThem_offersToSendUnplayedCardsToThePool() {
         val board = board(1L to listOf(1L, 2L), 2L to listOf(3L), POOL to listOf(5L, 6L))
         fun game(scope: List<Long>?, keepTier: Boolean = false) =
-            SavedGame(GameSpec(GameKind.Hill, 2, seed = 1), listOf(1L, 3L), emptyList(), 0, 1L, scope, keepTier)
+            SavedGame(GameSpec(GameKind.Hill, 2, seed = 1), listOf(1L, 3L), emptyList(), round = 0, startedAt = 1L, scope = scope, keepTier = keepTier)
         val played = setOf(1L, 3L)
 
         assertEquals(3, unplayedIn(board, game(null), played))

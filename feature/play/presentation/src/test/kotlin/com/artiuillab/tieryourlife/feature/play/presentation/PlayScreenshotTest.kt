@@ -253,7 +253,7 @@ class PlayScreenshotTest {
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(top = 24.dp),
         ) {
-            PausedContent(PausedState(tiers, dashed = 5, canApply = true), smartDuel.copy(number = 31, total = 63), PausedActions())
+            PausedContent(PausedState(tiers, dashed = 5, canApply = true), "Duel 31 of 63 · your tiers so far", PausedActions())
         }
     }
 
@@ -348,6 +348,24 @@ class PlayScreenshotTest {
     fun theGamesEnd_aGuest_russian() = capture("play_ready_ru") {
         ReadyFrame(PlayRankings(signedIn = false) {})
     }
+
+    // Design brief of 22.12, picture 7: the run of tiers a result goes into.
+    @Test
+    fun placeInto_everyTier() = capture("play_place_into_all") { Sheet(intoTiers) }
+
+    @Test
+    fun placeInto_theTopTwo_theRestLeft() = capture("play_place_into_top") { Sheet(intoTheTop) }
+
+    @Test
+    fun placeInto_theTopTwo_dark() = capture("play_place_into_top_dark", dark = true) { Sheet(intoTheTop) }
+
+    @Test
+    @Config(qualifiers = "+ru-w320dp-h640dp-xhdpi")
+    fun placeInto_narrowRussian() = capture("play_place_into_narrow_ru") { Sheet(intoTheTop) }
+
+    @Test
+    @Config(qualifiers = FLIP_LANDSCAPE)
+    fun placeInto_landscape() = capture("play_place_into_landscape") { WideDialog(intoTheTop) }
 
     private val savedGame = ResumeOffer(GameKind.Swiss, played = 48, total = 136, startedAt = System.currentTimeMillis() - DAY)
 
@@ -478,6 +496,13 @@ class PlayScreenshotTest {
             ),
             chosen = setOf(POOL, 2L),
         )
+
+        val intoTiers = manyTiers.copy(
+            chosen = setOf(POOL),
+            placeInto = PlaceInto(manyTiers.groups.filterNot { it.isPool }),
+        )
+
+        val intoTheTop = intoTiers.copy(placeInto = intoTiers.placeInto.copy(range = 0..1))
 
         /** A finished game's board: four tiers with cards, so one is counted rather than drawn. */
         val sciFi = TierList(

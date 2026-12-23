@@ -9,7 +9,7 @@ import kotlin.system.measureNanoTime
 class LargeGameTest {
     @Test
     fun oddAndLargeGamesFinishWithEveryParticipant_andResumeTheSameNextPair() {
-        for (kind in GameKind.entries) {
+        for (kind in wholeGames) {
             for (count in listOf(65, 91, 128, 129)) {
                 val spec = GameSpec(kind, count, seed = 7, refine = true)
                 val ids = (0 until count).map { "card-$it" }
@@ -18,7 +18,7 @@ class LargeGameTest {
                     val pair = nextPair(spec, history) ?: break
                     assertTrue("$kind $count must terminate", history.size < count * 20)
                     if (history.size == count / 2) {
-                        val wire = SharedGame(spec, ids, history, progress(spec, history).round, 1_800_000_000_000L)
+                        val wire = SharedGame(spec, ids, history, round = progress(spec, history).round, startedAt = 1_800_000_000_000L)
                         val restored = SharedGameJson.decode(SharedGameJson.encode(wire))!!
                         assertEquals(ids, restored.ids)
                         assertEquals(history, restored.history)
