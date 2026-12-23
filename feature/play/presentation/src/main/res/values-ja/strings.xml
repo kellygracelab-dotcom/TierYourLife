@@ -6,7 +6,7 @@
     </plurals>
     <string name="play_how_it_works">各ペアで好きなほうを選んでください。ティアはゲームが埋めます。</string>
     <plurals name="play_minutes">
-        <item quantity="other">%1$d 分</item>
+        <item quantity="other">%1$d\u00A0分</item>
     </plurals>
     <string name="play_choose_cards">カードを選ぶ</string>
     <string name="play_game_smart">スマート</string>
@@ -98,4 +98,17 @@
     </plurals>
     <string name="play_last_duel">最後の対戦</string>
     <string name="play_final">決勝</string>
+    <string name="play_paused">一時停止中</string>
+    <string name="play_paused_progress">対戦 %1$d/%2$d · 現時点のティア</string>
+    <string name="play_paused_dashed">点線のカードはまだ確定していません。</string>
+    <string name="play_put_on_my_list">自分のリストに反映</string>
+    <string name="play_keep_playing">プレイを続ける</string>
+    <string name="play_continue_later">あとで続ける</string>
+    <string name="play_paused_note">どちらを選んでもゲームは保存され、あとで精度を上げられます。</string>
+    <string name="play_winner">優勝</string>
+    <string name="play_rough_tiers">おおまかなティア</string>
+    <string name="play_rough_tiers_body">点線のカードは対戦が1回だけです。すべてのティアを埋めるには「スマート」をプレイしてください。</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="other">ゲームで配置済みの%1$d枚のカードが並べ替わります。</item>
+    </plurals>
 </resources>

@@ -222,6 +222,53 @@ class PlayScreenshotTest {
         }
     }
 
+    /** "Paused" over the duel (design brief of 22.12, picture 5): the tiers so far, the cards with one duel dashed. */
+    @Composable
+    private fun PausedFrame() {
+        val tiers = sciFi.tiers.filterNot { it.isPool }.map { tier ->
+            ResultTier(tier.id, tier.label, tier.colorLight, tier.colorDark, tier.items.map { ResultCard(it, dashed = it.id % 3 == 0L) })
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(top = 24.dp),
+        ) {
+            PausedContent(PausedState(tiers, dashed = 5, canApply = true), smartDuel.copy(number = 31, total = 63), PausedActions())
+        }
+    }
+
+    /** A bracket's end: the winner on its plate, the cards with one duel dashed, and Smart offered for every tier. */
+    @Composable
+    private fun BracketReadyFrame() {
+        val dashed = sciFi.tiers.flatMap { it.items }.map { it.id }.filter { it > 6 }.toSet()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(top = 24.dp),
+        ) {
+            val ready = ReadyState(cards = 15, duels = 14, board = sciFi, intoMine = false, winner = TierItem(1, "Film 1", null), dashed = dashed, rough = true)
+            ReadyContent(ready, null, {}, {}, {})
+        }
+    }
+
+    @Test
+    fun aBracketsEnd_theWinnerAndRoughTiers() = capture("play_ready_bracket") { BracketReadyFrame() }
+
+    @Test
+    fun aBracketsEnd_dark() = capture("play_ready_bracket_dark", dark = true) { BracketReadyFrame() }
+
+    @Test
+    fun paused_theTiersSoFar() = capture("play_paused") { PausedFrame() }
+
+    @Test
+    fun paused_dark() = capture("play_paused_dark", dark = true) { PausedFrame() }
+
+    @Test
+    @Config(qualifiers = "+ru-w320dp-h640dp")
+    fun paused_narrowRussian() = capture("play_paused_narrow_ru") { PausedFrame() }
+
     private val ask = PushAsk(showing = true, grants = 0, onTurnOn = {}, onNotNow = {})
 
     // Design's brief of 12.12, moment 3: the card under every button of the window.

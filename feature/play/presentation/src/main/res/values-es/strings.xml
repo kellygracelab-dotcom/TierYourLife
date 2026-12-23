@@ -8,9 +8,9 @@
     </plurals>
     <string name="play_how_it_works">Elige tu favorita en cada pareja. El juego llena los niveles por ti.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="many">%1$d min</item>
-        <item quantity="other">%1$d min</item>
+        <item quantity="one">%1$d\u00A0min</item>
+        <item quantity="many">%1$d\u00A0min</item>
+        <item quantity="other">%1$d\u00A0min</item>
     </plurals>
     <string name="play_choose_cards">Elegir tarjetas</string>
     <string name="play_game_smart">Elección inteligente</string>
@@ -124,4 +124,19 @@
     </plurals>
     <string name="play_last_duel">Último duelo</string>
     <string name="play_final">Final</string>
+    <string name="play_paused">En pausa</string>
+    <string name="play_paused_progress">Duelo %1$d de %2$d · tus niveles hasta ahora</string>
+    <string name="play_paused_dashed">Las tarjetas con borde discontinuo aún están por decidir.</string>
+    <string name="play_put_on_my_list">Poner en mi lista</string>
+    <string name="play_keep_playing">Seguir jugando</string>
+    <string name="play_continue_later">Continuar más tarde</string>
+    <string name="play_paused_note">La partida queda guardada en cualquier caso: puedes afinarla más tarde.</string>
+    <string name="play_winner">Ganador</string>
+    <string name="play_rough_tiers">Niveles aproximados</string>
+    <string name="play_rough_tiers_body">Las tarjetas con borde discontinuo solo tuvieron un duelo. Para todos los niveles, juega a «Elección inteligente».</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">El juego reordenará %1$d tarjeta ya colocada.</item>
+        <item quantity="many">El juego reordenará tus %1$d tarjetas ya colocadas.</item>
+        <item quantity="other">El juego reordenará tus %1$d tarjetas ya colocadas.</item>
+    </plurals>
 </resources>

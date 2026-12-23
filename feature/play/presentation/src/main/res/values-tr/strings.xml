@@ -7,8 +7,8 @@
     </plurals>
     <string name="play_how_it_works">Her çiftte favorinizi seçin. Seviyeleri oyun sizin için doldurur.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d dk</item>
-        <item quantity="other">%1$d dk</item>
+        <item quantity="one">%1$d\u00A0dk</item>
+        <item quantity="other">%1$d\u00A0dk</item>
     </plurals>
     <string name="play_choose_cards">Kart seç</string>
     <string name="play_game_smart">Akıllı seçim</string>
@@ -111,4 +111,18 @@
     </plurals>
     <string name="play_last_duel">Son düello</string>
     <string name="play_final">Final</string>
+    <string name="play_paused">Duraklatıldı</string>
+    <string name="play_paused_progress">Düello %1$d/%2$d · şimdilik seviyeleriniz</string>
+    <string name="play_paused_dashed">Kesik çizgili kartlar henüz kesin değil.</string>
+    <string name="play_put_on_my_list">Listeme uygula</string>
+    <string name="play_keep_playing">Oynamaya devam et</string>
+    <string name="play_continue_later">Sonra devam et</string>
+    <string name="play_paused_note">Oyun her durumda kayıtlı kalır, sonra daha da netleştirebilirsiniz.</string>
+    <string name="play_winner">Kazanan</string>
+    <string name="play_rough_tiers">Kaba seviyeler</string>
+    <string name="play_rough_tiers_body">Kesik çizgili kartlar yalnızca bir düello oynadı. Tüm seviyeler için “Akıllı seçim” oynayın.</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Oyun yerleştirdiğiniz %1$d kartı yeniden dizer.</item>
+        <item quantity="other">Oyun yerleştirdiğiniz %1$d kartı yeniden dizer.</item>
+    </plurals>
 </resources>
