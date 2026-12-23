@@ -95,7 +95,7 @@
     <string name="trash_title">ゴミ箱</string>
     <string name="trash_load_error">ゴミ箱を読み込めませんでした。</string>
     <string name="trash_subtitle">削除されたリストは、削除するまでここに残ります。</string>
-    <string name="trash_row_list_meta">%1$s · %2$s に削除</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">復元</string>
     <string name="trash_time_just_now">たった今</string>
     <plurals name="trash_time_minutes_ago">
