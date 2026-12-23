@@ -109,7 +109,7 @@
     <string name="trash_title">Corbeille</string>
     <string name="trash_load_error">Impossible de charger la corbeille.</string>
     <string name="trash_subtitle">Les listes supprimées restent ici jusqu’à ce que vous les retiriez.</string>
-    <string name="trash_row_list_meta">%1$s · supprimée %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Restaurer</string>
     <string name="trash_time_just_now">à l’instant</string>
     <plurals name="trash_time_minutes_ago">
