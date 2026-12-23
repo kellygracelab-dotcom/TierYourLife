@@ -378,7 +378,8 @@ fun publishingOf(list: TierList, publishedIsBehind: Boolean): Publishing? = when
     list.tiers.none { it.items.isNotEmpty() } -> null
     list.isPublic -> Publishing.Update.takeIf { publishedIsBehind }
     list.takenFrom != null -> Publishing.ShareRanking
-    else -> Publishing.Publish
+    // From as many cards as Play asks for: one card is not a list to show others yet.
+    else -> Publishing.Publish.takeIf { list.tiers.sumOf { it.items.size } >= PLAY_MIN_CARDS }
 }
 
 /** Every card is out of the pool: publishing is what is left to do. */
