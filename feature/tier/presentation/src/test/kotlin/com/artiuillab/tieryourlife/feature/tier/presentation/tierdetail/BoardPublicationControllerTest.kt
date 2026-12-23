@@ -59,18 +59,38 @@ class BoardPublicationControllerTest {
         assertTrue(h.community.published.isEmpty())
     }
 
+    // UX review 23.12, item 8: a game's own result has the button, and a copy already done says nothing on opening.
     @Test
-    fun straightAfterAGame_anythingPlacedIsOffered() = runTest {
-        val h = Harness(this, copy(placed = 5))
-        h.controller.loaded(h.visible, afterGame = true)
+    fun aGame_andOpeningACopyAlreadyPlaced_offerNothing() = runTest {
+        val opened = Harness(this)
+        opened.controller.loaded(opened.visible)
+        opened.controller.loaded(opened.visible)
         advanceUntilIdle()
-        assertEquals(5, h.controller.state.value.offer!!.placed)
+        assertNull(opened.controller.state.value.offer)
+
+        val played = Harness(this, copy(placed = 0))
+        played.controller.loaded(played.visible)
+        played.replace(copy(placed = 20))
+        played.controller.loaded(played.visible, byGame = true)
+        advanceUntilIdle()
+        assertNull(played.controller.state.value.offer)
+        assertTrue(played.community.classified.isEmpty())
+    }
+
+    @Test
+    fun theLastCardTakenOff_isNotTheLastOnePlaced() = runTest {
+        val h = Harness(this, copy(placed = 19))
+        h.controller.loaded(h.visible)
+        h.replace(copy(placed = 19, total = 19))
+        h.controller.loaded(h.visible)
+        advanceUntilIdle()
+        assertNull(h.controller.state.value.offer)
     }
 
     @Test
     fun aSmallListIsOfferedOnceEveryCardIsPlaced() = runTest {
         val h = Harness(this, copy(placed = 3, total = 3))
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
         assertEquals(3, h.controller.state.value.offer!!.placed)
     }
@@ -79,7 +99,7 @@ class BoardPublicationControllerTest {
     fun dismissAndReopenDoNotOfferAgain_andProgressIsRetained() = runTest {
         val h = Harness(this)
         val arrangement = h.visible.tiers
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
         h.controller.dismissOffer()
         val reopened = Harness(this, h.repository.board)
@@ -94,7 +114,7 @@ class BoardPublicationControllerTest {
     fun manuallyChangedCopyDoesNotOfferRanking() = runTest {
         val h = Harness(this)
         h.community.classification = { Result.success(PublicationKind.NewList(BasedOn("source", "Original", "Author"))) }
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
         assertNull(h.controller.state.value.offer)
         assertNull(h.repository.board.rankingChoice)
@@ -105,7 +125,7 @@ class BoardPublicationControllerTest {
     fun failedOfferPersistenceDoesNotShowAnUnrememberedDialog() = runTest {
         val h = Harness(this)
         h.repository.failChoice = true
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
         assertNull(h.controller.state.value.offer)
         assertNull(h.repository.board.rankingChoice)
@@ -113,16 +133,14 @@ class BoardPublicationControllerTest {
     }
 
     @Test
-    fun guestPublicChoiceRemembersIntentAndRoutesToSignIn_withoutPosting() = runTest {
+    fun aGuestsOffer_goesNowhereWithoutAnAccount() = runTest {
         val h = Harness(this, account = Account.Guest)
         val arrangement = h.visible.tiers
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
-        var signIns = 0
-        h.controller.shareOffer { signIns++ }
+        h.controller.shareOffer()
         advanceUntilIdle()
-        assertEquals(1, signIns)
-        assertEquals(RankingChoice.Ranking, h.repository.board.rankingChoice)
+        assertEquals(20, h.controller.state.value.offer!!.placed)
         assertEquals(arrangement, h.repository.board.tiers)
         assertTrue(h.community.published.isEmpty())
 
@@ -137,10 +155,10 @@ class BoardPublicationControllerTest {
     @Test
     fun signedInPublicOfferPostsOnlyAfterChoice_andUsesSourceVersionAndCategoryFallback() = runTest {
         val h = Harness(this, copy().copy(category = null))
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
         assertTrue(h.community.published.isEmpty())
-        h.controller.shareOffer { error("Already signed in") }
+        h.controller.shareOffer()
         advanceUntilIdle()
         assertEquals(10L, h.community.published.single().originVersion)
         assertEquals("other", h.community.published.single().category)
@@ -232,7 +250,7 @@ class BoardPublicationControllerTest {
         val offer = h.controller.state.value.offer!!
         assertEquals(PublicationKind.Ranking("source", 42, ownCards = true), offer.kind)
 
-        h.controller.shareOffer {}
+        h.controller.shareOffer()
         advanceUntilIdle()
 
         assertTrue(h.community.published.isEmpty())
@@ -245,7 +263,7 @@ class BoardPublicationControllerTest {
     fun aCopyWithCardsOfOnesOwn_isOfferedOnceAllArePlaced() = runTest {
         val h = Harness(this, copy().copy(originVersion = 42))
         h.community.classification = { Result.success(PublicationKind.NewList(BasedOn("source", "Original", "Author"), sourceVersion = 42)) }
-        h.controller.loaded(h.visible)
+        h.placeLast()
         advanceUntilIdle()
         assertEquals(PublicationKind.Ranking("source", 42, ownCards = true), h.controller.state.value.offer!!.kind)
     }
@@ -335,7 +353,7 @@ class BoardPublicationControllerTest {
     @Test
     fun legacyRankingWithdrawRemembersChoice_evenWithoutTakenFrom() = runTest {
         val h = Harness(this, copy().copy(takenFrom = null, rankingOf = "source"))
-        h.controller.loaded(h.visible)
+        h.placeLast()
         h.controller.setPublic(false)
         advanceUntilIdle()
         assertEquals(1, h.withdrawals)
@@ -552,6 +570,14 @@ class BoardPublicationControllerTest {
         var recorded = 0
         var couldNotCheck = 0
         val errors = mutableListOf<PublishError?>()
+
+        /** The board as it is shown, its last card having just gone to a tier. */
+        fun placeLast() {
+            val last = visible.tiers.first { !it.isPool }.items.last()
+            val before = visible.tiers.map { tier -> if (tier.isPool) tier.copy(items = tier.items + last) else tier.copy(items = tier.items - last) }
+            controller.loaded(visible.copy(tiers = before))
+            controller.loaded(visible)
+        }
 
         /** Each end of the checks the screen heard of, with whether the sheet's state still said busy then. */
         val checksEndedWhileSheetBusy = mutableListOf<Boolean>()

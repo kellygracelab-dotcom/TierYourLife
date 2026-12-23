@@ -54,9 +54,7 @@
     <string name="community_return_to_pool_explanation">Seviye yerleşimi sıfırlanacak.</string>
     <string name="community_return_to_pool_confirm">Desteye geri gönder</string>
     <string name="ranking_choice_sign_in">Yayımlamak için giriş yap</string>
-    <string name="ranking_offer_title">Nasıl sıraladığını başkalarına göstermek ister misin?</string>
     <string name="ranking_offer_show">Sıralamalarda göster</string>
-    <string name="ranking_offer_sign_in">Paylaşmak için giriş yap</string>
     <string name="ranking_offer_not_now">Şimdi değil</string>
     <string name="publication_preview_title">Nasıl yayımlanacak</string>
     <string name="publication_preview_ranking">Bu, orijinal listenin yanında senin sıralaman olacak. Özel kopyan düzenlenebilir kalacak.</string>

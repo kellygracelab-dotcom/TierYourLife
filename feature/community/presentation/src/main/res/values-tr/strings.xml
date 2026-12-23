@@ -576,4 +576,12 @@
     <string name="community_picked_up">Kaldığınız yerden devam</string>
     <string name="community_start_over">Baştan başla</string>
     <string name="community_started_over">Baştan başlandı</string>
+    <plurals name="community_rankings_count">
+        <item quantity="one">%1$d sıralama</item>
+        <item quantity="other">%1$d sıralama</item>
+    </plurals>
+    <string name="community_rankings_first_title">İlk siz olun</string>
+    <string name="community_rankings_first_body">Bu listenin sıralamasını henüz kimse göstermedi. Kartları yerleştirin, sonra sizinkini gösterin.</string>
+    <string name="community_rankings_first_body_mine">Bu listenin sıralamasını henüz kimse göstermedi. İlki sizinki olabilir.</string>
+    <string name="community_rankings_show_mine">Benimkini göster</string>
 </resources>

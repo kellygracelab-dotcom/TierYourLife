@@ -109,7 +109,10 @@ class TierDetailViewModel @Inject constructor(
     fun replacePublished() = publication.comparison.replace()
     fun keepEditing() = publishing.keepEditing()
     fun dismissRankingOffer() = publication.dismissOffer()
-    fun shareRankingOffer(onSignIn: () -> Unit) = publication.shareOffer(onSignIn)
+
+    /** Show in Rankings from the sheet: the offer it opened with, or the board as it is now. */
+    fun showInRankings() = if (publicationState.value.offer != null) publication.shareOffer() else publishing.shareRanking()
+
     fun recheckOriginal() = publication.recheckOriginal()
 
     private val copiedPictures = CopiedPictures(
@@ -182,9 +185,6 @@ class TierDetailViewModel @Inject constructor(
     /** From the publish buttons, which say beforehand what will happen: no panel to confirm. */
     fun setPublic(public: Boolean) = publishing.setPublic(public)
 
-    /** A copy of someone's list goes out as this person's ranking of it, at once. */
-    fun shareRanking() = publishing.shareRanking()
-
     /** Finishes the publish that asked for it: a tap becoming two is smaller than a tap that only refuses. */
     fun setCategory(category: String) = publishing.setCategory(category)
     fun categoryNotChosen() = publishing.categoryNotChosen()
@@ -203,9 +203,9 @@ class TierDetailViewModel @Inject constructor(
         viewModelScope.launch { reloadTierList() }
     }
 
-    /** A game's result, or its undo, went through the repository: the board reads itself again, and a result may be shown to others. */
-    fun arrangedByGame(undone: Boolean) {
-        viewModelScope.launch { reloadTierList(afterGame = !undone) }
+    /** A game's result, or its undo, went through the repository: the board reads itself again. */
+    fun arrangedByGame() {
+        viewModelScope.launch { reloadTierList(byGame = true) }
     }
 
     /** A phone never shows the column, so it never reads it. */
@@ -410,7 +410,7 @@ class TierDetailViewModel @Inject constructor(
 
     private var loadRevision = 0
 
-    private suspend fun reloadTierList(afterGame: Boolean = false) {
+    private suspend fun reloadTierList(byGame: Boolean = false) {
         val revision = ++loadRevision
         val owner = (accountRepository.current() as? Account.SignedIn)?.recordKey
         val hasVisibleList = board is TierDetailUiState.Success
@@ -423,7 +423,7 @@ class TierDetailViewModel @Inject constructor(
             } else {
                 TierDetailUiState.NotFound
             }
-            if (list != null) publishing.shown(list, owner, afterGame)
+            if (list != null) publishing.shown(list, owner, byGame)
         }.onFailure { e ->
             if (revision != loadRevision || owner != (accountRepository.current() as? Account.SignedIn)?.recordKey) return
             Timber.w(e, "Loading the tier list failed")

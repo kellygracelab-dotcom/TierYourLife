@@ -21,7 +21,9 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalPictu
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
+import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.board.share.ShowRankingSheet
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationDialogs
@@ -57,6 +59,8 @@ fun TierDetailScreen(
     /** The proposal form, from the end of the category picker. */
     onProposeSection: ((fileUnder: String?, name: String?) -> Unit)? = null,
     onSignIn: () -> Unit = {},
+    /** Google's own sheet at once, and back here: the window asking has said what the account is for. */
+    onSignInAtOnce: () -> Unit = onSignIn,
     viewModel: TierDetailViewModel = hiltViewModel(),
     originalLinks: OriginalLinkViewModel = hiltViewModel(),
     pushAsks: PushAskViewModel = hiltViewModel(),
@@ -76,6 +80,7 @@ fun TierDetailScreen(
     var incomingPoolCard by rememberSaveable(focusPoolCardId) { mutableStateOf(focusPoolCardId) }
     var addSheetVisible by rememberSaveable { mutableStateOf(false) }
     var playOpen by rememberSaveable { mutableStateOf(false) }
+    var showRanking by rememberSaveable { mutableStateOf(false) }
     val playRequest = (state as? TierDetailUiState.Success)?.list?.let { remember(it) { PlayRequest.ownBoard(it) } }
 
     // The picker is a screen of its own; the board reads its row again when it comes back changed.
@@ -168,7 +173,7 @@ fun TierDetailScreen(
                 },
                 starters = starters,
                 playSaved = playRequest?.let { play.isSaved(it.key) } == true,
-                onPublish = barPublish(viewModel, screen.signedIn, onSignIn),
+                onPublish = barPublish(viewModel, screen.signedIn, onSignIn, onShowRanking = { showRanking = true }),
             ),
         )
     }
@@ -178,13 +183,13 @@ fun TierDetailScreen(
         signedIn = screen.signedIn,
         onConfirm = viewModel::confirmPublication,
         onDismissPreview = viewModel::dismissPublication,
-        onPublic = { viewModel.shareRankingOffer(onSignIn) },
-        onDismissOffer = viewModel::dismissRankingOffer,
         onDismissError = viewModel::dismissPublicationError,
         onRecheckOriginal = viewModel::recheckOriginal,
         onUpdateOverElsewhere = viewModel::updateOverElsewhere,
         onSignIn = onSignIn,
     )
+
+    RankingOffer(viewModel, loadedList, publication, screen.signedIn, asked = showRanking, onAsked = { showRanking = it }, onSignIn = onSignInAtOnce)
 
     viewModel.comparison.collectAsStateWithLifecycle().value?.let { window ->
         UpdateCompareWindow(window, onReplace = viewModel::replacePublished, onKeepEditing = viewModel::keepEditing)
@@ -199,9 +204,9 @@ fun TierDetailScreen(
             request = playRequest,
             open = playOpen,
             // The moves went through the board's own repository; it only has to read itself again.
-            onArranged = { _, undone -> viewModel.arrangedByGame(undone) },
+            onArranged = { _, _ -> viewModel.arrangedByGame() },
             onClose = { playOpen = false },
-            rankings = null,
+            rankings = PlayRankings(screen.signedIn, onShow = { showRanking = true }).takeIf { loadedList?.canJoinRankings() == true },
         )
     }
 
@@ -212,20 +217,29 @@ fun TierDetailScreen(
 
 /**
  * The bar's publish. A first publish opens its sheet even for a guest: the
- * sheet says an account is needed and signs them in. The rest ask for an
- * account first and go on by themselves after.
+ * sheet says an account is needed and signs them in, and so does a ranking's.
+ * An Update asks for an account first and goes on by itself after.
  */
 @Composable
-private fun barPublish(viewModel: TierDetailViewModel, signedIn: Boolean, onSignIn: () -> Unit): (Publishing) -> Unit {
+private fun barPublish(viewModel: TierDetailViewModel, signedIn: Boolean, onSignIn: () -> Unit, onShowRanking: () -> Unit): (Publishing) -> Unit {
     val afterSignIn = publishAfterSignIn(signedIn = signedIn, onSignIn = onSignIn) { kind ->
         when (kind) {
             Publishing.Publish -> viewModel.openPublishSheet()
             Publishing.Update -> viewModel.updatePublished()
-            Publishing.ShareRanking -> viewModel.shareRanking()
+            Publishing.ShareRanking -> onShowRanking()
         }
     }
-    return { kind -> if (kind == Publishing.Publish) viewModel.openPublishSheet() else afterSignIn(kind) }
+    return { kind ->
+        when (kind) {
+            Publishing.Publish -> viewModel.openPublishSheet()
+            Publishing.ShareRanking -> onShowRanking()
+            Publishing.Update -> afterSignIn(kind)
+        }
+    }
 }
+
+/** A copy of someone else's list, not among its rankings yet. */
+private fun TierList.canJoinRankings(): Boolean = takenFrom != null && !isPublic
 
 @Composable
 private fun BoardPublishSheet(
@@ -276,5 +290,38 @@ private fun BoardPublishSheet(
                 onChooseCover()
             },
         ),
+    )
+}
+
+/** What others would see, before anything is shown: by the bar's button ([asked]) or as the last card is placed. */
+@Composable
+private fun RankingOffer(
+    viewModel: TierDetailViewModel,
+    list: TierList?,
+    publication: BoardPublicationState,
+    signedIn: Boolean,
+    asked: Boolean,
+    onAsked: (Boolean) -> Unit,
+    onSignIn: () -> Unit,
+) {
+    val open = asked || publication.offer != null
+    if (list == null || publication.error != null || !open) return
+    ShowRankingSheet(
+        list = list,
+        signedIn = signedIn,
+        enabled = !publication.busy,
+        onShow = {
+            onAsked(false)
+            viewModel.showInRankings()
+        },
+        // Kept open: back from signing in, the person is at the same step.
+        onSignIn = {
+            onAsked(true)
+            onSignIn()
+        },
+        onDismiss = {
+            onAsked(false)
+            viewModel.dismissRankingOffer()
+        },
     )
 }

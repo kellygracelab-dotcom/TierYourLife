@@ -273,5 +273,9 @@
     <string name="share_link_sub">ほかの人がランク付けできるリストを開きます</string>
     <string name="share_rankings_sub">あなたの名前とティアを元のリストの隣に表示</string>
     <string name="share_picture_my_ranking">マイランキング</string>
+    <string name="ranking_offer_sheet_title">自分のランキングを見せる</string>
+    <string name="ranking_offer_sheet_body">ほかの人には、あなたの名前とティアが元のリストの隣に表示されます。</string>
+    <string name="ranking_offer_you">あなた</string>
+    <string name="ranking_offer_google">Google でログイン</string>
     <string name="tray_all_placed">すべて配置済み</string>
 </resources>

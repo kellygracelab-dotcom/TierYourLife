@@ -23,8 +23,9 @@ fun NavGraphBuilder.communityListScreen(
     /** Play over the list; its result fills Mine. */
     play: BoardPlay = NoPlay,
     cardPicker: ReaderCardPicker? = null,
-    /** A guest asked to show their ranking or to follow: the account screen, and back to the list after. */
+    /** A guest asked to follow or to like: the account screen, and back to the list after. */
     onSignIn: () -> Unit = {},
+    onSignInAtOnce: () -> Unit = onSignIn,
 ) {
     composable<CommunityRoute.CommunityList> {
         CommunityListScreen(
@@ -36,6 +37,7 @@ fun NavGraphBuilder.communityListScreen(
             play = play,
             cardPicker = cardPicker,
             onSignIn = onSignIn,
+            onSignInAtOnce = onSignInAtOnce,
         )
     }
 }

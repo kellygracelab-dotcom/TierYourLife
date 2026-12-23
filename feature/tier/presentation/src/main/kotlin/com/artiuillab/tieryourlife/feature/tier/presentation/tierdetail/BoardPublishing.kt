@@ -250,8 +250,8 @@ internal class BoardPublishing(
     }
 
     /** The board as just shown, for the controller's offers and the Update's base. */
-    fun shown(list: TierList, owner: String?, afterGame: Boolean) {
-        publication.loaded(list, afterGame)
+    fun shown(list: TierList, owner: String?, byGame: Boolean) {
+        publication.loaded(list, byGame)
         moments.learnBase(list, owner, list.id in carrier.going.value)
     }
 

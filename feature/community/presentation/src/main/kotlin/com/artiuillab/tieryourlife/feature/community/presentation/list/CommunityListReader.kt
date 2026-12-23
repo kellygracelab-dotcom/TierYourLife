@@ -46,11 +46,15 @@ internal fun sectionAndCards(loaded: CommunityListUiState.Success): String {
     return stringResource(BoardR.string.board_header_counts, section, count)
 }
 
-/** "4 rankings — see how others placed them" after the section and cards, on someone else's list that others have ranked. */
+/** "4 rankings" after the section and cards on someone else's list, or "Rankings" while nobody has shown one. */
 @Composable
 internal fun rankingsLink(loaded: CommunityListUiState.Success, onOpen: () -> Unit): SubtitleLink? {
-    return if (loaded.own) null else SubtitleLink(stringResource(R.string.community_rankings_title), onOpen)
+    return if (loaded.own) null else SubtitleLink(rankingsLinkText(loaded.rankingCount), onOpen)
 }
+
+@Composable
+internal fun rankingsLinkText(count: Int): String =
+    if (count > 0) pluralStringResource(R.plurals.community_rankings_count, count, count) else stringResource(R.string.community_rankings_title)
 
 /** Under the title: the author and the list this one was changed from. */
 @Composable

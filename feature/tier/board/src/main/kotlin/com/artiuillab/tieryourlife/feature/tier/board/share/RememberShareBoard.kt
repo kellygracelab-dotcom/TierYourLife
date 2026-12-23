@@ -250,6 +250,9 @@ object ShareTestTags {
     const val SHARE_IMAGE = "share_image_send"
     const val COPY_LINK = "share_ranking_copy_link"
     const val SHOW_IN_RANKINGS = "share_ranking_show"
+    const val RANKING_SHEET = "show_ranking_sheet"
+    const val RANKING_GO = "show_ranking_go"
+    const val RANKING_NOT_NOW = "show_ranking_not_now"
 }
 
 /** The words the picture carries. The author is named only on a list published under their name. */

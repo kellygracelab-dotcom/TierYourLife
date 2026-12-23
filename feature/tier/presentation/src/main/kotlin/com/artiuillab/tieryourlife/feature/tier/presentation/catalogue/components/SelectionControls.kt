@@ -80,6 +80,8 @@ internal fun AddBar(
         name != null -> BottomBar(
             title = stringResource(R.string.item_search_name_quoted, name),
             line = stringResource(R.string.item_search_name_only),
+            // Read whole: it says the card will have no picture.
+            lineRows = 2,
             button = stringResource(R.string.item_search_add_name),
             fill = fill,
             onClick = { onAddName(name) },
@@ -101,7 +103,7 @@ internal fun AddBar(
 }
 
 @Composable
-private fun BottomBar(title: String, button: String, fill: Color, onClick: (() -> Unit)?, line: String? = null) {
+private fun BottomBar(title: String, button: String, fill: Color, onClick: (() -> Unit)?, line: String? = null, lineRows: Int = 1) {
     Column(modifier = Modifier.testTag(CatalogueSearchTestTags.ITEM_SEARCH_BOTTOM_BAR)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
         Row(
@@ -127,7 +129,7 @@ private fun BottomBar(title: String, button: String, fill: Color, onClick: (() -
                         text = line,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = lineRows,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

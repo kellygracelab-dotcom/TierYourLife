@@ -38,6 +38,7 @@ fun NavGraphBuilder.tierDetailScreen(
     play: BoardPlay = NoPlay,
     onProposeSection: ((fileUnder: String?, name: String?) -> Unit)? = null,
     onSignIn: () -> Unit = {},
+    onSignInAtOnce: () -> Unit = onSignIn,
 ) {
     composable<Route.TierDetail> { backStackEntry ->
         val route = backStackEntry.toRoute<Route.TierDetail>()
@@ -75,6 +76,7 @@ fun NavGraphBuilder.tierDetailScreen(
             play = play,
             onProposeSection = onProposeSection,
             onSignIn = onSignIn,
+            onSignInAtOnce = onSignInAtOnce,
         )
     }
 }

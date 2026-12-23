@@ -596,4 +596,14 @@
     <string name="community_picked_up">Продовжуємо з того самого місця</string>
     <string name="community_start_over">Почати заново</string>
     <string name="community_started_over">Почато заново</string>
+    <plurals name="community_rankings_count">
+        <item quantity="one">%1$d рейтинг</item>
+        <item quantity="few">%1$d рейтинги</item>
+        <item quantity="many">%1$d рейтингів</item>
+        <item quantity="other">%1$d рейтингу</item>
+    </plurals>
+    <string name="community_rankings_first_title">Ваш рейтинг буде першим</string>
+    <string name="community_rankings_first_body">Свій рейтинг цього списку ще ніхто не показав. Розкладіть картки, потім покажіть свій.</string>
+    <string name="community_rankings_first_body_mine">Свій рейтинг цього списку ще ніхто не показав. Ваш може стати першим.</string>
+    <string name="community_rankings_show_mine">Показати мій</string>
 </resources>

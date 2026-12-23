@@ -55,9 +55,7 @@
     <string name="community_return_to_pool_explanation">Every tier will be emptied.</string>
     <string name="community_return_to_pool_confirm">Put them back</string>
     <string name="ranking_choice_sign_in">Sign in to publish</string>
-    <string name="ranking_offer_title">Show others how you ranked it?</string>
     <string name="ranking_offer_show">Show in Rankings</string>
-    <string name="ranking_offer_sign_in">Sign in to share</string>
     <string name="ranking_offer_not_now">Not now</string>
     <string name="publication_preview_title">How this will be published</string>
     <string name="publication_preview_ranking">This will be your ranking next to the original list. Your private copy stays editable.</string>

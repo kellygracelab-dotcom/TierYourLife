@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
-import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorLine
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierColorOrNull
@@ -139,7 +138,7 @@ private fun SkeletonTwoStoreyBar(preview: ListPreview, authorName: String?, onBa
     val cards = pluralStringResource(BoardR.plurals.board_cards_count, preview.itemCount, preview.itemCount)
     val counts = preview.section?.let { stringResource(BoardR.string.board_header_counts, sectionLabel(it), cards) } ?: cards
     // The board's line ends in the rankings link: drawn here too, or the line grows as the board arrives.
-    val rankings = if (preview.mine) null else SubtitleLink(stringResource(R.string.community_rankings_title)) {}
+    val rankings = if (preview.mine) null else SubtitleLink(rankingsLinkText(preview.rankingCount)) {}
     OwnBoardTopBar(
         title = preview.title,
         counts = counts,

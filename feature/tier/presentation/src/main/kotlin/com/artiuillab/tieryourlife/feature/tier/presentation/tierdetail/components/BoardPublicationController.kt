@@ -60,6 +60,7 @@ internal class BoardPublicationController(
     private var offerJob: Job? = null
     private var actionJob: Job? = null
     private var checked: TierList? = null
+    private var progress: Progress? = null
 
     private fun owner(): String? = (accounts.current() as? Account.SignedIn)?.recordKey
     private fun same(left: TierList, right: TierList): Boolean =
@@ -71,20 +72,26 @@ internal class BoardPublicationController(
         offerJob?.cancel()
         actionJob?.cancel()
         checked = null
+        progress = null
         error(null)
         comparison.close()
         mutable.value = BoardPublicationState()
         busy(false, null)
     }
 
-    /** Offered once: with every card placed, or straight after a game with anything placed. */
-    fun loaded(list: TierList, afterGame: Boolean = false) {
+    /**
+     * Offered once, as the last card is placed on this screen: never on opening a copy already done, and
+     * not after a game, whose own result has the button (UX review 23.12, item 8).
+     */
+    fun loaded(list: TierList, byGame: Boolean = false) {
+        val justFinished = progress?.let { it.list == list.id && placed(list) > it.placed && it.placed < it.total } == true
+        progress = Progress(list.id, placed(list), total(list))
         if (mutable.value.preview?.let { !same(it.list, list) } == true) dismissPreview()
         if (mutable.value.offer?.let { !same(it.list, list) } == true) dismissOffer()
-        if (!canOffer(list)) return
         val total = total(list)
         val placed = placed(list)
-        if (placed == 0 || (placed < total && !afterGame)) return
+        val finished = justFinished && placed == total
+        if (byGame || !finished || !canOffer(list)) return
         offerJob?.cancel()
         val who = owner()
         val ticket = generation
@@ -206,9 +213,9 @@ internal class BoardPublicationController(
         mutable.value = mutable.value.copy(offer = null)
     }
 
-    fun shareOffer(onSignIn: () -> Unit) {
+    fun shareOffer() {
         val offer = mutable.value.offer ?: return
-        if (mutable.value.busy) return
+        if (mutable.value.busy || accounts.current() !is Account.SignedIn) return
         action { ticket ->
             if (!present(offer.list, offer.owner)) {
                 dismissOffer()
@@ -217,12 +224,7 @@ internal class BoardPublicationController(
             repository.setRankingChoice(offer.list.id, RankingChoice.Ranking)
             if (!active(ticket, offer.owner)) return@action
             dismissOffer()
-            if (accounts.current() !is Account.SignedIn) {
-                reload()
-                if (active(ticket, offer.owner)) onSignIn()
-            } else {
-                perform(offer.list, true, offer.kind, offer.owner, ticket)
-            }
+            perform(offer.list, true, offer.kind, offer.owner, ticket)
         }
     }
 
@@ -385,3 +387,6 @@ internal class BoardPublicationController(
         if (!reason.fixedInSettings()) mutable.value = mutable.value.copy(error = reason)
     }
 }
+
+/** How far a board was when it was last shown here. */
+private data class Progress(val list: Long, val placed: Int, val total: Int)

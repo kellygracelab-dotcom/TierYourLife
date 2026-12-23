@@ -66,9 +66,7 @@
     <string name="community_return_to_pool_explanation">Розташування за тірами буде скинуто.</string>
     <string name="community_return_to_pool_confirm">Повернути в колоду</string>
     <string name="ranking_choice_sign_in">Увійти для публікації</string>
-    <string name="ranking_offer_title">Показати іншим, як ви його розклали?</string>
     <string name="ranking_offer_show">Показати в рейтингах</string>
-    <string name="ranking_offer_sign_in">Увійти, щоб поділитися</string>
     <string name="ranking_offer_not_now">Не зараз</string>
     <string name="publication_preview_title">Як це буде опубліковано</string>
     <string name="publication_preview_ranking">Це буде ваш рейтинг поруч з оригінальним списком. Особиста копія залишиться доступною для змін.</string>
