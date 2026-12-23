@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.GlobeIcon
@@ -56,6 +55,7 @@ internal fun BoardTile(
     selectionMode: Boolean = false,
     selected: Boolean = false,
     onToggleFavourite: (() -> Unit)? = null,
+    titleLines: Int = 1,
 ) {
     val ranked = list.rankedCount
     val art = list.art()
@@ -107,25 +107,23 @@ internal fun BoardTile(
             InlineListName(
                 title = list.title,
                 rename = rename,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp),
+                style = tileTitleStyle(),
+                modifier = Modifier.fillMaxWidth().padding(start = TILE_TEXT_MARGIN, end = TILE_TEXT_MARGIN, top = 10.dp),
             )
         } else {
             Text(
                 text = list.title,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = TILE_TEXT_MARGIN, end = TILE_TEXT_MARGIN, top = 10.dp),
+                style = tileTitleStyle(),
                 color = MaterialTheme.colorScheme.onSurface,
-                // Three lines' room in every tile, so the tiles of a row stand as tall as each other.
-                minLines = 3,
-                maxLines = 3,
+                minLines = titleLines,
+                maxLines = TILE_TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         val placed = pluralStringResource(ThemeR.plurals.tier_lists_ranked_count, ranked, ranked)
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = TILE_TEXT_MARGIN, end = TILE_TEXT_MARGIN, top = 2.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

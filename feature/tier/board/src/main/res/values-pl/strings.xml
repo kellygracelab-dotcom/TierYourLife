@@ -113,7 +113,7 @@
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Obecnie tutaj</string>
     <string name="tier_detail_move_sheet_pool_subtitle">Nieumieszczona, pozostaje na liście</string>
-    <string name="tier_detail_move_sheet_pool_title">Wróć do talii</string>
+    <string name="tier_detail_move_sheet_pool_title">Zwróć do talii</string>
     <string name="tier_detail_move_sheet_remove_subtitle">Można cofnąć zaraz potem</string>
     <string name="tier_detail_move_sheet_adjust_title">Dopasuj obraz</string>
     <string name="tier_detail_move_sheet_adjust_subtitle">Wybierz, która część jest widoczna</string>
@@ -188,7 +188,7 @@
     <string name="list_settings_public_topic_unavailable">Ten temat nie jest już dostępny: scalono go, odrzucono albo należy do kogoś innego. Lista nie ma teraz tematu; wybierz inny albo opublikuj bez tematu.</string>
     <string name="list_settings_public_ranking_body">Opublikowana jako twój ranking listy od %1$s; w kanale nie pojawia się druga lista.</string>
     <string name="tier_detail_add_card">Dodaj kartę</string>
-    <string name="tier_detail_pool_count">Pozostałe karty · %1$d</string>
+    <string name="tier_detail_pool_count">Talia · %1$d</string>
     <string name="tier_detail_drop_items_here">Upuść karty tutaj</string>
     <string name="tier_detail_drop_to_delete">Upuść, aby usunąć</string>
     <string name="tier_detail_drop_unrank_column">Upuść na karty poniżej, aby zwrócić do talii</string>
@@ -312,7 +312,7 @@
     <string name="update_sum_cover">Zmieniono okładkę</string>
     <string name="update_sum_topic">Zmieniono temat</string>
     <string name="update_sum_tiers">Zmieniono poziomy</string>
-    <string name="update_cards_left">Pozostałe karty</string>
+    <string name="update_cards_left">Talia</string>
     <string name="update_close">Zamknij</string>
     <string name="update_under_review_short">Aktualizacja w sprawdzaniu</string>
     <string name="update_view_differences">Różnice</string>

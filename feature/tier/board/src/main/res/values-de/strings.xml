@@ -166,7 +166,7 @@
     <string name="list_settings_public_topic_unavailable">Dieses Thema ist nicht mehr offen: zusammengelegt, abgelehnt oder nicht deins. Die Liste hat jetzt kein Thema; wähle ein anderes oder veröffentliche ohne.</string>
     <string name="list_settings_public_ranking_body">Draußen als deine Rangliste der Liste von %1$s; im Feed erscheint keine zweite Liste.</string>
     <string name="tier_detail_add_card">Karte hinzufügen</string>
-    <string name="tier_detail_pool_count">Verbleibende Karten · %1$d</string>
+    <string name="tier_detail_pool_count">Der Stapel · %1$d</string>
     <string name="tier_detail_drop_items_here">Karten hier ablegen</string>
     <string name="tier_detail_drop_to_delete">Zum Löschen ablegen</string>
     <string name="tier_detail_drop_unrank_column">Auf die Karten unten ablegen, um sie auf den Stapel zurückzulegen</string>
@@ -280,7 +280,7 @@
     <string name="update_sum_cover">Titelbild geändert</string>
     <string name="update_sum_topic">Thema geändert</string>
     <string name="update_sum_tiers">Stufen geändert</string>
-    <string name="update_cards_left">Verbleibende Karten</string>
+    <string name="update_cards_left">Der Stapel</string>
     <string name="update_close">Schließen</string>
     <string name="update_under_review_short">Aktualisierung wird geprüft</string>
     <string name="update_view_differences">Unterschiede</string>
