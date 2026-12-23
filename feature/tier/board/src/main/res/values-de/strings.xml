@@ -304,4 +304,5 @@
     <string name="share_link_sub">Öffnet die Liste, damit andere sie selbst einordnen</string>
     <string name="share_rankings_sub">Dein Name und deine Stufen neben dem Original</string>
     <string name="share_picture_my_ranking">Meine Rangliste</string>
+    <string name="tray_all_placed">Alle platziert</string>
 </resources>

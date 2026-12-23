@@ -71,9 +71,11 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileShi
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.AddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.BoardScrollSpot
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.CardPicking
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.FOLDED_TITLE_FROM
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalAddedPoolCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalBoardScrollSpot
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalHeaderShareAway
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalReturnToPool
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
@@ -420,6 +422,7 @@ internal fun TierScreenBody(
             )
         }
 
+        val headerFolded by remember(headerState) { derivedStateOf { headerState.collapsedFraction > FOLDED_TITLE_FROM } }
         val scrollSpot = remember { mutableStateOf<BoardScrollSpot?>(null) }
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
@@ -428,6 +431,7 @@ internal fun TierScreenBody(
             LocalNetworkReturns provides rememberNetworkReturns(),
             // A short window's bar slides away as the rows scroll, so there the grip keeps its own label.
             LocalBoardScrollSpot provides scrollSpot.takeUnless { short },
+            LocalHeaderShareAway provides (readerBar && headerFolded),
             LocalTileReveal provides tileReveal,
             LocalTileShimmer provides tileShimmer,
             LocalAddedPoolCard provides added,

@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.board
 import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
@@ -105,6 +106,8 @@ data class TierDetailActions(
     val emptyPoolCounted: Boolean = true,
     /** A reader's pool: its head says how many cards are left to place rather than naming the pool. */
     val poolCountsCardsLeft: Boolean = false,
+    /** A reader's tray with nothing left in it; null keeps the board's own words and what stands above them. */
+    val placedTray: PlacedTray? = null,
     /** The card in «Your list is live» asking for notifications; null where it is not offered. */
     val pushAsk: PushAsk? = null,
 )

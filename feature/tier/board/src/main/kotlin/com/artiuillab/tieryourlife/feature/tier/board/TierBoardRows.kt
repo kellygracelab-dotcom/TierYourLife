@@ -345,6 +345,7 @@ private fun DockedPool(rows: BoardRows, pool: Tier) {
             oneByOnePanel = oneByOnePanel,
             countsCardsLeft = actions.poolCountsCardsLeft,
             anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
+            placedTray = actions.placedTray,
         )
     }
 }
