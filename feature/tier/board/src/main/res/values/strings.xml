@@ -306,4 +306,5 @@
     <string name="share_link_sub">Opens the list for others to rank</string>
     <string name="share_rankings_sub">Your name and rows, next to the original</string>
     <string name="share_picture_my_ranking">My ranking</string>
+    <string name="tray_all_placed">All placed</string>
 </resources>

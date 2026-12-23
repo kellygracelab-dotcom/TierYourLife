@@ -166,24 +166,24 @@ class OneByOneTest {
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_PANEL).assertDoesNotExist()
     }
 
-    // Walkthrough 26.11, item 12: nothing left in the tray says so, offers no One by one, and Add leads.
+    // UX review 23.12, item 7: nothing left in the tray says so in one line, offers no One by one, and Add is a plus.
     @Test
-    fun aCompletedFoldedTrayShowsZero_withoutTheSwitch() {
+    fun aCompletedTray_saysAllPlaced_withoutTheSwitch() {
         list = board(poolCards = 0)
         setBoard()
 
-        composeRule.onNodeWithTag(TierDetailTestTags.POOL_COUNT, useUnmergedTree = true).assertTextEquals("0 cards left")
+        composeRule.onNodeWithTag(TierDetailTestTags.POOL_COUNT, useUnmergedTree = true).assertTextEquals("All placed")
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertDoesNotExist()
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
     }
 
-    // Codex AU04: a new board with no cards showed "0 cards" and "Every card is placed" together.
+    // Codex AU04: a new board with no cards showed "0 cards" and "All placed" together.
     @Test
     fun emptyBoardIsNotAnnouncedAsCompleted() {
         list = board(poolCards = 0, ranked = 0)
         setBoard()
 
-        composeRule.onAllNodesWithText("Every card is placed", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("All placed", useUnmergedTree = true).assertCountEquals(0)
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertDoesNotExist()
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).assertIsDisplayed()
     }
@@ -193,7 +193,7 @@ class OneByOneTest {
         list = board(poolCards = 1, ranked = 0)
         setBoard()
 
-        composeRule.onAllNodesWithText("Every card is placed", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("All placed", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test
@@ -202,7 +202,7 @@ class OneByOneTest {
 
         composeRule.onNodeWithTag(TierDetailTestTags.ONE_BY_ONE_TOGGLE).assertIsDisplayed()
         composeRule.onNodeWithTag(TierDetailTestTags.POOL_COUNT, useUnmergedTree = true).assertIsDisplayed()
-        composeRule.onAllNodesWithText("Every card is placed", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("All placed", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

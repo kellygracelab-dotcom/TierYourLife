@@ -304,4 +304,5 @@
     <string name="share_link_sub">Başkalarının sıralaması için listeyi açar</string>
     <string name="share_rankings_sub">Adınız ve seviyeleriniz, özgün listenin yanında</string>
     <string name="share_picture_my_ranking">Sıralamam</string>
+    <string name="tray_all_placed">Hepsi yerleştirildi</string>
 </resources>

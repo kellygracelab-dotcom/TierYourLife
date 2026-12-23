@@ -33,6 +33,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.components.Rep
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ReportSentDialog
 import com.artiuillab.tieryourlife.feature.community.presentation.components.file
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
@@ -122,21 +123,31 @@ internal fun ReaderStrip(
                 if (state.foldsToRankIt && !lifted) {
                     RankItYourselfLine()
                 } else if ((!state.nothingToSaveYet || lifted) && !state.statusAboveTiers) {
-                    Text(
-                        text = statusText(state, lifted),
-                        modifier = Modifier
-                            .padding(top = 4.dp)
-                            .testTag(CommunityListTestTags.STATUS),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    StripStatus(state, lifted, Modifier.padding(top = 4.dp))
                 }
             }
             GameStepButton(state, onTurnGame)
         }
     }
+}
+
+/**
+ * The tray once nothing is left in it: one line with Undo and the plus. Work
+ * picked up from an earlier visit keeps its own line above, with Start over.
+ */
+@Composable
+internal fun placedTray(state: CommunityListUiState.Success, lifted: Boolean, onTurnGame: () -> Unit, onShare: () -> Unit): PlacedTray? {
+    if (state.own || state.peeking || state.pickedUp) return null
+    val startsYours = lifted && state.dropStartsYours
+    return PlacedTray(
+        line = when {
+            startsYours -> { -> StripStatus(state, lifted) }
+            state.foldsToRankIt -> { -> RankItYourselfLine() }
+            else -> null
+        },
+        end = { GameStepButton(state, onTurnGame) },
+        onShare = onShare,
+    )
 }
 
 /** Said until the first change: the reader's work from an earlier visit is where they left it. */
@@ -212,6 +223,18 @@ private val CommunityListUiState.Success.statusRes: Int
 /** A card dropped on their placing, before the reader has a version, starts one. */
 private val CommunityListUiState.Success.dropStartsYours: Boolean
     get() = !own && showing == Showing.Theirs && !peeking
+
+@Composable
+private fun StripStatus(state: CommunityListUiState.Success, lifted: Boolean, modifier: Modifier = Modifier) {
+    Text(
+        text = statusText(state, lifted),
+        modifier = modifier.testTag(CommunityListTestTags.STATUS),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
 
 /** The strip's sentence; while a card is in the air on Theirs, what dropping it does. */
 @Composable

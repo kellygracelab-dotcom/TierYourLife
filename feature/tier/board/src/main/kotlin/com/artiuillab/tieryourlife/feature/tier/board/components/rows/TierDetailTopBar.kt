@@ -831,7 +831,7 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename:
     }
 }
 
-private const val FOLDED_TITLE_FROM = 0.5f
+internal const val FOLDED_TITLE_FROM = 0.5f
 
 /** One's own board's overflow: Rename first, then List settings (Designer, rename brief 11.12). */
 @Composable
