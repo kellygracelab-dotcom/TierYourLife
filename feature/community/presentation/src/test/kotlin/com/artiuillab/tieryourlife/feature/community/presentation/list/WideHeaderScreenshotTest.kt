@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
@@ -23,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -119,6 +122,31 @@ class WideHeaderScreenshotTest {
     @Test
     @Config(qualifiers = "de-w800dp-h1280dp-mdpi")
     fun upright_inGerman_theTabsTakeTheirOwnLine() = capture("wide_header_upright_de", templated)
+
+    @Test
+    @Config(qualifiers = "ru-w800dp-h1280dp-mdpi")
+    fun upright_inRussian_theSectionGivesWayToTheNumbers() {
+        capture("wide_header_upright_ru_section", templated.copy(section = "film_tv", signedIn = false))
+        listOf("4 карточки", "24 рейтинга").forEach { assertFalse("$it is cut", cut(it)) }
+        assertTrue("the section has room after all", cut("Кино и сериалы"))
+    }
+
+    @Test
+    @Config(qualifiers = "en-w841dp-h673dp-land-mdpi", fontScale = 1.3f)
+    fun aGuest_inLargeType_saveHasRoomAroundItsTwoLines() {
+        capture("wide_header_841x673_guest_large", templated.copy(signedIn = false))
+        val button = composeRule.onNodeWithTag(CommunityListTestTags.SAVE).fetchSemanticsNode().boundsInRoot
+        val first = composeRule.onNodeWithText("Save my version", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val second = composeRule.onNodeWithText("On this device", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("$first in $button", first.top - button.top >= 4)
+        assertTrue("$second in $button", button.bottom - second.bottom >= 4)
+    }
+
+    private fun cut(words: String): Boolean {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(words).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        return layouts.single().isLineEllipsized(0)
+    }
 
     @Test
     @Config(qualifiers = "en-w800dp-h1280dp-mdpi")
