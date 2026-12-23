@@ -146,8 +146,8 @@ fun TierScreenTopBar(
     play: PlayButton? = null,
     /** Publish, Update or Share ranking, before Play; null leaves it out. */
     publish: PublishButton? = null,
-    /** The published list's link, in Publish's place while there is nothing to publish; null while it is not out. */
-    shareLink: (() -> Unit)? = null,
+    /** In Publish's place: a published list's link while there is nothing to publish, or a copy of someone else's list. */
+    share: ShareButton? = null,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
@@ -199,7 +199,7 @@ fun TierScreenTopBar(
                 }
             }
             trailing?.invoke(this)
-            BarActions(publish, shareLink, play, playWorded = roomy, shareWorded = !compact)
+            BarActions(publish, share, play, playWorded = roomy, shareWorded = !compact)
             if (onReaderMoreClick != null) {
                 // Moving cards in Mine does not make the reader the list's editor.
                 IconButton(
@@ -393,7 +393,7 @@ fun everyCardPlaced(list: TierList): Boolean =
 @Composable
 private fun BarActions(
     publish: PublishButton?,
-    shareLink: (() -> Unit)?,
+    share: ShareButton?,
     play: PlayButton?,
     playWorded: Boolean,
     shareWorded: Boolean = true,
@@ -401,18 +401,23 @@ private fun BarActions(
 ) {
     when {
         publish != null -> if (iconsOnly) PublishIconAction(publish) else PublishAction(publish)
-        shareLink != null -> ShareLinkAction(shareLink, worded = shareWorded && !iconsOnly)
+        share != null -> ShareAction(share, worded = shareWorded && !iconsOnly)
     }
     play?.let { PlayAction(it, worded = playWorded && !iconsOnly) }
 }
 
-/** The share sheet with the list's link: once a board is out, this is what it is for. */
+/** The bar's Share: the link of a list that is out, or, [ranking], what the reader made of someone else's. */
+@Immutable
+data class ShareButton(val ranking: Boolean, val primary: Boolean, val onClick: () -> Unit)
+
+/** The share sheet: once a board is out, or is a ranking of someone else's list, this is what it is for. */
 @Composable
-private fun ShareLinkAction(onClick: () -> Unit, worded: Boolean) {
-    val description = stringResource(R.string.share_link)
+private fun ShareAction(share: ShareButton, worded: Boolean) {
+    val description = stringResource(if (share.ranking) R.string.share_button else R.string.share_link)
     if (worded) {
-        FilledTonalButton(
-            onClick = onClick,
+        Button(
+            onClick = share.onClick,
+            colors = if (share.primary) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
             contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
             modifier = Modifier
                 .padding(horizontal = 4.dp)
@@ -432,12 +437,12 @@ private fun ShareLinkAction(onClick: () -> Unit, worded: Boolean) {
         return
     }
     IconButton(
-        onClick = onClick,
+        onClick = share.onClick,
         modifier = Modifier
             .size(48.dp)
             .semantics { contentDescription = description }
             .testTag(TierDetailTestTags.SHARE_LINK),
-    ) { ShareIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }
+    ) { ShareIcon(24.dp, if (share.primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
 /** Publish in a folded bar: its icon, or its progress while it goes. */
@@ -630,8 +635,8 @@ fun OwnBoardTopBar(
     moreTag: String? = null,
     /** Tapped at the end of [counts]: someone else's list's rankings. */
     countsLink: SubtitleLink? = null,
-    /** The published list's link, in Publish's place while there is nothing to publish; null while it is not out. */
-    shareLink: (() -> Unit)? = null,
+    /** In Publish's place: a published list's link while there is nothing to publish, or a copy of someone else's list. */
+    share: ShareButton? = null,
     readerActions: ReaderHeaderActions? = null,
     readerAuthor: (@Composable () -> Unit)? = null,
     expandedContentMaxHeight: Dp = Dp.Infinity,
@@ -680,7 +685,7 @@ fun OwnBoardTopBar(
             // With the title up the actions are icons, so it is the title that has the room.
             // A reader's Share stands beside Play below; folded, it is in the menu (Designer, reader brief 09.12).
             if (readerActions == null) {
-                BarActions(publish, shareLink, play, playWorded = playKeepsItsWord(publish, barWidth, shareLink != null), iconsOnly = titleUp)
+                BarActions(publish, share, play, playWorded = playKeepsItsWord(publish, barWidth, share != null), iconsOnly = titleUp)
             }
             if (startRename != null) {
                 OwnBoardMenu(moreDescription, onRename = startRename, onSettings = onMoreClick)
