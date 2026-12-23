@@ -37,7 +37,7 @@
     </plurals>
     <string name="settings_account">Conta</string>
     <string name="settings_account_offer_action">Entrar</string>
-    <string name="settings_account_offer_body">O app funciona por completo sem conta.</string>
+    <string name="settings_account_offer_body">Também funciona sem conta.</string>
     <string name="settings_account_offer_title">Mantenha seus créditos</string>
     <string name="settings_account_offer_title_lists">Guarde suas listas</string>
     <string name="settings_account_signed_in">Conectado</string>

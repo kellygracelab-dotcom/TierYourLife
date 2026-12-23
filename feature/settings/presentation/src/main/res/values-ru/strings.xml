@@ -38,7 +38,7 @@
     </plurals>
     <string name="settings_account">Аккаунт</string>
     <string name="settings_account_offer_action">Войти</string>
-    <string name="settings_account_offer_body">Приложение полностью работает и без него.</string>
+    <string name="settings_account_offer_body">Работает и без аккаунта.</string>
     <string name="settings_account_offer_title">Сохраните свои кредиты</string>
     <string name="settings_account_offer_title_lists">Сохраните свои списки</string>
     <string name="settings_account_signed_in">Вход выполнен</string>

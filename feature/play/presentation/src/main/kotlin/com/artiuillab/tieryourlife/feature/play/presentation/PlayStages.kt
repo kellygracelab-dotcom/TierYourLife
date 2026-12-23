@@ -106,6 +106,8 @@ internal fun offerFor(saved: SavedGame, board: TierList, onto: TierList = board)
         left = soFar?.let { onto.leftWith(it, game) } ?: 0,
         sorting = if (game.spec.kind == GameKind.Quick) SortingOffer(game.sorted.size, game.spec.count, topLabel(game, board)) else null,
         bracket = if (game.spec.kind == GameKind.Bracket) bracketRound(game.spec.count, played) else null,
+        into = saved.into?.takeUnless { tierGone || saved.spec.kind.keepsBoard },
+        leaveRest = saved.leaveRest,
     )
 }
 
