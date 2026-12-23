@@ -9,10 +9,10 @@
     </plurals>
     <string name="play_how_it_works">Выбирайте любимую карточку в каждой паре. Игра сама заполнит уровни.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d мин</item>
-        <item quantity="few">%1$d мин</item>
-        <item quantity="many">%1$d мин</item>
-        <item quantity="other">%1$d мин</item>
+        <item quantity="one">%1$d\u00A0мин</item>
+        <item quantity="few">%1$d\u00A0мин</item>
+        <item quantity="many">%1$d\u00A0мин</item>
+        <item quantity="other">%1$d\u00A0мин</item>
     </plurals>
     <string name="play_choose_cards">Выбрать карточки</string>
     <string name="play_game_smart">Умный выбор</string>
@@ -147,4 +147,10 @@
     <string name="play_winner">Победитель</string>
     <string name="play_rough_tiers">Примерные уровни</string>
     <string name="play_rough_tiers_body">У карточек с пунктиром была только одна дуэль. Чтобы заполнить все уровни, сыграйте в «Умный выбор».</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Игра переставит %1$d уже разложенную карточку.</item>
+        <item quantity="few">Игра переставит %1$d уже разложенные карточки.</item>
+        <item quantity="many">Игра переставит %1$d уже разложенных карточек.</item>
+        <item quantity="other">Игра переставит %1$d уже разложенные карточки.</item>
+    </plurals>
 </resources>

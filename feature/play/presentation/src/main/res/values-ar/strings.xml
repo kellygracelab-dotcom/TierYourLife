@@ -14,9 +14,9 @@
         <item quantity="zero">أقل من دقيقة</item>
         <item quantity="one">دقيقة واحدة</item>
         <item quantity="two">دقيقتان</item>
-        <item quantity="few">%1$d دقائق</item>
-        <item quantity="many">%1$d دقيقة</item>
-        <item quantity="other">%1$d دقيقة</item>
+        <item quantity="few">%1$d\u00A0دقائق</item>
+        <item quantity="many">%1$d\u00A0دقيقة</item>
+        <item quantity="other">%1$d\u00A0دقيقة</item>
     </plurals>
     <string name="play_choose_cards">اختيار البطاقات</string>
     <string name="play_game_smart">اختيار ذكي</string>
@@ -173,4 +173,12 @@
     <string name="play_winner">الفائز</string>
     <string name="play_rough_tiers">مستويات تقريبية</string>
     <string name="play_rough_tiers_body">البطاقات المنقّطة خاضت مواجهة واحدة فقط. لملء كل المستويات، العب «اختيار ذكي».</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="zero">ستعيد اللعبة ترتيب %1$d بطاقة وضعتها.</item>
+        <item quantity="one">ستعيد اللعبة ترتيب البطاقة التي وضعتها.</item>
+        <item quantity="two">ستعيد اللعبة ترتيب البطاقتين اللتين وضعتهما.</item>
+        <item quantity="few">ستعيد اللعبة ترتيب %1$d بطاقات وضعتها.</item>
+        <item quantity="many">ستعيد اللعبة ترتيب %1$d بطاقة وضعتها.</item>
+        <item quantity="other">ستعيد اللعبة ترتيب %1$d بطاقة وضعتها.</item>
+    </plurals>
 </resources>

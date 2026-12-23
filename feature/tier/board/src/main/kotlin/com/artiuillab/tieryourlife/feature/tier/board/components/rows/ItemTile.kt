@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -69,18 +70,28 @@ import kotlinx.coroutines.launch
 /** Told of a card whose picture failed to load, so the board can look for the one its original shows now. */
 val LocalPictureLost = staticCompositionLocalOf<(TierItem) -> Unit> { {} }
 
-/** [named]: the picture's name on a strip along its foot, as the board shows it unless turned off. */
+/**
+ * [named]: the picture's name on a strip along its foot, as the board shows it unless turned off.
+ * [background]: the tile's own colour, where the usual one is the colour it stands on.
+ */
 @Composable
-fun ItemTile(item: TierItem, width: Dp, height: Dp, named: Boolean = LocalBoardLayoutMemory.current.namesOnCards) {
+fun ItemTile(
+    item: TierItem,
+    width: Dp,
+    height: Dp,
+    named: Boolean = LocalBoardLayoutMemory.current.namesOnCards,
+    background: Color = Color.Unspecified,
+) {
     // A picture its source took away (404/403) leaves the card's name, as on the website, not an empty tile.
     // One that failed offline shows the name too, until the network comes back.
     val drawn = LocalCardDrawn.current
     LaunchedEffect(item.id) { drawn(item.id) }
     if (item.imageUrl == null && width >= TEXT_CARD_MIN_WIDTH) {
-        TextCard(title = item.title, width = width, height = height, bordered = width == COMPACT_TILE_WIDTH || width == ROOMY_TILE_WIDTH)
+        val bordered = width == COMPACT_TILE_WIDTH || width == ROOMY_TILE_WIDTH
+        TextCard(title = item.title, width = width, height = height, bordered = bordered, ownBackground = background)
         return
     }
-    val surface = tileSurface()
+    val surface = background.takeOrElse { tileSurface() }
     Box(
         modifier = Modifier
             .width(width)

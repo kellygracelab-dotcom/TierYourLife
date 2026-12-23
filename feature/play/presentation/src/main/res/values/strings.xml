@@ -7,8 +7,8 @@
     </plurals>
     <string name="play_how_it_works">Pick your favourite in each pair. The game fills the tiers for you.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="other">%1$d min</item>
+        <item quantity="one">%1$d\u00A0min</item>
+        <item quantity="other">%1$d\u00A0min</item>
     </plurals>
     <string name="play_choose_cards">Choose cards</string>
     <string name="play_game_smart">Smart</string>
@@ -121,4 +121,8 @@
     <string name="play_winner">Winner</string>
     <string name="play_rough_tiers">Rough tiers</string>
     <string name="play_rough_tiers_body">Dashed cards had only one duel. For every tier, play Smart.</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Play will rearrange your %1$d placed card.</item>
+        <item quantity="other">Play will rearrange your %1$d placed cards.</item>
+    </plurals>
 </resources>

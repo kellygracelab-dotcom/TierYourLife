@@ -7,8 +7,8 @@
     </plurals>
     <string name="play_how_it_works">Wähle in jedem Paar deinen Favoriten. Das Spiel füllt die Stufen für dich.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d Min.</item>
-        <item quantity="other">%1$d Min.</item>
+        <item quantity="one">%1$d\u00A0Min.</item>
+        <item quantity="other">%1$d\u00A0Min.</item>
     </plurals>
     <string name="play_choose_cards">Karten wählen</string>
     <string name="play_game_smart">Clevere Auswahl</string>
@@ -121,4 +121,8 @@
     <string name="play_winner">Sieger</string>
     <string name="play_rough_tiers">Grobe Stufen</string>
     <string name="play_rough_tiers_body">Gestrichelte Karten hatten nur ein Duell. Für alle Stufen spiel „Clevere Auswahl“.</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Das Spiel ordnet deine %1$d platzierte Karte neu.</item>
+        <item quantity="other">Das Spiel ordnet deine %1$d platzierten Karten neu.</item>
+    </plurals>
 </resources>

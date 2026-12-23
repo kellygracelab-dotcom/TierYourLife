@@ -8,9 +8,9 @@
     </plurals>
     <string name="play_how_it_works">Escolha seu favorito em cada par. O jogo preenche os níveis para você.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="many">%1$d min</item>
-        <item quantity="other">%1$d min</item>
+        <item quantity="one">%1$d\u00A0min</item>
+        <item quantity="many">%1$d\u00A0min</item>
+        <item quantity="other">%1$d\u00A0min</item>
     </plurals>
     <string name="play_choose_cards">Escolher cartões</string>
     <string name="play_game_smart">Escolha inteligente</string>
@@ -134,4 +134,9 @@
     <string name="play_winner">Vencedor</string>
     <string name="play_rough_tiers">Níveis aproximados</string>
     <string name="play_rough_tiers_body">Os cartões tracejados tiveram só um duelo. Para todos os níveis, jogue “Escolha inteligente”.</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">O jogo vai reorganizar %1$d cartão já posicionado.</item>
+        <item quantity="many">O jogo vai reorganizar seus %1$d cartões já posicionados.</item>
+        <item quantity="other">O jogo vai reorganizar seus %1$d cartões já posicionados.</item>
+    </plurals>
 </resources>

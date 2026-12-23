@@ -9,10 +9,10 @@
     </plurals>
     <string name="play_how_it_works">Вибирайте улюблену картку в кожній парі. Гра сама заповнить рівні.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d хв</item>
-        <item quantity="few">%1$d хв</item>
-        <item quantity="many">%1$d хв</item>
-        <item quantity="other">%1$d хв</item>
+        <item quantity="one">%1$d\u00A0хв</item>
+        <item quantity="few">%1$d\u00A0хв</item>
+        <item quantity="many">%1$d\u00A0хв</item>
+        <item quantity="other">%1$d\u00A0хв</item>
     </plurals>
     <string name="play_choose_cards">Вибрати картки</string>
     <string name="play_game_smart">Розумний вибір</string>
@@ -147,4 +147,10 @@
     <string name="play_winner">Переможець</string>
     <string name="play_rough_tiers">Приблизні рівні</string>
     <string name="play_rough_tiers_body">У карток із пунктиром була лише одна дуель. Щоб заповнити всі рівні, зіграйте в «Розумний вибір».</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Гра переставить %1$d уже розкладену картку.</item>
+        <item quantity="few">Гра переставить %1$d уже розкладені картки.</item>
+        <item quantity="many">Гра переставить %1$d уже розкладених карток.</item>
+        <item quantity="other">Гра переставить %1$d уже розкладені картки.</item>
+    </plurals>
 </resources>

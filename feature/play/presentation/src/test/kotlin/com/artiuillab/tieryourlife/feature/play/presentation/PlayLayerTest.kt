@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -83,17 +84,27 @@ class PlayLayerTest {
         composeRule.onNodeWithText("Fills every tier · 15 duels, never more").assertExists()
     }
 
-    /** Placed cards are counted, with Undo to take the game back. */
+    /** Some of the game's cards are placed: those are counted, never "all", with Undo to take the game back. */
     @Test
     fun placedCards_areCounted_withUndo() {
-        val placed = board(1L to listOf(1L, 2L), 2L to listOf(3L), POOL to (4L..6L).toList())
-        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(placed))
-        composeRule.setContent {
-            TierYourLifeTheme { PlayLayer(PlayRequest.ownBoard(placed), open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) }
-        }
+        showPickerOver(board(1L to listOf(1L, 2L), 2L to listOf(3L), POOL to (4L..6L).toList()))
 
-        composeRule.onNodeWithText("Play will rearrange all 3 cards.").assertExists()
+        composeRule.onNodeWithText("Play will rearrange your 3 placed cards.").assertExists()
         composeRule.onNodeWithText("Use Undo to restore your ranking.").assertExists()
+    }
+
+    @Test
+    fun everyCardPlaced_saysAll() {
+        showPickerOver(board(1L to listOf(1L, 2L), 2L to listOf(3L, 4L), POOL to emptyList()))
+
+        composeRule.onNodeWithText("Play will rearrange all 4 cards.").assertExists()
+    }
+
+    private fun showPickerOver(board: TierList) {
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(board))
+        composeRule.setContent {
+            TierYourLifeTheme { PlayLayer(PlayRequest.ownBoard(board), open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) }
+        }
     }
 
     /** Design brief of 22.12: ✕ during a game is "Paused"; Keep playing goes back to the same duel. */

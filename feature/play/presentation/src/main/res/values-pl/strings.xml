@@ -9,10 +9,10 @@
     </plurals>
     <string name="play_how_it_works">W każdej parze wybierz ulubioną kartę. Gra sama wypełni poziomy.</string>
     <plurals name="play_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="few">%1$d min</item>
-        <item quantity="many">%1$d min</item>
-        <item quantity="other">%1$d min</item>
+        <item quantity="one">%1$d\u00A0min</item>
+        <item quantity="few">%1$d\u00A0min</item>
+        <item quantity="many">%1$d\u00A0min</item>
+        <item quantity="other">%1$d\u00A0min</item>
     </plurals>
     <string name="play_choose_cards">Wybierz karty</string>
     <string name="play_game_smart">Sprytny wybór</string>
@@ -147,4 +147,10 @@
     <string name="play_winner">Zwycięzca</string>
     <string name="play_rough_tiers">Poziomy przybliżone</string>
     <string name="play_rough_tiers_body">Karty z przerywaną ramką miały tylko jeden pojedynek. Aby wypełnić wszystkie poziomy, zagraj w „Sprytny wybór”.</string>
+    <plurals name="play_rearrange_placed">
+        <item quantity="one">Gra przestawi %1$d umieszczoną już kartę.</item>
+        <item quantity="few">Gra przestawi %1$d umieszczone już karty.</item>
+        <item quantity="many">Gra przestawi %1$d umieszczonych już kart.</item>
+        <item quantity="other">Gra przestawi %1$d umieszczone już karty.</item>
+    </plurals>
 </resources>

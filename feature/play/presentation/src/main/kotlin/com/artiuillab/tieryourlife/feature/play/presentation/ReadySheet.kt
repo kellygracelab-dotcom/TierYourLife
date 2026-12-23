@@ -180,7 +180,7 @@ private fun WinnerPlate(winner: TierItem) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ItemTile(item = winner, width = TILE_WIDTH, height = 52.dp, named = false)
+        ItemTile(item = winner, width = TILE_WIDTH, height = 52.dp, named = false, background = MaterialTheme.colorScheme.surfaceContainerLow)
         Column {
             Text(stringResource(R.string.play_winner), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(

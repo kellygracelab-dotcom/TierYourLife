@@ -180,7 +180,7 @@ private fun PausedTier(tier: ResultTier) {
 /** Room for «+N» beside the cards, so the count never wraps. */
 private val COUNT_ROOM = 36.dp
 
-/** A card of a result; an unsure one has a dashed outline round a softer picture. */
+/** A card of a result; an unsure one has a dashed outline round a softer picture. A name stays full: softer, it falls short of 4.5 to 1. */
 @Composable
 internal fun ResultTile(item: TierItem, dashed: Boolean, width: Dp, height: Dp) {
     val outline = MaterialTheme.colorScheme.outline
@@ -196,7 +196,7 @@ internal fun ResultTile(item: TierItem, dashed: Boolean, width: Dp, height: Dp) 
             }
         },
     ) {
-        Box(Modifier.alpha(if (dashed) DASHED_ALPHA else 1f)) { ItemTile(item = item, width = width, height = height, named = false) }
+        Box(Modifier.alpha(if (dashed && item.imageUrl != null) DASHED_ALPHA else 1f)) { ItemTile(item = item, width = width, height = height, named = false) }
     }
 }
 
