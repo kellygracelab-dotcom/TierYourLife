@@ -127,6 +127,9 @@ data class ResumeOffer(
     /** Quick sort only: how far the sorting is, and the tier whose cards then meet. */
     val sorting: SortingOffer? = null,
     val bracket: BracketRound? = null,
+    /** The tiers it was told to go into and its word on the rest, which a new game of its kind opens with; null for all of them. */
+    val into: List<Long>? = null,
+    val leaveRest: Boolean = false,
 )
 
 @Immutable
@@ -199,21 +202,29 @@ data class Picker(
         get() = chosen.singleOrNull()?.let { id -> groups.firstOrNull { it.tierId == id } }?.takeUnless { it.isPool }
 
     /**
-     * The run of tiers the result goes into: the person's own, the one tier
-     * being ordered, or all of them. A board whose cards all stand in one tier
+     * The run of tiers the result goes into: the person's own, the saved
+     * game's, the one tier being ordered, or all of them. A board whose cards all stand in one tier
      * is not ordered but spread, as on the website (design brief of 22.12).
      */
     val intoRange: IntRange get() {
         val tiers = placeInto.tiers
         val ordered = singleTier?.takeIf { groups.size > 1 }?.let { single -> tiers.indexOfFirst { it.tierId == single.tierId } }?.takeIf { it >= 0 }
-        return placeInto.range ?: ordered?.let { it..it } ?: tiers.indices
+        return placeInto.range ?: savedRange ?: ordered?.let { it..it } ?: tiers.indices
+    }
+
+    /** Where the game put down goes, for a new one of its kind over the whole board. */
+    private val savedRange: IntRange? get() {
+        val saved = resume?.takeIf { it.kind == kind && everything }?.into ?: return null
+        val places = placeInto.tiers.indices.filter { placeInto.tiers[it].tierId in saved }
+        return if (places.isEmpty()) null else places.first()..places.last()
     }
     val into: List<CardGroup> get() = placeInto.tiers.slice(intoRange)
     val intoAll: Boolean get() = intoRange == placeInto.tiers.indices
 
     /** A run that stops short of the lowest tier can leave what does not make it in Cards left; on by itself unless one tier's own cards are only put in order. */
     val canLeaveRest: Boolean get() = intoRange.last < placeInto.tiers.lastIndex
-    val leaveRest: Boolean get() = canLeaveRest && (placeInto.leaves ?: !intoItself)
+    val leaveRest: Boolean get() = canLeaveRest && (placeInto.leaves ?: savedRest ?: !intoItself)
+    private val savedRest: Boolean? get() = if (placeInto.range == null && savedRange != null) resume?.leaveRest else null
 
     /** The one tier played is also the one filled. */
     private val intoItself: Boolean get() = singleTier?.let { single -> into.singleOrNull()?.tierId == single.tierId } == true
