@@ -269,6 +269,7 @@
     <string name="update_btn_up_to_date">最新です</string>
     <string name="update_check_failed">リストを確認できませんでした。変更は残っています。</string>
     <string name="share_ranking_title">自分のランキングを共有</string>
+    <string name="share_unranked_title">このリストを共有</string>
     <string name="share_send_picture">画像を送る</string>
     <string name="share_link_sub">ほかの人がランク付けできるリストを開きます</string>
     <string name="share_rankings_sub">あなたの名前とティアを元のリストの隣に表示</string>

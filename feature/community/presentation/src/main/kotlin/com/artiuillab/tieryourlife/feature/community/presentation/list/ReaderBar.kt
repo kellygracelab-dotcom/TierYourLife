@@ -1,6 +1,5 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,11 +8,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -30,12 +32,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.BookmarkAddIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.AuthorPill
 import com.artiuillab.tieryourlife.feature.tier.board.BoardBar
-import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
@@ -48,8 +50,8 @@ private val BAR_AUTHOR_MAX_WIDTH = 160.dp
  * The reader's strip, said in the bar: the way to their placing or back from
  * it, and the save, without the sentence under them. In a short window's single bar the
  * author comes along, since the line that names them has no room of its own.
- * The rankings are in the menu. A tablet held upright has the room for a
- * taller switch and a tonal save with its icon.
+ * The rankings are in the menu. On a tablet this is one's own list's bar; someone
+ * else's has its header in one line, WideReaderHeader.
  */
 @Composable
 internal fun RowScope.ReaderBarControls(
@@ -66,7 +68,7 @@ internal fun RowScope.ReaderBarControls(
     if (compact && state.own) {
         YourListChip()
         Spacer(Modifier.width(8.dp))
-    } else if (compact && state.namedAuthor != null) {
+    } else if (compact && state.namedAuthor != null && !barIsFull(state)) {
         AuthorPill(
             name = state.authorName,
             photoUrl = state.authorPhotoUrl,
@@ -82,11 +84,10 @@ internal fun RowScope.ReaderBarControls(
         Spacer(Modifier.width(8.dp))
         BackToYoursButton(onClick = { onShow(Showing.Mine) }, modifier = Modifier.height(height))
         Spacer(Modifier.width(8.dp))
-        SaveInBar(state = state, mode = mode, onSaveClick = onSaveClick, onOpenSaved = onOpenSaved)
+        SaveInBar(state = state, onSaveClick = onSaveClick, onOpenSaved = onOpenSaved)
         return
     }
-    // Beside the rows the line under the title says it; a short bar and a tablet's have no such line.
-    if (state.mineOverTheirs && mode != BoardBar.Beside) {
+    if (state.mineOverTheirs) {
         SeeTheirsButton(state, onSeeTheirs = { onShow(Showing.Theirs) }, height = height)
         Spacer(Modifier.width(4.dp))
     }
@@ -95,54 +96,42 @@ internal fun RowScope.ReaderBarControls(
         Spacer(Modifier.width(8.dp))
         OwnBoardButton(state = state, onClick = onOwnBoard, height = height, maxLines = 1)
     } else if (!state.nothingToSaveYet) {
-        SaveInBar(state = state, mode = mode, onSaveClick = onSaveClick, onOpenSaved = onOpenSaved)
+        SaveInBar(state = state, onSaveClick = onSaveClick, onOpenSaved = onOpenSaved)
     }
 }
 
-/** Save, or Open once the copy exists; a tablet's bar has a tonal one with its icon. */
+/** On a Flip's cover the way to the author's version names them already, and Save needs the room to be read whole. */
 @Composable
-private fun SaveInBar(state: CommunityListUiState.Success, mode: BoardBar, onSaveClick: () -> Unit, onOpenSaved: (Long) -> Unit) {
+private fun barIsFull(state: CommunityListUiState.Success): Boolean {
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return width < WindowShape.MediumFrom && (state.mineOverTheirs || state.peeking)
+}
+
+/** Save, or Open once the copy exists, in a short window's bar. */
+@Composable
+private fun SaveInBar(state: CommunityListUiState.Success, onSaveClick: () -> Unit, onOpenSaved: (Long) -> Unit) {
     val savedId = state.savedId.takeUnless { state.unsaved }
-    val onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() }
-    val tag = if (savedId != null) CommunityListTestTags.OPEN_SAVED else CommunityListTestTags.SAVE
-    if (mode == BoardBar.Docked && savedId == null) {
-        val description = stringResource(state.saveLabel)
-        FilledTonalButton(
-            onClick = onClick,
-            enabled = !state.saving,
-            contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
-            modifier = Modifier
-                .height(TABLET_CONTROL_HEIGHT)
-                .semantics { contentDescription = description }
-                .testTag(tag),
-        ) {
-            BookmarkAddIcon(18.dp, MaterialTheme.colorScheme.onSecondaryContainer)
-            Spacer(Modifier.width(8.dp))
-            Text(text = stringResource(state.saveLabel), maxLines = 1)
-        }
-    } else {
-        Button(
-            onClick = onClick,
-            enabled = savedId != null || !state.saving,
-            contentPadding = PaddingValues(horizontal = 14.dp),
-            modifier = Modifier
-                .height(if (mode == BoardBar.Docked) TABLET_CONTROL_HEIGHT else BAR_BUTTON_HEIGHT)
-                .widthIn(max = BAR_BUTTON_MAX_WIDTH)
-                .testTag(tag),
-        ) {
-            Text(
-                text = stringResource(state.saveLabel),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    Button(
+        onClick = { if (savedId != null) onOpenSaved(savedId) else onSaveClick() },
+        enabled = savedId != null || !state.saving,
+        contentPadding = PaddingValues(horizontal = 14.dp),
+        modifier = Modifier
+            .height(BAR_BUTTON_HEIGHT)
+            .widthIn(max = BAR_BUTTON_MAX_WIDTH)
+            .testTag(if (savedId != null) CommunityListTestTags.OPEN_SAVED else CommunityListTestTags.SAVE),
+    ) {
+        Text(
+            text = stringResource(state.saveLabel),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 internal fun CommunityListUiState.Success.headerActions(onSave: () -> Unit, onOpen: (Long) -> Unit, onShare: () -> Unit): ReaderHeaderActions? {
     if (own) return null
     return ReaderHeaderActions(
-        share = { ReaderShareAction(onShare) },
+        share = { worded -> ReaderShareAction(onShare, worded = worded) },
         copy = { ReaderCopyAction(this, onSave, onOpen) },
         emphasizeCopy = unsaved && showing == Showing.Mine,
     )
@@ -177,17 +166,26 @@ internal fun ReaderCopyAction(
 }
 
 @Composable
-internal fun ReaderShareAction(onClick: () -> Unit, enabled: Boolean = true) {
+internal fun ReaderShareAction(onClick: () -> Unit, enabled: Boolean = true, worded: Boolean = true) {
+    val label = stringResource(BoardR.string.share_button)
+    if (!worded) {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(48.dp).semantics { contentDescription = label }.testTag(CommunityListTestTags.SHARE_LINK),
+        ) { ShareIcon(20.dp, MaterialTheme.colorScheme.primary) }
+        return
+    }
     TextButton(
         onClick = onClick,
         enabled = enabled,
         // Tight enough to stand beside Play and the copy on a 360 dp phone in English.
         contentPadding = PaddingValues(horizontal = 4.dp),
-        modifier = Modifier.widthIn(min = 48.dp, max = 120.dp).heightIn(min = 48.dp).testTag(CommunityListTestTags.SHARE_LINK),
+        modifier = Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).testTag(CommunityListTestTags.SHARE_LINK),
     ) {
         ShareIcon(18.dp, LocalContentColor.current)
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(BoardR.string.share_button), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(label, maxLines = 1, softWrap = false)
     }
 }
 
@@ -214,30 +212,16 @@ private fun ReaderCopyLabel(state: CommunityListUiState.Success) {
     )
 }
 
-/** A tablet's line under the title: who made the list and in which section, a tap away from their profile. */
-@Composable
-internal fun AuthorAndSection(state: CommunityListUiState.Success, onOpenAuthor: () -> Unit) {
-    if (state.own) {
+/** One's own published list on a tablet: that it is theirs, in place of an author; null on someone else's. */
+internal fun ownSubline(state: CommunityListUiState.Success): (@Composable () -> Unit)? = if (state.own) {
+    {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             YourListChip()
             OwnMetaText(state)
         }
-        return
     }
-    val section = state.section?.let { sectionLabel(it) }
-    val author = state.namedAuthor
-    val text = listOfNotNull(author, section).joinToString(" · ")
-    if (text.isEmpty()) return
-    Text(
-        text = if (author != null) "$text ›" else text,
-        modifier = Modifier
-            .then(if (author == null) Modifier else Modifier.clickable(onClick = onOpenAuthor))
-            .testTag(CommunityListTestTags.AUTHOR_AND_SECTION),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.primary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+} else {
+    null
 }
 
 internal val CommunityListUiState.Success.saveLabel: Int

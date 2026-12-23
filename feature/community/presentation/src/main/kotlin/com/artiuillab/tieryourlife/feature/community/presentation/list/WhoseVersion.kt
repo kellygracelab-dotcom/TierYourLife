@@ -5,9 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -67,14 +67,7 @@ internal fun YourVersionLine(
     if (state.arranged) return VersionTabs(state, onSeeTheirs, onShowMine, modifier)
     val trial = state.mineOverTheirs && state.unsaved
     val unsavedLabel = stringResource(R.string.community_version_unsaved)
-    val sourceLabel = when {
-        state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
-        state.chosenRanking != null -> stringResource(
-            R.string.community_theirs_ranking,
-            com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName),
-        )
-        else -> stringResource(R.string.community_theirs_ranking_unnamed)
-    }
+    val sourceLabel = theirsTab(state)
     val caption = when {
         trial -> unsavedLabel
         state.showing == Showing.Mine -> stringResource(R.string.community_your_version)
@@ -134,66 +127,120 @@ internal fun YourVersionLine(
  */
 @Composable
 private fun VersionTabs(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, onShowMine: () -> Unit, modifier: Modifier) {
-    val theirs = when {
-        state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
-        state.chosenRanking != null -> stringResource(
-            R.string.community_theirs_ranking,
-            com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName),
-        )
-        else -> stringResource(R.string.community_theirs_ranking_unnamed)
-    }
-    val yours = stringResource(if (state.unsaved) R.string.community_tab_yours_unsaved else R.string.community_tab_yours)
-    val mineShown = state.showing == Showing.Mine
-    val density = LocalDensity.current
-    val widths = remember { mutableStateListOf(0.dp, 0.dp) }
     // The divider inside the 48 dp, not under it: the header keeps its height to the pixel. It crosses the
     // window; the tabs keep to a reading width, as Your lists and Community do on a wide window.
-    Box(modifier.fillMaxWidth()) {
+    Box(modifier.fillMaxWidth().height(48.dp)) {
         HorizontalDivider(Modifier.align(Alignment.BottomStart), color = MaterialTheme.colorScheme.outlineVariant)
-        BoxWithConstraints(Modifier.align(Alignment.Center).atMost(ContentWidth.Reading).selectableGroup()) {
-            val tab = maxWidth / 2
-            Row(Modifier.fillMaxWidth().height(48.dp)) {
-                listOf(theirs to !mineShown, yours to mineShown).forEachIndexed { index, (label, selected) ->
-                    val tag = when {
-                        index == 0 && state.mineOverTheirs -> CommunityListTestTags.SEE_THEIRS
-                        index == 1 && state.statusAboveTiers -> CommunityListTestTags.STATUS
-                        else -> null
-                    }
-                    Box(
-                        Modifier
-                            .width(tab)
-                            .height(48.dp)
-                            .selectable(selected = selected, role = Role.Tab, onClick = if (index == 0) onSeeTheirs else onShowMine)
-                            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = label,
-                            modifier = Modifier.padding(horizontal = 8.dp).onSizeChanged { widths[index] = with(density) { it.width.toDp() } },
-                            style = MaterialTheme.typography.titleSmall,
-                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-            val chosen = if (mineShown) 1 else 0
-            val width = widths[chosen]
-            if (width > 0.dp) {
-                val start by animateDpAsState(tab * chosen + (tab - width) / 2, label = "versionTabStart")
-                val wide by animateDpAsState(width, label = "versionTabWidth")
-                Box(
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .offset { IntOffset(start.roundToPx(), 0) }
-                        .width(wide)
-                        .height(3.dp)
-                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)),
+        TabPair(state, onSeeTheirs, onShowMine, Modifier.align(Alignment.Center).atMost(ContentWidth.Reading), spread = true)
+    }
+}
+
+/** The same pair in a tablet's one-line header, each tab as wide as its words; before the reader has a version, only whose ranking it is. */
+@Composable
+internal fun BarVersionTabs(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, onShowMine: () -> Unit) =
+    TabPair(state, onSeeTheirs, onShowMine, Modifier.fillMaxHeight(), spread = false)
+
+@Composable
+private fun TabPair(state: CommunityListUiState.Success, onSeeTheirs: () -> Unit, onShowMine: () -> Unit, modifier: Modifier, spread: Boolean) {
+    val mineShown = state.showing == Showing.Mine
+    val tabs = remember { mutableStateListOf(0.dp, 0.dp) }
+    val words = remember { mutableStateListOf(0.dp, 0.dp) }
+    Box(modifier.selectableGroup()) {
+        Row(Modifier.fillMaxHeight().then(if (spread) Modifier.fillMaxWidth() else Modifier)) {
+            repeat(2) { index ->
+                VersionTab(
+                    state = state,
+                    mine = index == 1,
+                    onClick = if (index == 0) onSeeTheirs else onShowMine,
+                    onTabWidth = { tabs[index] = it },
+                    onWordsWidth = { words[index] = it },
+                    modifier = if (spread) Modifier.weight(1f) else Modifier,
+                    reserving = !spread,
                 )
             }
         }
+        val chosen = if (mineShown) 1 else 0
+        val width = words[chosen]
+        if (width > 0.dp && state.arranged) {
+            val start by animateDpAsState((if (mineShown) tabs[0] else 0.dp) + (tabs[chosen] - width) / 2, label = "versionTabStart")
+            val wide by animateDpAsState(width, label = "versionTabWidth")
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .offset { IntOffset(start.roundToPx(), 0) }
+                    .width(wide)
+                    .height(3.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)),
+            )
+        }
     }
+}
+
+/** With [reserving] the tab keeps the room of what it will say after the first move, so a drop does not move the header. */
+@Composable
+private fun VersionTab(
+    state: CommunityListUiState.Success,
+    mine: Boolean,
+    onClick: () -> Unit,
+    onTabWidth: (Dp) -> Unit,
+    onWordsWidth: (Dp) -> Unit,
+    modifier: Modifier,
+    reserving: Boolean,
+) {
+    val density = LocalDensity.current
+    val selected = state.arranged && mine == (state.showing == Showing.Mine)
+    val label = if (mine) stringResource(if (state.unsaved) R.string.community_tab_yours_unsaved else R.string.community_tab_yours) else theirsTab(state)
+    val tag = tabTag(state, mine)
+    val hidden = mine && !state.arranged
+    Box(
+        modifier
+            .fillMaxHeight()
+            .onSizeChanged { onTabWidth(with(density) { it.width.toDp() }) }
+            .then(
+                when {
+                    hidden -> Modifier.clearAndSetSemantics {}.drawWithContent {}
+                    state.arranged -> Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                    else -> Modifier
+                },
+            )
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .padding(horizontal = if (reserving) 12.dp else 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (reserving && mine) RoomForUnsaved()
+        Text(
+            text = label,
+            modifier = Modifier.onSizeChanged { onWordsWidth(with(density) { it.width.toDp() }) },
+            style = MaterialTheme.typography.titleSmall,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private fun tabTag(state: CommunityListUiState.Success, mine: Boolean): String? = when {
+    !mine && state.mineOverTheirs -> CommunityListTestTags.SEE_THEIRS
+    mine && state.statusAboveTiers -> CommunityListTestTags.STATUS
+    else -> null
+}
+
+@Composable
+private fun RoomForUnsaved() = Text(
+    text = stringResource(R.string.community_tab_yours_unsaved),
+    modifier = Modifier.clearAndSetSemantics {}.drawWithContent {},
+    style = MaterialTheme.typography.titleSmall,
+    maxLines = 1,
+)
+
+@Composable
+private fun theirsTab(state: CommunityListUiState.Success): String = when {
+    state.chosenRanking?.mine == true -> stringResource(R.string.community_your_version)
+    state.chosenRanking != null -> stringResource(
+        R.string.community_theirs_ranking,
+        com.artiuillab.tieryourlife.feature.community.presentation.components.shownName(state.chosenRanking.authorName),
+    )
+    else -> stringResource(R.string.community_theirs_ranking_unnamed)
 }
 
 /** The same link in a bar, where the line under the title has no room of its own. */

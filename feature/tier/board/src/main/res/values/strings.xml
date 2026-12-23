@@ -285,6 +285,7 @@
     <string name="update_btn_up_to_date">Up to date</string>
     <string name="update_check_failed">Couldn’t check the list. Your changes are safe.</string>
     <string name="share_ranking_title">Share your ranking</string>
+    <string name="share_unranked_title">Share this list</string>
     <string name="share_send_picture">Send picture</string>
     <string name="share_link_sub">Opens the list for others to rank</string>
     <string name="share_rankings_sub">Your name and rows, next to the original</string>

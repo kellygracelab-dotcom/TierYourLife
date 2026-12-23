@@ -86,6 +86,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHead
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ShareButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.WideReaderHeader
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.poolMoves
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberOneByOne
@@ -132,6 +133,7 @@ internal fun TierScreenBody(
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)? = null,
     poolNote: (@Composable (BoardBar) -> Unit)? = null,
     titleSubline: (@Composable () -> Unit)? = null,
+    wideReader: WideReaderHeader? = null,
     readerActions: ReaderHeaderActions? = null,
     footer: (@Composable () -> Unit)? = null,
     indexBeside: Boolean = false,
@@ -322,6 +324,7 @@ internal fun TierScreenBody(
         // A tablet held upright: the pool docks under the rows, the bar grows and takes the author line in.
         val docked = !glanceable && !short && !poolBeside && maxWidth >= WindowShape.MediumFrom
         val readerSubline = titleSubline?.takeIf { docked }
+        val wideHeader = wideReader?.takeIf { readerActions != null && (docked || (poolBeside && !short)) }
         val barMode = when {
             short -> BoardBar.Compact
             poolBeside -> BoardBar.Beside
@@ -404,7 +407,7 @@ internal fun TierScreenBody(
         val bar: @Composable () -> Unit = {
             BoardTopBar(
                 ownTwoStorey, list, actions, layout, maxWidth, maxHeight, ownBarScroll.state, onMore = { listSettingsVisible = true },
-                readOnly, subtitle, subtitleLink, onReaderMoreClick, readerAuthor, readerActions, readerSubline, barExtras, playButton, ownShare,
+                readOnly, subtitle, subtitleLink, onReaderMoreClick, readerAuthor, readerActions, readerSubline, wideHeader, barExtras, playButton, ownShare,
             )
         }
         val board: @Composable (Modifier) -> Unit = { boardModifier ->
@@ -454,8 +457,12 @@ internal fun TierScreenBody(
                     // Under the bar, never over it: the bar carries the status-bar
                     // inset, so anything placed above it sits beneath the clock.
                     // A tablet's taller bar has already said it.
-                    if (!ownTwoStorey && readerSubline == null) readerAuthor?.invoke()
-                    if (readerSubline == null) belowTopBar?.invoke()
+                    if (wideHeader != null) {
+                        wideHeader.below?.invoke()
+                    } else if (readerSubline == null) {
+                        if (!ownTwoStorey) readerAuthor?.invoke()
+                        belowTopBar?.invoke()
+                    }
                     board(Modifier.weight(1f))
                 }
             }

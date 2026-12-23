@@ -311,6 +311,7 @@
     <string name="update_btn_up_to_date">Уже обновлён</string>
     <string name="update_check_failed">Не удалось проверить список. Ваши изменения сохранены.</string>
     <string name="share_ranking_title">Поделиться своим рейтингом</string>
+    <string name="share_unranked_title">Поделиться этим списком</string>
     <string name="share_send_picture">Отправить картинку</string>
     <string name="share_link_sub">Откроет список, чтобы другие разложили его сами</string>
     <string name="share_rankings_sub">Ваше имя и уровни рядом с исходным списком</string>

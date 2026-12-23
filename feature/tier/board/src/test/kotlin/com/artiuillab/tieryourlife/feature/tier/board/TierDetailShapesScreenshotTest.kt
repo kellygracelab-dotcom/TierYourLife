@@ -1,20 +1,24 @@
 package com.artiuillab.tieryourlife.feature.tier.board
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -26,6 +30,8 @@ import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.WideReaderHeader
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.MoveItemSheetContent
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.summary
@@ -74,7 +80,8 @@ class TierDetailShapesScreenshotTest {
                         subtitle = if (reader) "Film & TV · 12 cards" else null,
                         onReaderMoreClick = if (reader) ({}) else null,
                         barExtras = if (reader) ({ mode -> ReaderStandIn(mode) }) else null,
-                        titleSubline = if (reader) ({ Text("Artiman · Film & TV ›", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }) else null,
+                        readerActions = if (reader) standInActions else null,
+                        wideReader = if (reader) standInHeader else null,
                         poolNote = if (reader) ({ _ -> Text("Someone else's list. Rank it however you like.", style = MaterialTheme.typography.bodySmall) }) else null,
                     )
                 }
@@ -202,17 +209,27 @@ class TierDetailShapesScreenshotTest {
     }
 }
 
-/** What a community list puts in the bar, drawn with plain parts: the board's layout is under test, not the reader's screen. */
+/** What a community list puts in its header, drawn with plain parts: the board's layout is under test, not the reader's screen. */
 @Composable
 private fun RowScope.ReaderStandIn(mode: BoardBar) {
-    if (mode == BoardBar.Compact) {
-        AssistChip(onClick = {}, label = { Text("Artiman") })
-    }
-    SingleChoiceSegmentedButtonRow(Modifier.height(if (mode == BoardBar.Docked) 40.dp else 32.dp)) {
-        SegmentedButton(selected = true, onClick = {}, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) { Text("Theirs") }
-        SegmentedButton(selected = false, onClick = {}, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) { Text("Mine") }
-    }
+    if (mode != BoardBar.Compact) return
+    AssistChip(onClick = {}, label = { Text("Artiman") })
     Button(onClick = {}, modifier = Modifier.height(36.dp)) {
-        Text("Save to my lists", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text("Save a copy", style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
+
+private val standInActions = ReaderHeaderActions(
+    share = { _ -> TextButton(onClick = {}) { Text("Share") } },
+    copy = { OutlinedButton(onClick = {}) { Text("Save a copy") } },
+)
+
+private val standInHeader = WideReaderHeader(
+    subline = { Text("by Artiman · Film & TV · 12 cards · 24 rankings", style = MaterialTheme.typography.bodySmall, maxLines = 1) },
+    tabs = {
+        Row(Modifier.fillMaxHeight().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Author’s ranking", style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text("Yours · Unsaved", style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        }
+    },
+)

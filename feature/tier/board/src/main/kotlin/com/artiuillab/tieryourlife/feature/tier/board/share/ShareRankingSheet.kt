@@ -50,7 +50,7 @@ internal fun ShareRankingSheet(list: TierList, onCopyLink: (publishedId: String)
                 .navigationBarsPadding(),
         ) {
             Text(
-                stringResource(R.string.share_ranking_title),
+                stringResource(if (ranked) R.string.share_ranking_title else R.string.share_unranked_title),
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,

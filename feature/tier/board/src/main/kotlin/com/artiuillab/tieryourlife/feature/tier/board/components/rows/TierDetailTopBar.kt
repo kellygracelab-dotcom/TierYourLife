@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -280,7 +281,7 @@ data class PlayButton(val cards: Int, val saved: Boolean, val onClick: () -> Uni
  * as a video. A short window's bar has room for the triangle only.
  */
 @Composable
-private fun PlayAction(play: PlayButton, worded: Boolean, primary: Boolean? = null) {
+internal fun PlayAction(play: PlayButton, worded: Boolean, primary: Boolean? = null) {
     val description = stringResource(if (play.enabled) R.string.tier_detail_content_description_play else R.string.tier_detail_play_needs_cards)
     val color = if (play.enabled) {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -585,7 +586,8 @@ fun PublishingIcon(kind: Publishing, tint: Color, size: Dp = 18.dp) = when (kind
 }
 
 class ReaderHeaderActions(
-    val share: @Composable () -> Unit,
+    /** With its word, or the icon alone where there is no room for one. */
+    val share: @Composable (worded: Boolean) -> Unit,
     val copy: @Composable () -> Unit,
     val emphasizeCopy: Boolean = false,
 )
@@ -780,28 +782,56 @@ private fun CountsAndLink(counts: String, link: SubtitleLink) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Play, the reader's own copy and Share in one line; where they do not fit, Play and Share, and the copy under them (Designer, 23.12). */
 @Composable
 private fun ReaderPlayAndCopy(play: PlayButton?, actions: ReaderHeaderActions) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp).offset(x = (-4).dp).testTag(TierDetailTestTags.READER_ACTIONS)) {
-        val playAction: @Composable () -> Unit = { play?.let { PlayAction(it, worded = true, primary = !actions.emphasizeCopy) } }
-        // Choose the layout from available space, not from a label which changes at drop time.
-        if (maxWidth / LocalDensity.current.fontScale < 128.dp) {
-            Column {
-                playAction()
-                actions.copy()
-                actions.share()
-            }
-        } else {
-            // Play, the reader's own copy and Share side by side; what does not fit takes the next line.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                playAction()
-                actions.copy()
-                actions.share()
+        val worded = play == null || playAndShareWidth() <= maxWidth
+        Layout(
+            contents = listOf(
+                { play?.let { PlayAction(it, worded = true, primary = !actions.emphasizeCopy) } },
+                { actions.share(worded) },
+                { actions.copy() },
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        ) { slots, constraints ->
+            val loose = constraints.copy(minWidth = 0)
+            val (first, share, copy) = slots.map { slot -> slot.firstOrNull()?.measure(loose) }
+            val gap = ACTION_GAP.roundToPx()
+            val wide = { placeable: Placeable? -> if (placeable == null) 0 else placeable.width + gap }
+            val tall = { placeables: List<Placeable?> -> placeables.maxOf { it?.height ?: 0 } }
+            val oneLine = wide(first) + wide(copy) + wide(share) - gap <= constraints.maxWidth
+            val upper = tall(if (oneLine) listOf(first, copy, share) else listOf(first, share))
+            layout(constraints.maxWidth, if (oneLine) upper else upper + tall(listOf(copy))) {
+                first?.placeRelative(0, (upper - first.height) / 2)
+                if (oneLine) {
+                    copy?.placeRelative(wide(first), (upper - copy.height) / 2)
+                    share?.placeRelative(wide(first) + wide(copy), (upper - share.height) / 2)
+                } else {
+                    share?.placeRelative(wide(first), (upper - share.height) / 2)
+                    // Play has a margin of its own; the copy under it starts where Play is seen to.
+                    copy?.placeRelative(if (first == null) 0 else PLAY_MARGIN.roundToPx(), upper)
+                }
             }
         }
     }
 }
+
+/** Both buttons with their words, their icons and padding. */
+@Composable
+private fun playAndShareWidth(): Dp {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val words = listOf(R.string.tier_detail_content_description_play, R.string.share_button).sumOf { measurer.measure(stringResource(it), style, maxLines = 1).size.width }
+    return with(density) { words.toDp() } + PLAY_AND_SHARE_CHROME + ACTION_GAP
+}
+
+private val ACTION_GAP = 4.dp
+private val PLAY_MARGIN = 4.dp
+
+/** Play: margins 8, padding 28, icon 18 and its gap 6. Share: padding 8, icon 18 and its gap 6. */
+private val PLAY_AND_SHARE_CHROME = 92.dp
 
 @Composable
 private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename: (() -> Unit)?) {

@@ -36,6 +36,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.GridViewIcon
 import com.artiuillab.tieryourlife.core.theme.ui.HideIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PersonIcon
+import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
@@ -295,7 +296,7 @@ private fun ActionRow(
 @Composable
 private fun PersonalBoardActions(onAddCards: (() -> Unit)?, onAddTier: (() -> Unit)?) {
     if (onAddCards != null) {
-        ActionRow(stringResource(BoardR.string.tier_detail_add_card), "community_add_card", onAddCards, icon = { size, tint -> GridViewIcon(size, tint) })
+        ActionRow(stringResource(BoardR.string.tier_detail_add_card), "community_add_card", onAddCards, icon = { size, tint -> PlusIcon(size, tint) })
     }
     if (onAddTier != null) {
         ActionRow(stringResource(BoardR.string.tier_editor_add_title), "community_add_tier", onAddTier, icon = { size, tint -> FormatListNumberedIcon(size, tint) })

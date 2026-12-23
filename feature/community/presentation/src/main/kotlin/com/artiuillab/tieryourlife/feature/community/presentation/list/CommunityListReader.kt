@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,12 +69,18 @@ internal fun UnderTheTitle(
     if (loaded.own) {
         OwnListLine(loaded)
     }
+    WhereItCameFrom(loaded, onOpenList)
+    YourVersionLine(loaded, onSeeTheirs, onShowMine = onShowMine)
+}
+
+/** The list this one was changed from, and a house list's source. */
+@Composable
+internal fun WhereItCameFrom(loaded: CommunityListUiState.Success, onOpenList: (String) -> Unit) {
     val basedOn = loaded.basedOn
     if (basedOn != null) {
         BasedOnLine(basedOn = basedOn, onOpen = { onOpenList(basedOn.id) })
     }
     loaded.source?.let { SourceLine(it) }
-    YourVersionLine(loaded, onSeeTheirs, onShowMine = onShowMine)
 }
 
 /**
@@ -168,11 +175,11 @@ private fun PickedUpText(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StartOverButton(onClick: () -> Unit) {
+private fun StartOverButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = Modifier
+        contentPadding = PaddingValues(horizontal = STEP_PADDING),
+        modifier = modifier
             .height(GAME_STEP_HEIGHT)
             .testTag(CommunityListTestTags.START_OVER),
     ) {
@@ -186,12 +193,12 @@ private fun StartOverButton(onClick: () -> Unit) {
  * page, so an offer opening over the board takes nothing away.
  */
 @Composable
-private fun GameStepButton(state: CommunityListUiState.Success, onTurnGame: () -> Unit) {
+private fun GameStepButton(state: CommunityListUiState.Success, onTurnGame: () -> Unit, modifier: Modifier = Modifier) {
     val step = state.gameStep ?: GameStep.Undo.takeIf { state.unsaved } ?: return
     TextButton(
         onClick = onTurnGame,
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = Modifier
+        contentPadding = PaddingValues(horizontal = STEP_PADDING),
+        modifier = modifier
             .height(GAME_STEP_HEIGHT)
             .testTag(CommunityListTestTags.GAME_STEP),
     ) {
@@ -200,6 +207,7 @@ private fun GameStepButton(state: CommunityListUiState.Success, onTurnGame: () -
 }
 
 private val GAME_STEP_HEIGHT = 32.dp
+private val STEP_PADDING = 12.dp
 
 /**
  * Theirs with nothing left unranked and nothing of the reader's yet: the
@@ -265,7 +273,7 @@ internal fun ReaderStatusLine(
     Column {
         if (state.pickedUp) {
             PickedUpText()
-            StartOverButton(onStartOver)
+            StartOverButton(onStartOver, Modifier.offset(x = -STEP_PADDING))
             return@Column
         }
         // Beside the rows the line above the tiers already says it is unsaved; said once (reader brief 09.12).
@@ -279,7 +287,8 @@ internal fun ReaderStatusLine(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        GameStepButton(state, onTurnGame)
+        // Its letters under the note's and the title's; the padding hangs out (Designer, 23.12).
+        GameStepButton(state, onTurnGame, Modifier.offset(x = -STEP_PADDING))
     }
 }
 

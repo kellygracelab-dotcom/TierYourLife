@@ -154,7 +154,7 @@ fun PoolSheet(
     LaunchedEffect(starters != null) { if (starters != null) expanded = true }
     val dockRows = memory.poolDockRows.takeIf { it in BoardLayoutMemory.DockRowChoices } ?: BoardLayoutMemory.DEFAULT_DOCK_ROWS
     val lifting = docked && dragController.draggedPayload != null && !readOnly
-    val toggle = oneByOneSwitch(offered = oneByOnePanel != null, memory = memory)
+    val toggle = oneByOneSwitch(offered = oneByOnePanel != null, waiting = pool.items.size, memory = memory)
     val isHovered = dragController.isDragging && dragController.hoveredTierId == pool.id
     val count = pool.items.size
     val panelInTray = panelInTray(docked, offered = oneByOnePanel != null && starters == null, memory.oneCardAtATime, expanded, count)
