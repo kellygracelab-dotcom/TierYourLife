@@ -1,5 +1,7 @@
 package com.artiuillab.tieryourlife.feature.play.domain
 
+import java.util.UUID
+
 /**
  * A game put down part way. The engine needs only the spec and the history;
  * [ids] say which card each index stands for, so the same game can be picked
@@ -92,6 +94,20 @@ fun SavedGame.lostTier(tiers: Collection<Long>): Boolean = (scope.orEmpty() + in
 
 /** Row ids count up from 1; a tier that is not on this board takes one of these, counting down from -1. */
 const val MISSING_TIER = -1L
+
+/**
+ * A game on someone else's list, on this device alone: each account's its own, and a guest's too.
+ * For [version] of the list: published again, its cards are numbered afresh.
+ */
+fun visitGameKey(publishedId: String, version: Long, owner: String?): String {
+    val whose = owner?.let { UUID.nameUUIDFromBytes(it.toByteArray()).toString() } ?: "guest"
+    return "$VISIT$whose:$publishedId@$version"
+}
+
+/** Kept under the account that plays it, so it outlives a sign-out as the account's boards do. */
+fun isVisitGame(key: String): Boolean = key.startsWith(VISIT)
+
+private const val VISIT = "visit:"
 
 /**
  * Where games wait between sittings, one per board. On this device for now;

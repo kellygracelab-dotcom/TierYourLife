@@ -121,8 +121,8 @@ interface TierDao {
     }
 
     @Transaction
-    suspend fun reviseReaderCopy(previous: TierList, board: TierList, owner: String?) =
-        reconcileReaderCopy(previous, board, owner)
+    suspend fun reviseReaderCopy(previous: TierList, board: TierList, owner: String?, version: Long) =
+        reconcileReaderCopy(previous, board, owner, version)
 
     private fun templateItem(tierId: Long, position: Int, item: NewPoolItem) = TierItemEntity(
         tierId = tierId,
@@ -665,6 +665,23 @@ interface TierDao {
 
     @Query("UPDATE tier_items SET position = :position WHERE id = :id")
     suspend fun updateTierItemPosition(id: Long, position: Int)
+
+    @Query(
+        "UPDATE tier_items SET title = :title, imageUrl = :imageUrl, source = :source, credit = :credit, attribution = :attribution, " +
+            "sourceIndex = :sourceIndex, focusX = :focusX, focusY = :focusY, focusZoom = :focusZoom WHERE id = :id",
+    )
+    suspend fun updateTierItemContent(
+        id: Long,
+        title: String,
+        imageUrl: String?,
+        source: String,
+        credit: String?,
+        attribution: PictureAttribution?,
+        sourceIndex: Int?,
+        focusX: Float?,
+        focusY: Float?,
+        focusZoom: Float?,
+    )
 
     @Query("UPDATE tier_items SET tierId = :tierId, position = :position WHERE id = :id")
     suspend fun updateTierItemTierAndPosition(id: Long, tierId: Long, position: Int)

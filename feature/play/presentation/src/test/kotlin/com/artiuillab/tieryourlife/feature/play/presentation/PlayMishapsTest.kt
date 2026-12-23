@@ -66,7 +66,7 @@ class PlayMishapsTest {
     }
 
     @Test
-    fun quittingAForeignGameWithDiskWritesDisabledKeepsOnlyTheVisit() = runBlocking {
+    fun quittingAGameOnSomeoneElsesListThatWouldNotWrite_saysItIsNotSaved() = runBlocking {
         val games = FakeSavedGames().apply { writes = false }
         val viewModel = viewModel(games, MovingTierRepository(unranked), PlayRequest.someoneElses("abc", 7, theirs, mine))
         viewModel.open()
@@ -75,7 +75,8 @@ class PlayMishapsTest {
 
         viewModel.duel.quit()
 
-        viewModel.state.firstWithin { "list:abc@7" in it.saved }
+        val said = viewModel.events.firstWithin { it is PlayEvent.Said } as PlayEvent.Said
+        assertEquals(PlayNotice.NotSaved, said.notice)
         assertTrue(games.games.isEmpty())
     }
 

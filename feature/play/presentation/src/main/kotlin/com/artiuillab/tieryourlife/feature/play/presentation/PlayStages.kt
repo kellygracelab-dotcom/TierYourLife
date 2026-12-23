@@ -19,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.play.domain.resumeOn
 import com.artiuillab.tieryourlife.feature.play.domain.standing
 import com.artiuillab.tieryourlife.feature.play.domain.swissRounds
 import com.artiuillab.tieryourlife.feature.play.domain.tiers
+import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -27,7 +28,17 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
  * A game: where it is kept, the board its cards were read from, the game itself, and whether that board is your own.
  * [added] are the tiers put on the board for this very game, which go again when nothing comes of it.
  */
-internal data class Session(val key: String, val board: TierList, val game: SavedGame, val own: Boolean, val added: List<Long> = emptyList()) {
+internal data class Session(
+    val key: String,
+    val board: TierList,
+    val game: SavedGame,
+    val own: Boolean,
+    val added: List<Long> = emptyList(),
+    val earlierKey: String? = null,
+) {
+    constructor(request: PlayRequest, game: SavedGame, added: List<Long> = emptyList()) :
+        this(request.key, request.board, game, own = !request.intoMine, added = added, earlierKey = request.earlierKey)
+
     private val cards = board.tiers.flatMap { it.items }.associateBy { it.id }
 
     fun card(index: Int): TierItem {

@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.GameSpec
 import com.artiuillab.tieryourlife.feature.play.domain.Outcome
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
+import com.artiuillab.tieryourlife.feature.play.domain.visitGameKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -153,6 +154,20 @@ class FileSavedGamesTest {
 
         assertEquals(emptySet<String>(), store().keys())
         assertNull(store().lastKind())
+    }
+
+    // UX review 23.12, item 13: kept under whoever plays it, so a sign-out leaves it as it leaves the boards.
+    @Test
+    fun forgettingThePerson_leavesTheGamesOnOtherPeoplesLists() = runBlocking {
+        val games = store()
+        val visit = visitGameKey("abc", 7, "ann")
+        games.save("board:3", game)
+        games.save(visit, game)
+
+        games.forgetAll()
+
+        assertEquals(setOf(visit), games.keys())
+        assertEquals(game, store().load(visit))
     }
 
     @Test

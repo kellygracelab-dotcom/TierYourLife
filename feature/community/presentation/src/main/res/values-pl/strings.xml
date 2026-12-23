@@ -590,4 +590,7 @@
         <item quantity="many">%1$d list</item>
         <item quantity="other">%1$d listy</item>
     </plurals>
+    <string name="community_picked_up">Wznowiono od ostatniego miejsca</string>
+    <string name="community_start_over">Zacznij od nowa</string>
+    <string name="community_started_over">Zaczęto od nowa</string>
 </resources>

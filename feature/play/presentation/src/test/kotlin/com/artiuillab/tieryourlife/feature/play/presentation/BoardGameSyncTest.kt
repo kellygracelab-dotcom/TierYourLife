@@ -75,7 +75,7 @@ class BoardGameSyncTest {
     }
 
     @Test
-    fun aGameOnSomeoneElsesListOnlyResumesInThisVisit() = runBlocking {
+    fun aGameOnSomeoneElsesList_isOfferedOnTheNextVisit_toWhoeverPlaysIt() = runBlocking {
         val games = FakeSavedGames()
         val repository = MovingTierRepository(unranked)
         val viewModel = viewModel(games, repository, PlayRequest.someoneElses("abc", version = 7, unranked.copy(id = 0), unranked.copy(id = 0)))
@@ -84,12 +84,28 @@ class BoardGameSyncTest {
 
         viewModel.duel.pick(first = true)
 
-        eventually { "list:abc@7" in viewModel.state.value.saved }
-        assertTrue(games.games.isEmpty())
+        eventually { games.games.isNotEmpty() }
         assertTrue(repository.plays.isEmpty())
         val reopened = viewModel(games, repository, PlayRequest.someoneElses("abc", 7, unranked.copy(id = 0), unranked.copy(id = 0)))
         reopened.open()
-        assertNull(picker(reopened.state.value)?.resume)
+        val offer = reopened.state.firstWithin { picker(it)?.resume != null }.let { picker(it)!!.resume!! }
+        assertEquals(1, offer.played)
+
+        val anns = viewModel(games, repository, PlayRequest.someoneElses("abc", 7, unranked.copy(id = 0), unranked.copy(id = 0), owner = "ann"))
+        anns.open()
+        assertNull(picker(anns.state.value)?.resume)
+    }
+
+    @Test
+    fun aGamePlayedOnFromTheAccountsLists_isLetGoThereTooOnceDiscarded() = runBlocking {
+        val games = FakeSavedGames(mapOf("list:abc@7" to saved(answers = 2, onBoard = false)))
+        val viewModel = viewModel(games, MovingTierRepository(unranked), PlayRequest.someoneElses("abc", version = 7, unranked.copy(id = 0), unranked.copy(id = 0)))
+        viewModel.open()
+        viewModel.state.firstWithin { picker(it)?.resume != null }
+
+        viewModel.notices.discardStored()
+
+        eventually { games.games.isEmpty() }
     }
 
     @Test

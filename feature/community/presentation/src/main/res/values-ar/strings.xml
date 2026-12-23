@@ -610,4 +610,7 @@
         <item quantity="many">%1$d قائمة</item>
         <item quantity="other">%1$d قائمة</item>
     </plurals>
+    <string name="community_picked_up">نتابع من حيث توقفت</string>
+    <string name="community_start_over">البدء من جديد</string>
+    <string name="community_started_over">تم البدء من جديد</string>
 </resources>

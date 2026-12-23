@@ -570,4 +570,7 @@
         <item quantity="one">%1$d liste</item>
         <item quantity="other">%1$d liste</item>
     </plurals>
+    <string name="community_picked_up">Kaldığınız yerden devam</string>
+    <string name="community_start_over">Baştan başla</string>
+    <string name="community_started_over">Baştan başlandı</string>
 </resources>

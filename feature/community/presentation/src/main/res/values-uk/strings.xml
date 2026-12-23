@@ -590,4 +590,7 @@
         <item quantity="many">%1$d списків</item>
         <item quantity="other">%1$d списку</item>
     </plurals>
+    <string name="community_picked_up">Продовжуємо з того самого місця</string>
+    <string name="community_start_over">Почати заново</string>
+    <string name="community_started_over">Почато заново</string>
 </resources>

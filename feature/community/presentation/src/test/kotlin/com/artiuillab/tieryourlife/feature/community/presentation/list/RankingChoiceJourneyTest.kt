@@ -358,7 +358,7 @@ class RankingChoiceJourneyTest {
 
     private suspend fun open(fixture: ChoiceFixture, drafts: RankingDrafts = fixture.drafts, sync: BoardSync = BoardSync.None): CommunityListViewModel = testCommunityListViewModel(
         fixture, fixture.boards, FakeAppPreferences(), SavedStateHandle(mapOf("publishedId" to "abc")),
-        fixture.accounts, FakeOpenedLists(), FollowAfterSignIn(fixture.accounts), drafts, sync,
+        fixture.accounts, FakeOpenedLists(), FollowAfterSignIn(fixture.accounts), drafts, boardSync = sync,
     ).also {
         models += it
         it.state.firstWithin { state -> state is CommunityListUiState.Success }

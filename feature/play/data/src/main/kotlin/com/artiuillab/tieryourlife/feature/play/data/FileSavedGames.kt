@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.play.domain.Outcome
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.isSoundGame
+import com.artiuillab.tieryourlife.feature.play.domain.isVisitGame
 import com.artiuillab.tieryourlife.feature.play.domain.keepsTiers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -92,15 +93,19 @@ class FileSavedGames(
         }
     }
 
-    /** Every game and the last one chosen: they were played on somebody's boards. */
+    /**
+     * Every game and the last one chosen: they were played on somebody's boards. Those on other people's
+     * lists are each kept under whoever plays them, and stay for them.
+     */
     suspend fun forgetAll() {
         lock.withLock {
+            val visits = games().filterKeys(::isVisitGame)
             withContext(io) {
-                folder.listFiles()?.forEach { it.delete() }
+                folder.listFiles()?.filterNot { keyOf(it)?.let(::isVisitGame) == true }?.forEach { it.delete() }
                 file.delete()
             }
-            shelf = mutableMapOf()
-            unread.clear()
+            shelf = visits.toMutableMap()
+            unread.retainAll(::isVisitGame)
             kind = null
         }
     }
