@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -23,7 +24,9 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMarkChip
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownName
+import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.WideReaderHeader
+import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 /** Someone else's list on a tablet or an open fold (UX review 23.12, item 19); one's own keeps its bar. */
 internal fun wideHeader(
@@ -43,7 +46,8 @@ internal fun wideHeader(
                     author = loaded.namedAuthor,
                     follow = loaded.follow,
                     onToggleFollow = onToggleFollow,
-                    counts = sectionAndCards(loaded),
+                    section = loaded.section?.let { sectionLabel(it) },
+                    cards = cardsText(loaded.list.tiers.sumOf { it.items.size }),
                     rankings = rankingsLinkText(loaded.rankingCount),
                     onOpenAuthor = onOpenAuthor,
                     onOpenRankings = onOpenRankings,
@@ -59,6 +63,9 @@ internal fun wideHeader(
     )
 }
 
+@Composable
+internal fun cardsText(cards: Int): String = pluralStringResource(BoardR.plurals.board_cards_count, cards, cards)
+
 /**
  * "by Olena M. · Follow · Film & TV · 22 cards · 24 rankings", each part that leads somewhere a tap of its own.
  * Where the window is too narrow for it, the numbers take a line under the author.
@@ -68,7 +75,8 @@ internal fun WideSubline(
     author: String?,
     follow: FollowState?,
     onToggleFollow: (() -> Unit)?,
-    counts: String,
+    section: String?,
+    cards: String,
     rankings: String?,
     onOpenAuthor: () -> Unit = {},
     onOpenRankings: () -> Unit = {},
@@ -77,7 +85,12 @@ internal fun WideSubline(
         first = author?.let { { AuthorAndFollow(it, follow, onToggleFollow, onOpenAuthor) } },
         second = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Piece(AnnotatedString(counts), onClick = null, Modifier.weight(1f, fill = false))
+                // The section's name is what gives way; the numbers are read whole.
+                if (section != null) {
+                    Piece(AnnotatedString(section), onClick = null, Modifier.weight(1f, fill = false))
+                    Dot()
+                }
+                Piece(AnnotatedString(cards), onClick = null)
                 if (rankings != null) {
                     Dot()
                     Piece(AnnotatedString(rankings), onOpenRankings, Modifier.testTag(CommunityListTestTags.BAR_RANKINGS), link = true)
