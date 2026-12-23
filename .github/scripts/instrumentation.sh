@@ -47,12 +47,47 @@ system_log="$reports/emulator-logcat-${1:-}.txt"
 adb logcat -v threadtime "*:I" > "$system_log" &
 system_logcat_pid=$!
 
+log=instrumentation.log
+: > "$log"
+
+# Three runs stopped dead in the middle of compiling, emulator alive, and were
+# cancelled at the job's timeout with nothing to say what the build waited for.
+# Once Gradle has printed nothing for five minutes, this writes down what every
+# JVM is doing, and again a minute later. It only looks: it stops nothing.
+dump_jvms() {
+  local out="$reports/jvm-silent-${1}-$(date -u +%H%M%S).txt" pid
+  {
+    free -m
+    ps -eo pid,etimes,time,rss,stat,comm --sort=-rss | head -n 15
+    for pid in $(pgrep -x java); do
+      echo "=== JVM $pid"
+      timeout 20 jstat -gcutil "$pid" 1000 3
+      timeout 30 jstack -l "$pid"
+    done
+  } > "$out" 2>&1
+  echo "Gradle has been silent for $1 s; thread dumps are in $out"
+}
+watch_for_silence() {
+  local quiet dumped=0
+  while sleep 20; do
+    quiet=$(($(date +%s) - $(stat -c %Y "$log")))
+    if [ "$quiet" -lt 300 ]; then
+      dumped=0
+    elif [ "$dumped" -eq 0 ] || { [ "$dumped" -eq 1 ] && [ "$quiet" -ge 360 ]; }; then
+      dump_jvms "$quiet"
+      dumped=$((dumped + 1))
+    fi
+  done
+}
+watch_for_silence &
+watchdog_pid=$!
+
 # The runner kills the emulator after this script and waits for it to go;
 # on API 26 it printed "removeAll" and never went, twenty-two silent minutes
 # after a green run until the job's timeout. So it is put down here, hard,
 # and the runner's own kill finds nothing left to wait for.
 stop_everything() {
-  kill "$logcat_pid" "$system_logcat_pid" 2>/dev/null
+  kill "$logcat_pid" "$system_logcat_pid" "$watchdog_pid" 2>/dev/null
   adb emu kill >/dev/null 2>&1
   sleep 5
   pkill -9 -f "avd test" >/dev/null 2>&1
@@ -62,7 +97,6 @@ trap stop_everything EXIT
 
 # Read straight off the pipeline, not after an `if`: a failed `if` with no `else`
 # is a success, and `status=$?` there reported every red run green.
-log=instrumentation.log
 ./gradlew "${tasks[@]}" 2>&1 | tee "$log"
 status=${PIPESTATUS[0]}
 

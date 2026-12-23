@@ -89,7 +89,7 @@ class LargeGameJourneyTest {
     /** The window at the game's end, closed as a person would: the result is on the board already. */
     private fun seeMyList() {
         compose.waitUntil(10_000) { vm.state.value.stage is PlayStage.Ready }
-        compose.onNodeWithTag(PlayTestTags.SEE_MY_LIST).performScrollTo().performClick()
+        compose.onNodeWithTag(PlayTestTags.SEE_MY_LIST).performClick()
         compose.waitUntil(10_000) { vm.state.value.stage == PlayStage.Closed }
     }
 
