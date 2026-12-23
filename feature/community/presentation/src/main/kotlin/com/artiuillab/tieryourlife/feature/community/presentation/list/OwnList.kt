@@ -32,6 +32,9 @@ sealed interface ListNotice {
     /** Every card of Mine back in the pool, from the menu. */
     data class StartedFromScratch(override val undoId: Long = 0) : Undoable
 
+    /** What was picked up from an earlier visit is off the page again. */
+    data class StartedOver(override val undoId: Long = 0) : Undoable
+
     /** That particular action was consumed, expired or invalidated by a newer edit. */
     data class TheirsUndoDismissed(val undoId: Long) : ListNotice
 

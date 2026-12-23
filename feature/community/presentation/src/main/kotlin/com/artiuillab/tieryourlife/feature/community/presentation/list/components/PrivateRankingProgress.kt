@@ -8,6 +8,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRanking
+import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.list.CommunityListUiState
 import com.artiuillab.tieryourlife.feature.community.presentation.list.Showing
 import com.artiuillab.tieryourlife.feature.community.presentation.list.draftOf
@@ -27,6 +29,7 @@ internal class PrivateRankingProgress(
     private val state: MutableStateFlow<CommunityListUiState>,
     private val accounts: AccountRepository,
     private val drafts: RankingDrafts,
+    unsavedRankings: UnsavedRankings,
     private val empty: (PublishedList) -> TierList,
     private val invalidateUndo: () -> Unit,
     private val tiers: TierRepository,
@@ -38,11 +41,15 @@ internal class PrivateRankingProgress(
     private var savedCopy: TierList? = null
     private var guestRankingAtSignIn: TierList? = null
     private val writes = Mutex()
+    private val unsaved = UnsavedProgress(listId, unsavedRankings)
     var choice: RankingChoice? = null
         private set
 
     val isCurrentOwner: Boolean get() = owner == currentOwner()
     val ownerKey: String? get() = owner
+
+    /** The page as it opens with nothing unsaved. */
+    val untouched: CommunityListUiState.Success? get() = unsaved.untouched
 
     suspend fun opened(
         answer: PublishedList,
@@ -51,20 +58,43 @@ internal class PrivateRankingProgress(
         continuing: CommunityListUiState.Success?,
     ): CommunityListUiState.Success {
         val account = currentOwner()
+        val before = source
         source = answer
         if (continuing != null) return continuing
         val record = if (fresh.own) null else drafts.read(listId, account)
         val copy = if (fresh.own) null else savedFor(record?.savedBoardUid, answer)
+        val kept = if (fresh.own) null else unsaved.read(account)
         return if (account == currentOwner()) {
             owner = account
             savedCopy = copy
             choice = copy?.rankingChoice ?: record?.choice
             val personal = copy?.screenVersion(answer) ?: record?.on(answer, fresh.mine) ?: copy?.placedOn(answer)?.on(answer, fresh.mine)
-            restored(fresh, personal, copy)
+            val plain = restored(fresh, personal, copy).copy(reader = account)
+            if (fresh.own) plain else unsaved.opened(plain, unsavedHere(before, account) ?: kept, answer, account)
         } else {
             previous ?: fresh
         }
     }
+
+    /** What is on the page and unsaved, which the author's newer version finds there; the store may be a move behind. */
+    private fun unsavedHere(before: PublishedList?, account: String?): UnsavedRanking? {
+        val page = (state.value as? CommunityListUiState.Success)?.takeIf { it.unsaved && it.reader == account } ?: return null
+        return before?.takeIf { page.version == it.summary.updatedAtMillis }?.let { UnsavedRanking(page.version, it.items, page.mine.tiers) }
+    }
+
+    /** Called with each page shown, on the main thread, where the account and the page change together. */
+    fun keepUnsaved(page: CommunityListUiState) {
+        val list = source ?: return
+        val work = (page as? CommunityListUiState.Success)?.takeIf { it.isReadersOwnWork(list) } ?: return
+        if (ready && isCurrentOwner) unsaved.follow(work, list, owner)
+    }
+
+    private fun CommunityListUiState.Success.isReadersOwnWork(list: PublishedList): Boolean {
+        val settled = !own && !arriving && !saving
+        return settled && reader == owner && version == list.summary.updatedAtMillis
+    }
+
+    fun listGone() = unsaved.letGo(owner)
 
     private fun restored(fresh: CommunityListUiState.Success, personal: TierList?, copy: TierList?): CommunityListUiState.Success {
         val shown = if (personal == null) fresh else fresh.copy(
@@ -92,17 +122,22 @@ internal class PrivateRankingProgress(
         if (current != null) markArriving(true)
         val record = drafts.read(listId, account)
         val copy = original?.let { savedFor(record?.savedBoardUid, it) }
-        val kept = original?.let { copy?.draftOn(it, empty(it)) } ?: record ?: original?.let { copy?.placedOn(it) }
+        val kept = original?.let { keptOn(it, copy, record) } ?: record
+        val waiting = unsaved.read(account)
         if (currentOwner() != account) return
         owner = account
         ready = true
         savedCopy = copy
         choice = kept?.choice
-        val carried = guestProgress.takeIf { it == guestRankingAtSignIn || (kept == null && copy == null) }
+        val carried = guestProgress.takeIf { it == guestRankingAtSignIn || (kept == null && copy == null && waiting == null) }
         guestRankingAtSignIn = null
-        if (carried == null) invalidateUndo()
-        restoreOwner(original, kept, carried, copy)
+        // The same work goes on under the account, and a guest here later starts from the list.
+        if (carried == null) invalidateUndo() else unsaved.letGo(owner = null)
+        restoreOwner(original, kept, carried, copy, waiting)
     }
+
+    private fun keptOn(original: PublishedList, copy: TierList?, record: RankingDraft?): RankingDraft? =
+        copy?.draftOn(original, empty(original)) ?: record ?: copy?.placedOn(original)
 
     private fun resumeOwner() {
         if (!ready) markArriving(false)
@@ -113,17 +148,19 @@ internal class PrivateRankingProgress(
         state.update { if (it is CommunityListUiState.Success) it.copy(arriving = arriving) else it }
     }
 
-    private fun restoreOwner(original: PublishedList?, kept: RankingDraft?, guestProgress: TierList?, copy: TierList?) {
+    private fun restoreOwner(original: PublishedList?, kept: RankingDraft?, guestProgress: TierList?, copy: TierList?, waiting: UnsavedRanking?) {
         val answer = original ?: return
         val emptyBoard = empty(answer)
-        val mine = guestProgress ?: copy?.screenVersion(answer) ?: kept?.on(answer, emptyBoard)
+        val mine = copy?.screenVersion(answer) ?: kept?.on(answer, emptyBoard)
         state.update { now ->
             if (now !is CommunityListUiState.Success || now.version != answer.summary.updatedAtMillis) return@update now
-            now.copy(
+            val plain = now.copy(
+                reader = owner,
                 mine = mine ?: emptyBoard,
                 showing = Showing.Mine,
                 arranged = mine != null,
-                unsaved = guestProgress != null && now.unsaved,
+                unsaved = false,
+                pickedUp = false,
                 gameStep = null,
                 arriving = false,
                 saving = false,
@@ -134,6 +171,8 @@ internal class PrivateRankingProgress(
                 savedId = copy?.id,
                 rankingShown = copy?.rankingOf == listId,
             )
+            val page = unsaved.opened(plain, waiting.takeIf { guestProgress == null }, answer, owner)
+            if (guestProgress == null) page else plain.copy(mine = guestProgress, arranged = true, unsaved = true, pickedUp = now.pickedUp)
         }
     }
 

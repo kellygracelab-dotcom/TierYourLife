@@ -447,6 +447,11 @@ private class RecordingTierDao : TierDao {
     override suspend fun updateTierItemTierAndPosition(id: Long, tierId: Long, position: Int) =
         update(id) { it.copy(tierId = tierId, position = position) }
 
+    override suspend fun updateTierItemContent(
+        id: Long, title: String, imageUrl: String?, source: String, credit: String?, attribution: PictureAttribution?,
+        sourceIndex: Int?, focusX: Float?, focusY: Float?, focusZoom: Float?,
+    ) = Unit
+
     override suspend fun compactTierPositionsAfter(tierId: Long, afterPosition: Int) {
         items.replaceAll { if (it.tierId == tierId && it.position > afterPosition) it.copy(position = it.position - 1) else it }
     }

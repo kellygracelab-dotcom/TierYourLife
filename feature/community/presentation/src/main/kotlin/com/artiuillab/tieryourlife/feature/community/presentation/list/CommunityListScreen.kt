@@ -74,8 +74,8 @@ fun CommunityListScreen(
     var resumed by rememberSaveable { mutableStateOf(false) }
     // Their own list is played on their own board, not here; blank cards are not played at all.
     val playRequest = (state as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }?.let { loaded ->
-        remember(loaded.shown, loaded.mine, loaded.version) {
-            PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.shown)
+        remember(loaded.shown, loaded.mine, loaded.version, loaded.reader) {
+            PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.shown, owner = loaded.reader)
         }
     }
 
@@ -139,6 +139,7 @@ fun CommunityListScreen(
         onFinishStartFromTheirs = viewModel.theirsStart::forget,
         listNotices = viewModel.listNotices,
         onTurnGame = viewModel.game::turn,
+        onStartOver = viewModel.theirsStart::startOver,
     )
     val loaded = state as? CommunityListUiState.Success
     if (playRequest != null) {
@@ -195,6 +196,8 @@ fun CommunityListScreenContent(
     listNotices: Flow<ListNotice> = emptyFlow(),
     /** The board before the last game, or its result again. */
     onTurnGame: () -> Unit = {},
+    /** What was picked up from an earlier visit off the page, with Undo. */
+    onStartOver: () -> Unit = {},
     cardPicker: ReaderCardPicker? = null,
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
@@ -341,10 +344,11 @@ fun CommunityListScreenContent(
                                     onOwnBoard = onOwnBoard,
                                     onShareLink = shareOwn,
                                     onTurnGame = onTurnGame,
+                                    onStartOver = onStartOver,
                                 )
                             },
                             // The strip's sentence, under the side pool's title.
-                            poolNote = { mode -> ReaderStatusLine(loaded, lifted, onTurnGame, saidAbove = mode == BoardBar.Beside) },
+                            poolNote = { mode -> ReaderStatusLine(loaded, lifted, onTurnGame, onStartOver, saidAbove = mode == BoardBar.Beside) },
                             // The same, in the bar, when the pool sits beside the rows.
                             barExtras = { mode ->
                                 ReaderBarControls(

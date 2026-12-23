@@ -44,6 +44,10 @@ sealed interface CommunityListUiState {
         /** True once the reader has edited their private draft; showing it publicly is a separate action. */
         val arranged: Boolean = false,
         val unsaved: Boolean = false,
+        /** Unsaved work found here from an earlier visit, and nothing changed since: the strip says so and offers to start over. */
+        val pickedUp: Boolean = false,
+        /** Whose version Mine is, by the account; null for a guest. A game of the list is kept for them alone. */
+        val reader: String? = null,
         /** Null until the server answers whether this author is followed. */
         val follow: FollowState? = null,
         val saving: Boolean = false,

@@ -22,6 +22,7 @@ dependencies {
     implementation(projects.feature.tier.domain)
     // A board's settings sheet publishes it, and says why it could not.
     implementation(projects.feature.community.domain)
+    implementation(projects.feature.play.domain)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.core.ktx)

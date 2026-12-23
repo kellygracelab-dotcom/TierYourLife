@@ -25,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.mark
@@ -71,6 +72,7 @@ class CommunityListViewModel @Inject constructor(
     private val openedLists: OpenedLists,
     afterSignIn: FollowAfterSignIn,
     private val drafts: RankingDrafts,
+    unsavedRankings: UnsavedRankings,
     boardSync: BoardSync,
     private val reviewMoments: ReviewMoments,
     private val usage: Usage,
@@ -125,13 +127,13 @@ class CommunityListViewModel @Inject constructor(
 
     /** Mine put in place in one step, with Undo: from a move on Theirs, from Theirs again, or from scratch. */
     private val history = ReaderHistory(_state)
-    internal val theirsStart = TheirsStart(_state, viewModelScope, told::send, history)
+    internal val theirsStart = TheirsStart(_state, viewModelScope, told::send, history, untouched = { progress.untouched })
     internal val game = GameTurns(_state, history)
 
     /** When the board on screen was last changed by its author, as the server said. */
     private var shownUpdatedAt: Long? = null
     internal val progress: PrivateRankingProgress = PrivateRankingProgress(
-        publishedId, _state, accounts, drafts, ::emptied,
+        publishedId, _state, accounts, drafts, unsavedRankings, ::emptied,
         invalidateUndo = {
             history.clear()
             game.forget()
@@ -153,6 +155,7 @@ class CommunityListViewModel @Inject constructor(
             if (route.mine && ownList.openBoardIfHere()) return@launch
             open(quietly = false)
         }
+        viewModelScope.launch { _state.collect(progress::keepUnsaved) }
         viewModelScope.launch { guest.signInRequests.collect { told.send(ListNotice.SignInToFollow) } }
         viewModelScope.launch { boardSync.finished.collect { progress.copyMayHaveArrived() } }
         guest.afterSignIn({ it == authorTarget() }) { setFollowing(FollowState(following = true)) }
@@ -248,7 +251,10 @@ class CommunityListViewModel @Inject constructor(
                 }
             },
             onFailure = { error ->
-                if (error is ListGone) openedLists.forget(publishedId)
+                if (error is ListGone) {
+                    openedLists.forget(publishedId)
+                    progress.listGone()
+                }
                 val onScreen = _state.value as? CommunityListUiState.Success
                 when {
                     error is ListGone -> _state.value = CommunityListUiState.Gone
@@ -417,7 +423,7 @@ class CommunityListViewModel @Inject constructor(
         _state.update { now ->
             when {
                 now !is CommunityListUiState.Success -> now
-                saved -> now.copy(saving = false, savedId = id, unsaved = false, gameStep = null)
+                saved -> now.copy(saving = false, savedId = id, unsaved = false, pickedUp = false, gameStep = null)
                 else -> now.copy(saving = false)
             }
         }
@@ -499,6 +505,8 @@ private fun CommunityListUiState.Success.keepingWhatTheReaderDid(before: Communi
     arranged = before.arranged,
     saving = before.saving,
     unsaved = before.unsaved,
+    pickedUp = before.pickedUp,
+    reader = before.reader,
     savedId = before.savedId,
     rankings = before.rankings,
     rankingsLoading = before.rankingsLoading,

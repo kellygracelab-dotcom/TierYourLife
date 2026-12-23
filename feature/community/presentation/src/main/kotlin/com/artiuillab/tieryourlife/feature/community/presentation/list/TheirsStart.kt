@@ -17,6 +17,7 @@ internal class TheirsStart(
     private val scope: CoroutineScope,
     private val tell: suspend (ListNotice) -> Unit,
     private val history: ReaderHistory,
+    private val untouched: () -> CommunityListUiState.Success?,
 ) {
     private var noticeId: Long? = null
 
@@ -45,6 +46,11 @@ internal class TheirsStart(
         replace(current, { _, id -> ListNotice.StartedFromScratch(id) }) { it.mine.returningAllToPool() }
     }
 
+    /** "Start over", beside what was picked up from an earlier visit: the page as it opens without it. */
+    fun startOver() {
+        told(untouched()?.let(history::startOver) ?: return, ListNotice::StartedOver)
+    }
+
     /** Mine as it was before, and the page as it showed it. */
     fun undo() {
         noticeId?.let(::undo)
@@ -69,10 +75,13 @@ internal class TheirsStart(
         notice: (name: String?, undoId: Long) -> ListNotice,
         newMine: (CommunityListUiState.Success) -> TierList,
     ) {
-        val id = history.apply(newMine(current)) ?: return
+        told(history.apply(newMine(current)) ?: return) { id -> notice(current.theirsName, id) }
+    }
+
+    private fun told(id: Long, notice: (Long) -> ListNotice) {
         forget()
         noticeId = id
-        scope.launch { tell(notice(current.theirsName, id)) }
+        scope.launch { tell(notice(id)) }
     }
 
     /** Their placing in Mine's frame, without the cards another reader added. */

@@ -560,4 +560,7 @@
     <plurals name="admin_stats_lists_count">
         <item quantity="other">%1$d件のリスト</item>
     </plurals>
+    <string name="community_picked_up">前回の続きから再開しました</string>
+    <string name="community_start_over">最初からやり直す</string>
+    <string name="community_started_over">最初からやり直しました</string>
 </resources>

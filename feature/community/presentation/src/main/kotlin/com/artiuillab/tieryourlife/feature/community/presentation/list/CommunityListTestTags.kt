@@ -26,6 +26,8 @@ internal object CommunityListTestTags {
     const val ANONYMOUS_AUTHOR = "community_list_anonymous_author"
     const val RANK_IT_YOURSELF = "community_list_rank_it_yourself"
     const val GAME_STEP = "community_list_game_step"
+    const val PICKED_UP = "community_list_picked_up"
+    const val START_OVER = "community_list_start_over"
     const val REMOVE_RANKING_DIALOG = "community_list_remove_ranking_dialog"
     const val REMOVE_TIER_DIALOG = "community_remove_tier_dialog"
     const val REMOVE_TIER_CONFIRM = "community_remove_tier_confirm"

@@ -580,4 +580,7 @@
         <item quantity="many">%1$d listes</item>
         <item quantity="other">%1$d listes</item>
     </plurals>
+    <string name="community_picked_up">Vous reprenez là où vous en étiez</string>
+    <string name="community_start_over">Recommencer</string>
+    <string name="community_started_over">Classement recommencé</string>
 </resources>

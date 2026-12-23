@@ -84,6 +84,7 @@ internal fun ReaderStrip(
     onOwnBoard: () -> Unit,
     onShareLink: () -> Unit,
     onTurnGame: () -> Unit,
+    onStartOver: () -> Unit,
 ) {
     Column(
         Modifier
@@ -109,6 +110,13 @@ internal fun ReaderStrip(
             }
             return@Column
         }
+        if (state.pickedUp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PickedUpText(Modifier.weight(1f))
+                StartOverButton(onStartOver)
+            }
+            return@Column
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 if (state.foldsToRankIt && !lifted) {
@@ -128,6 +136,32 @@ internal fun ReaderStrip(
             }
             GameStepButton(state, onTurnGame)
         }
+    }
+}
+
+/** Said until the first change: the reader's work from an earlier visit is where they left it. */
+@Composable
+private fun PickedUpText(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.community_picked_up),
+        modifier = modifier.testTag(CommunityListTestTags.PICKED_UP),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun StartOverButton(onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        modifier = Modifier
+            .height(GAME_STEP_HEIGHT)
+            .testTag(CommunityListTestTags.START_OVER),
+    ) {
+        Text(stringResource(R.string.community_start_over), maxLines = 1)
     }
 }
 
@@ -193,9 +227,20 @@ private fun statusText(state: CommunityListUiState.Success, lifted: Boolean): St
 
 /** The same sentence, small, under the side pool's title, and a game's Undo under it. */
 @Composable
-internal fun ReaderStatusLine(state: CommunityListUiState.Success, lifted: Boolean, onTurnGame: () -> Unit, saidAbove: Boolean) {
+internal fun ReaderStatusLine(
+    state: CommunityListUiState.Success,
+    lifted: Boolean,
+    onTurnGame: () -> Unit,
+    onStartOver: () -> Unit,
+    saidAbove: Boolean,
+) {
     if (state.peeking || (state.nothingToSaveYet && !lifted)) return
     Column {
+        if (state.pickedUp) {
+            PickedUpText()
+            StartOverButton(onStartOver)
+            return@Column
+        }
         // Beside the rows the line above the tiers already says it is unsaved; said once (reader brief 09.12).
         if (!(saidAbove && state.statusAboveTiers)) {
             Text(

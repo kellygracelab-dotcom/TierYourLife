@@ -570,4 +570,7 @@
         <item quantity="one">%1$d Liste</item>
         <item quantity="other">%1$d Listen</item>
     </plurals>
+    <string name="community_picked_up">Weiter, wo du aufgehört hast</string>
+    <string name="community_start_over">Von vorn</string>
+    <string name="community_started_over">Von vorn begonnen</string>
 </resources>

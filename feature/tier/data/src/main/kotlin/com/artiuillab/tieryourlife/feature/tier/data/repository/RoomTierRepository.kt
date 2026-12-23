@@ -77,8 +77,8 @@ class RoomTierRepository internal constructor(
             if (previous == null) {
                 insertRankingCopy(prepared, source, version, choice, requireNew = true, account = account)
             } else {
-                check(previous.takenFrom == source && (previous.originVersion == null || previous.originVersion == version))
-                dao.reviseReaderCopy(previous, prepared, account)
+                check(previous.takenFrom == source)
+                dao.reviseReaderCopy(previous, prepared, account, version)
                 previous.id
             }
         }
@@ -95,7 +95,7 @@ class RoomTierRepository internal constructor(
                             val uri = item.imageUrl
                             val local = when {
                                 uri == null -> null
-                                uri.startsWith("content://") -> imageStore.copyToInternalStorage(uri)
+                                uri.startsWith("content://") || uri.startsWith("file://") -> imageStore.copyToInternalStorage(uri)
                                 keepWebCopies && item.keepWebCopyOnSave -> imageStore.downloadToInternalStorage(uri)
                                 else -> null
                             }

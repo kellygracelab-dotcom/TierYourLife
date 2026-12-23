@@ -131,4 +131,34 @@ class RankingOriginPersistenceTest {
         assertEquals((row.items + pool.items).map { it.uid }, result.tiers.first().items.map { it.uid })
         assertEquals("Reader added", result.tiers.single { it.isPool }.items.single().title)
     }
+
+    // UX review 23.12, item 13: work kept across the author's change is saved over the copy made before it.
+    @Test fun savingOverACopyOfAnOlderVersion_followsTheListsCardsToTheirNewNumbers() = runBlocking {
+        val old = TierList(
+            id = 0, title = "Films", category = "film_tv",
+            tiers = listOf(
+                Tier(0, "S", "#111111", "#EEEEEE", listOf(TierItem(0, "Dune", "https://i/old.jpg", sourceIndex = 0))),
+                Tier(1, "Pool", "#222222", "#DDDDDD", listOf(TierItem(1, "Heat", null, sourceIndex = 1), TierItem(-2, "My own", null)), isPool = true),
+            ),
+        )
+        val id = repository.saveReaderVersion(null, old, "original", 1, RankingChoice.Private)
+        val before = requireNotNull(repository.getTierListById(id))
+        val uids = before.tiers.flatMap { it.items }.associate { it.title to it.uid }
+        // The author took Heat off, put Alien in front and gave Dune another picture.
+        val now = before.copy(
+            tiers = listOf(
+                before.tiers[0].copy(items = listOf(TierItem(1, "Dune", "https://i/new.jpg", sourceIndex = 1))),
+                before.tiers[1].copy(items = listOf(TierItem(0, "Alien", null, sourceIndex = 0))),
+            ),
+        )
+
+        assertEquals(id, repository.saveReaderVersion(before, now, "original", 2, RankingChoice.Private))
+
+        val after = repository.getCopiesOf("original").single()
+        assertEquals(2L, after.originVersion)
+        val dune = after.tiers[0].items.single()
+        assertEquals(listOf(uids["Dune"], "https://i/new.jpg", 1), listOf(dune.uid, dune.imageUrl, dune.sourceIndex))
+        // Nothing already saved is lost: what the list no longer has waits in Cards left as the reader's own.
+        assertEquals(listOf("Alien" to 0, "Heat" to null, "My own" to null), after.tiers[1].items.map { it.title to it.sourceIndex })
+    }
 }

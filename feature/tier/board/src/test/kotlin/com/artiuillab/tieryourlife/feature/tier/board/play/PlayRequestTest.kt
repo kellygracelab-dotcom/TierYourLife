@@ -14,7 +14,11 @@ class PlayRequestTest {
         val first = PlayRequest.someoneElses("abc", version = 1, previewTierList, previewTierList)
         val again = PlayRequest.someoneElses("abc", version = 2, previewTierList, previewTierList)
 
-        assertEquals("list:abc@1", first.key)
+        val anns = PlayRequest.someoneElses("abc", version = 1, previewTierList, previewTierList, owner = "ann@example.com")
+
+        assertEquals("list:abc@1", first.earlierKey)
+        assertNotEquals("each account has its own", first.key, anns.key)
+        assertFalse(PlayRequest.sameBoard(first.key, anns.key))
         assertNotEquals(first.key, again.key)
         assertTrue(PlayRequest.sameBoard(first.key, again.key))
     }

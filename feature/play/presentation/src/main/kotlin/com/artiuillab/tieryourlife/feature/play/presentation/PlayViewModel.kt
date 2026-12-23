@@ -402,7 +402,7 @@ class PlayViewModel @Inject constructor(
             stored = null
             savedGameTaken()
             updatePicker { it.copy(resume = null, discarded = true) }
-            val gone = Session(request.key, request.board, saved, own = !request.intoMine)
+            val gone = Session(request, saved)
             discarded = gone
             letting = viewModelScope.launch { forget(gone) }
         }
@@ -473,12 +473,12 @@ class PlayViewModel @Inject constructor(
         stored = null
         arranged = null
         if (!kind.keepsBoard) lastKind = kind
-        show(Session(request.key, request.board, game, own = !request.intoMine, added = added))
+        show(Session(request, game, added))
         usage.count(UsageFeature.game(kind.mode, done = false))
         viewModelScope.launch {
             if (!kind.keepsBoard) games.rememberKind(kind)
             if (replaced != null) {
-                val gone = Session(request.key, request.board, replaced, own = !request.intoMine)
+                val gone = Session(request, replaced)
                 forget(gone)
                 discarded = gone
                 say(PlayNotice.SavedGameDiscarded)
@@ -490,7 +490,7 @@ class PlayViewModel @Inject constructor(
     private fun storedSession(): Session? {
         val request = request ?: return null
         val ready = stored?.resumeOn(request.board.cardsIn(null).map { it.id }, request.board.tierRowIds()) as? Resumption.Ready
-        return ready?.let { Session(request.key, request.board, it.game, own = !request.intoMine) }
+        return ready?.let { Session(request, it.game) }
     }
 
     /** The tiers [current] gives so far onto the board, and the game kept where it stopped. */

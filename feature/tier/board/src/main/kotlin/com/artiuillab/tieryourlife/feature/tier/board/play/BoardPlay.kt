@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.artiuillab.tieryourlife.feature.community.domain.repository.startedGameKey
+import com.artiuillab.tieryourlife.feature.play.domain.visitGameKey
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 /** Fewer cards than this and there is nothing for duels to sort out. */
@@ -18,6 +19,8 @@ data class PlayRequest(
     val key: String,
     /** Someone else's list: the board the result is put into instead, Mine; [board] itself never changes then. */
     val applyTo: TierList? = null,
+    /** Where a game of the same list may wait from before games were kept by account; read when [key] has none. */
+    val earlierKey: String? = null,
 ) {
     val intoMine: Boolean get() = applyTo != null
 
@@ -28,10 +31,15 @@ data class PlayRequest(
          * Kept for [version] of the list alone: published again, its cards are numbered afresh,
          * and a game of the old one would hold answers about other cards.
          */
-        fun someoneElses(publishedId: String, version: Long, shown: TierList, mine: TierList) =
-            PlayRequest(board = shown, key = someoneElsesKey(publishedId, version), applyTo = mine)
+        fun someoneElses(publishedId: String, version: Long, shown: TierList, mine: TierList, owner: String? = null) =
+            PlayRequest(
+                board = shown,
+                key = visitGameKey(publishedId, version, owner),
+                applyTo = mine,
+                earlierKey = someoneElsesKey(publishedId, version),
+            )
 
-        /** Where a game of [version] of someone else's list is kept, for whoever asks whether one is. */
+        /** Where the account's lists begun keep the game of [version] of someone else's list. */
         fun someoneElsesKey(publishedId: String, version: Long): String = startedGameKey(publishedId, version)
 
         /** Whether two keys are of the same board or list, whatever the version. */

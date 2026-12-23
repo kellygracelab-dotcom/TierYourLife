@@ -262,6 +262,7 @@ private fun ListNotice.needsSnackbar(finishUndo: (Long) -> Unit): Boolean {
 
 private fun Resources.replaced(notice: ListNotice.Undoable): String {
     if (notice is ListNotice.StartedFromScratch) return getString(R.string.community_started_from_scratch)
+    if (notice is ListNotice.StartedOver) return getString(R.string.community_started_over)
     notice as ListNotice.StartedFromTheirs
     val name = notice.name
     return when {

@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
@@ -23,8 +24,9 @@ internal fun testCommunityListViewModel(
     openedLists: OpenedLists,
     afterSignIn: FollowAfterSignIn,
     drafts: RankingDrafts = RankingDrafts.None,
+    unsaved: UnsavedRankings = UnsavedRankings.None,
     boardSync: BoardSync = BoardSync.None,
     reviewMoments: ReviewMoments = ReviewMoments.None,
     usage: Usage = Usage.None,
     pushAsks: PushAsks = PushAsks.None,
-) = CommunityListViewModel(community, tiers, preferences, savedStateHandle, accounts, openedLists, afterSignIn, drafts, boardSync, reviewMoments, usage, pushAsks)
+) = CommunityListViewModel(community, tiers, preferences, savedStateHandle, accounts, openedLists, afterSignIn, drafts, unsaved, boardSync, reviewMoments, usage, pushAsks)

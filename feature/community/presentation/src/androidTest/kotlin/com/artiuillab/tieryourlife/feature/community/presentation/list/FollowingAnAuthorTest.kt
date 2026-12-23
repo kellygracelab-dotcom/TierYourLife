@@ -13,6 +13,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
@@ -147,6 +148,7 @@ class FollowingAnAuthorTest {
         openedLists = FakeOpenedLists(),
         afterSignIn = FollowAfterSignIn(FakeAccountRepository(FakeAccountRepository.signedIn)),
         drafts = RankingDrafts.None,
+        unsavedRankings = UnsavedRankings.None,
         boardSync = BoardSync.None,
         reviewMoments = ReviewMoments.None,
         usage = Usage.None,
