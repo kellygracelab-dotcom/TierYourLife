@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
@@ -63,14 +64,14 @@ private val GAP = 6.dp
  * far give, unsure cards dashed, and three ways on. Letting the sheet go plays on.
  */
 @Composable
-internal fun PausedSheet(paused: PausedState, duel: DuelState, actions: PausedActions) {
+internal fun PausedSheet(paused: PausedState, progress: String, actions: PausedActions) {
     AdaptiveSheet(onDismiss = actions.onKeepPlaying, width = SheetWidth.Choosing, modifier = Modifier.testTag(PlayTestTags.PAUSED)) {
-        PausedContent(paused, duel, actions)
+        PausedContent(paused, progress, actions)
     }
 }
 
 @Composable
-internal fun PausedContent(paused: PausedState, duel: DuelState, actions: PausedActions) {
+internal fun PausedContent(paused: PausedState, progress: String, actions: PausedActions) {
     Column(
         Modifier
             .verticalScroll(rememberScrollState())
@@ -80,7 +81,7 @@ internal fun PausedContent(paused: PausedState, duel: DuelState, actions: Paused
         Text(stringResource(R.string.play_paused), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(4.dp))
         Text(
-            text = stringResource(R.string.play_paused_progress, duel.number, duel.total),
+            text = progress,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -182,7 +183,7 @@ private val COUNT_ROOM = 36.dp
 
 /** A card of a result; an unsure one has a dashed outline round a softer picture. A name stays full: softer, it falls short of 4.5 to 1. */
 @Composable
-internal fun ResultTile(item: TierItem, dashed: Boolean, width: Dp, height: Dp) {
+internal fun ResultTile(item: TierItem, dashed: Boolean, width: Dp, height: Dp, background: Color = Color.Unspecified) {
     val outline = MaterialTheme.colorScheme.outline
     Box(
         Modifier.drawWithContent {
@@ -196,7 +197,7 @@ internal fun ResultTile(item: TierItem, dashed: Boolean, width: Dp, height: Dp) 
             }
         },
     ) {
-        Box(Modifier.alpha(if (dashed && item.imageUrl != null) DASHED_ALPHA else 1f)) { ItemTile(item = item, width = width, height = height, named = false) }
+        Box(Modifier.alpha(if (dashed && item.imageUrl != null) DASHED_ALPHA else 1f)) { ItemTile(item = item, width = width, height = height, named = false, background = background) }
     }
 }
 

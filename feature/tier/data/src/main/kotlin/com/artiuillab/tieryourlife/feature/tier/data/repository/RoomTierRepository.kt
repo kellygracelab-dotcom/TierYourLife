@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.dao.NO_ROOM
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.NewPoolItem
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.NewTemplateTier
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.TierDao
+import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.image.TierImageStore
 import com.artiuillab.tieryourlife.feature.tier.data.mapper.TOPIC_TAKEN_OFF
@@ -354,6 +355,25 @@ class RoomTierRepository internal constructor(
 
     override suspend fun arrangeBoard(id: Long, expected: Map<Long, List<Long>>, target: Map<Long, List<Long>>): Boolean =
         dao.arrangeBoard(id, owner(), expected, target)
+
+    override suspend fun addTiers(id: Long, rows: List<Tier>): List<Long> =
+        dao.addTiers(
+            id,
+            owner(),
+            rows.map { row ->
+                TierEntity(
+                    id = row.id.coerceAtLeast(0),
+                    tierListId = id,
+                    position = 0,
+                    label = row.label,
+                    colorLight = row.colorLight,
+                    colorDark = row.colorDark,
+                    caption = row.caption,
+                )
+            },
+        )
+
+    override suspend fun removeEmptyTiers(id: Long, tierIds: List<Long>): Boolean = dao.removeEmptyTiers(id, owner(), tierIds)
 
     override suspend fun addTier(
         tierListId: Long,

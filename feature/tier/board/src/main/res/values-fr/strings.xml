@@ -177,7 +177,7 @@
     <string name="list_settings_public_topic_unavailable">Ce thème n’est plus ouvert : fusionné, refusé ou à quelqu’un d’autre. La liste n’a plus de thème ; choisissez-en un autre ou publiez sans.</string>
     <string name="list_settings_public_ranking_body">Publiée comme votre classement de la liste de %1$s ; aucune seconde liste n’apparaît dans le fil.</string>
     <string name="tier_detail_add_card">Ajouter une carte</string>
-    <string name="tier_detail_pool_count">Cartes restantes · %1$d</string>
+    <string name="tier_detail_pool_count">La pioche · %1$d</string>
     <string name="tier_detail_drop_items_here">Déposez des cartes ici</string>
     <string name="tier_detail_drop_to_delete">Déposer pour supprimer</string>
     <string name="tier_detail_drop_unrank_column">Déposez sur les cartes ci-dessous pour la remettre dans la pioche</string>
@@ -296,7 +296,7 @@
     <string name="update_sum_cover">Couverture changée</string>
     <string name="update_sum_topic">Thème modifié</string>
     <string name="update_sum_tiers">Rangs modifiés</string>
-    <string name="update_cards_left">Cartes restantes</string>
+    <string name="update_cards_left">La pioche</string>
     <string name="update_close">Fermer</string>
     <string name="update_under_review_short">Mise à jour en vérification</string>
     <string name="update_view_differences">Différences</string>

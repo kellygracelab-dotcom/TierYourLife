@@ -1,0 +1,132 @@
+package com.artiuillab.tieryourlife.feature.play.presentation
+
+import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
+import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
+import com.artiuillab.tieryourlife.feature.play.domain.GameKind
+import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** "Place into" (design brief of 22.12): the run of tiers a result goes into, and what happens to the rest. */
+class PlaceIntoTest {
+
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val unranked = board(1L to emptyList(), 2L to emptyList(), 3L to emptyList(), 4L to emptyList(), POOL to (1L..12L).toList())
+    private val boards = MovingTierRepository(unranked)
+    private val vm = testPlayViewModel(FakeSavedGames(), boards).apply {
+        clock = { 1_800_000_000_000L }
+        seeds = { 7 }
+        offer(PlayRequest.ownBoard(unranked))
+    }
+
+    private val picker get() = (vm.state.value.stage as PlayStage.Picking).picker
+
+    @Test
+    fun aTapMovesTheNearerEdge_andATapOnAnEdgeLeavesThatTierAlone() {
+        val into = PlaceInto(destinationsOf(unranked))
+        assertEquals(0..2, into.tapped(2, 0..3).range)
+        assertEquals(1..3, into.tapped(1, 0..3).range)
+        assertEquals(0..0, into.tapped(0, 0..3).range)
+        assertEquals(3..3, into.tapped(3, 0..3).range)
+        assertEquals(0..2, into.tapped(2, 0..0).range)
+        assertEquals(1..3, into.tapped(1, 3..3).range)
+    }
+
+    @Test
+    fun everyTierIsTheDefault_andTheGameKeepsNoChoice() {
+        vm.open()
+        assertTrue(picker.intoAll)
+        assertFalse(picker.canLeaveRest)
+        vm.picker.start()
+        vm.duel.pick(first = true)
+        val saved = runBlocking { boards.keptGame() }
+        assertFalse("into" in saved)
+        assertFalse("leaveRest" in saved)
+    }
+
+    @Test
+    fun aShorterRun_leavesTheRestInThePool() = runBlocking {
+        vm.open()
+        vm.picker.choose(GameKind.Swiss)
+        vm.picker.tapInto(0)
+        vm.picker.tapInto(1)
+        assertEquals(listOf(1L, 2L), picker.into.map { it.tierId })
+        assertTrue(picker.leaveRest)
+        vm.picker.start()
+        vm.duel.pick(first = true)
+        val saved = boards.keptGame()
+        assertTrue(saved, """"into":[""" in saved && """"leaveRest":true""" in saved)
+        vm.playToTheEnd()
+
+        val board = (vm.events.firstWithin { it is PlayEvent.Arranged } as PlayEvent.Arranged).board
+        val cards = board.tiers.associate { it.id to it.items.map { item -> item.id } }
+        assertTrue(cards.getValue(1L).isNotEmpty())
+        assertTrue(cards.getValue(POOL).isNotEmpty())
+        assertTrue(cards.getValue(3L).isEmpty())
+        assertTrue(cards.getValue(4L).isEmpty())
+        assertEquals((1L..12L).toSet(), cards.values.flatten().toSet())
+        val ready = (vm.state.firstWithin { it.stage is PlayStage.Ready }.stage as PlayStage.Ready).ready
+        assertEquals(12 - cards.getValue(POOL).size, ready.cards)
+    }
+
+    @Test
+    fun withTheRestNotLeft_everyCardGoesIntoTheRun() = runBlocking {
+        vm.open()
+        vm.picker.choose(GameKind.Swiss)
+        vm.picker.tapInto(0)
+        vm.picker.tapInto(1)
+        vm.picker.leaveRest(false)
+        vm.picker.start()
+        vm.playToTheEnd()
+
+        val board = (vm.events.firstWithin { it is PlayEvent.Arranged } as PlayEvent.Arranged).board
+        assertTrue(board.tiers.first { it.isPool }.items.isEmpty())
+        assertEquals(12, board.tiers.filter { it.id in setOf(1L, 2L) }.sumOf { it.items.size })
+    }
+
+    /** One tier alone puts its cards in order unless the person asks for the rest to be left. */
+    @Test
+    fun oneTier_isOrdered_untilTheRestIsLeft() {
+        vm.open()
+        vm.picker.tapInto(0)
+        assertEquals(1, picker.into.size)
+        assertFalse(picker.leaveRest)
+        vm.picker.leaveRest(true)
+        assertTrue(picker.leaveRest)
+    }
+
+    /** Every card in one tier and none waiting: the game spreads them over the board, unless that tier alone is chosen. */
+    @Test
+    fun aBoardWithAllItsCardsInOneTier_isSpread() {
+        val heap = board(1L to (1L..6L).toList(), 2L to emptyList(), 3L to emptyList(), POOL to emptyList())
+        vm.offer(PlayRequest.ownBoard(heap))
+        vm.open()
+        assertTrue(picker.intoAll)
+        assertFalse(picker.keepsTier)
+        vm.picker.tapInto(0)
+        assertTrue(picker.keepsTier)
+    }
+
+    /** Playing one tier's cards still only orders that tier, until another is chosen. */
+    @Test
+    fun playingOneTier_goesBackIntoIt_andCanBeWidened() {
+        val placed = board(1L to (1L..6L).toList(), 2L to emptyList(), 3L to emptyList(), POOL to listOf(7L))
+        vm.offer(PlayRequest.ownBoard(placed))
+        vm.open()
+        vm.picker.toggle(POOL)
+        assertEquals(listOf(1L), picker.into.map { it.tierId })
+        assertTrue(picker.keepsTier)
+        vm.picker.tapInto(2)
+        assertTrue(picker.intoAll)
+        assertFalse(picker.keepsTier)
+        assertNull(picker.placeInto.leaves)
+    }
+}

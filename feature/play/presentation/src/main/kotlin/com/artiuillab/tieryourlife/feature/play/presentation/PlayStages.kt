@@ -5,6 +5,8 @@ import com.artiuillab.tieryourlife.feature.play.domain.MIN_PLAY_CARDS
 import com.artiuillab.tieryourlife.feature.play.domain.Outcome
 import com.artiuillab.tieryourlife.feature.play.domain.Resumption
 import com.artiuillab.tieryourlife.feature.play.domain.SavedGame
+import com.artiuillab.tieryourlife.feature.play.domain.answers
+import com.artiuillab.tieryourlife.feature.play.domain.bracketRound
 import com.artiuillab.tieryourlife.feature.play.domain.duels
 import com.artiuillab.tieryourlife.feature.play.domain.expectedDuels
 import com.artiuillab.tieryourlife.feature.play.domain.isDashed
@@ -21,8 +23,11 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
-/** A game: where it is kept, the board its cards were read from, the game itself, and whether that board is your own. */
-internal data class Session(val key: String, val board: TierList, val game: SavedGame, val own: Boolean) {
+/**
+ * A game: where it is kept, the board its cards were read from, the game itself, and whether that board is your own.
+ * [added] are the tiers put on the board for this very game, which go again when nothing comes of it.
+ */
+internal data class Session(val key: String, val board: TierList, val game: SavedGame, val own: Boolean, val added: List<Long> = emptyList()) {
     private val cards = board.tiers.flatMap { it.items }.associateBy { it.id }
 
     fun card(index: Int): TierItem {
@@ -35,17 +40,20 @@ internal data class Session(val key: String, val board: TierList, val game: Save
 internal fun groupsOf(board: TierList): List<CardGroup> =
     (board.tiers.filter { it.isPool } + board.tiers.filterNot { it.isPool })
         .filter { it.items.isNotEmpty() }
-        .map { tier ->
-            CardGroup(
-                tierId = tier.id,
-                label = tier.label,
-                caption = tier.caption,
-                colorLight = tier.colorLight,
-                colorDark = tier.colorDark,
-                count = tier.items.size,
-                isPool = tier.isPool,
-            )
-        }
+        .map(::groupOf)
+
+/** The tiers a result can go into: every ranked one, with cards or without. */
+internal fun destinationsOf(board: TierList): List<CardGroup> = board.tiers.filterNot { it.isPool }.map(::groupOf)
+
+private fun groupOf(tier: Tier) = CardGroup(
+    tierId = tier.id,
+    label = tier.label,
+    caption = tier.caption,
+    colorLight = tier.colorLight,
+    colorDark = tier.colorDark,
+    count = tier.items.size,
+    isPool = tier.isPool,
+)
 
 internal fun cardsOf(board: TierList): List<CardOption> =
     board.playOrder().flatMap { tier -> tier.items.map { CardOption(it, tier.id) } }.distinctBy { it.item.id }
@@ -54,31 +62,50 @@ internal fun quickCounts(available: Int): List<Int> =
     generateSequence(FIRST_QUICK_COUNT) { if (it <= Int.MAX_VALUE / 2) it * 2 else null }.takeWhile { it <= available }.toList()
 
 /** Duels a game will take, the number the picker promised: see [expectedDuels]. */
-internal fun totalOf(game: SavedGame): Int = expectedDuels(game.spec, game.history)
+internal fun totalOf(game: SavedGame): Int = expectedDuels(game.spec, game.history, game.sorted)
+
+/** Quick sort still has cards to show. */
+internal val SavedGame.isSorting: Boolean get() = spec.kind == GameKind.Quick && sorted.size < spec.count
+
+/** How far a game is and out of how many: cards while they are sorted, duels otherwise. */
+internal fun howFar(game: SavedGame): Pair<Int, Int> =
+    if (game.isSorting) game.sorted.size to game.spec.count else progress(game.spec, game.history, game.sorted).played to totalOf(game)
 
 internal fun offerFor(saved: SavedGame, board: TierList): ResumeOffer {
     val cards = board.cardsIn(null)
     val resumption = saved.resumeOn(cards.map { it.id }, board.tierRowIds())
     val game = (resumption as? Resumption.Ready)?.game ?: saved
     val tierGone = saved.lostTier(board.tierRowIds())
+    val (played, total) = howFar(game)
+    val soFar = if (resumption is Resumption.Ready) resultOf(Session("", board, game, own = true), intoMine = false, partial = true) else null
     return ResumeOffer(
         kind = game.spec.kind,
-        played = progress(game.spec, game.history).played,
-        total = totalOf(game),
+        played = played,
+        total = total,
         startedAt = saved.startedAt,
         changed = resumption is Resumption.Changed,
         joined = (resumption as? Resumption.Ready)?.joined ?: 0,
-        canStartAgain = !tierGone && saved.ids.count { id -> cards.any { it.id == id } } >= MIN_PLAY_CARDS,
+        // What it asked was about the board as it stood then.
+        canStartAgain = !saved.spec.kind.keepsBoard && !tierGone && saved.ids.count { id -> cards.any { it.id == id } } >= MIN_PLAY_CARDS,
         tierGone = tierGone,
+        savedAt = saved.touchedAt,
+        cards = game.newCards,
+        tiers = soFar?.takeIf { it.canApply }?.tiers.orEmpty().filterNot { it.isPool },
+        sorting = if (game.spec.kind == GameKind.Quick) SortingOffer(game.sorted.size, game.spec.count, topLabel(game, board)) else null,
+        bracket = if (game.spec.kind == GameKind.Bracket) bracketRound(game.spec.count, played) else null,
     )
 }
+
+/** The cards the game is about: without the one a tier that new cards are measured by. */
+private val SavedGame.newCards: Int get() = if (spec.kind == GameKind.Place) ids.size - into.orEmpty().size else ids.size
 
 /** The next duel; null once the game is over. */
 internal fun stageOf(session: Session): PlayStage.Dueling? {
     val spec = session.game.spec
     val history = session.game.history
-    val pair = nextPair(spec, history) ?: return null
-    val progress = progress(spec, history)
+    val sorted = session.game.sorted
+    val pair = nextPair(spec, history, sorted) ?: return null
+    val progress = progress(spec, history, sorted)
     val refining = progress.mainOver
     return PlayStage.Dueling(
         DuelState(
@@ -90,7 +117,9 @@ internal fun stageOf(session: Session): PlayStage.Dueling? {
             round = progress.round,
             rounds = if (spec.kind == GameKind.Swiss) swissRounds(spec.count) else 0,
             refining = refining,
-            canUndo = history.isNotEmpty(),
+            inside = if (spec.kind == GameKind.Quick) topLabel(session.game, session.board) else null,
+            cards = session.game.newCards,
+            canUndo = session.game.answers > 0,
             ahead = picturesAhead(session, pair),
         ),
     )
@@ -110,7 +139,7 @@ internal fun picturesAhead(session: Session, pair: Pair<Int, Int>, depth: Int = 
         level = level.flatMap { (history, duel) ->
             listOf(duel.first, duel.second, null).mapNotNull { winner ->
                 val after = history + Outcome(duel.first, duel.second, winner)
-                nextPair(spec, after)?.let { after to it }
+                nextPair(spec, after, session.game.sorted)?.let { after to it }
             }
         }.distinctBy { it.second }
         level.forEach { (_, next) -> listOf(next.first, next.second).filter(seen::add).forEach(ahead::add) }
@@ -124,11 +153,14 @@ private const val AHEAD_DUELS = 2
 /**
  * Where the game leaves its cards. One tier being ordered keeps them all in
  * it, best first, and when that tier is gone they go nowhere rather than
- * across the board; otherwise the board's tiers take them as the engine cuts
- * them, the pool never.
+ * across the board; otherwise the board's tiers, or those chosen for the game,
+ * take them as the engine cuts them, and the pool only what did not make the
+ * last of them.
  */
 internal fun resultOf(session: Session, intoMine: Boolean, partial: Boolean = false): ResultState {
     val game = session.game
+    if (game.spec.kind == GameKind.Quick) return sortedResult(session, intoMine)
+    if (game.spec.kind.keepsBoard) return placedResult(session, intoMine)
     val standing = standing(game.spec.count, game.history.duels())
     // A game stopped part way leaves a card that has not played yet where it was, not in the middle (design brief of 22.12).
     val played = game.history.filter { it.winner != null }.flatMap { listOf(it.first, it.second) }.toSet()
@@ -136,26 +168,20 @@ internal fun resultOf(session: Session, intoMine: Boolean, partial: Boolean = fa
     val ranked = session.board.tiers.filterNot { it.isPool }
     val keptId = game.scope?.singleOrNull()?.takeIf { game.keepTier }
     val kept = keptId?.let { id -> ranked.firstOrNull { it.id == id } }
+    val into = game.into?.let { ids -> ranked.filter { it.id in ids } } ?: ranked
+    // The pool stands last where the rest is left, and takes the lowest group.
+    val targets = if (game.leaveRest) into + session.board.tiers.filter { it.isPool } else into
     val placed: List<Pair<Tier, List<Int>>> = when {
         kept != null -> listOf(kept to standing.order)
         keptId != null -> emptyList()
-        ranked.isEmpty() -> emptyList()
-        else -> ranked.zip(tiers(standing, ranked.size))
+        targets.isEmpty() -> emptyList()
+        else -> targets.zip(tiers(standing, targets.size))
     }
     val participants = game.ids.toSet()
     return ResultState(
         kind = game.spec.kind,
         duels = game.history.duels().size,
-        tiers = placed.map { (tier, cards) ->
-            ResultTier(
-                tierId = tier.id,
-                label = tier.label,
-                colorLight = tier.colorLight,
-                colorDark = tier.colorDark,
-                cards = cards.filter(shown).map { ResultCard(session.card(it), standing.isDashed(it)) },
-                caption = tier.caption?.takeIf { it.isNotBlank() },
-            )
-        },
+        tiers = placed.map { (tier, cards) -> resultTier(tier, cards.filter(shown).map { ResultCard(session.card(it), standing.isDashed(it)) }) },
         dashed = (0 until game.spec.count).count { shown(it) && standing.isDashed(it) },
         thin = isThin(standing),
         refineDuels = if (game.spec.refine) 0 else refineDuels(game.spec.count, game.history),
@@ -164,6 +190,16 @@ internal fun resultOf(session: Session, intoMine: Boolean, partial: Boolean = fa
         winner = winnerOf(session).takeUnless { partial },
     )
 }
+
+internal fun resultTier(tier: Tier, cards: List<ResultCard>) = ResultTier(
+    tierId = tier.id,
+    label = tier.label,
+    colorLight = tier.colorLight,
+    colorDark = tier.colorDark,
+    cards = cards,
+    caption = tier.caption?.takeIf { it.isNotBlank() },
+    isPool = tier.isPool,
+)
 
 /** Who won a bracket's final; nobody when the final was skipped. */
 private fun winnerOf(session: Session): TierItem? {

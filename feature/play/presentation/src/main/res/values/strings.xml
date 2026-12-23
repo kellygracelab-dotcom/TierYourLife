@@ -19,7 +19,6 @@
         <item quantity="one">%1$d duel</item>
         <item quantity="other">%1$d duels</item>
     </plurals>
-    <string name="play_resume">Resume</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d new card joins from the next round</item>
         <item quantity="other">%1$d new cards join from the next round</item>
@@ -79,12 +78,6 @@
     <string name="play_start_game">Start %1$s · %2$s</string>
     <string name="play_start_new_game">Start new · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · duel %2$d of %3$d</string>
-    <string name="play_your_game_today">Your game · started today</string>
-    <string name="play_your_game_yesterday">Your game · started yesterday</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Your game · started %1$d day ago</item>
-        <item quantity="other">Your game · started %1$d days ago</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">All %1$d card</item>
         <item quantity="other">All %1$d cards</item>
@@ -139,5 +132,82 @@
     <plurals name="play_chosen_cards">
         <item quantity="one">%1$d chosen card</item>
         <item quantity="other">%1$d chosen cards</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">Fills %1$s · %2$d duel</item>
+        <item quantity="other">Fills %1$s · %2$d duels</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Play will rearrange %1$d card into %2$s.</item>
+        <item quantity="other">Play will rearrange %1$d cards into %2$s.</item>
+    </plurals>
+    <string name="play_place_into">Place into</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">%1$s to %2$s · %3$d tier. Tap a letter to move the edge.</item>
+        <item quantity="other">%1$s to %2$s · %3$d tiers. Tap a letter to move the edge.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Only %1$s. Tap a letter to move the edge.</string>
+    <string name="play_below_stay">Cards that don’t make %1$s stay in Cards left</string>
+    <string name="play_game_quick">Quick sort</string>
+    <string name="play_game_quick_line">One tap a card: its tier. Then Smart inside %1$s.</string>
+    <string name="play_card_of">Card %1$d of %2$d</string>
+    <string name="play_quick_into">Quick sort · into %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">Not sure? Skip — it stays in Cards left.</string>
+    <string name="play_tier_too">Play %1$s too</string>
+    <string name="play_paused_card">Card %1$d of %2$d · your tiers so far</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">%1$d card sorted into tiers</item>
+        <item quantity="other">%1$d cards sorted into tiers</item>
+    </plurals>
+    <string name="play_snack_sorted">Your list is sorted into tiers</string>
+    <string name="play_your_game_saved_today">Your game · saved today</string>
+    <string name="play_your_game_saved_yesterday">Your game · saved yesterday</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Your game · saved %1$d day ago</item>
+        <item quantity="other">Your game · saved %1$d days ago</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · round %2$d of %3$d · %4$d of %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d of %3$d</string>
+    <string name="play_stage_sort">Sort into tiers</string>
+    <string name="play_stage_duels_inside">Duels inside %1$s</string>
+    <string name="play_so_far">So far:</string>
+    <string name="play_put_on_my_list_now">Put on my list now</string>
+    <string name="play_start_over_game">Start over: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">Place the new card</item>
+        <item quantity="other">Place the %1$d new cards</item>
+    </plurals>
+    <string name="play_check_edges">Check the tier edges</string>
+    <string name="play_resume">Continue</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d card moved one tier down</item>
+        <item quantity="other">%1$d cards moved one tier down</item>
+    </plurals>
+    <string name="play_ready_edges_held">Every card held its tier</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">%1$d card is placed.</item>
+        <item quantity="other">%1$d cards are placed.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d new one waits in Cards left.</item>
+        <item quantity="other">%1$d new ones wait in Cards left.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">Up to %1$d duel · each finds its place; the rest stay put</item>
+        <item quantity="other">Up to %1$d duels · each finds its place; the rest stay put</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">Up to %1$d duel · a card moves only if it keeps losing</item>
+        <item quantity="other">Up to %1$d duels · a card moves only if it keeps losing</item>
+    </plurals>
+    <string name="play_start_minutes">Start · %1$s</string>
+    <string name="play_place_into_range">Place into %1$s–%2$s</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">Pick at least %1$d card.</item>
+        <item quantity="other">Pick at least %1$d cards.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">%1$d card from Cards left</item>
+        <item quantity="other">%1$d cards from Cards left</item>
     </plurals>
 </resources>

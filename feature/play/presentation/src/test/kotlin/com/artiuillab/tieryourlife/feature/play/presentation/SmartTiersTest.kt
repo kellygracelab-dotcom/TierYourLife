@@ -18,22 +18,37 @@ class SmartTiersTest {
 
     @Test
     fun aSmartGame_takesTheBoardsRankedTiers_notThePool() {
-        assertEquals(5, smartTiers(GameKind.Smart, board(ranked = 5), keepTier = false, count = 12))
+        assertEquals(5, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(), count = 12))
     }
 
     @Test
     fun oneTierBeingOrdered_givesEveryCardItsOwnPlace() {
-        assertEquals(7, smartTiers(GameKind.Smart, board(ranked = 5), keepTier = true, count = 7))
+        assertEquals(7, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(keepTier = true), count = 7))
     }
 
     @Test
     fun theTiersAreHeldBetweenOneAndTheCards() {
-        assertEquals(3, smartTiers(GameKind.Smart, board(ranked = 6), keepTier = false, count = 3))
-        assertEquals(1, smartTiers(GameKind.Smart, board(ranked = 0), keepTier = false, count = 4))
+        assertEquals(3, smartTiers(GameKind.Smart, board(ranked = 6), GamePlan(), count = 3))
+        assertEquals(1, smartTiers(GameKind.Smart, board(ranked = 0), GamePlan(), count = 4))
+    }
+
+    /** Place into (design brief of 22.12): as many as chosen, one more where the rest is left. */
+    @Test
+    fun chosenTiers_areTheCut_andTheRestOneMore() {
+        val into = listOf(1L, 2L, 3L)
+        assertEquals(3, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(into = into), count = 12))
+        assertEquals(4, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(into = into, leaveRest = true), count = 12))
+        assertEquals(3, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(into = into, leaveRest = true), count = 3))
+    }
+
+    @Test
+    fun oneChosenTier_isPutInOrder_orCutFromTheRest() {
+        assertEquals(12, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(into = listOf(1L)), count = 12))
+        assertEquals(2, smartTiers(GameKind.Smart, board(ranked = 5), GamePlan(into = listOf(1L), leaveRest = true), count = 12))
     }
 
     @Test
     fun theOtherGames_needNone() {
-        assertNull(smartTiers(GameKind.Swiss, board(ranked = 5), keepTier = false, count = 12))
+        assertNull(smartTiers(GameKind.Swiss, board(ranked = 5), GamePlan(), count = 12))
     }
 }

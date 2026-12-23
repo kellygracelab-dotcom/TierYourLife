@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,11 +101,13 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.component
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.RestoringPictures
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.SearchResultRow
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.SelectionTopBar
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.TILE_GAP
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.TILE_MIN_WIDTH
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.TierListCard
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.homeSummary
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.previewTierLists
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.rememberShownWhileScrollingUp
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.rememberTileLines
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
@@ -653,7 +656,7 @@ private fun BoardsGrid(
     columns: GridCells,
     scroll: LazyGridState = rememberLazyGridState(),
     aboveKeyboard: Boolean = false,
-    content: LazyGridScope.() -> Unit,
+    content: LazyGridScope.(width: Dp) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val side = max(SIDE_MARGIN, (maxWidth - ContentWidth.Board) / 2 + SIDE_MARGIN)
@@ -668,10 +671,9 @@ private fun BoardsGrid(
                 bottom = if (aboveKeyboard) SIDE_MARGIN else 96.dp,
                 aboveKeyboard = aboveKeyboard,
             ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+            horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
+            verticalArrangement = Arrangement.spacedBy(TILE_GAP),
+        ) { content(maxWidth - side * 2) }
     }
 }
 
@@ -704,7 +706,8 @@ private fun BoardTiles(
     onDismissSignInOffer: () -> Unit,
     onDismissConflictNotice: (String) -> Unit,
 ) {
-    BoardsGrid(columns = GridCells.Adaptive(minSize = TILE_MIN_WIDTH), scroll = scroll, aboveKeyboard = aboveKeyboard) {
+    val lines = rememberTileLines()
+    BoardsGrid(columns = GridCells.Adaptive(minSize = TILE_MIN_WIDTH), scroll = scroll, aboveKeyboard = aboveKeyboard) { width ->
         wide("top") { top() }
         if (conflict != null) {
             item(key = "conflict-banner", span = { GridItemSpan(maxLineSpan) }) {
@@ -728,9 +731,10 @@ private fun BoardTiles(
             item(key = "favourites-heading", span = { GridItemSpan(maxLineSpan) }) {
                 GroupHeading(R.string.lists_group_favourites, TierListsTestTags.FAVOURITES_HEADING)
             }
-            items(favourites, key = { starredKey(it.id) }) { list ->
+            itemsIndexed(favourites, key = { _, list -> starredKey(list.id) }) { index, list ->
                 BoardTile(
                     list = list,
+                    titleLines = lines.inRowOf(index, favourites, width),
                     onClick = { if (isSelecting) onToggleSelected(list.id) else onTierListClick(list.id) },
                     onLongClick = { if (!isSelecting) onLongPressCard(list.id) },
                     selectionMode = isSelecting,
@@ -742,9 +746,10 @@ private fun BoardTiles(
                 GroupHeading(R.string.lists_group_others, TierListsTestTags.OTHERS_HEADING)
             }
         }
-        items(lists, key = { it.id }) { list ->
+        itemsIndexed(lists, key = { _, list -> list.id }) { index, list ->
             BoardTile(
                 list = list,
+                titleLines = lines.inRowOf(index, lists, width),
                 onClick = { if (isSelecting) onToggleSelected(list.id) else onTierListClick(list.id) },
                 onLongClick = { if (!isSelecting) onLongPressCard(list.id) },
                 selectionMode = isSelecting,

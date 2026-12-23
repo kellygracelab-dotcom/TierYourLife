@@ -8,6 +8,39 @@ import org.junit.Test
 
 class SharedGameTest {
 
+    /** Place into (PROPOSAL.md of 23.12): after keepTier, only when chosen, and never with a game that keeps its tier. */
+    @Test
+    fun `the tiers a result goes into are written last and read strictly`() {
+        val plain = """{"kind":"swiss","count":3,"seed":7,"refine":false,"ids":["a","b","c"],"history":[],"round":1,"startedAt":5}"""
+        val into = plain.dropLast(1) + ""","into":["s","a"],"leaveRest":true}"""
+        val game = SharedGameJson.decode(into)!!
+        assertEquals(listOf("s", "a"), game.into)
+        assertEquals(true, game.leaveRest)
+        assertEquals(into, SharedGameJson.encode(game))
+        assertEquals(null, SharedGameJson.decode(plain)!!.into)
+        assertEquals(null, SharedGameJson.decode(plain.dropLast(1) + ""","leaveRest":true}"""))
+        assertEquals(null, SharedGameJson.decode(plain.dropLast(1) + ""","into":[]}"""))
+        assertEquals(null, SharedGameJson.decode(plain.dropLast(1) + ""","scope":["s"],"keepTier":true,"into":["s"]}"""))
+    }
+
+    @Test
+    fun `the tiers a result goes into reach the account and come back`() {
+        val game = SavedGame(GameSpec(GameKind.Swiss, 3, 7), listOf(1L, 2L, 3L), emptyList(), round = 1, startedAt = 5, into = listOf(10L, 11L), leaveRest = true)
+        val shared = game.shared({ "c$it" }, { "t$it" }, now = 9)!!
+        assertEquals(listOf("t10", "t11"), shared.into)
+        assertEquals(true, shared.leaveRest)
+        val back = SharedGameJson.decode(SharedGameJson.encode(shared))!!.local({ it.drop(1).toLong() }, { it.drop(1).toLong() })
+        assertEquals(game.copy(onBoard = true), back)
+        assertEquals("a tier without a uid keeps the game on this phone", null, game.shared({ "c$it" }, { null }, now = 9))
+    }
+
+    @Test
+    fun `a tier the result goes into that is gone changes the board under the game`() {
+        val game = SavedGame(GameSpec(GameKind.Swiss, 3, 7), listOf(1L, 2L, 3L), emptyList(), round = 1, startedAt = 5, into = listOf(10L, 11L))
+        assertEquals(Resumption.Ready(game), game.resumeOn(listOf(1L, 2L, 3L), listOf(10L, 11L, 12L)))
+        assertEquals(Resumption.Changed, game.resumeOn(listOf(1L, 2L, 3L), listOf(10L, 12L)))
+    }
+
     /** The proxy's functions/test/shared-play-example.json, as both clients must write it. */
     private val sharedExample =
         """{"kind":"swiss","count":4,"seed":7,"refine":false,"ids":["a","b","c","d"],"history":[[0,1,0],[2,3,null]],""" +

@@ -42,10 +42,23 @@ object PlayTestTags {
     const val PICK_ALL = "play_pick_all"
     const val PICK_COUNT = "play_pick_count"
     const val PICK_PLAY = "play_pick_play"
+    const val SORT = "play_sort"
+    const val SORT_CARD = "play_sort_card"
+    const val PUT_ON_LIST_NOW = "play_put_on_list_now"
+    const val PLAY_NEXT = "play_play_next"
+    const val PLACE_NEW = "play_place_new"
+    const val CHECK_EDGES = "play_check_edges"
+    const val PLACE_INTO = "play_place_into"
+    const val SPREAD = "play_spread"
+    const val LEAVE_REST = "play_leave_rest"
 
     fun game(kind: GameKind) = "play_game_${kind.name}"
 
     fun group(tierId: Long) = "play_group_$tierId"
+
+    fun intoTier(tierId: Long) = "play_into_$tierId"
+
+    fun sortInto(tierId: Long) = "play_sort_into_$tierId"
 
     fun pickTier(tierId: Long) = "play_pick_tier_$tierId"
 

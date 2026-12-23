@@ -42,6 +42,9 @@ enum class GameMode(val wire: String) {
     King("king"),
     Bracket("bracket"),
     Losers("losers"),
+    Quick("quick"),
+    Place("place"),
+    Edges("edges"),
 }
 
 /** Where the app asks for notifications (Design's brief of 12.12): the empty search's «Notify me», the first publish, a game's result. */

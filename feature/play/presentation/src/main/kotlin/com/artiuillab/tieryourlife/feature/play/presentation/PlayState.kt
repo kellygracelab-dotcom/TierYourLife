@@ -1,8 +1,11 @@
 package com.artiuillab.tieryourlife.feature.play.presentation
 
 import androidx.compose.runtime.Immutable
+import com.artiuillab.tieryourlife.feature.play.domain.BracketRound
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.MIN_PLAY_CARDS
+import com.artiuillab.tieryourlife.feature.play.domain.QUICK_FROM_CARDS
+import com.artiuillab.tieryourlife.feature.play.domain.QUICK_MOST_TIERS
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
@@ -21,6 +24,9 @@ sealed interface PlayStage {
     /** A duel; with [paused], ✕ stopped it and the sheet over it shows the tiers so far. */
     data class Dueling(val duel: DuelState, val paused: PausedState? = null) : PlayStage
 
+    /** Quick sort's first part: one card at a time, and the tiers to put it in. */
+    data class Sorting(val sort: SortState, val paused: PausedState? = null) : PlayStage
+
     /** The game is over and its result on the board: the window that says so. */
     data class Ready(val ready: ReadyState) : PlayStage
 }
@@ -28,6 +34,23 @@ sealed interface PlayStage {
 /** The tiers a game stopped part way would give, as "Paused" draws them; unsure cards dashed. */
 @Immutable
 data class PausedState(val tiers: List<ResultTier>, val dashed: Int, val canApply: Boolean)
+
+/** One card of quick sort: which it is, and the tiers it can go to with what each holds so far. */
+@Immutable
+data class SortState(
+    val card: TierItem,
+    val number: Int,
+    val total: Int,
+    val tiers: List<SortTier>,
+    val canUndo: Boolean = false,
+    val ahead: List<String> = emptyList(),
+) {
+    val progress: Float get() = if (total <= 0) 0f else ((number - 1).toFloat() / total).coerceIn(0f, 1f)
+}
+
+/** A tier's button in quick sort. */
+@Immutable
+data class SortTier(val group: CardGroup, val count: Int)
 
 /** What a finished game put on the board, as the window at its end says it. */
 @Immutable
@@ -46,6 +69,9 @@ data class ReadyState(
     val dashed: Set<Long> = emptySet(),
     /** King of the hill and Bracket: rough tiers, and Smart offered for every tier. */
     val rough: Boolean = false,
+    val kind: GameKind = GameKind.Smart,
+    /** After quick sort: the second tier, to put in order as the first was. */
+    val playNext: CardGroup? = null,
 )
 
 /** Games holds every game and Start; Cards and OnList choose what a game is played over, OnList card by card on the board itself. */
@@ -84,7 +110,20 @@ data class ResumeOffer(
     val tierGone: Boolean = false,
     /** Cards that joined a Swiss game since it was put down. */
     val joined: Int = 0,
+    val savedAt: Long = startedAt,
+    /** How many cards the game is about: the new ones, when it places them. */
+    val cards: Int = 0,
+    /** The tiers its answers give so far, as "Paused" draws them; none when it cannot go on. */
+    val tiers: List<ResultTier> = emptyList(),
+    /** Quick sort only: how far the sorting is, and the tier whose cards then meet. */
+    val sorting: SortingOffer? = null,
+    val bracket: BracketRound? = null,
 )
+
+@Immutable
+data class SortingOffer(val sorted: Int, val cards: Int, val top: String) {
+    val over: Boolean get() = sorted >= cards
+}
 
 @Immutable
 data class Picker(
@@ -104,7 +143,31 @@ data class Picker(
     val selectedIds: List<Long>? = null,
     /** The cards picked so far on the list; nothing outside that page reads them. */
     val picked: Set<Long> = emptySet(),
+    val placeInto: PlaceInto = PlaceInto(),
+    /** A board of one tier can be placed into S–D instead; null once that is chosen. */
+    val spread: PlaceInto? = null,
+    /** The board is placed already: the games that keep it come first. */
+    val placed: PlacedOffer? = null,
+    /** A game was tapped here: quick sort no longer steps in for a big board. */
+    val tapped: Boolean = false,
+    /** Whether Place into, quick sort and the games that keep a placed board are offered. */
+    val newGames: Boolean = true,
 ) {
+    /** Quick sort has a button a tier, so it takes two to six. */
+    private val offersQuick: Boolean get() = newGames && count >= QUICK_FROM_CARDS && into.size in 2..QUICK_MOST_TIERS
+
+    /** Shown until a game is saved: that one comes first then. */
+    val keeps: PlacedOffer? get() = placed.takeIf { resume == null && !discarded }
+
+    /** Something stands above the new game: a saved one, or the games that keep the board. */
+    val offersFirst: Boolean get() = resume != null || keeps != null
+
+    /** Four games always (Danylo, 28.11): over a big board quick sort comes first and the bracket gives way. */
+    val games: List<GameKind> get() = if (offersQuick) listOf(GameKind.Quick) + PlayGames.dropLast(1) else PlayGames
+
+    /** The game Start starts: the one tapped or last played, where it is among [games]. */
+    val game: GameKind get() = if (kind in games && (tapped || !offersQuick)) kind else games.first()
+
     val candidates: List<CardOption> get() = cards.filter { it.tierId in chosen }.distinctBy { it.item.id }
     val selectedCards: List<CardOption> get() {
         val available = candidates
@@ -128,11 +191,29 @@ data class Picker(
     val singleTier: CardGroup?
         get() = chosen.singleOrNull()?.let { id -> groups.firstOrNull { it.tierId == id } }?.takeUnless { it.isPool }
 
-    val keepsTier: Boolean get() = singleTier != null
+    /**
+     * The run of tiers the result goes into: the person's own, the one tier
+     * being ordered, or all of them. A board whose cards all stand in one tier
+     * is not ordered but spread, as on the website (design brief of 22.12).
+     */
+    val intoRange: IntRange get() {
+        val tiers = placeInto.tiers
+        val ordered = singleTier?.takeIf { groups.size > 1 }?.let { single -> tiers.indexOfFirst { it.tierId == single.tierId } }?.takeIf { it >= 0 }
+        return placeInto.range ?: ordered?.let { it..it } ?: tiers.indices
+    }
+    val into: List<CardGroup> get() = placeInto.tiers.slice(intoRange)
+    val intoAll: Boolean get() = intoRange == placeInto.tiers.indices
 
-    /** Chosen cards that already stand in a tier: the game will move them. None when it only orders one tier. */
+    /** A run that stops short of the lowest tier can leave what does not make it in Cards left; on by itself but for one tier, which is ordered. */
+    val canLeaveRest: Boolean get() = intoRange.last < placeInto.tiers.lastIndex
+    val leaveRest: Boolean get() = canLeaveRest && (placeInto.leaves ?: (into.size > 1))
+
+    /** One tier's cards put in order inside it. */
+    val keepsTier: Boolean get() = singleTier?.let { single -> !leaveRest && (placeInto.tiers.isEmpty() || into.singleOrNull()?.tierId == single.tierId) } == true
+
+    /** Chosen cards that already stand in a tier: the game will move them. None when it only orders one tier of several. */
     val placedChosen: Int get() = when {
-        keepsTier -> 0
+        keepsTier && placeInto.tiers.size != 1 -> 0
         cards.isEmpty() -> groups.filter { !it.isPool && it.tierId in chosen }.sumOf { it.count }
         else -> selectedCards.count { it.tierId in rankedIds }
     }
@@ -154,6 +235,10 @@ data class DuelState(
     val round: Int = 0,
     val rounds: Int = 0,
     val refining: Boolean = false,
+    /** After quick sort: the first tier, whose cards these are. */
+    val inside: String? = null,
+    /** How many cards the game is about: the new ones, when it places them. */
+    val cards: Int = 0,
     val canUndo: Boolean = false,
     /** The next duels' pictures, to fetch while this one is answered. */
     val ahead: List<String> = emptyList(),
@@ -184,11 +269,15 @@ data class ResultState(
     val unplayedPolicy: UnplayedPolicy = UnplayedPolicy.Keep,
     /** A bracket's winner. */
     val winner: TierItem? = null,
+    /** Quick sort: cards given a tier. */
+    val sorted: Int = 0,
+    /** The games that keep the board: how many cards they moved; null in the others, which place every card. */
+    val moved: Int? = null,
 ) {
     val canRefine: Boolean get() = refineDuels > 0
 
     /** Every duel skipped is no evidence at all: applying would only pile the cards into the first tier. */
-    val canApply: Boolean get() = duels > 0
+    val canApply: Boolean get() = duels > 0 || sorted > 0
 }
 
 enum class UnplayedPolicy { Keep, Pool }
@@ -202,6 +291,8 @@ data class ResultTier(
     val cards: List<ResultCard>,
     /** The band's name under its letter, as the board shows it. */
     val caption: String? = null,
+    /** Cards left, where the cards go that did not make the last tier chosen. */
+    val isPool: Boolean = false,
 )
 
 @Immutable
@@ -227,8 +318,8 @@ sealed interface PlayNotice {
     /** With Undo. */
     data object SavedGameDiscarded : PlayNotice
 
-    /** The board as before the game; with Redo. */
-    data class GameUndone(val duels: Int) : PlayNotice
+    /** The board as before the game; with Redo, unless the game's own tiers went too. */
+    data class GameUndone(val duels: Int, val canRedo: Boolean = true) : PlayNotice
 
     /** Every duel skipped: nothing moved. */
     data object NothingAnswered : PlayNotice

@@ -35,6 +35,14 @@ class PlacedChosenTest {
         assertEquals(0, picker(chosen = setOf(1)).placedChosen)
     }
 
+    /** The whole ranking is that one tier, and the game changes its order (the Designer, 23.12). */
+    @Test
+    fun aBoardOfOneTier_isRearranged() {
+        val seen = TierList(id = 2, title = "Films", tiers = listOf(tier(1, ids = 1L..40L), tier(99, ids = LongRange.EMPTY, pool = true)))
+        val picker = Picker(seen.title, groupsOf(seen), chosen = setOf(1L), cards = cardsOf(seen), placeInto = PlaceInto(destinationsOf(seen)))
+        assertEquals(40, picker.placedChosen)
+    }
+
     @Test
     fun aHandPickedSelection_countsOnlyItsPlacedCards() {
         assertEquals(2, picker(chosen = setOf(1, 2, 99), selected = listOf(1L, 4L, 7L, 8L)).placedChosen)

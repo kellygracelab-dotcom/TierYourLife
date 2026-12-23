@@ -44,7 +44,7 @@ class PlayMishapsTest {
         assertNotNull(games.games[KEY])
         viewModel.open()
         viewModel.state.firstWithin { picker(it)?.resume != null }
-        viewModel.picker.resume()
+        viewModel.offers.resume()
         // Finished, it applies again at once: the picker goes, and the window at the game's end may already stand.
         val stage = viewModel.state.value.stage
         assertTrue(stage == PlayStage.Closed || stage is PlayStage.Ready)

@@ -13,7 +13,8 @@ private fun ageOf(play: String?): GameAge? {
     play ?: return null
     val game = runCatching { Json.parseToJsonElement(play) }.getOrNull() as? JsonObject
     val startedAt = (game?.get("startedAt") as? JsonPrimitive)?.longOrNull ?: 0
-    val answers = (game?.get("history") as? JsonArray)?.size ?: 0
+    // Quick sort's cards sorted count as its duels do.
+    val answers = listOf("sorted", "history").sumOf { (game?.get(it) as? JsonArray)?.size ?: 0 }
     return GameAge(startedAt, answers)
 }
 

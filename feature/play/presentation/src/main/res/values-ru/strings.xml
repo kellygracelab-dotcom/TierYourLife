@@ -25,7 +25,6 @@
         <item quantity="many">%1$d дуэлей</item>
         <item quantity="other">%1$d дуэли</item>
     </plurals>
-    <string name="play_resume">Продолжить</string>
     <plurals name="play_new_cards_join">
         <item quantity="one">%1$d новая карточка присоединится со следующего раунда</item>
         <item quantity="few">%1$d новые карточки присоединятся со следующего раунда</item>
@@ -95,14 +94,6 @@
     <string name="play_start_game">Начать: %1$s · %2$s</string>
     <string name="play_start_new_game">Начать новую · %1$s · %2$s</string>
     <string name="play_saved_progress">%1$s · дуэль %2$d из %3$d</string>
-    <string name="play_your_game_today">Ваша игра · начата сегодня</string>
-    <string name="play_your_game_yesterday">Ваша игра · начата вчера</string>
-    <plurals name="play_your_game_days_ago">
-        <item quantity="one">Ваша игра · начата %1$d день назад</item>
-        <item quantity="few">Ваша игра · начата %1$d дня назад</item>
-        <item quantity="many">Ваша игра · начата %1$d дней назад</item>
-        <item quantity="other">Ваша игра · начата %1$d дня назад</item>
-    </plurals>
     <plurals name="play_cards_all">
         <item quantity="one">Все карточки: %1$d</item>
         <item quantity="few">Все карточки: %1$d</item>
@@ -173,5 +164,108 @@
         <item quantity="few">Выбранные карточки: %1$d</item>
         <item quantity="many">Выбранные карточки: %1$d</item>
         <item quantity="other">Выбранные карточки: %1$d</item>
+    </plurals>
+    <plurals name="play_game_smart_line_into">
+        <item quantity="one">Заполнит %1$s · %2$d дуэль</item>
+        <item quantity="few">Заполнит %1$s · %2$d дуэли</item>
+        <item quantity="many">Заполнит %1$s · %2$d дуэлей</item>
+        <item quantity="other">Заполнит %1$s · %2$d дуэли</item>
+    </plurals>
+    <plurals name="play_rearrange_into">
+        <item quantity="one">Игра разложит %1$d карточку по уровням %2$s.</item>
+        <item quantity="few">Игра разложит %1$d карточки по уровням %2$s.</item>
+        <item quantity="many">Игра разложит %1$d карточек по уровням %2$s.</item>
+        <item quantity="other">Игра разложит %1$d карточки по уровням %2$s.</item>
+    </plurals>
+    <string name="play_place_into">Куда раскладывать</string>
+    <plurals name="play_place_into_hint">
+        <item quantity="one">От %1$s до %2$s · %3$d уровень. Коснитесь буквы, чтобы сдвинуть границу.</item>
+        <item quantity="few">От %1$s до %2$s · %3$d уровня. Коснитесь буквы, чтобы сдвинуть границу.</item>
+        <item quantity="many">От %1$s до %2$s · %3$d уровней. Коснитесь буквы, чтобы сдвинуть границу.</item>
+        <item quantity="other">От %1$s до %2$s · %3$d уровня. Коснитесь буквы, чтобы сдвинуть границу.</item>
+    </plurals>
+    <string name="play_place_into_one_hint">Только %1$s. Коснитесь буквы, чтобы сдвинуть границу.</string>
+    <string name="play_below_stay">Карточки, не дотянувшие до %1$s, остаются в колоде</string>
+    <string name="play_game_quick">Быстрая раскладка</string>
+    <string name="play_game_quick_line">Одно касание на карточку — её уровень. Потом «Умный выбор» внутри %1$s.</string>
+    <string name="play_card_of">Карточка %1$d из %2$d</string>
+    <string name="play_quick_into">Быстрая раскладка · по уровням %1$s–%2$s</string>
+    <string name="play_quick_skip_hint">Не уверены? Пропустите — карточка останется в колоде.</string>
+    <string name="play_tier_too">Сыграть и уровень %1$s</string>
+    <string name="play_paused_card">Карточка %1$d из %2$d · ваши уровни на этот момент</string>
+    <plurals name="play_ready_sorted">
+        <item quantity="one">%1$d карточка разложена по уровням</item>
+        <item quantity="few">%1$d карточки разложены по уровням</item>
+        <item quantity="many">%1$d карточек разложено по уровням</item>
+        <item quantity="other">%1$d карточки разложено по уровням</item>
+    </plurals>
+    <string name="play_snack_sorted">Ваш список разложен по уровням</string>
+    <string name="play_your_game_saved_today">Ваша игра · сохранена сегодня</string>
+    <string name="play_your_game_saved_yesterday">Ваша игра · сохранена вчера</string>
+    <plurals name="play_your_game_saved_days_ago">
+        <item quantity="one">Ваша игра · сохранена %1$d день назад</item>
+        <item quantity="few">Ваша игра · сохранена %1$d дня назад</item>
+        <item quantity="many">Ваша игра · сохранена %1$d дней назад</item>
+        <item quantity="other">Ваша игра · сохранена %1$d дня назад</item>
+    </plurals>
+    <string name="play_saved_round_progress">%1$s · раунд %2$d из %3$d · %4$d из %5$d</string>
+    <string name="play_saved_count">%1$s · %2$d из %3$d</string>
+    <string name="play_stage_sort">Раскладка по уровням</string>
+    <string name="play_stage_duels_inside">Дуэли внутри %1$s</string>
+    <string name="play_so_far">Сейчас:</string>
+    <string name="play_put_on_my_list_now">Перенести в мой список сейчас</string>
+    <string name="play_start_over_game">Начать заново: %1$s</string>
+    <plurals name="play_place_new_cards">
+        <item quantity="one">Разложить %1$d новую карточку</item>
+        <item quantity="few">Разложить %1$d новые карточки</item>
+        <item quantity="many">Разложить %1$d новых карточек</item>
+        <item quantity="other">Разложить %1$d новые карточки</item>
+    </plurals>
+    <string name="play_check_edges">Проверить границы уровней</string>
+    <string name="play_resume">Продолжить</string>
+    <plurals name="play_ready_edges_moved">
+        <item quantity="one">%1$d карточка опустилась на уровень ниже</item>
+        <item quantity="few">%1$d карточки опустились на уровень ниже</item>
+        <item quantity="many">%1$d карточек опустилось на уровень ниже</item>
+        <item quantity="other">%1$d карточки опустилось на уровень ниже</item>
+    </plurals>
+    <string name="play_ready_edges_held">Все карточки удержали свои уровни</string>
+    <plurals name="play_board_placed">
+        <item quantity="one">%1$d карточка разложена.</item>
+        <item quantity="few">%1$d карточки разложены.</item>
+        <item quantity="many">%1$d карточек разложено.</item>
+        <item quantity="other">%1$d карточки разложено.</item>
+    </plurals>
+    <plurals name="play_new_waiting">
+        <item quantity="one">%1$d новая ждёт в колоде.</item>
+        <item quantity="few">%1$d новые ждут в колоде.</item>
+        <item quantity="many">%1$d новых ждут в колоде.</item>
+        <item quantity="other">%1$d новой ждёт в колоде.</item>
+    </plurals>
+    <plurals name="play_place_new_line">
+        <item quantity="one">До %1$d дуэли · каждая новая карточка займёт своё место, остальные не сдвинутся</item>
+        <item quantity="few">До %1$d дуэлей · каждая новая карточка займёт своё место, остальные не сдвинутся</item>
+        <item quantity="many">До %1$d дуэлей · каждая новая карточка займёт своё место, остальные не сдвинутся</item>
+        <item quantity="other">До %1$d дуэли · каждая новая карточка займёт своё место, остальные не сдвинутся</item>
+    </plurals>
+    <plurals name="play_check_edges_line">
+        <item quantity="one">До %1$d дуэли · карточка сдвинется, только если всё время проигрывает</item>
+        <item quantity="few">До %1$d дуэлей · карточка сдвинется, только если всё время проигрывает</item>
+        <item quantity="many">До %1$d дуэлей · карточка сдвинется, только если всё время проигрывает</item>
+        <item quantity="other">До %1$d дуэли · карточка сдвинется, только если всё время проигрывает</item>
+    </plurals>
+    <string name="play_start_minutes">Начать · %1$s</string>
+    <string name="play_place_into_range">Разложить по уровням %1$s–%2$s</string>
+    <plurals name="play_pick_at_least">
+        <item quantity="one">Выберите хотя бы %1$d карточку.</item>
+        <item quantity="few">Выберите хотя бы %1$d карточки.</item>
+        <item quantity="many">Выберите хотя бы %1$d карточек.</item>
+        <item quantity="other">Выберите хотя бы %1$d карточки.</item>
+    </plurals>
+    <plurals name="play_cards_from_pool">
+        <item quantity="one">%1$d карточка из колоды</item>
+        <item quantity="few">%1$d карточки из колоды</item>
+        <item quantity="many">%1$d карточек из колоды</item>
+        <item quantity="other">%1$d карточки из колоды</item>
     </plurals>
 </resources>
