@@ -228,7 +228,7 @@
     <string name="play_game_quick_line">نقرة واحدة لكل بطاقة: مستواها. ثم «اختيار ذكي» داخل %1$s.</string>
     <string name="play_card_of">البطاقة %1$d من %2$d</string>
     <string name="play_quick_into">فرز سريع · إلى %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">غير متأكد؟ تخطَّها، وستبقى في الرزمة.</string>
+    <string name="play_quick_skip_hint">غير متأكد؟ تخطَّها، وستبقى في مكانها.</string>
     <string name="play_tier_too">العب %1$s أيضًا</string>
     <string name="play_paused_card">البطاقة %1$d من %2$d · مستوياتك حتى الآن</string>
     <plurals name="play_ready_sorted">
@@ -326,4 +326,13 @@
         <item quantity="many">%1$d بطاقة من الرزمة</item>
         <item quantity="other">%1$d بطاقة من الرزمة</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="zero">تبقى %1$d بطاقة في الرزمة.</item>
+        <item quantity="one">تبقى بطاقة واحدة في الرزمة.</item>
+        <item quantity="two">تبقى بطاقتان في الرزمة.</item>
+        <item quantity="few">تبقى %1$d بطاقات في الرزمة.</item>
+        <item quantity="many">تبقى %1$d بطاقة في الرزمة.</item>
+        <item quantity="other">تبقى %1$d بطاقة في الرزمة.</item>
+    </plurals>
+    <string name="play_sort_all_skipped">تخطّيت كل البطاقات، لذا لن يتغيّر شيء.</string>
 </resources>

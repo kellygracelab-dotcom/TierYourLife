@@ -67,8 +67,6 @@ class PlayViewModel @Inject constructor(
     internal var clock: () -> Long = System::currentTimeMillis
     internal var seeds: () -> Int = { Random.nextInt() }
 
-    internal var offersNewGames = OFFERS_NEW_GAMES
-
     private var request: PlayRequest? = null
 
     /** The game put down for [request]'s board, as last read. */
@@ -142,12 +140,11 @@ class PlayViewModel @Inject constructor(
                 chosen = groups.map { it.tierId }.toSet(),
                 cards = cardsOf(request.board),
                 kind = shownKind,
-                resume = stored?.let { offerFor(it, request.board) },
+                resume = stored?.let { offerFor(it, request) },
                 intoMine = request.intoMine,
                 placeInto = PlaceInto(destinationsOf(request.board)),
                 spread = if (request.intoMine) null else spreadOf(request.board),
-                newGames = offersNewGames,
-                placed = if (request.intoMine || !offersNewGames) null else placedOffer(request.board),
+                placed = if (request.intoMine) null else placedOffer(request.board),
             ),
         )
         viewModelScope.launch {
@@ -198,17 +195,16 @@ class PlayViewModel @Inject constructor(
                 val now = request.copy(board = spread.board)
                 this@PlayViewModel.request = now
                 _events.send(PlayEvent.Arranged(spread.board))
-                startOn(picker.copy(placeInto = picker.placeInto.copy(tiers = destinationsOf(spread.board))), now)
-                session = session?.copy(added = spread.added)
+                startOn(picker.copy(placeInto = picker.placeInto.copy(tiers = destinationsOf(spread.board))), now, spread.added)
             }
         }
 
-        private fun startOn(picker: Picker, request: PlayRequest) {
+        private fun startOn(picker: Picker, request: PlayRequest, added: List<Long> = emptyList()) {
             val allGroups = picker.groups.all { it.tierId in picker.chosen }
             val scope = if (allGroups && !picker.keepsTier) null else picker.groups.map { it.tierId }.filter { it in picker.chosen }
             val quick = picker.game == GameKind.Quick
             val into = if (!quick && (picker.keepsTier || picker.intoAll)) null else picker.into.map { it.tierId }
-            begin(request, picker.game, GamePlan(scope, picker.keepsTier, into, picker.leaveRest && !quick), picker.selectedCards.map { it.item.id })
+            begin(request, picker.game, GamePlan(scope, picker.keepsTier, into, picker.leaveRest && !quick), picker.selectedCards.map { it.item.id }, added)
         }
     }
 
@@ -303,7 +299,8 @@ class PlayViewModel @Inject constructor(
             val current = session ?: return
             val result = resultOf(current, request?.intoMine == true, partial = true)
             if (!result.canApply) return quit()
-            pause(PausedState(result.tiers.filterNot { it.isPool }, result.dashed, canApply = true))
+            val onto = request?.applyTo ?: current.board
+            pause(PausedState(result.tiers.filterNot { it.isPool }, canApply = result.moves, left = onto.leftWith(result, current.game)))
         }
 
         /** Keep playing, or the sheet let go: the game as it was. */
@@ -360,7 +357,8 @@ class PlayViewModel @Inject constructor(
         fun dismiss() {
             val shown = (stage as? PlayStage.Ready)?.ready ?: return
             close()
-            if (!shown.intoMine) viewModelScope.launch { say(PlayNotice.BoardArranged(shown.duels)) }
+            // Edges that all held left nothing to undo.
+            if (!shown.intoMine && arranged != null) viewModelScope.launch { say(PlayNotice.BoardArranged(shown.duels)) }
             // Back on the board after "Your ranking is ready": the moment for Play's review card.
             if (shown.board.allPlaced()) {
                 reviewMoments.listFinished(shown.board.cardCount())
@@ -427,7 +425,7 @@ class PlayViewModel @Inject constructor(
                 persist(back)
                 if (request?.key == back.key) {
                     stored = back.game
-                    updatePicker { it.copy(resume = offerFor(back.game, request.board), discarded = false) }
+                    updatePicker { it.copy(resume = offerFor(back.game, request), discarded = false) }
                 }
             }
         }
@@ -455,7 +453,7 @@ class PlayViewModel @Inject constructor(
         }
     }
 
-    private fun begin(request: PlayRequest, kind: GameKind, plan: GamePlan, ids: List<Long>) {
+    private fun begin(request: PlayRequest, kind: GameKind, plan: GamePlan, ids: List<Long>, added: List<Long> = emptyList()) {
         val available = request.board.cardsIn(null).associateBy { it.id }
         val cards = ids.distinct().mapNotNull { available[it] }
         if (cards.size < MIN_PLAY_CARDS) return
@@ -475,7 +473,7 @@ class PlayViewModel @Inject constructor(
         stored = null
         arranged = null
         if (!kind.keepsBoard) lastKind = kind
-        show(Session(request.key, request.board, game, own = !request.intoMine))
+        show(Session(request.key, request.board, game, own = !request.intoMine, added = added))
         usage.count(UsageFeature.game(kind.mode, done = false))
         viewModelScope.launch {
             if (!kind.keepsBoard) games.rememberKind(kind)
@@ -499,12 +497,12 @@ class PlayViewModel @Inject constructor(
     private fun putSoFar(current: Session) {
         val request = request ?: return
         val shown = resultOf(current, request.intoMine, partial = true)
-        if (!shown.canApply) return
+        if (!shown.moves) return
         session = null
         close()
         viewModelScope.launch {
             if (outdated(current)) return@launch
-            val placement = shown.tiers.associate { tier -> tier.tierId to tier.cards.map { it.item.id } }
+            val placement = shown.placement
             val into = request.applyTo
             val area = current.game.scope
             val after = if (into != null) {
@@ -596,7 +594,7 @@ class PlayViewModel @Inject constructor(
                     usage.step(UsageStep.FirstGame)
                 }
                 // Unless the picker was opened again meanwhile, to apply it once more.
-                stage == PlayStage.Closed -> close()
+                stage == PlayStage.Closed -> _events.send(PlayEvent.Closed)
             }
         }
     }
@@ -606,12 +604,17 @@ class PlayViewModel @Inject constructor(
         if (outdated(current)) return null
         if (!shown.canApply) {
             forget(current)
-            say(PlayNotice.NothingAnswered)
+            say(if (shown.kind == GameKind.Quick) PlayNotice.NothingSorted else PlayNotice.NothingAnswered)
             return null
         }
-        val placement = shown.tiers.associate { tier -> tier.tierId to tier.cards.map { it.item.id } }
+        val placement = shown.placement
         val into = request.applyTo
         val area = current.game.scope
+        if (!shown.moves) {
+            arranged = null
+            forget(current)
+            return readyWith(shown, request.board, current.game, intoMine = into != null)
+        }
         val after = if (into != null) {
             intoMine(into, placement, shown.unplayedPolicy, area, shown.duels)
         } else {
@@ -625,18 +628,22 @@ class PlayViewModel @Inject constructor(
         arranged = arranged?.copy(added = current.added)
         forget(current)
         _events.send(PlayEvent.Arranged(after))
-        return ReadyState(
+        return readyWith(shown, after, current.game, intoMine = into != null)
+    }
+
+    private fun readyWith(shown: ResultState, after: TierList, game: SavedGame, intoMine: Boolean) =
+        ReadyState(
             cards = shown.moved ?: shown.tiers.filterNot { it.isPool }.sumOf { it.cards.size },
             duels = shown.duels,
             board = after,
-            intoMine = into != null,
+            intoMine = intoMine,
             winner = shown.winner,
             dashed = shown.tiers.flatMap { tier -> tier.cards.filter { it.dashed }.map { it.item.id } }.toSet(),
             rough = shown.kind == GameKind.Hill || shown.kind == GameKind.Bracket,
             kind = shown.kind,
             playNext = if (shown.kind == GameKind.Quick) nextToOrder(shown, after) else null,
+            left = after.leftAfter(game),
         )
-    }
 
     private suspend fun persist(current: Session): Shelved =
         shelf.put(current).also { shelved -> markSaved(current.key, shelved == Shelved.Kept) }
@@ -677,7 +684,7 @@ class PlayViewModel @Inject constructor(
         stored = saved
         updatePicker { picker ->
             picker.copy(
-                resume = saved?.let { offerFor(it, request.board) },
+                resume = saved?.let { offerFor(it, request) },
                 kind = if (remembered != null && picker.kind == shownKind) remembered else picker.kind,
             )
         }
@@ -691,7 +698,7 @@ class PlayViewModel @Inject constructor(
         if (current?.key != request.key || session != null || letting?.isActive == true) return
         stored = saved
         updatePicker { picker ->
-            if (picker.discarded && saved == null) picker else picker.copy(resume = saved?.let { offerFor(it, current.board) }, discarded = false)
+            if (picker.discarded && saved == null) picker else picker.copy(resume = saved?.let { offerFor(it, current) }, discarded = false)
         }
     }
 
@@ -714,12 +721,7 @@ class PlayViewModel @Inject constructor(
     private suspend fun say(notice: PlayNotice) = _events.send(PlayEvent.Said(notice))
 }
 
-/**
- * Off until the server keeps what these games write and the website reads it
- * (tieryourlife-proxy#272): it drops the new fields and refuses the new kinds.
- * A game begun on the website is read and played on all the same.
- */
-private const val OFFERS_NEW_GAMES = false
+private fun offerFor(saved: SavedGame, request: PlayRequest) = offerFor(saved, request.board, onto = request.applyTo ?: request.board)
 
 private fun Session.withHistory(history: List<Outcome>) = copy(game = game.copy(history = history))
 

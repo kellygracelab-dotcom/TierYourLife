@@ -71,20 +71,6 @@ class QuickSortTest {
         assertEquals(GameKind.Smart, other.shown.game)
     }
 
-    /** Until the server keeps them: nothing new is offered, and nothing new is written. */
-    @Test
-    fun switchedOff_theBigBoardIsOfferedTheFourGames() {
-        val vm = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked)).apply {
-            offersNewGames = false
-            offer(PlayRequest.ownBoard(unranked))
-            open()
-        }
-        assertEquals(PlayGames, vm.shown.games)
-        assertEquals(GameKind.Smart, vm.shown.game)
-        assertNull(vm.shown.keeps)
-        assertFalse(vm.shown.newGames)
-    }
-
     @Test
     fun sorting_thenDuelsInsideTheFirstTier_thenTheBoard() = runBlocking {
         val vm = viewModel()
@@ -162,7 +148,7 @@ class QuickSortTest {
 
         vm.begin()
         repeat(cards) { vm.duel.sort(QUICK_SKIPPED) }
-        vm.events.firstWithin { it == PlayEvent.Said(PlayNotice.NothingAnswered) }
+        vm.events.firstWithin { it == PlayEvent.Said(PlayNotice.NothingSorted) }
         assertEquals(cards, boards.getTierListById(1)!!.tiers.first { it.isPool }.items.size)
     }
 

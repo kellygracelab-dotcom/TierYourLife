@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
+import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import org.junit.Assert.assertEquals
@@ -42,11 +43,11 @@ class ReadySheetTest {
     private var again = 0
     private var shown = 0
 
-    private fun show(rankings: PlayRankings?) {
+    private fun show(rankings: PlayRankings?, kind: GameKind = GameKind.Smart) {
         composeRule.setContent {
             TierYourLifeTheme {
                 ReadyContent(
-                    ready = ReadyState(cards = 6, duels = 9, board = result, intoMine = rankings != null),
+                    ready = ReadyState(cards = 6, duels = 9, board = result, intoMine = rankings != null, kind = kind),
                     rankings = rankings,
                     onDismiss = { dismissed++ },
                     onShare = { shared++ },
@@ -68,6 +69,13 @@ class ReadySheetTest {
         composeRule.onNodeWithText("and 1 more tier").assertExists()
         // One's own board: nothing about Rankings.
         composeRule.onNodeWithTag(PlayTestTags.READY_RANKINGS).assertDoesNotExist()
+    }
+
+    /** Its cards were sorted by taps: the duels only ordered the first tier. */
+    @Test
+    fun quickSort_countsItsCardsAndDuelsApart() {
+        show(rankings = null, kind = GameKind.Quick)
+        composeRule.onNodeWithText("6 cards · 9 duels").assertExists()
     }
 
     @Test

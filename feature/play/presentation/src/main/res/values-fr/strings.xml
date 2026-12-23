@@ -171,7 +171,7 @@
     <string name="play_game_quick_line">Un appui par carte : son rang. Puis « Choix malin » dans %1$s.</string>
     <string name="play_card_of">Carte %1$d sur %2$d</string>
     <string name="play_quick_into">Tri rapide · dans %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">Un doute ? Passez — elle reste dans la pioche.</string>
+    <string name="play_quick_skip_hint">Un doute ? Passez — elle reste à sa place.</string>
     <string name="play_tier_too">Jouer aussi %1$s</string>
     <string name="play_paused_card">Carte %1$d sur %2$d · vos rangs pour l’instant</string>
     <plurals name="play_ready_sorted">
@@ -239,4 +239,10 @@
         <item quantity="many">%1$d cartes de la pioche</item>
         <item quantity="other">%1$d cartes de la pioche</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d carte reste dans la pioche.</item>
+        <item quantity="many">%1$d cartes restent dans la pioche.</item>
+        <item quantity="other">%1$d cartes restent dans la pioche.</item>
+    </plurals>
+    <string name="play_sort_all_skipped">Vous avez passé toutes les cartes, donc rien ne change.</string>
 </resources>

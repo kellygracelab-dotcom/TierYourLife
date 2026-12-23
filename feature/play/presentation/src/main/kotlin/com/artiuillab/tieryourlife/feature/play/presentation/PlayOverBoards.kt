@@ -231,6 +231,7 @@ private fun noticeText(notice: PlayNotice, resources: android.content.res.Resour
     is PlayNotice.GameUndone ->
         resources.getString(R.string.play_snack_game_undone) to if (notice.canRedo) resources.getString(R.string.play_snack_redo) else null
     PlayNotice.NothingAnswered -> resources.getString(R.string.play_snack_nothing_answered) to null
+    PlayNotice.NothingSorted -> resources.getString(R.string.play_sort_all_skipped) to null
     PlayNotice.Failed -> resources.getString(ThemeR.string.snack_action_failed) to null
     PlayNotice.NotSaved -> resources.getString(R.string.play_snack_not_saved) to null
     PlayNotice.ListUpdated -> resources.getString(R.string.play_snack_list_updated) to null
@@ -246,7 +247,7 @@ private fun act(notice: PlayNotice, viewModel: PlayViewModel) {
         is PlayNotice.BoardArranged -> viewModel.notices.undoArrange()
         is PlayNotice.GameUndone -> viewModel.notices.redoArrange()
         PlayNotice.SavedGameDiscarded -> viewModel.notices.undoDiscard()
-        PlayNotice.Failed, PlayNotice.NotSaved, PlayNotice.ListUpdated, PlayNotice.NothingAnswered -> Unit
+        PlayNotice.Failed, PlayNotice.NotSaved, PlayNotice.ListUpdated, PlayNotice.NothingAnswered, PlayNotice.NothingSorted -> Unit
     }
 }
 

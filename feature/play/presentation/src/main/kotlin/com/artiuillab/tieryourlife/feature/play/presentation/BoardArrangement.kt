@@ -63,6 +63,13 @@ internal fun TierList.arrangedBy(
     )
 }
 
+/** What Cards left holds, for a game whose rest stays there; 0 for any other, which says nothing about it. */
+internal fun TierList.leftAfter(game: SavedGame): Int = if (game.leaveRest) tiers.filter { it.isPool }.sumOf { it.items.size } else 0
+
+/** The same once [result] is put on this board: cards that fell short, cards not played yet and cards not chosen alike. */
+internal fun TierList.leftWith(result: ResultState, game: SavedGame): Int =
+    arrangedBy(result.placement, result.unplayedPolicy, game.scope).leftAfter(game)
+
 /**
  * Undo of an arrangement: every card back where [before] had it. A card added
  * since stays in its tier after them; one deleted since is not brought back,

@@ -171,7 +171,7 @@
     <string name="play_game_quick_line">Un toque por tarjeta: su nivel. Luego, «Elección inteligente» dentro de %1$s.</string>
     <string name="play_card_of">Tarjeta %1$d de %2$d</string>
     <string name="play_quick_into">Reparto rápido · en %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">¿Dudas? Sáltala: se queda en el mazo.</string>
+    <string name="play_quick_skip_hint">¿Dudas? Sáltala: se queda donde está.</string>
     <string name="play_tier_too">Jugar también %1$s</string>
     <string name="play_paused_card">Tarjeta %1$d de %2$d · tus niveles hasta ahora</string>
     <plurals name="play_ready_sorted">
@@ -239,4 +239,10 @@
         <item quantity="many">%1$d tarjetas del mazo</item>
         <item quantity="other">%1$d tarjetas del mazo</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d tarjeta se queda en el mazo.</item>
+        <item quantity="many">%1$d tarjetas se quedan en el mazo.</item>
+        <item quantity="other">%1$d tarjetas se quedan en el mazo.</item>
+    </plurals>
+    <string name="play_sort_all_skipped">Has saltado todas las tarjetas, así que no cambia nada.</string>
 </resources>

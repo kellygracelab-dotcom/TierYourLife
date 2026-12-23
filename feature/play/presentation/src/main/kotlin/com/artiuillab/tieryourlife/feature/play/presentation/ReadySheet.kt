@@ -118,14 +118,8 @@ internal fun ReadyContent(
                 filled.take(TIERS_SHOWN).forEach { ReadyTier(it, ready.dashed) }
             }
             val more = filled.size - TIERS_SHOWN
-            if (more > 0) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = pluralStringResource(R.plurals.play_more_tiers, more, more),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            if (more > 0) UnderTiers(pluralStringResource(R.plurals.play_more_tiers, more, more))
+            if (ready.left > 0) UnderTiers(staysInPool(ready.left))
             if (ready.rough) RoughTiers()
             Spacer(Modifier.height(20.dp))
             Button(
@@ -174,7 +168,8 @@ private fun readySummary(ready: ReadyState): String {
     if (ready.duels == 0) return pluralStringResource(R.plurals.play_ready_sorted, ready.cards, ready.cards)
     val cards = pluralStringResource(ThemeR.plurals.list_items_count, ready.cards, ready.cards)
     val duels = pluralStringResource(R.plurals.play_estimate_duels, ready.duels, ready.duels)
-    return stringResource(R.string.play_ready_summary, cards, duels)
+    // Its cards were placed by taps, not by the duels inside the first tier.
+    return if (ready.kind == GameKind.Quick) "$cards · $duels" else stringResource(R.string.play_ready_summary, cards, duels)
 }
 
 /** A tier's letter on its colour, and its first pictures beside it. */

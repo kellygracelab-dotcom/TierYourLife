@@ -71,7 +71,8 @@ internal val SavedGame.isSorting: Boolean get() = spec.kind == GameKind.Quick &&
 internal fun howFar(game: SavedGame): Pair<Int, Int> =
     if (game.isSorting) game.sorted.size to game.spec.count else progress(game.spec, game.history, game.sorted).played to totalOf(game)
 
-internal fun offerFor(saved: SavedGame, board: TierList): ResumeOffer {
+/** The game put down for [board], whose result goes onto [onto]: the same board, or Mine beside someone else's. */
+internal fun offerFor(saved: SavedGame, board: TierList, onto: TierList = board): ResumeOffer {
     val cards = board.cardsIn(null)
     val resumption = saved.resumeOn(cards.map { it.id }, board.tierRowIds())
     val game = (resumption as? Resumption.Ready)?.game ?: saved
@@ -90,7 +91,8 @@ internal fun offerFor(saved: SavedGame, board: TierList): ResumeOffer {
         tierGone = tierGone,
         savedAt = saved.touchedAt,
         cards = game.newCards,
-        tiers = soFar?.takeIf { it.canApply }?.tiers.orEmpty().filterNot { it.isPool },
+        tiers = soFar?.takeIf { it.moves }?.tiers.orEmpty().filterNot { it.isPool },
+        left = soFar?.let { onto.leftWith(it, game) } ?: 0,
         sorting = if (game.spec.kind == GameKind.Quick) SortingOffer(game.sorted.size, game.spec.count, topLabel(game, board)) else null,
         bracket = if (game.spec.kind == GameKind.Bracket) bracketRound(game.spec.count, played) else null,
     )

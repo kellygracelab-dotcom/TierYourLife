@@ -152,7 +152,7 @@
     <string name="play_game_quick_line">Kart başına tek dokunuş: seviyesi. Sonra %1$s içinde “Akıllı seçim”.</string>
     <string name="play_card_of">Kart %1$d/%2$d</string>
     <string name="play_quick_into">Hızlı ayırma · %1$s–%2$s arasına</string>
-    <string name="play_quick_skip_hint">Emin değil misiniz? Atlayın, kart destede kalır.</string>
+    <string name="play_quick_skip_hint">Emin değil misiniz? Atlayın, kart yerinde kalır.</string>
     <string name="play_tier_too">%1$s seviyesini de oyna</string>
     <string name="play_paused_card">Kart %1$d/%2$d · şimdilik seviyeleriniz</string>
     <plurals name="play_ready_sorted">
@@ -210,4 +210,9 @@
         <item quantity="one">Desteden %1$d kart</item>
         <item quantity="other">Desteden %1$d kart</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d kart destede kalır.</item>
+        <item quantity="other">%1$d kart destede kalır.</item>
+    </plurals>
+    <string name="play_sort_all_skipped">Tüm kartları atladınız, bu yüzden hiçbir şey değişmez.</string>
 </resources>

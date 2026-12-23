@@ -133,7 +133,7 @@
     <string name="play_game_quick_line">カード1枚につき1タップでティアを決定。その後、%1$s内で「スマート」。</string>
     <string name="play_card_of">カード %1$d/%2$d</string>
     <string name="play_quick_into">クイック仕分け · %1$s〜%2$s へ</string>
-    <string name="play_quick_skip_hint">迷ったらスキップ。カードは山札に残ります。</string>
+    <string name="play_quick_skip_hint">迷ったらスキップ。カードは今の場所に残ります。</string>
     <string name="play_tier_too">%1$s もプレイ</string>
     <string name="play_paused_card">カード %1$d/%2$d · 現時点のティア</string>
     <plurals name="play_ready_sorted">
@@ -181,4 +181,8 @@
     <plurals name="play_cards_from_pool">
         <item quantity="other">山札のカード %1$d 枚</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="other">%1$d枚のカードは山札に残ります。</item>
+    </plurals>
+    <string name="play_sort_all_skipped">すべてのカードをスキップしたため、何も変わりません。</string>
 </resources>

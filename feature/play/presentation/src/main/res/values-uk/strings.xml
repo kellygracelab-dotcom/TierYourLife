@@ -190,7 +190,7 @@
     <string name="play_game_quick_line">Один дотик на картку — її рівень. Потім «Розумний вибір» усередині %1$s.</string>
     <string name="play_card_of">Картка %1$d з %2$d</string>
     <string name="play_quick_into">Швидка розкладка · по рівнях %1$s–%2$s</string>
-    <string name="play_quick_skip_hint">Не впевнені? Пропустіть — картка лишиться в колоді.</string>
+    <string name="play_quick_skip_hint">Не впевнені? Пропустіть — картка лишиться на місці.</string>
     <string name="play_tier_too">Зіграти й рівень %1$s</string>
     <string name="play_paused_card">Картка %1$d з %2$d · ваші рівні на цей момент</string>
     <plurals name="play_ready_sorted">
@@ -268,4 +268,11 @@
         <item quantity="many">%1$d карток з колоди</item>
         <item quantity="other">%1$d картки з колоди</item>
     </plurals>
+    <plurals name="play_stay_in_pool">
+        <item quantity="one">%1$d картка лишається в колоді.</item>
+        <item quantity="few">%1$d картки лишаються в колоді.</item>
+        <item quantity="many">%1$d карток лишаються в колоді.</item>
+        <item quantity="other">%1$d картки лишається в колоді.</item>
+    </plurals>
+    <string name="play_sort_all_skipped">Ви пропустили всі картки, тому нічого не зміниться.</string>
 </resources>

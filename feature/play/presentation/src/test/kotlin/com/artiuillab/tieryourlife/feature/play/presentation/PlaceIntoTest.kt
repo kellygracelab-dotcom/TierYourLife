@@ -75,6 +75,48 @@ class PlaceIntoTest {
         assertEquals((1L..12L).toSet(), cards.values.flatten().toSet())
         val ready = (vm.state.firstWithin { it.stage is PlayStage.Ready }.stage as PlayStage.Ready).ready
         assertEquals(12 - cards.getValue(POOL).size, ready.cards)
+        assertEquals(cards.getValue(POOL).size, ready.left)
+    }
+
+    /** "Paused" and the saved game count what the pool will hold: the cards that did not make the tiers, and those not played yet. */
+    @Test
+    fun stoppedPartWay_theCountIsWhatThePoolHoldsOnceItIsPutOnTheList() = runBlocking {
+        vm.open()
+        vm.picker.tapInto(2)
+        assertTrue(picker.leaveRest)
+        vm.picker.start()
+        repeat(3) { vm.duel.pick(first = true) }
+        vm.duel.stop()
+        val paused = checkNotNull((vm.state.value.stage as PlayStage.Dueling).paused)
+        vm.duel.putOnList()
+
+        val board = (vm.events.firstWithin { it is PlayEvent.Arranged } as PlayEvent.Arranged).board
+        val pool = board.tiers.first { it.isPool }.items.size
+        assertEquals(pool, paused.left)
+        assertEquals(12, paused.tiers.sumOf { it.cards.size } + paused.left)
+        vm.offer(PlayRequest.ownBoard(board))
+        vm.open()
+        val offer = vm.state.firstWithin { (it.stage as? PlayStage.Picking)?.picker?.resume != null }.let { (it.stage as PlayStage.Picking).picker.resume!! }
+        assertEquals(pool, offer.left)
+    }
+
+    /** The cards not chosen for the game stay there too. */
+    @Test
+    fun aGameOfSomeCards_countsTheOthersAtItsEnd() = runBlocking {
+        vm.open()
+        vm.selection.pickOnList()
+        (1L..8L).forEach(vm.selection::toggleCard)
+        vm.selection.usePicked()
+        vm.picker.tapInto(2)
+        assertTrue(picker.leaveRest)
+        vm.picker.start()
+        vm.playToTheEnd()
+
+        val ready = (vm.state.firstWithin { it.stage is PlayStage.Ready }.stage as PlayStage.Ready).ready
+        val pool = ready.board.tiers.first { it.isPool }.items.size
+        // Four were not chosen, and some of the eight fell short.
+        assertTrue("$pool in the pool", pool > 4)
+        assertEquals(pool, ready.left)
     }
 
     @Test
@@ -92,15 +134,29 @@ class PlaceIntoTest {
         assertEquals(12, board.tiers.filter { it.id in setOf(1L, 2L) }.sumOf { it.items.size })
     }
 
-    /** One tier alone puts its cards in order unless the person asks for the rest to be left. */
+    /** "Only S" takes the best cards, not all of them, until the person says so (design brief, 23.12). */
     @Test
-    fun oneTier_isOrdered_untilTheRestIsLeft() {
+    fun oneTier_leavesTheRest_untilToldNotTo() {
         vm.open()
         vm.picker.tapInto(0)
         assertEquals(1, picker.into.size)
+        assertTrue(picker.leaveRest)
+        assertFalse(picker.keepsTier)
+        vm.picker.leaveRest(false)
         assertFalse(picker.leaveRest)
+    }
+
+    @Test
+    fun aTierPlayedIntoItself_isOnlyOrdered_unlessTheRestIsLeft() {
+        vm.offer(PlayRequest.ownBoard(board(1L to (1L..6L).toList(), 2L to listOf(7L), POOL to listOf(8L))))
+        vm.open()
+        listOf(2L, POOL).forEach(vm.picker::toggle)
+        assertTrue(picker.canLeaveRest)
+        assertFalse(picker.leaveRest)
+        assertTrue(picker.keepsTier)
         vm.picker.leaveRest(true)
         assertTrue(picker.leaveRest)
+        assertFalse(picker.keepsTier)
     }
 
     /** Every card in one tier and none waiting: the game spreads them over the board, unless that tier alone is chosen. */
