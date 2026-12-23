@@ -7,8 +7,7 @@
         <item quantity="many">%1$d kart z listy %2$s</item>
         <item quantity="other">%1$d karty z listy %2$s</item>
     </plurals>
-    <string name="play_how_it_works">Wybierz lepszą z dwóch kart. Poziomy wypełnią się same.</string>
-    <string name="play_game_kept">Po pierwszym wyborze możesz wyjść w każdej chwili — gra zostanie zapisana.</string>
+    <string name="play_how_it_works">W każdej parze wybierz ulubioną kartę. Gra sama wypełni poziomy.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="few">%1$d min</item>
@@ -37,7 +36,6 @@
     <string name="play_too_few_to_start_again">Karty się zmieniły i zostało ich za mało, żeby zacząć tę grę od nowa.</string>
     <string name="play_tier_gone">Jednego z poziomów tej gry już nie ma.</string>
     <string name="play_start_again">Zacznij od nowa</string>
-    <string name="play_into_mine_note">Wynik trafi do twojej wersji. Ranking autora się nie zmieni.</string>
     <string name="play_cancel">Anuluj</string>
     <string name="play_continue">Dalej</string>
     <string name="play_back">Wstecz</string>
@@ -58,7 +56,6 @@
     <string name="play_ranked">Umieszczone</string>
     <string name="play_quit">Zakończ</string>
     <string name="play_duel_of">Pojedynek %1$d z %2$d</string>
-    <string name="play_duel_of_about">Pojedynek %1$d z około %2$d</string>
     <string name="play_round_of">Runda %1$d z %2$d</string>
     <string name="play_refine_of">Doprecyzowanie · %1$d z %2$d</string>
     <string name="play_undo_pick">Cofnij ostatni wybór</string>
@@ -85,12 +82,6 @@
     <string name="play_select_candidates">Wybierz wszystkie dostępne</string>
     <string name="play_clear_selection">Wyczyść wybór</string>
     <string name="play_card_unnamed">Karta</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">Umieszczono %1$d kartę. Gra ją przestawi; „Cofnij” ją przywróci.</item>
-        <item quantity="few">Umieszczono %1$d karty. Gra je przestawi; „Cofnij” je przywróci.</item>
-        <item quantity="many">Umieszczono %1$d kart. Gra je przestawi; „Cofnij” je przywróci.</item>
-        <item quantity="other">Umieszczono %1$d karty. Gra je przestawi; „Cofnij” je przywróci.</item>
-    </plurals>
     <string name="play_ready_title">Twój ranking jest gotowy</string>
     <string name="play_ready_summary">Ułożono: %1$s, rozegrano: %2$s</string>
     <string name="play_see_my_list">Zobacz moją listę</string>
@@ -102,10 +93,6 @@
         <item quantity="many">i jeszcze %1$d poziomów</item>
         <item quantity="other">i jeszcze %1$d poziomu</item>
     </plurals>
-    <string name="play_game_smart_short">Najlepsze poziomy, mniej pojedynków</string>
-    <string name="play_game_swiss_short">Runda za rundą · poziomy dokładne</string>
-    <string name="play_game_hill_short">Zwycięzca zostaje · poziomy przybliżone</string>
-    <string name="play_game_bracket_short">Pucharowo · poziomy przybliżone</string>
     <string name="play_or_new_game">Albo nowa gra</string>
     <string name="play_start_game">Zacznij: %1$s · %2$s</string>
     <string name="play_start_new_game">Nowa gra · %1$s · %2$s</string>
@@ -124,4 +111,30 @@
         <item quantity="many">Wszystkie karty: %1$d</item>
         <item quantity="other">Wszystkie karty: %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Wypełnia wszystkie poziomy · najwyżej %1$d pojedynek</item>
+        <item quantity="few">Wypełnia wszystkie poziomy · najwyżej %1$d pojedynki</item>
+        <item quantity="many">Wypełnia wszystkie poziomy · najwyżej %1$d pojedynków</item>
+        <item quantity="other">Wypełnia wszystkie poziomy · najwyżej %1$d pojedynku</item>
+    </plurals>
+    <string name="play_game_swiss_line">Grają wszyscy. Poziomy dokładne.</string>
+    <string name="play_game_hill_line">Zwycięzca zostaje. Poziomy przybliżone.</string>
+    <string name="play_game_bracket_line">Pucharowo do zwycięzcy. Poziomy przybliżone.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">Gra przestawi %1$d kartę.</item>
+        <item quantity="few">Gra przestawi wszystkie %1$d karty.</item>
+        <item quantity="many">Gra przestawi wszystkie %1$d kart.</item>
+        <item quantity="other">Gra przestawi wszystkie %1$d karty.</item>
+    </plurals>
+    <string name="play_undo_restores">„Cofnij” przywróci Twój ranking.</string>
+    <string name="play_progress_saved">Postęp zapisuje się po pierwszym wyborze.</string>
+    <string name="play_only_yours_changes">Zmienia się tylko Twoja wersja.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">Gra przestawi %1$d kartę. „Cofnij” przywróci jej miejsce.</item>
+        <item quantity="few">Gra przestawi %1$d karty. „Cofnij” przywróci ich kolejność.</item>
+        <item quantity="many">Gra przestawi %1$d kart. „Cofnij” przywróci ich kolejność.</item>
+        <item quantity="other">Gra przestawi %1$d karty. „Cofnij” przywróci ich kolejność.</item>
+    </plurals>
+    <string name="play_last_duel">Ostatni pojedynek</string>
+    <string name="play_final">Finał</string>
 </resources>

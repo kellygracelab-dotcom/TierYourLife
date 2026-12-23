@@ -61,13 +61,33 @@ class DuelScreenTest {
     }
 
     @Test
-    fun aGameThatMayStopSoonerOrRunOn_countsAbout_theWholeGamesDuels() {
+    fun smart_countsTheWholeGamesDuels_withoutAbout() {
         composeRule.setContent {
             TierYourLifeTheme { DuelScreen(duel = duel.copy(kind = GameKind.Smart, total = 63), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
         }
 
-        composeRule.onNodeWithText("Duel 1 of about 63").assertExists()
+        composeRule.onNodeWithText("Duel 1 of 63").assertExists()
         composeRule.onNodeWithText("Smart").assertExists()
+    }
+
+    @Test
+    fun theLastDuel_saysSo_andKeepsItsCountUnderTheTitle() {
+        composeRule.setContent {
+            TierYourLifeTheme { DuelScreen(duel = duel.copy(kind = GameKind.Smart, number = 63, total = 63), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
+        }
+
+        composeRule.onNodeWithText("Last duel").assertExists()
+        composeRule.onNodeWithText("Smart · Duel 63 of 63").assertExists()
+    }
+
+    @Test
+    fun aBracketsLastDuel_isTheFinal() {
+        composeRule.setContent {
+            TierYourLifeTheme { DuelScreen(duel = duel.copy(kind = GameKind.Bracket, number = 7, total = 7), onPick = {}, onSkip = {}, onUndo = {}, onQuit = {}) }
+        }
+
+        composeRule.onNodeWithText("Final").assertExists()
+        composeRule.onNodeWithText("Last duel").assertDoesNotExist()
     }
 
     @Test

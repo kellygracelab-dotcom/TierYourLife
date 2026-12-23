@@ -6,8 +6,7 @@
         <item quantity="many">%1$d tarjetas de %2$s</item>
         <item quantity="other">%1$d tarjetas de %2$s</item>
     </plurals>
-    <string name="play_how_it_works">Elige la mejor de dos tarjetas. Los niveles se llenan solos.</string>
-    <string name="play_game_kept">Tras tu primera elección, sal cuando quieras: la partida se guarda.</string>
+    <string name="play_how_it_works">Elige tu favorita en cada pareja. El juego llena los niveles por ti.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="many">%1$d min</item>
@@ -33,7 +32,6 @@
     <string name="play_too_few_to_start_again">Las tarjetas cambiaron y quedan muy pocas para empezar esta partida de nuevo.</string>
     <string name="play_tier_gone">Ya no existe un nivel de esta partida.</string>
     <string name="play_start_again">Empezar de nuevo</string>
-    <string name="play_into_mine_note">El resultado va a tu versión. La clasificación del autor no cambia.</string>
     <string name="play_cancel">Cancelar</string>
     <string name="play_continue">Continuar</string>
     <string name="play_back">Atrás</string>
@@ -52,7 +50,6 @@
     <string name="play_ranked">Colocadas</string>
     <string name="play_quit">Salir</string>
     <string name="play_duel_of">Duelo %1$d de %2$d</string>
-    <string name="play_duel_of_about">Duelo %1$d de unos %2$d</string>
     <string name="play_round_of">Ronda %1$d de %2$d</string>
     <string name="play_refine_of">Afinar · %1$d de %2$d</string>
     <string name="play_undo_pick">Deshacer la última elección</string>
@@ -78,11 +75,6 @@
     <string name="play_select_candidates">Seleccionar todas las disponibles</string>
     <string name="play_clear_selection">Borrar selección</string>
     <string name="play_card_unnamed">Tarjeta</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">Has colocado %1$d carta. El juego la reordena; «Deshacer» la devuelve.</item>
-        <item quantity="many">Has colocado %1$d cartas. El juego las reordena; «Deshacer» las devuelve.</item>
-        <item quantity="other">Has colocado %1$d cartas. El juego las reordena; «Deshacer» las devuelve.</item>
-    </plurals>
     <string name="play_ready_title">Tu ranking está listo</string>
     <string name="play_ready_summary">Resultado: %1$s en %2$s</string>
     <string name="play_see_my_list">Ver mi lista</string>
@@ -93,10 +85,6 @@
         <item quantity="many">y %1$d niveles más</item>
         <item quantity="other">y %1$d niveles más</item>
     </plurals>
-    <string name="play_game_smart_short">Mejores niveles, menos duelos</string>
-    <string name="play_game_swiss_short">Ronda tras ronda · niveles precisos</string>
-    <string name="play_game_hill_short">El ganador se queda · niveles aproximados</string>
-    <string name="play_game_bracket_short">Eliminación · niveles aproximados</string>
     <string name="play_or_new_game">O una partida nueva</string>
     <string name="play_start_game">Empezar: %1$s · %2$s</string>
     <string name="play_start_new_game">Nueva partida · %1$s · %2$s</string>
@@ -113,4 +101,27 @@
         <item quantity="many">Todas las tarjetas: %1$d</item>
         <item quantity="other">Todas las tarjetas: %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Llena todos los niveles · %1$d duelo como máximo</item>
+        <item quantity="many">Llena todos los niveles · %1$d duelos como máximo</item>
+        <item quantity="other">Llena todos los niveles · %1$d duelos como máximo</item>
+    </plurals>
+    <string name="play_game_swiss_line">Juegan todas. Niveles precisos.</string>
+    <string name="play_game_hill_line">El ganador se queda. Niveles aproximados.</string>
+    <string name="play_game_bracket_line">Eliminatoria hasta un ganador. Niveles aproximados.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">El juego reordenará %1$d tarjeta.</item>
+        <item quantity="many">El juego reordenará las %1$d tarjetas.</item>
+        <item quantity="other">El juego reordenará las %1$d tarjetas.</item>
+    </plurals>
+    <string name="play_undo_restores">Con «Deshacer» recuperas tu clasificación.</string>
+    <string name="play_progress_saved">El progreso se guarda tras tu primera elección.</string>
+    <string name="play_only_yours_changes">Solo cambia tu versión.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">El juego reordena %1$d tarjeta. «Deshacer» la devuelve a su sitio.</item>
+        <item quantity="many">El juego reordena %1$d tarjetas. «Deshacer» recupera su orden.</item>
+        <item quantity="other">El juego reordena %1$d tarjetas. «Deshacer» recupera su orden.</item>
+    </plurals>
+    <string name="play_last_duel">Último duelo</string>
+    <string name="play_final">Final</string>
 </resources>

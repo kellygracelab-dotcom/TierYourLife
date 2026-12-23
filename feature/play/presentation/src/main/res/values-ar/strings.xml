@@ -9,8 +9,7 @@
         <item quantity="many">%1$d بطاقة من %2$s</item>
         <item quantity="other">%1$d بطاقة من %2$s</item>
     </plurals>
-    <string name="play_how_it_works">اختر الأفضل من بطاقتين. تمتلئ المستويات من تلقاء نفسها.</string>
-    <string name="play_game_kept">بعد اختيارك الأول، غادر متى شئت، فاللعبة تبقى محفوظة.</string>
+    <string name="play_how_it_works">اختر المفضّلة لديك في كل زوج. اللعبة تملأ المستويات عنك.</string>
     <plurals name="play_minutes">
         <item quantity="zero">أقل من دقيقة</item>
         <item quantity="one">دقيقة واحدة</item>
@@ -45,7 +44,6 @@
     <string name="play_too_few_to_start_again">تغيّرت البطاقات، ولم يبقَ منها ما يكفي لبدء هذه اللعبة من جديد.</string>
     <string name="play_tier_gone">لم يعد أحد مستويات هذه اللعبة موجودًا.</string>
     <string name="play_start_again">البدء من جديد</string>
-    <string name="play_into_mine_note">تذهب النتيجة إلى نسختك. أما ترتيب المؤلف فلا يتغيّر.</string>
     <string name="play_cancel">إلغاء</string>
     <string name="play_continue">التالي</string>
     <string name="play_back">رجوع</string>
@@ -70,7 +68,6 @@
     <string name="play_ranked">الموضوعة</string>
     <string name="play_quit">خروج</string>
     <string name="play_duel_of">المواجهة %1$d من %2$d</string>
-    <string name="play_duel_of_about">المواجهة %1$d من نحو %2$d</string>
     <string name="play_round_of">الجولة %1$d من %2$d</string>
     <string name="play_refine_of">تحسين · %1$d من %2$d</string>
     <string name="play_undo_pick">التراجع عن آخر اختيار</string>
@@ -99,14 +96,6 @@
     <string name="play_select_candidates">اختيار جميع البطاقات المتاحة</string>
     <string name="play_clear_selection">إلغاء الاختيار</string>
     <string name="play_card_unnamed">بطاقة</string>
-    <plurals name="play_placed_warning">
-        <item quantity="zero">وضعت %1$d بطاقة. ستعيد اللعبة ترتيبها، و«تراجع» يعيدها.</item>
-        <item quantity="one">وضعت بطاقة واحدة. ستعيد اللعبة ترتيبها، و«تراجع» يعيدها.</item>
-        <item quantity="two">وضعت بطاقتين. ستعيد اللعبة ترتيبهما، و«تراجع» يعيدهما.</item>
-        <item quantity="few">وضعت %1$d بطاقات. ستعيد اللعبة ترتيبها، و«تراجع» يعيدها.</item>
-        <item quantity="many">وضعت %1$d بطاقة. ستعيد اللعبة ترتيبها، و«تراجع» يعيدها.</item>
-        <item quantity="other">وضعت %1$d بطاقة. ستعيد اللعبة ترتيبها، و«تراجع» يعيدها.</item>
-    </plurals>
     <string name="play_ready_title">ترتيبك جاهز</string>
     <string name="play_ready_summary">رُتّبت %1$s في %2$s</string>
     <string name="play_see_my_list">عرض قائمتي</string>
@@ -120,10 +109,6 @@
         <item quantity="many">و%1$d مستوى آخر</item>
         <item quantity="other">و%1$d مستوى آخر</item>
     </plurals>
-    <string name="play_game_smart_short">أفضل المستويات بمواجهات أقل</string>
-    <string name="play_game_swiss_short">جولة بعد جولة · مستويات دقيقة</string>
-    <string name="play_game_hill_short">يبقى الفائز · مستويات تقريبية</string>
-    <string name="play_game_bracket_short">إقصاء · مستويات تقريبية</string>
     <string name="play_or_new_game">أو لعبة جديدة</string>
     <string name="play_start_game">ابدأ: %1$s · %2$s</string>
     <string name="play_start_new_game">لعبة جديدة · %1$s · %2$s</string>
@@ -146,4 +131,36 @@
         <item quantity="many">كل البطاقات: %1$d</item>
         <item quantity="other">كل البطاقات: %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="zero">يملأ كل المستويات · %1$d مواجهة على الأكثر</item>
+        <item quantity="one">يملأ كل المستويات · مواجهة واحدة على الأكثر</item>
+        <item quantity="two">يملأ كل المستويات · مواجهتان على الأكثر</item>
+        <item quantity="few">يملأ كل المستويات · %1$d مواجهات على الأكثر</item>
+        <item quantity="many">يملأ كل المستويات · %1$d مواجهة على الأكثر</item>
+        <item quantity="other">يملأ كل المستويات · %1$d مواجهة على الأكثر</item>
+    </plurals>
+    <string name="play_game_swiss_line">الجميع يلعب. مستويات دقيقة.</string>
+    <string name="play_game_hill_line">يبقى الفائز. مستويات تقريبية.</string>
+    <string name="play_game_bracket_line">إقصاء حتى الفائز. مستويات تقريبية.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="zero">ستعيد اللعبة ترتيب %1$d بطاقة.</item>
+        <item quantity="one">ستعيد اللعبة ترتيب بطاقة واحدة.</item>
+        <item quantity="two">ستعيد اللعبة ترتيب البطاقتين.</item>
+        <item quantity="few">ستعيد اللعبة ترتيب كل البطاقات، وعددها %1$d.</item>
+        <item quantity="many">ستعيد اللعبة ترتيب كل البطاقات، وعددها %1$d.</item>
+        <item quantity="other">ستعيد اللعبة ترتيب كل البطاقات، وعددها %1$d.</item>
+    </plurals>
+    <string name="play_undo_restores">«تراجع» يعيد ترتيبك.</string>
+    <string name="play_progress_saved">يُحفظ التقدّم بعد اختيارك الأول.</string>
+    <string name="play_only_yours_changes">تتغيّر نسختك فقط.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="zero">تعيد اللعبة ترتيب %1$d بطاقة. «تراجع» يعيد ترتيبها.</item>
+        <item quantity="one">تعيد اللعبة ترتيب بطاقة واحدة. «تراجع» يعيدها إلى مكانها.</item>
+        <item quantity="two">تعيد اللعبة ترتيب بطاقتين. «تراجع» يعيد ترتيبهما.</item>
+        <item quantity="few">تعيد اللعبة ترتيب %1$d بطاقات. «تراجع» يعيد ترتيبها.</item>
+        <item quantity="many">تعيد اللعبة ترتيب %1$d بطاقة. «تراجع» يعيد ترتيبها.</item>
+        <item quantity="other">تعيد اللعبة ترتيب %1$d بطاقة. «تراجع» يعيد ترتيبها.</item>
+    </plurals>
+    <string name="play_last_duel">المواجهة الأخيرة</string>
+    <string name="play_final">النهائي</string>
 </resources>

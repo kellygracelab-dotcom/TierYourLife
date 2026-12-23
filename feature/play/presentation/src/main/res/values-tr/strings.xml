@@ -5,8 +5,7 @@
         <item quantity="one">%2$s listesinden %1$d kart</item>
         <item quantity="other">%2$s listesinden %1$d kart</item>
     </plurals>
-    <string name="play_how_it_works">İki karttan daha iyisini seçin. Seviyeler kendiliğinden dolar.</string>
-    <string name="play_game_kept">İlk seçiminizden sonra istediğiniz zaman çıkın, oyun kaydedilir.</string>
+    <string name="play_how_it_works">Her çiftte favorinizi seçin. Seviyeleri oyun sizin için doldurur.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d dk</item>
         <item quantity="other">%1$d dk</item>
@@ -29,7 +28,6 @@
     <string name="play_too_few_to_start_again">Kartlar değişti ve bu oyunu yeniden başlatmak için çok az kart kaldı.</string>
     <string name="play_tier_gone">Bu oyundaki seviyelerden biri artık yok.</string>
     <string name="play_start_again">Yeniden başla</string>
-    <string name="play_into_mine_note">Sonuç sürümünüze gider. Yazarın sıralaması değişmez.</string>
     <string name="play_cancel">İptal</string>
     <string name="play_continue">Devam</string>
     <string name="play_back">Geri</string>
@@ -46,7 +44,6 @@
     <string name="play_ranked">Yerleştirilenler</string>
     <string name="play_quit">Çık</string>
     <string name="play_duel_of">Düello %1$d/%2$d</string>
-    <string name="play_duel_of_about">Düello %1$d/yaklaşık %2$d</string>
     <string name="play_round_of">Tur %1$d/%2$d</string>
     <string name="play_refine_of">Netleştir · %1$d/%2$d</string>
     <string name="play_undo_pick">Son seçimi geri al</string>
@@ -71,10 +68,6 @@
     <string name="play_select_candidates">Tüm uygun kartları seç</string>
     <string name="play_clear_selection">Seçimi temizle</string>
     <string name="play_card_unnamed">Kart</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">%1$d kart yerleştirdin. Oyun onu yeniden dizer; “Geri al” geri getirir.</item>
-        <item quantity="other">%1$d kart yerleştirdin. Oyun onları yeniden dizer; “Geri al” geri getirir.</item>
-    </plurals>
     <string name="play_ready_title">Sıralaman hazır</string>
     <string name="play_ready_summary">%2$s sonunda %1$s yerleştirildi</string>
     <string name="play_see_my_list">Listemi gör</string>
@@ -84,10 +77,6 @@
         <item quantity="one">ve %1$d seviye daha</item>
         <item quantity="other">ve %1$d seviye daha</item>
     </plurals>
-    <string name="play_game_smart_short">En iyi seviyeler, daha az düello</string>
-    <string name="play_game_swiss_short">Tur tur · ince seviyeler</string>
-    <string name="play_game_hill_short">Kazanan kalır · kaba seviyeler</string>
-    <string name="play_game_bracket_short">Eleme usulü · kaba seviyeler</string>
     <string name="play_or_new_game">Ya da yeni bir oyun</string>
     <string name="play_start_game">Başlat: %1$s · %2$s</string>
     <string name="play_start_new_game">Yeni oyun · %1$s · %2$s</string>
@@ -102,4 +91,24 @@
         <item quantity="one">Tüm kartlar: %1$d</item>
         <item quantity="other">Tüm kartlar: %1$d</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Tüm seviyeleri doldurur · en fazla %1$d düello</item>
+        <item quantity="other">Tüm seviyeleri doldurur · en fazla %1$d düello</item>
+    </plurals>
+    <string name="play_game_swiss_line">Herkes oynar. İnce seviyeler.</string>
+    <string name="play_game_hill_line">Kazanan kalır. Kaba seviyeler.</string>
+    <string name="play_game_bracket_line">Kazanana kadar eleme. Kaba seviyeler.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">Oyun %1$d kartın hepsini yeniden dizer.</item>
+        <item quantity="other">Oyun %1$d kartın hepsini yeniden dizer.</item>
+    </plurals>
+    <string name="play_undo_restores">“Geri al” sıralamanızı geri getirir.</string>
+    <string name="play_progress_saved">İlerleme ilk seçiminizden sonra kaydedilir.</string>
+    <string name="play_only_yours_changes">Yalnızca sizin sürümünüz değişir.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">Oyun %1$d kartı yeniden dizer. “Geri al” sıralarını geri getirir.</item>
+        <item quantity="other">Oyun %1$d kartı yeniden dizer. “Geri al” sıralarını geri getirir.</item>
+    </plurals>
+    <string name="play_last_duel">Son düello</string>
+    <string name="play_final">Final</string>
 </resources>

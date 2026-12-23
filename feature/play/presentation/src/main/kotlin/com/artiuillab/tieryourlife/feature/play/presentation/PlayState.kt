@@ -147,6 +147,9 @@ data class DuelState(
 ) {
     val progress: Float get() = if (total <= 0) 0f else ((number - 1).toFloat() / total).coerceIn(0f, 1f)
 
+    /** The count's last duel: "Last duel", or a bracket's "Final". */
+    val last: Boolean get() = !refining && total > 0 && number >= total
+
     /** Only the first few duels say what Skip is for; after that it is known. */
     val explainsSkip: Boolean get() = !refining && number <= SKIP_EXPLAINED_DUELS
 }

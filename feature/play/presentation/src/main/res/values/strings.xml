@@ -5,8 +5,7 @@
         <item quantity="one">%1$d card from %2$s</item>
         <item quantity="other">%1$d cards from %2$s</item>
     </plurals>
-    <string name="play_how_it_works">Pick the better of two cards. The tiers fill in by themselves.</string>
-    <string name="play_game_kept">After your first pick, leave any time — the game is kept.</string>
+    <string name="play_how_it_works">Pick your favourite in each pair. The game fills the tiers for you.</string>
     <plurals name="play_minutes">
         <item quantity="one">%1$d min</item>
         <item quantity="other">%1$d min</item>
@@ -29,7 +28,6 @@
     <string name="play_too_few_to_start_again">The cards changed, and too few are left to start this game again.</string>
     <string name="play_tier_gone">A tier from this game is gone.</string>
     <string name="play_start_again">Start again</string>
-    <string name="play_into_mine_note">The result goes into your version. The author’s ranking doesn’t change.</string>
     <string name="play_cancel">Cancel</string>
     <string name="play_continue">Continue</string>
     <string name="play_back">Back</string>
@@ -46,7 +44,6 @@
     <string name="play_ranked">Placed</string>
     <string name="play_quit">Quit</string>
     <string name="play_duel_of">Duel %1$d of %2$d</string>
-    <string name="play_duel_of_about">Duel %1$d of about %2$d</string>
     <string name="play_round_of">Round %1$d of %2$d</string>
     <string name="play_refine_of">Refine · %1$d of %2$d</string>
     <string name="play_undo_pick">Undo last pick</string>
@@ -71,10 +68,6 @@
     <string name="play_select_candidates">Select all candidates</string>
     <string name="play_clear_selection">Clear selection</string>
     <string name="play_card_unnamed">Card</string>
-    <plurals name="play_placed_warning">
-        <item quantity="one">You’ve placed %1$d card. The game rearranges it; Undo brings it back.</item>
-        <item quantity="other">You’ve placed %1$d cards. The game rearranges them; Undo brings them back.</item>
-    </plurals>
     <string name="play_ready_title">Your ranking is ready</string>
     <string name="play_ready_summary">%1$s placed from %2$s</string>
     <string name="play_see_my_list">See my list</string>
@@ -84,10 +77,6 @@
         <item quantity="one">and %1$d more tier</item>
         <item quantity="other">and %1$d more tiers</item>
     </plurals>
-    <string name="play_game_smart_short">Best tiers, fewer duels</string>
-    <string name="play_game_swiss_short">Round after round · fine tiers</string>
-    <string name="play_game_hill_short">Winner stays · rough tiers</string>
-    <string name="play_game_bracket_short">Knockout · rough tiers</string>
     <string name="play_or_new_game">Or a new game</string>
     <string name="play_start_game">Start %1$s · %2$s</string>
     <string name="play_start_new_game">Start new · %1$s · %2$s</string>
@@ -102,4 +91,24 @@
         <item quantity="one">All %1$d card</item>
         <item quantity="other">All %1$d cards</item>
     </plurals>
+    <plurals name="play_game_smart_line">
+        <item quantity="one">Fills every tier · %1$d duel, never more</item>
+        <item quantity="other">Fills every tier · %1$d duels, never more</item>
+    </plurals>
+    <string name="play_game_swiss_line">Everyone plays. Precise tiers.</string>
+    <string name="play_game_hill_line">Winner stays. Rough tiers.</string>
+    <string name="play_game_bracket_line">Knockout to a winner. Rough tiers.</string>
+    <plurals name="play_rearrange_all">
+        <item quantity="one">Play will rearrange %1$d card.</item>
+        <item quantity="other">Play will rearrange all %1$d cards.</item>
+    </plurals>
+    <string name="play_undo_restores">Use Undo to restore your ranking.</string>
+    <string name="play_progress_saved">Progress is saved after your first pick.</string>
+    <string name="play_only_yours_changes">Only your version changes.</string>
+    <plurals name="play_rearranges_undo">
+        <item quantity="one">Play rearranges %1$d card. Undo restores its place.</item>
+        <item quantity="other">Play rearranges %1$d cards. Undo restores their order.</item>
+    </plurals>
+    <string name="play_last_duel">Last duel</string>
+    <string name="play_final">Final</string>
 </resources>

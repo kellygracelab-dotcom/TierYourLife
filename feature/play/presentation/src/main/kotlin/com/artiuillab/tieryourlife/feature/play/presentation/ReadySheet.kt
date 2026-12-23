@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,7 +49,7 @@ import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 /** How many tiers the window draws; the rest are counted under them. */
-private const val TIERS_SHOWN = 3
+private const val TIERS_SHOWN = 4
 
 /** How many of a tier's pictures stand beside its letter. */
 private const val CARDS_SHOWN = 5
@@ -131,16 +130,15 @@ internal fun ReadyContent(
                     .heightIn(min = 48.dp)
                     .testTag(PlayTestTags.SEE_MY_LIST),
             ) { Text(stringResource(R.string.play_see_my_list)) }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onShare,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag(PlayTestTags.SHARE_RESULT),
-            ) { Text(stringResource(BoardR.string.list_settings_share)) }
             Spacer(Modifier.height(4.dp))
+            // Design brief of 22.12: See my list is the one button; Share and Play again are links under it.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                TextButton(onClick = onShare, modifier = Modifier.testTag(PlayTestTags.SHARE_RESULT)) {
+                    Text(stringResource(BoardR.string.list_settings_share))
+                }
+                TextButton(onClick = onAgain, modifier = Modifier.testTag(PlayTestTags.PLAY_AGAIN)) {
+                    Text(stringResource(R.string.play_play_again))
+                }
                 if (rankings != null) {
                     TextButton(
                         onClick = {
@@ -151,9 +149,6 @@ internal fun ReadyContent(
                     ) {
                         Text(stringResource(if (rankings.signedIn) ThemeR.string.ranking_offer_show else R.string.play_sign_in_to_show))
                     }
-                }
-                TextButton(onClick = onAgain, modifier = Modifier.testTag(PlayTestTags.PLAY_AGAIN)) {
-                    Text(stringResource(R.string.play_play_again))
                 }
             }
             if (pushAsk != null) PushAskSlot(stringResource(ThemeR.string.push_ask_result_title), pushAsk)

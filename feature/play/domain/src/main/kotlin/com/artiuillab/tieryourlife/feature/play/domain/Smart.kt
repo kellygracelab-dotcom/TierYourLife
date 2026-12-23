@@ -28,8 +28,16 @@ const val SMART_UNSETTLED = 3
 /** From this many answered duels a card is no longer contested anywhere. */
 const val SMART_MOST = 8
 
-/** The most duels smart asks: what Losers stay's rounds would, never more. */
-fun smartLimit(count: Int): Int = swissRounds(count) * (count / 2)
+/**
+ * The most duels smart asks, and the count it shows from the first duel:
+ * about two and a half a card (Math.round(2.5 * count) on the website, half a
+ * duel rounding up), never more than Losers stay's rounds would. The count
+ * never grows (design brief of 22.12); an older game already past it ends.
+ */
+fun smartLimit(count: Int): Int = minOf(swissRounds(count) * (count / 2), (SMART_DUELS_PER_TWO_CARDS * count + 1) / 2)
+
+/** Gives about two and a half duels a card. */
+private const val SMART_DUELS_PER_TWO_CARDS = 5
 
 /** Each card's tier, by index, from a standing cut into [tierCount]. */
 internal fun tierOfCards(scored: Standing, tierCount: Int): List<Int> {
@@ -117,7 +125,10 @@ internal fun meetings(count: Int, history: List<Outcome>): (Int, Int) -> Boolean
 /** Where a smart game stood when a batch began: the next call goes on from there. */
 private class SmartState(val used: Int, val round: Int, val scored: Standing, val placed: List<Int>)
 
-private class SmartMemo(val count: Int, val tierCount: Int, val prefix: List<Outcome>, val state: SmartState)
+/** Which game a memo is of: its first round hangs on the seed, its batches on the tiers. */
+private data class SmartGame(val count: Int, val seed: Int, val tierCount: Int)
+
+private class SmartMemo(val game: SmartGame, val prefix: List<Outcome>, val state: SmartState)
 
 /**
  * The last batch start worked out, so each answer costs one batch rather than
@@ -127,9 +138,9 @@ private class SmartMemo(val count: Int, val tierCount: Int, val prefix: List<Out
 @Volatile
 private var smartMemo: SmartMemo? = null
 
-private fun resumed(count: Int, tierCount: Int, history: List<Outcome>): SmartState? {
+private fun resumed(game: SmartGame, history: List<Outcome>): SmartState? {
     val memo = smartMemo ?: return null
-    if (memo.count != count || memo.tierCount != tierCount || memo.prefix.size > history.size) return null
+    if (memo.game != game || memo.prefix.size > history.size) return null
     return memo.state.takeIf { memo.prefix == history.subList(0, memo.prefix.size) }
 }
 
@@ -143,7 +154,8 @@ internal fun smartPairs(spec: GameSpec, history: List<Outcome>): Progress {
     val count = spec.count
     val tierCount = max(1, min(spec.tiers ?: 1, count))
     val limit = smartLimit(count)
-    val state = resumed(count, tierCount, history) ?: opening(count, limit, history).let { start ->
+    val game = SmartGame(count, spec.seed, tierCount)
+    val state = resumed(game, history) ?: opening(count, spec.seed, limit, history).let { start ->
         start.progress?.let { return it }
         val scored = standing(count, history.take(start.used).duels())
         SmartState(start.used, SMART_OPENING, scored, tierOfCards(scored, tierCount))
@@ -155,7 +167,7 @@ internal fun smartPairs(spec: GameSpec, history: List<Outcome>): Progress {
     // Ends when a batch's answers move no card to another tier.
     var moving = true
     while (moving && used < limit) {
-        smartMemo = SmartMemo(count, tierCount, history.take(used), SmartState(used, round, scored, placed))
+        smartMemo = SmartMemo(game, history.take(used), SmartState(used, round, scored, placed))
         round++
         val pairs = edgePairs(scored, tierCount, meetings(count, history.take(used))).take(limit - used)
         if (pairs.isEmpty()) break
@@ -174,10 +186,10 @@ internal fun smartPairs(spec: GameSpec, history: List<Outcome>): Progress {
 
 private class Opening(val used: Int, val progress: Progress?)
 
-private fun opening(count: Int, limit: Int, history: List<Outcome>): Opening {
+private fun opening(count: Int, seed: Int, limit: Int, history: List<Outcome>): Opening {
     var used = 0
     for (round in 0 until SMART_OPENING) {
-        val pairs = swissRound(count, history.take(used))
+        val pairs = if (round == 0) firstRound(count, seed) else swissRound(count, history.take(used))
         if (pairs.isEmpty()) break
         val answered = minOf(pairs.size, history.size - used)
         val next = pairs.getOrNull(answered)

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
@@ -69,6 +70,30 @@ class PlayLayerTest {
 
         assertTrue("Start ends at ${start.bottom}", start.bottom <= 640.dp)
         assertTrue(start.top >= 0.dp)
+    }
+
+    /** Design brief of 22.12: nothing placed, nothing to warn of. */
+    @Test
+    fun nothingPlaced_noWarning_andSmartSaysItsCount() {
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
+        composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
+
+        composeRule.onNodeWithTag(PlayTestTags.PLACED_WARNING).assertDoesNotExist()
+        composeRule.onNodeWithText("Progress is saved after your first pick.").assertExists()
+        composeRule.onNodeWithText("Fills every tier · 15 duels, never more").assertExists()
+    }
+
+    /** Placed cards are counted, with Undo to take the game back. */
+    @Test
+    fun placedCards_areCounted_withUndo() {
+        val placed = board(1L to listOf(1L, 2L), 2L to listOf(3L), POOL to (4L..6L).toList())
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(placed))
+        composeRule.setContent {
+            TierYourLifeTheme { PlayLayer(PlayRequest.ownBoard(placed), open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) }
+        }
+
+        composeRule.onNodeWithText("Play will rearrange all 3 cards.").assertExists()
+        composeRule.onNodeWithText("Use Undo to restore your ranking.").assertExists()
     }
 
     @Test
