@@ -78,6 +78,30 @@ class PlaceIntoTest {
         assertEquals(cards.getValue(POOL).size, ready.left)
     }
 
+    /** QA 23.12: a game was saved in S–C, and the letters of a new one said S–D; the website shows the saved run. */
+    @Test
+    fun aNewGameOfTheSavedKind_opensWithItsLetters_untilTheCardsOrTheGameChange() = runBlocking {
+        vm.open()
+        vm.picker.choose(GameKind.Swiss)
+        vm.picker.tapInto(2)
+        vm.picker.leaveRest(false)
+        vm.picker.start()
+        vm.duel.pick(first = true)
+        vm.duel.quit()
+
+        vm.open()
+        vm.state.firstWithin { (it.stage as? PlayStage.Picking)?.picker?.resume != null }
+        vm.picker.choose(GameKind.Swiss)
+        assertEquals(0..2, picker.intoRange)
+        assertFalse(picker.leaveRest)
+        vm.picker.choose(GameKind.Hill)
+        assertTrue(picker.intoAll)
+        vm.picker.choose(GameKind.Swiss)
+        vm.picker.tapInto(1)
+        assertEquals(0..1, picker.intoRange)
+        assertTrue(picker.leaveRest)
+    }
+
     /** "Paused" and the saved game count what the pool will hold: the cards that did not make the tiers, and those not played yet. */
     @Test
     fun stoppedPartWay_theCountIsWhatThePoolHoldsOnceItIsPutOnTheList() = runBlocking {

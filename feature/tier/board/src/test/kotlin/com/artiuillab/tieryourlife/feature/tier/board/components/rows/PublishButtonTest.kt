@@ -60,6 +60,16 @@ class PublishButtonTest {
         assertTrue(everyCardPlaced(placed))
     }
 
+    // UX review 23.12: Publish comes with Play, from three cards.
+    @Test
+    fun aListOfOneOrTwoCards_isNotOfferedToOthersYet() {
+        val cards = unplaced.tiers.flatMap { it.items }
+        fun of(count: Int) = unplaced.copy(tiers = unplaced.tiers.map { it.copy(items = if (it.isPool) cards.take(count) else emptyList()) })
+        assertNull(publishingOf(of(2), publishedIsBehind = false))
+        assertEquals(Publishing.Publish, publishingOf(of(3), publishedIsBehind = false))
+        assertEquals(Publishing.ShareRanking, publishingOf(of(1).copy(takenFrom = "source"), publishedIsBehind = false))
+    }
+
     @Test
     fun ownUnpublished_withCardsLeft_isTonal_andSaysPublishEvenOnAPhone() {
         show(unplaced)
