@@ -50,6 +50,8 @@ import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
+import com.artiuillab.tieryourlife.core.theme.tips.LocalTipShowing
+import com.artiuillab.tieryourlife.core.theme.tips.Tip
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
 import com.artiuillab.tieryourlife.core.theme.ui.ReplacingSnackbar
 import com.artiuillab.tieryourlife.feature.tier.board.components.LocalCardDrawn
@@ -77,13 +79,17 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierP
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.OneByOnePanel
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlayButton
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ShareButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.poolMoves
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberOneByOne
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberTapPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.fixedInSettings
+import com.artiuillab.tieryourlife.feature.tier.board.share.ShareRankingSheet
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberCopyListLink
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberShareBoard
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberShareLink
@@ -155,6 +161,10 @@ internal fun TierScreenBody(
     val share = rememberShareBoard(actions.ownName)
     val shareLink = rememberShareLink()
     val copyLink = rememberCopyListLink()
+    var sharingRanking by rememberSaveable { mutableStateOf(false) }
+    if (sharingRanking) {
+        ShareRankingSheet(list, onCopyLink = copyLink, onShowInRankings = { actions.onPublish?.invoke(Publishing.ShareRanking) }, onDone = { sharingRanking = false })
+    }
     // Right after a first publish: the moment a list is most worth sending.
     var liveSheet by rememberSaveable { mutableStateOf(false) }
     var liveAwaitingApproval by rememberSaveable { mutableStateOf(false) }
@@ -336,7 +346,9 @@ internal fun TierScreenBody(
         val moveOnBoard = poolMoves(list, pool?.id, snackbar, onMoveItem)
         val tapPlacing = rememberTapPlacing(moveOnBoard)
         val tapOffered = !oneByOneOn && !readOnly && !glanceable && list.displayMode != TierListDisplayMode.FLAT_RANKED
-        val tapPicked = if (tapOffered) tapPlacing.picked(list) else null
+        // The card "Start here" rings is picked for as long as the tip stands, so the tier it asks for takes it.
+        val tipPicked = if (LocalTipShowing.current == Tip.Place) pool?.items?.firstOrNull()?.id else null
+        val tapPicked = if (tapOffered) tapPlacing.picked(list) ?: tipPicked else null
         val picking = remember(oneByOneOn, oneByOne.selectedId, tapOffered, tapPicked) {
             when {
                 oneByOneOn -> CardPicking(oneByOne.selectedId, oneByOne::pick)
@@ -345,9 +357,9 @@ internal fun TierScreenBody(
             }
         }
         // Back lets the picked card go before it leaves the board.
-        BackHandler(enabled = tapPicked != null) { tapPlacing.letGo() }
+        BackHandler(enabled = tapOffered && tapPlacing.picked(list) != null) { tapPlacing.letGo() }
         val placing: ((Long) -> Unit)? = if (tapPicked != null) {
-            { tierId -> tapPlacing.place(list, tierId) }
+            { tierId -> tapPlacing.place(list, tierId, tipPicked) }
         } else {
             null
         }
@@ -379,8 +391,13 @@ internal fun TierScreenBody(
         val playButton = actions.onPlay?.takeUnless { glanceable }?.let { onPlay ->
             PlayButton(cards = list.tiers.sumOf { it.items.size }, saved = actions.playSaved, onClick = onPlay)
         }
-        // One's own board once it is out: its link, one tap away, where Publish is while there is nothing to publish.
-        val ownShare = list.publishedId?.takeIf { actions.onPublish != null && !glanceable && !readOnly }?.let { { shareLink(list) } }
+        // Where Publish is while there is nothing to publish: a list that is out sends its link, a copy of someone else's what was made of it.
+        val ownShare = when {
+            actions.onPublish == null || glanceable || readOnly -> null
+            list.publishedId != null -> ShareButton(ranking = false, primary = false) { shareLink(list) }
+            list.takenFrom != null -> ShareButton(ranking = true, primary = everyCardPlaced(list)) { sharingRanking = true }
+            else -> null
+        }
         val layout = BoardLayout(glanceable, short, poolBeside, docked, barMode, rowDensity, tierRoom, indexBeside)
         val bar: @Composable () -> Unit = {
             BoardTopBar(

@@ -299,4 +299,9 @@
     <string name="update_btn_updated">Aktualisiert</string>
     <string name="update_btn_up_to_date">Aktuell</string>
     <string name="update_check_failed">Die Liste konnte nicht geprüft werden. Deine Änderungen sind sicher.</string>
+    <string name="share_ranking_title">Deine Rangliste teilen</string>
+    <string name="share_send_picture">Bild senden</string>
+    <string name="share_link_sub">Öffnet die Liste, damit andere sie selbst einordnen</string>
+    <string name="share_rankings_sub">Dein Name und deine Stufen neben dem Original</string>
+    <string name="share_picture_my_ranking">Meine Rangliste</string>
 </resources>

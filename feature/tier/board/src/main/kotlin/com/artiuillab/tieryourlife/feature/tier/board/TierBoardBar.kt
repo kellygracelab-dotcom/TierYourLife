@@ -19,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlayButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PublishButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ShareButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierScreenTopBar
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.boardCounts
@@ -49,7 +50,7 @@ internal fun BoardTopBar(
     readerSubline: (@Composable () -> Unit)?,
     barExtras: (@Composable RowScope.(BoardBar) -> Unit)?,
     playButton: PlayButton?,
-    ownShare: (() -> Unit)?,
+    ownShare: ShareButton?,
 ) {
     val onBack = actions.onBack
     val onRenameList = actions.onRenameList
@@ -72,7 +73,7 @@ internal fun BoardTopBar(
             publish = publishButton(list, actions, narrow = maxWidth < WindowShape.MediumFrom, room = maxWidth - OWN_BAR_BESIDE_PUBLISH)
                 ?.takeUnless { reader != null && readOnly },
             moreTag = TierDetailTestTags.MORE.takeIf { reader != null },
-            shareLink = ownShare.takeIf { reader == null },
+            share = ownShare.takeIf { reader == null },
             readerActions = readerActions.takeIf { reader != null },
             readerAuthor = readerAuthor,
             expandedContentMaxHeight = if (reader != null) maxHeight / 3 else Dp.Infinity,
@@ -100,7 +101,7 @@ internal fun BoardTopBar(
             subline = readerSubline,
             play = playButton,
             publish = publishButton(list, actions, narrow = maxWidth < WindowShape.MediumFrom, room = maxWidth - BAR_BESIDE_PUBLISH)?.takeUnless { glanceable || readOnly },
-            shareLink = ownShare.takeIf { onReaderMoreClick == null },
+            share = ownShare.takeIf { onReaderMoreClick == null },
         )
     }
 }
@@ -113,6 +114,8 @@ private fun publishButton(list: TierList, actions: TierDetailActions, narrow: Bo
     // Out and as sent: for a moment after an Update the button says how it went, then gives way to Share.
     val done = actions.updateDone?.takeIf { !actions.publishing && !actions.publishedIsBehind && list.isPublic }
     val kind = publishingOf(list, actions.publishedIsBehind) ?: Publishing.Update.takeIf { done != null } ?: return null
+    // Share stands here, and offers the Rankings among the rest; only the sending of it is said by this button.
+    if (kind == Publishing.ShareRanking && !actions.publishing) return null
     return PublishButton(
         kind = kind,
         primary = everyCardPlaced(list),

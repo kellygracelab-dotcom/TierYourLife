@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
@@ -16,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
+import com.artiuillab.tieryourlife.feature.tier.board.share.ShareTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -43,6 +45,7 @@ class PublishButtonTest {
     private val asked = mutableListOf<Publishing>()
 
     private val unplaced = previewTierList
+    private val copy get() = placed.copy(takenFrom = "source", authorName = "Ann")
     private val placed = previewTierList.copy(tiers = previewTierList.tiers.map { if (it.isPool) it.copy(items = emptyList()) else it })
 
     @Test
@@ -131,19 +134,45 @@ class PublishButtonTest {
     }
 
     @Test
-    fun aCopyOfSomeoneElsesList_offersToShareTheRanking() {
-        show(placed.copy(takenFrom = "source", authorName = "Ann"))
-        composeRule.onNodeWithTag(TierDetailTestTags.PUBLISH).assertContentDescriptionEquals("Show in Rankings").performClick()
+    fun aCopyOfSomeoneElsesList_offersShare_andTheRankingsInIt() {
+        show(copy)
+        composeRule.onNodeWithTag(TierDetailTestTags.PUBLISH).assertDoesNotExist()
+        capture("board_share_copy")
+
+        composeRule.onNodeWithTag(TierDetailTestTags.SHARE_LINK).assertContentDescriptionEquals("Share").performClick()
+        composeRule.onNodeWithTag(ShareTestTags.SHOW_IN_RANKINGS).performScrollTo().performClick()
+
         assertEquals(listOf(Publishing.ShareRanking), asked)
-        capture("board_publish_ranking")
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag(ShareTestTags.SHEET)).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun aCopyAlreadyInTheRankings_keepsItsShare_andAChangedOneItsUpdate() {
+        show(copy.copy(rankingOf = "source"))
+        composeRule.onNodeWithTag(TierDetailTestTags.SHARE_LINK).performClick()
+        composeRule.onNodeWithTag(ShareTestTags.COPY_LINK).assertExists()
+        composeRule.onNodeWithTag(ShareTestTags.SHOW_IN_RANKINGS).assertDoesNotExist()
+    }
+
+    @Test
+    fun whileTheRankingGoes_theBarSaysSo() {
+        show(copy, busy = true)
+        composeRule.onNodeWithTag(TierDetailTestTags.PUBLISH).assertContentDescriptionEquals("Publishing…").assertIsNotEnabled()
+        composeRule.onNodeWithTag(TierDetailTestTags.SHARE_LINK).assertDoesNotExist()
+    }
+
+    @Test
+    fun aCopyWithCardsLeft_sharesTonal() {
+        show(unplaced.copy(takenFrom = "source", authorName = "Ann"))
+        capture("board_share_copy_cards_left")
     }
 
     @Test
     @Config(qualifiers = "+ru")
-    fun theLongestLabel_stillLeavesTheTitleARoom() {
-        show(placed.copy(takenFrom = "source", authorName = "Ann"))
-        composeRule.onNodeWithTag(TierDetailTestTags.PUBLISH).assertContentDescriptionEquals("Показать в рейтингах")
-        capture("board_publish_ranking_ru")
+    fun aCopy_inRussian() {
+        show(copy)
+        composeRule.onNodeWithTag(TierDetailTestTags.SHARE_LINK).assertContentDescriptionEquals("Поделиться")
+        capture("board_share_copy_ru")
     }
 
     @Test
@@ -156,10 +185,9 @@ class PublishButtonTest {
 
     @Test
     @Config(qualifiers = "+ru-w360dp-h780dp")
-    fun aNarrowPhone_inRussian_showInRankings() {
-        show(placed.copy(takenFrom = "source", authorName = "Ann"))
-        wordShown("Показать в рейтингах")
-        capture("board_publish_narrow_ranking_ru")
+    fun aNarrowPhone_inRussian_sharesACopy() {
+        show(copy)
+        capture("board_share_copy_narrow_ru")
     }
 
     @Test

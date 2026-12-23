@@ -63,7 +63,7 @@ class UpdateButtonTest {
                                 onRenameList = null,
                                 play = null,
                                 publish = publish,
-                                shareLink = null,
+                                share = null,
                             )
                         }
                     }
