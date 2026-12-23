@@ -67,8 +67,6 @@ class PlayViewModel @Inject constructor(
     internal var clock: () -> Long = System::currentTimeMillis
     internal var seeds: () -> Int = { Random.nextInt() }
 
-    internal var offersNewGames = OFFERS_NEW_GAMES
-
     private var request: PlayRequest? = null
 
     /** The game put down for [request]'s board, as last read. */
@@ -146,8 +144,7 @@ class PlayViewModel @Inject constructor(
                 intoMine = request.intoMine,
                 placeInto = PlaceInto(destinationsOf(request.board)),
                 spread = if (request.intoMine) null else spreadOf(request.board),
-                newGames = offersNewGames,
-                placed = if (request.intoMine || !offersNewGames) null else placedOffer(request.board),
+                placed = if (request.intoMine) null else placedOffer(request.board),
             ),
         )
         viewModelScope.launch {
@@ -701,13 +698,6 @@ class PlayViewModel @Inject constructor(
 
     private suspend fun say(notice: PlayNotice) = _events.send(PlayEvent.Said(notice))
 }
-
-/**
- * Off until the server keeps what these games write and the website reads it
- * (tieryourlife-proxy#272): it drops the new fields and refuses the new kinds.
- * A game begun on the website is read and played on all the same.
- */
-private const val OFFERS_NEW_GAMES = false
 
 private fun Session.withHistory(history: List<Outcome>) = copy(game = game.copy(history = history))
 

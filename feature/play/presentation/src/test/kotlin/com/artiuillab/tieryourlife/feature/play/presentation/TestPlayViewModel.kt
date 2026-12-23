@@ -17,7 +17,7 @@ internal fun testPlayViewModel(
     reviewMoments: ReviewMoments = ReviewMoments.None,
     usage: Usage = Usage.None,
     pushAsks: PushAsks = PushAsks.None,
-) = PlayViewModel(games, boards, boardSync, reviewMoments, usage, pushAsks).apply { offersNewGames = true }
+) = PlayViewModel(games, boards, boardSync, reviewMoments, usage, pushAsks)
 
 internal fun PlayViewModel.playToTheEnd(first: Boolean = true) {
     while (state.value.stage is PlayStage.Dueling) duel.pick(first)

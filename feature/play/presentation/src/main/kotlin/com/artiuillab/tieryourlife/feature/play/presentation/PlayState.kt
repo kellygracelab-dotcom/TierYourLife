@@ -150,11 +150,9 @@ data class Picker(
     val placed: PlacedOffer? = null,
     /** A game was tapped here: quick sort no longer steps in for a big board. */
     val tapped: Boolean = false,
-    /** Whether Place into, quick sort and the games that keep a placed board are offered. */
-    val newGames: Boolean = true,
 ) {
     /** Quick sort has a button a tier, so it takes two to six. */
-    private val offersQuick: Boolean get() = newGames && count >= QUICK_FROM_CARDS && into.size in 2..QUICK_MOST_TIERS
+    private val offersQuick: Boolean get() = count >= QUICK_FROM_CARDS && into.size in 2..QUICK_MOST_TIERS
 
     /** Shown until a game is saved: that one comes first then. */
     val keeps: PlacedOffer? get() = placed.takeIf { resume == null && !discarded }
