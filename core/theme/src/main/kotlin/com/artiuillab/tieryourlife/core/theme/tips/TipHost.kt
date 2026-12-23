@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +57,9 @@ import kotlin.math.roundToInt
 /** A tip to show, in words the screen chose. */
 data class ShownTip(val tip: Tip, val text: AnnotatedString)
 
+/** The tip on screen now, through the touch that closes it; null outside a [TipHost]. */
+val LocalTipShowing = compositionLocalOf<Tip?> { null }
+
 object TipTestTags {
     const val BUBBLE = "tip_bubble"
     const val GOT_IT = "tip_got_it"
@@ -82,6 +86,8 @@ fun TipHost(
     var bubble by remember { mutableStateOf<Rect?>(null) }
     val showing by rememberUpdatedState(shown?.takeIf { anchors.of(it.tip) != null })
     val close by rememberUpdatedState(onClose)
+    // A touch closes the tip as it lands; what the tip had picked is still there for it to act on until it lifts.
+    var touched by remember { mutableStateOf<Tip?>(null) }
 
     Box(
         modifier
@@ -90,11 +96,21 @@ fun TipHost(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val at = host?.takeIf { it.isAttached }?.positionInRoot()?.plus(down.position)
-                    if (showing != null && at != null && bubble?.contains(at) != true) close()
+                    val tip = showing?.tip ?: return@awaitEachGesture
+                    if (at == null || bubble?.contains(at) == true) return@awaitEachGesture
+                    touched = tip
+                    close()
+                    try {
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Final)
+                        } while (event.changes.any { it.pressed })
+                    } finally {
+                        touched = null
+                    }
                 }
             },
     ) {
-        CompositionLocalProvider(LocalTipAnchors provides anchors) { content() }
+        CompositionLocalProvider(LocalTipAnchors provides anchors, LocalTipShowing provides (touched ?: showing?.tip)) { content() }
         val tip = showing
         val anchor = tip?.let { anchors.of(it.tip) }
         val origin = host?.takeIf { it.isAttached }?.positionInRoot()
