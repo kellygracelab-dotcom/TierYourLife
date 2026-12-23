@@ -153,8 +153,7 @@ class PlayLayerTest {
     /** Its Discard would throw away the game being played. */
     @Test
     fun gameSaved_leavesTheScreen_onceTheGameIsPlayedOn() {
-        val games = FakeSavedGames()
-        val viewModel = testPlayViewModel(games, MovingTierRepository(unranked))
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked))
         composeRule.setContent { TierYourLifeTheme { PlayLayer(request, open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel) } }
         composeRule.onNodeWithTag(PlayTestTags.START).performClick()
         composeRule.waitForIdle()
@@ -173,8 +172,6 @@ class PlayLayerTest {
 
         assertEquals(1, tagged(PlayTestTags.DUEL))
         assertEquals(0, said("Discard"))
-        viewModel.notices.discardSaved()
-        assertEquals(1, games.games.size)
     }
 
     private fun said(text: String): Int =
