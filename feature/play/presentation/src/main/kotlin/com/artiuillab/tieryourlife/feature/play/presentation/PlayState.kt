@@ -211,9 +211,9 @@ data class Picker(
     /** One tier's cards put in order inside it. */
     val keepsTier: Boolean get() = singleTier?.let { single -> !leaveRest && (placeInto.tiers.isEmpty() || into.singleOrNull()?.tierId == single.tierId) } == true
 
-    /** Chosen cards that already stand in a tier: the game will move them. None when it only orders one tier. */
+    /** Chosen cards that already stand in a tier: the game will move them. None when it only orders one tier of several. */
     val placedChosen: Int get() = when {
-        keepsTier -> 0
+        keepsTier && placeInto.tiers.size != 1 -> 0
         cards.isEmpty() -> groups.filter { !it.isPool && it.tierId in chosen }.sumOf { it.count }
         else -> selectedCards.count { it.tierId in rankedIds }
     }
