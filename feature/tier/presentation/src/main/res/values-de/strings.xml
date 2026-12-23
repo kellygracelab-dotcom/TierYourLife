@@ -102,7 +102,7 @@
     <string name="trash_title">Papierkorb</string>
     <string name="trash_load_error">Papierkorb konnte nicht geladen werden.</string>
     <string name="trash_subtitle">Gelöschte Listen bleiben hier, bis du sie entfernst.</string>
-    <string name="trash_row_list_meta">%1$s · gelöscht %2$s</string>
+    <string name="trash_row_list_meta">%1$s · %2$s</string>
     <string name="trash_restore">Wiederherstellen</string>
     <string name="trash_time_just_now">gerade eben</string>
     <plurals name="trash_time_minutes_ago">

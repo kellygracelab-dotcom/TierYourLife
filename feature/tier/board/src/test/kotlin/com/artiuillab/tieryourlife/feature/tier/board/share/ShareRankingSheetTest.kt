@@ -128,6 +128,7 @@ class ShareRankingSheetTest {
             val file = File(cache, "drawn.png")
             file.outputStream().use { BoardPicture.render(list, words, emptyMap(), names).compress(Bitmap.CompressFormat.PNG, 100, it) }
             SharedPictures.keep(PictureKey(list, names, words.byLine, words.footer).digest(), KeptPicture(Uri.fromFile(file), file))
+            file
         }
     }
 
