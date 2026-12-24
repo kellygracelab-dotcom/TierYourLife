@@ -16,6 +16,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.layout.BoardLayoutMemory
+import com.artiuillab.tieryourlife.core.theme.layout.InMemoryBoardLayoutMemory
+import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.tips.InMemoryTipMemory
 import com.artiuillab.tieryourlife.core.theme.tips.LocalTipMemory
 import com.artiuillab.tieryourlife.core.theme.tips.Tip
@@ -65,9 +68,10 @@ class BoardTipsTest {
         actions: TierDetailActions = TierDetailActions(),
         dark: Boolean = false,
         direction: LayoutDirection = LayoutDirection.Ltr,
+        layout: BoardLayoutMemory = InMemoryBoardLayoutMemory(),
     ) {
         composeRule.setContent {
-            CompositionLocalProvider(LocalTipMemory provides memory, LocalLayoutDirection provides direction) {
+            CompositionLocalProvider(LocalTipMemory provides memory, LocalLayoutDirection provides direction, LocalBoardLayoutMemory provides layout) {
                 TierYourLifeTheme(darkTheme = dark) {
                     TierDetailScreenContent(state = TierDetailUiState.Success(list), actions = actions)
                 }
@@ -270,6 +274,24 @@ class BoardTipsTest {
         composeRule.onRoot().captureRoboImage("src/test/screenshots/tip_play_320x640_low.png", roborazziOptions = OPTIONS)
     }
 
+    // Coordinator, 24.12, build 806: seven pixels over the card in B sent the tip under Play, over two cards in S.
+    @Test
+    @Config(qualifiers = SAMSUNG)
+    fun playTip_overATallTray_coversNoCard() {
+        val cards = (1L..8L).map { TierItem(id = it, title = "Card $it", imageUrl = null) }
+        val placed = listOf(cards.take(2), cards.subList(2, 3), cards.subList(3, 4), emptyList(), emptyList())
+        val tiers = listOf("S", "A", "B", "C", "D").mapIndexed { at, label ->
+            Tier(id = at + 1L, label = label, colorLight = "#B03A32", colorDark = "#F1948C", items = placed[at])
+        }
+        val list = TierList(id = 1, title = "Films", tiers = tiers + Tier(POOL, "Pool", "#000000", "#000000", cards.drop(4), isPool = true))
+        show(list, tips(Tip.Place), play, layout = InMemoryBoardLayoutMemory().apply { oneCardAtATime = true })
+
+        val bubble = boundsOf(TipTestTags.BUBBLE)
+        for (id in 1L..4L) assertFalse("card $id", bubble.overlaps(boundsOf(TierDetailTestTags.tile(id))))
+        assertTrue("above the tray's own buttons", bubble.bottom <= boundsOf(TierDetailTestTags.POOL_PANEL).top + dp(18) + 1f)
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/tip_play_tall_tray.png", roborazziOptions = OPTIONS)
+    }
+
     @Test
     @Config(qualifiers = PHONE_LANDSCAPE)
     fun playTip_withThePoolBeside_standsAtTheBoardsFoot() {
@@ -301,6 +323,9 @@ class BoardTipsTest {
     companion object {
         private const val POOL = 99L
         const val PHONE_PORTRAIT = "w411dp-h914dp-normal-long-notround-port-420dpi-keyshidden-nonav"
+
+        /** 1080×2640 at 480 dpi, less its bars. */
+        const val SAMSUNG = "w360dp-h800dp-normal-long-notround-port-480dpi-keyshidden-nonav"
         const val PHONE_LANDSCAPE = "w914dp-h411dp-normal-long-notround-land-420dpi-keyshidden-nonav"
         const val CI_EMULATOR = "w320dp-h640dp-normal-notlong-notround-port-mdpi-keyshidden-nonav"
 
