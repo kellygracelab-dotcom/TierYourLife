@@ -88,6 +88,7 @@ class TierListsViewModel @Inject constructor(
     private var offerAnswered: Boolean = false
     private var syncJob: Job? = null
     private var syncAgain = false
+    private val firstLists: FirstLists = FirstLists(viewModelScope) { account -> showWhatTheRunLeft(answeredFor = account) }
 
     private var restoringPictures: PictureRestore.Progress = PictureRestore.Progress.Idle
     private var started: List<StartedList> = emptyList()
@@ -112,7 +113,9 @@ class TierListsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             accounts.account.collectLatest { current ->
+                val before = account
                 account = current
+                if (current is Account.SignedIn && isNewHere(before, current)) firstLists.expect(current.recordKey)
                 // Redraws a screen that is already up. Emitting before the first
                 // database read finished turned "loading" into "no boards".
                 if (loaded) emitSuccess()
@@ -121,7 +124,10 @@ class TierListsViewModel @Inject constructor(
         // Another identity's boards are other boards: what is on screen is
         // read again, and the sync that follows the read is that identity's.
         viewModelScope.launch {
-            owner.changes.collect { loadTierListsInternal() }
+            owner.changes.collect {
+                signedInKey()?.let(firstLists::expect)
+                loadTierListsInternal()
+            }
         }
         // A run from a returning connection, with no screen having asked for it.
         viewModelScope.launch {
@@ -159,20 +165,34 @@ class TierListsViewModel @Inject constructor(
         syncJob = viewModelScope.launch {
             do {
                 syncAgain = false
-                runSuspendCatching { boardSync.sync() }
+                val asked = signedInKey()
+                // A run that had nowhere to go asked nothing: a sign-in still settling is followed by another.
+                val answered = runSuspendCatching { boardSync.sync() }
                     .onFailure { failure -> Timber.w(failure, "Keeping boards did not finish") }
-                showWhatTheRunLeft()
+                    .fold(onSuccess = { it.signedIn }, onFailure = { true })
+                showWhatTheRunLeft(answeredFor = asked.takeIf { answered && !syncAgain })
             } while (syncAgain && wantsBoardsKept())
         }
     }
 
-    /** The run may have brought boards in or sent some to the trash: the screen shows the database again. */
-    private suspend fun showWhatTheRunLeft() = loadMutex.withLock {
-        val now = runSuspendCatching { repository.getTierListSummaries() }.getOrNull() ?: return@withLock
-        if (now == lastLoadedLists) return@withLock
+    /**
+     * The run may have brought boards in or sent some to the trash: the screen shows the database again.
+     * [answeredFor]: the account whose first lists this ends the wait for, in the same redraw as the lists.
+     */
+    private suspend fun showWhatTheRunLeft(answeredFor: String? = null) = loadMutex.withLock {
+        val now = runSuspendCatching { repository.getTierListSummaries() }.getOrNull() ?: lastLoadedLists
+        val waitOver = firstLists.expected(answeredFor)
+        if (now == lastLoadedLists && !waitOver) return@withLock
+        if (waitOver) firstLists.over()
         lastLoadedLists = now
         emitSuccess()
     }
+
+    private fun signedInKey(): String? = (accounts.current() as? Account.SignedIn)?.recordKey
+
+    /** Just signed in, or signed in on a phone no run has finished on yet. */
+    private fun isNewHere(before: Account, now: Account.SignedIn): Boolean =
+        if (before is Account.Unknown) preferences.lastSyncedAtMs() == null else (before as? Account.SignedIn)?.recordKey != now.recordKey
 
     // Asked afresh: a change of identity can reach this before the field above hears of it.
     private fun wantsBoardsKept(): Boolean {
@@ -263,6 +283,7 @@ class TierListsViewModel @Inject constructor(
         val restoring = restoringPictures
         val seen = conflictsSeen
         val begun = started
+        val onTheirWay = lists.isEmpty() && firstLists.expected(signedInKey()) && wantsBoardsKept()
         arranging?.cancel()
         return viewModelScope.launch {
             val shown = withContext(Dispatchers.Default) { arrange(lists, mode, sort, filters, seen) }
@@ -271,6 +292,7 @@ class TierListsViewModel @Inject constructor(
                 localOnly = localOnly,
                 restoringPictures = restoring,
                 started = begun,
+                listsOnTheirWay = onTheirWay,
             )
         }.also { arranging = it }
     }

@@ -35,7 +35,7 @@ fun CoverListsPane(
         onOpen = onOpen,
         onCommunity = onCommunity,
         onOpenMain = { onHandOff(CoverHandOffSubject.App) },
-        loading = state is TierListsUiState.Loading,
+        loading = state is TierListsUiState.Loading || (state as? TierListsUiState.Success)?.listsOnTheirWay == true,
     )
 }
 

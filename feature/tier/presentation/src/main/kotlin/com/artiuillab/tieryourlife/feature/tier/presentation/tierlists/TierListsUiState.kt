@@ -31,6 +31,8 @@ sealed interface TierListsUiState {
         val conflict: TierListSummary? = null,
         /** Other people's lists begun here and not saved yet, the last touched first. */
         val started: List<StartedList> = emptyList(),
+        /** Just signed in, and the account has not said yet which lists it has: none here is no reason to greet a newcomer. */
+        val listsOnTheirWay: Boolean = false,
     ) : TierListsUiState
 
     data object Error : TierListsUiState
