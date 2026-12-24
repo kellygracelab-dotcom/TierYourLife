@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://tieryourlife.com"><b>Open tieryourlife.com</b></a>
   &nbsp;·&nbsp;
-  Android: coming to Google Play, in closed testing now
+  <a href="https://play.google.com/store/apps/details?id=com.artiuillab.tieryourlife"><b>Get it on Google Play</b></a>
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ Light and dark themes, eleven languages.
 
 | | Repository | Where it runs |
 |---|---|---|
-| **Android app** | this one: Kotlin, Jetpack Compose | Google Play, in closed testing |
+| **Android app** | this one: Kotlin, Jetpack Compose | [Google Play](https://play.google.com/store/apps/details?id=com.artiuillab.tieryourlife) |
 | **Website** | [tieryourlife-web](https://github.com/kellygracelab-dotcom/tieryourlife-web): React, TypeScript | [tieryourlife.com](https://tieryourlife.com) |
 | **Server** | [tieryourlife-proxy](https://github.com/kellygracelab-dotcom/tieryourlife-proxy): Cloud Functions in front of Firestore | behind both |
 
