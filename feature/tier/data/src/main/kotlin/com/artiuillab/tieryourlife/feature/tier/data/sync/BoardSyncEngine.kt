@@ -190,7 +190,7 @@ class BoardSyncEngine @Inject constructor(
     }
 
     private suspend fun afterTheBoards(account: String) {
-        runSuspendCatching { pictures.pull(account, wantedPictures(account), wantedCovers(account), stopped = { lock.stopAsked }) }
+        runSuspendCatching { pictures.pull(account, wantedPictures(account), stopped = { lock.stopAsked }) }
             .onFailure { failure -> Timber.w(failure, "Pictures did not come down") }
         if (lock.stopAsked) return
         runSuspendCatching { forgetWhatIsNoLongerPublished() }
@@ -293,15 +293,7 @@ class BoardSyncEngine @Inject constructor(
     }
 
     /** Read from the database each run, so a download that failed last week is tried again. */
-    private suspend fun wantedPictures(account: String): Map<String, String> = dao.itemsOfBoardsOf(account)
-        .mapNotNull { item ->
-            val pictureId = images.pictureIdOf(item.imageUrl) ?: return@mapNotNull null
-            item.uid to pictureId
-        }
-        .toMap()
-
-    private suspend fun wantedCovers(account: String): Set<String> =
-        dao.coverUrlsOf(account).mapNotNullTo(mutableSetOf(), images::pictureIdOf)
+    private suspend fun wantedPictures(account: String): List<String> = picturesToRestore(dao.libraryOf(account), images::pictureIdOf)
 
     private data class Index(val boards: Map<String, RemoteBoard>, val stars: Map<String, BoardStar>)
 

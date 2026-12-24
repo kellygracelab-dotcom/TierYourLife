@@ -146,12 +146,12 @@ class PictureSyncTest {
     }
 
     @Test
-    fun aPictureAboardSays_shouldBeHere_comesDownAndIsWrittenToTheCard() = runBlocking {
+    fun aPictureAboardSays_shouldBeHere_comesDownWhereTheCardLooksForIt() = runBlocking {
         val vault = FakePictures(held = mutableMapOf("pic-1" to byteArrayOf(9, 9)))
         val sync = PictureSync(dao, images, vault, OnWifiAlways, OnWifiAlways)
         givenCard(imageUrl = images.pathFor("pic-1"), itemUid = "item-1")
 
-        sync.pull(ANN, mapOf("item-1" to "pic-1"))
+        sync.pull(ANN, listOf("pic-1"))
 
         assertTrue(images.holds("pic-1"))
         assertArrayEquals(byteArrayOf(9, 9), images.read("pic-1"))
@@ -164,7 +164,7 @@ class PictureSyncTest {
         val sync = PictureSync(dao, images, vault, OnWifiAlways, OnWifiAlways)
         givenCard(pictureId = "pic-1", bytes = byteArrayOf(1), itemUid = "item-1")
 
-        sync.pull(ANN, mapOf("item-1" to "pic-1"))
+        sync.pull(ANN, listOf("pic-1"))
 
         assertTrue(vault.read.isEmpty())
     }
@@ -177,7 +177,7 @@ class PictureSyncTest {
         val sync = PictureSync(dao, images, vault, OnWifiAlways, OnWifiAlways)
         givenCard(imageUrl = images.pathFor("pic-1"), itemUid = "item-1")
 
-        sync.pull(ANN, mapOf("item-1" to "pic-1"))
+        sync.pull(ANN, listOf("pic-1"))
         sync.push(ANN)
 
         assertTrue(vault.written.isEmpty())
@@ -191,7 +191,7 @@ class PictureSyncTest {
         givenCard(imageUrl = images.pathFor("pic-2"), itemUid = "item-2", boardId = 2, title = "Other")
 
         assertTrue(sync.restoring.value.finished)
-        sync.pull(ANN, mapOf("item-1" to "pic-1", "item-2" to "pic-2"))
+        sync.pull(ANN, listOf("pic-1", "pic-2"))
 
         assertTrue(sync.restoring.value.finished)
         assertEquals(PictureRestore.Progress.Idle, sync.restoring.value)
@@ -203,7 +203,7 @@ class PictureSyncTest {
         val sync = PictureSync(dao, images, vault, OnWifiAlways, OnWifiAlways)
         givenCard(imageUrl = images.pathFor("pic-1"), itemUid = "item-1")
 
-        sync.pull(ANN, mapOf("item-1" to "pic-1"))
+        sync.pull(ANN, listOf("pic-1"))
 
         assertFalse(images.holds("pic-1"))
         // Still pointing where the picture will land, so the next run asks

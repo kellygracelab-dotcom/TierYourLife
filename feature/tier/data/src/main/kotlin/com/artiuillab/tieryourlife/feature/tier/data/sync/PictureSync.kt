@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
+import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
@@ -10,13 +11,18 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.image.TierImageStore
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.budget
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.PictureRestore
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.PicturesArrived
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -134,55 +140,54 @@ class PictureSync @Inject constructor(
 
     /**
      * What a new phone looks like: boards arrive in one request, pictures take
-     * as long as they take, and until then a tile shows its title.
+     * as long as they take, and until then a tile shows its title. [wanted] is
+     * in the order they should come ([picturesToRestore]), each once however
+     * many cards show it.
      */
-    suspend fun pull(
-        account: String,
-        wanted: Map<String, String>,
-        covers: Set<String> = emptySet(),
-        stopped: () -> Boolean = { false },
-    ) {
-        if (preferences.picturesOnWifiOnly() && !connection.unmetered()) {
-            _restoring.value = PictureRestore.Progress.Idle
-            return
-        }
-        val missing = wanted.filterValues { pictureId -> !images.holds(pictureId) }
-        val missingCovers = covers.filterNot { pictureId -> images.holds(pictureId) || pictureId in missing.values }
-        val total = missing.size + missingCovers.size
-        if (total == 0) {
+    suspend fun pull(account: String, wanted: List<String>, stopped: () -> Boolean = { false }) {
+        val allowed = !preferences.picturesOnWifiOnly() || connection.unmetered()
+        val missing = if (allowed) wanted.distinct().filterNot(images::holds) else emptyList()
+        if (missing.isEmpty()) {
             _restoring.value = PictureRestore.Progress.Idle
             return
         }
 
-        var done = 0
-        _restoring.value = PictureRestore.Progress(done = 0, total = total)
+        val waiting = ConcurrentLinkedQueue(missing)
+        _restoring.value = PictureRestore.Progress(done = 0, total = missing.size)
         // A write that throws halfway must not leave the banner up until the app is killed.
         try {
-            for ((itemUid, pictureId) in missing) {
-                if (stopped()) break
-                val bytes = vault.get(account, pictureId)
-                if (bytes != null) {
-                    dao.setItemImage(itemUid, images.write(pictureId, bytes))
-                    // Already up there, so it never needs sending back.
-                    dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
+            coroutineScope {
+                repeat(DOWNLOADS_AT_ONCE) {
+                    launch {
+                        while (!stopped()) {
+                            restore(account, waiting.poll() ?: break)
+                            _restoring.update { it.copy(done = it.done + 1) }
+                        }
+                    }
                 }
-                done++
-                _restoring.value = PictureRestore.Progress(done = done, total = total)
-            }
-            for (pictureId in missingCovers) {
-                if (stopped()) break
-                val bytes = vault.get(account, pictureId)
-                if (bytes != null) {
-                    dao.coverArrived(images.write(pictureId, bytes))
-                    dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
-                }
-                done++
-                _restoring.value = PictureRestore.Progress(done = done, total = total)
             }
         } finally {
             _restoring.value = PictureRestore.Progress.Idle
         }
     }
+
+    /**
+     * One that will not come is left for the next run. One that will not be
+     * written ends this run: the phone is out of room, and the rest would be
+     * downloaded for nothing.
+     */
+    private suspend fun restore(account: String, pictureId: String) {
+        val bytes = runSuspendCatching { vault.get(account, pictureId) }
+            .onFailure { Timber.w(it, "A picture did not come down") }
+            .getOrNull() ?: return
+        val path = images.write(pictureId, bytes)
+        // Already up there, so it never needs sending back.
+        dao.rememberPicture(PictureSyncEntity(account, pictureId, System.currentTimeMillis()))
+        PicturesArrived.tell(path)
+    }
 }
+
+/** As many as the Storage SDK runs together; more would only wait in its queue. At most 4 MB each in memory. */
+internal const val DOWNLOADS_AT_ONCE = 3
 
 private const val SEND_NOW_WITHIN_MS = 45_000L
