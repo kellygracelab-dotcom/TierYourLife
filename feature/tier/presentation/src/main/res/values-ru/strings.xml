@@ -36,7 +36,7 @@
         <item quantity="other">%1$d списка удалено</item>
     </plurals>
     <string name="action_undo">Отменить</string>
-    <string name="home_empty_title">Ранжируй что угодно</string>
+    <string name="home_empty_title">Ранжируйте что угодно</string>
     <string name="home_empty_body">Фильмы, игры, рестораны, альбомы — что угодно.</string>
     <string name="cd_new_list">Новый список</string>
     <string name="default_tier_list_title">Список без названия</string>
@@ -153,7 +153,6 @@
     <string name="cd_trash_back">Назад</string>
 
     <string name="home_start_with">Начните с</string>
-    <string name="home_start_hint">Список создастся сразу. Коснитесь названия, чтобы переименовать.</string>
     <string name="home_new_list">Новый список</string>
     <string name="home_suggestion_films">Фильмы</string>
     <string name="home_suggestion_games">Игры</string>
@@ -380,6 +379,8 @@
     <string name="started_updated_elsewhere">Обновлено с другого устройства</string>
     <string name="ready_list_label">ВПЕРВЫЕ ЗДЕСЬ?</string>
     <string name="ready_list_try">Попробовать</string>
+    <string name="ready_list_title">Лучшие домашние питомцы</string>
+    <string name="ready_list_more">Больше списков в Сообществе</string>
     <plurals name="ready_list_cards">
         <item quantity="one">Готовый список · %1$d карточка</item>
         <item quantity="few">Готовый список · %1$d карточки</item>

@@ -152,8 +152,16 @@ class CommunityScreenshotTest {
 
     @Test
     fun explore_firstOpen() = capture("explore_first_open") {
-        CommunityHomeContent(explore.copy(feed = FeedPane()), FollowingFeedUiState())
+        CommunityHomeContent(beforeTheAnswer, FollowingFeedUiState())
     }
+
+    @Test
+    fun explore_firstOpen_dark() = capture("explore_first_open_dark", dark = true) {
+        CommunityHomeContent(beforeTheAnswer, FollowingFeedUiState())
+    }
+
+    // Designer, 24.12: plain colour and no count while nobody has said what pictures there are or how many sections.
+    private val beforeTheAnswer = ExploreUiState(sectionsKnown = false, nowMillis = NOW)
 
     @Test
     fun explore_failedWithNothingKept() = capture("explore_failed") {
@@ -401,7 +409,7 @@ class CommunityScreenshotTest {
     )
 
     // Past Home's twenty: every proposable sign and the nine.
-    private val crowded = explore.copy(sections = Theirs + Counted)
+    private val crowded = explore.copy(sections = Theirs + Counted, tiles = Theirs + Counted)
 
     @Test
     fun explore_moreSectionsThanSlots_endsInAllSections() = capture("explore_more_sections") { CommunityHomeContent(crowded, FollowingFeedUiState()) }

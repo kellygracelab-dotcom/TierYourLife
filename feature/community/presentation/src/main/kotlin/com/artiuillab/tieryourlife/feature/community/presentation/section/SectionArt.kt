@@ -22,28 +22,31 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 
 /**
  * A section's picture. Its own picture from the server comes first, centred,
- * on a built-in as on anybody's. Under a built-in's lies its own art, the
- * bundled illustration once it exists and until then its tint with a quiet
- * hatch, so it shows on the first frame, while the picture loads, and when
- * there is none; the illustrations are generated from the prompts in
+ * on a built-in as on anybody's, over the section's tint while it loads.
+ * A built-in that has none draws its own art, the bundled illustration once
+ * it exists and until then a quiet hatch; the hatch says there is no picture,
+ * so it never shows while one may still come (designer, 24.12). The
+ * illustrations are generated from the prompts in
  * docs/design-spec-community-explore.md §12.2 and dropped in as
  * res/drawable-nodpi/section_<id>.webp, then listed in [sectionArtRes].
- * Anybody else's section is its tint while the picture loads; no hatch under
- * a picture.
  */
 @Composable
-internal fun SectionArt(section: Section, modifier: Modifier = Modifier, scrim: Boolean = true) {
+internal fun SectionArt(section: Section, modifier: Modifier = Modifier, scrim: Boolean = true, answered: Boolean = true) {
     val look = lookOf(section)
     val art = section.art
     val picture = section.pictureUrl
     Box(modifier.background(look.tintNow)) {
         when {
+            picture != null -> FocusedImage(
+                model = picture,
+                focus = section.pictureFocus,
+                modifier = Modifier.fillMaxSize(),
+                crossfadeMillis = PICTURE_FADE_MILLIS,
+            )
+            !answered -> Unit
             art != null -> BuiltInArt(art)
             // An id nobody here knows yet wears Other's look, hatch and all.
-            picture == null -> Hatch(Modifier.fillMaxSize())
-        }
-        if (picture != null) {
-            FocusedImage(model = picture, focus = section.pictureFocus, modifier = Modifier.fillMaxSize())
+            else -> Hatch(Modifier.fillMaxSize())
         }
         if (scrim) {
             Box(
@@ -97,5 +100,8 @@ private fun Hatch(modifier: Modifier) {
         }
     }
 }
+
+/** A picture that was not in memory fades in over the tint. */
+private const val PICTURE_FADE_MILLIS = 200
 
 private val HATCH = Color.White.copy(alpha = 0.07f)

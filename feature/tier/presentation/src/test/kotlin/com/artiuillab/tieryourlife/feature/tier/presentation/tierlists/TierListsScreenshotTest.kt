@@ -1,15 +1,19 @@
 package com.artiuillab.tieryourlife.feature.tier.presentation.tierlists
 
+import android.content.Context
+import android.net.ConnectivityManager
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -17,16 +21,18 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
-import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.DISCARD_TAG
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.HomeTabs
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.components.previewTierLists
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.TrashScreenContent
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.TrashUiState
@@ -38,6 +44,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -70,45 +77,59 @@ class TierListsScreenshotTest {
 
     private val boards = TierListsUiState.Success(previewTierLists, previewTierLists.size, 24)
 
-    // Artboard 50: no lists yet, and a popular one to try.
-    private val readyList = PublishedListSummary(
-        id = "ready",
-        title = "Eurovision winners since 2000",
-        authorUid = "uid",
-        authorName = "Ann",
-        category = "music",
-        itemCount = 25,
-        updatedAtMillis = 0L,
-        tierColors = listOf("#B03A32", "#C06A25", "#A98B1F", "#4E8A3E", "#3A6EA5"),
-    )
+    private val none = TierListsUiState.Success(emptyList(), 0, 0)
+
+    // Designer, 24.12: the first screen of a newcomer.
+
+    /** The room a phone's status bar and three buttons leave. */
+    @Composable
+    private fun UnderSystemBars(content: @Composable () -> Unit) =
+        Box(Modifier.padding(top = STATUS_BAR_DP.dp, bottom = THREE_BUTTON_BAR_DP.dp)) { content() }
+
+    /** With the tabs, as on a phone: they take room from the screen under them. */
+    @Composable
+    private fun EmptyLists() = TierListsScreenContent(none, onTierListClick = {}, tabs = { HomeTabs(HomeTab.Mine, onSelect = {}) })
 
     @Test
-    fun noListsYet_withAReadyList() {
-        var tried: String? = null
-        capture("lists_empty_ready_list") {
-            TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {}, onTryReadyList = { tried = it })
-        }
-        composeRule.onNodeWithTag(TierListsTestTags.READY_LIST_TRY).performClick()
-        assertEquals("ready", tried)
-    }
+    @Config(qualifiers = "w360dp-h880dp-xhdpi")
+    fun noListsYet() = capture("lists_empty_dark", dark = true) { EmptyLists() }
+
+    @Test
+    @Config(qualifiers = "ru-w360dp-h880dp-xhdpi")
+    fun noListsYet_inRussian() = capture("lists_empty_ru") { EmptyLists() }
+
+    // Russian starters take two rows: they give way before the example board does.
+    @Test
+    @Config(qualifiers = "ru-w360dp-h880dp-xhdpi")
+    fun noListsYet_inRussian_dark() = capture("lists_empty_ru_dark", dark = true) { UnderSystemBars { EmptyLists() } }
+
+    @Test
+    @Config(qualifiers = "ru-w360dp-h640dp-xhdpi")
+    fun noListsYet_onASmallPhone() = capture("lists_empty_360x640_ru") { EmptyLists() }
 
     @Test
     @Config(qualifiers = "w320dp-h640dp-mdpi")
-    fun noListsYet_withAReadyList_onTheSmallestPhone() = capture("lists_empty_ready_list_320x640", dark = true) {
-        TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {})
+    fun noListsYet_onTheSmallestPhone() = capture("lists_empty_320x640", dark = true) { EmptyLists() }
+
+    @Test
+    @Config(qualifiers = "w800dp-h1280dp-mdpi")
+    fun noListsYet_onATablet() = capture("lists_empty_tablet") { TierListsScreenContent(none, onTierListClick = {}) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h880dp-xhdpi")
+    fun noListsYet_withALargeFont() = capture("lists_empty_font_130") {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.3f)) {
+            EmptyLists()
+        }
     }
 
-    // Designer 13.12 (61): the hint under the starters stays clear of New list.
     @Test
-    @Config(qualifiers = "w320dp-h640dp-mdpi")
-    fun noListsYet_onTheSmallestPhone_light() {
-        capture("lists_empty_ready_list_320x640_light") {
-            TierListsScreenContent(TierListsUiState.Success(emptyList(), 0, 0, readyList = readyList), onTierListClick = {})
-        }
-        // The board left out is not composed twice: one title, every starter reachable, the hint on screen.
-        composeRule.onAllNodesWithText("Rank anything").assertCountEquals(1)
-        composeRule.onNodeWithText("Creates a list straight away. Tap its title to rename.").assertIsDisplayed()
-        composeRule.onNodeWithTag(TierListsTestTags.suggestion(4)).performScrollTo().assertIsDisplayed()
+    @Config(qualifiers = "w360dp-h880dp-xhdpi")
+    fun noListsYet_offline() {
+        val connectivity = ApplicationProvider.getApplicationContext<Context>().getSystemService(ConnectivityManager::class.java)
+        shadowOf(connectivity).setDefaultNetworkActive(false)
+        shadowOf(connectivity).setActiveNetworkInfo(null)
+        capture("lists_empty_offline", dark = true) { EmptyLists() }
     }
 
     @Test

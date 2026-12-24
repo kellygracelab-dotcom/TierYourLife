@@ -159,8 +159,6 @@ class RoomTierRepository internal constructor(
         return withContext(Dispatchers.Default) { rows.toSummaries() }
     }
 
-    override suspend fun hasTierLists(): Boolean = dao.hasTierLists(owner())
-
     override suspend fun createTierList(title: String, captions: List<String>): Long {
         return dao.createTierListWithDefaultTier(title = title, captions = captions, owner = owner())
     }

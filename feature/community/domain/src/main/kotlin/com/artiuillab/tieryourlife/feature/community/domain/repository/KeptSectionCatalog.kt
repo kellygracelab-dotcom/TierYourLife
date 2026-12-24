@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,6 +27,7 @@ import kotlinx.coroutines.sync.withLock
  * again when Community opens and the last answer is older than ten minutes.
  * What somebody follows and proposed is theirs: when [person] (who is signed
  * in, by uid) changes, the directory starts over and is read again for them.
+ * Before anything was kept, the sections of the [first] screen stand in until the server answers.
  */
 class KeptSectionCatalog(
     private val community: CommunityRepository,
@@ -34,6 +35,7 @@ class KeptSectionCatalog(
     private val clock: CommunityClock,
     private val scope: CoroutineScope,
     person: Flow<String?> = emptyFlow(),
+    first: FirstScreens? = null,
 ) : SectionCatalog {
 
     private val state = MutableStateFlow(SectionDirectory())
@@ -44,14 +46,25 @@ class KeptSectionCatalog(
 
     /** An answer that came first wins over what was kept from an older one. */
     private val kept: Job = scope.launch {
-        store.read()?.let { found -> state.update { now -> if (now.counted) now else found } }
+        val found = store.read()
+        if (found != null) {
+            state.update { now -> if (now.counted) now else found }
+        } else if (first != null) {
+            // Not waited for by a refresh: the two run side by side.
+            scope.launch {
+                first.get()?.let { screen -> state.update { now -> if (now.counted) now else now.copy(sections = screen.sections) } }
+            }
+        }
     }
 
     init {
         scope.launch {
-            person.distinctUntilChanged().drop(1).collect { uid ->
-                reading.withLock { state.value = SectionDirectory() }
-                if (uid != null) refresh(force = true)
+            var before: String? = null
+            person.distinctUntilChanged().withIndex().collect { (at, uid) ->
+                // A first launch turns nobody into a guest while it waits for the sections: nothing of anybody's is on screen yet.
+                if (before != null) reading.withLock { state.value = SectionDirectory() }
+                before = uid
+                if (at > 0 && uid != null) refresh(force = true)
             }
         }
     }

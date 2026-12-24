@@ -26,6 +26,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityFeedCache
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.FirstScreens
 import com.artiuillab.tieryourlife.feature.community.domain.repository.HeldUpdates
 import com.artiuillab.tieryourlife.feature.community.domain.repository.KeptSectionCatalog
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
@@ -141,8 +142,9 @@ abstract class CommunityModule {
             store: SectionStore,
             clock: CommunityClock,
             auth: FirebaseAuth,
+            first: FirstScreens,
         ): SectionCatalog =
-            KeptSectionCatalog(community, store, clock, CoroutineScope(SupervisorJob() + Dispatchers.IO), person = auth.uids())
+            KeptSectionCatalog(community, store, clock, CoroutineScope(SupervisorJob() + Dispatchers.IO), person = auth.uids(), first = first)
 
         private fun FirebaseAuth.uids(): Flow<String?> = callbackFlow {
             val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.uid) }

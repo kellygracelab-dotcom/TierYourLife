@@ -23,7 +23,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.tierlists.component
 @Composable
 internal fun HomeScreen(
     startOnCommunity: Boolean,
-    mine: @Composable (tabs: @Composable () -> Unit, arrival: Any?) -> Unit,
+    mine: @Composable (tabs: @Composable () -> Unit, arrival: Any?, toCommunity: () -> Unit) -> Unit,
     community: @Composable (tabs: @Composable () -> Unit) -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(tabFor(startOnCommunity)) }
@@ -47,7 +47,7 @@ internal fun HomeScreen(
     val halves = rememberSaveableStateHolder()
     halves.SaveableStateProvider(tab) {
         when (tab) {
-            HomeTab.Mine -> mine(tabs, arrival)
+            HomeTab.Mine -> mine(tabs, arrival) { tab = HomeTab.Community }
             HomeTab.Community -> community(tabs)
         }
     }

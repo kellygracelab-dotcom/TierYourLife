@@ -143,7 +143,6 @@
     <string name="cd_trash_back">Retour</string>
 
     <string name="home_start_with">Commencez par</string>
-    <string name="home_start_hint">Créez la liste tout de suite. Touchez son titre pour le renommer.</string>
     <string name="home_new_list">Nouvelle liste</string>
     <string name="home_suggestion_films">Films</string>
     <string name="home_suggestion_games">Jeux</string>
@@ -361,6 +360,8 @@
     <string name="started_updated_elsewhere">Mis à jour depuis un autre appareil</string>
     <string name="ready_list_label">NOUVEAU ICI ?</string>
     <string name="ready_list_try">Essayer</string>
+    <string name="ready_list_title">Meilleurs animaux de compagnie</string>
+    <string name="ready_list_more">Plus de listes dans Communauté</string>
     <plurals name="ready_list_cards">
         <item quantity="one">Une liste prête · %1$d carte</item>
         <item quantity="many">Une liste prête · %1$d cartes</item>

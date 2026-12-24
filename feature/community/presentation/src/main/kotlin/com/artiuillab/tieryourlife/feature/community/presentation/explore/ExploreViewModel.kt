@@ -9,12 +9,15 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FeedSort
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
+import com.artiuillab.tieryourlife.feature.community.domain.model.SectionDirectory
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.matchesSearch
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityClock
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityFeedCache
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.FirstScreen
+import com.artiuillab.tieryourlife.feature.community.domain.repository.FirstScreens
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionCatalog
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
@@ -22,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowR
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowTarget
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.GuestFollows
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +42,12 @@ import javax.inject.Inject
 
 /** Explore (§2): the sections in the server's order, and the popular and the newest feed under them. */
 data class ExploreUiState(
-    /** What the tiles draw: approved sections only. */
+    /** Approved sections only, as last heard. */
     val sections: List<Section> = Section.BUILT_IN,
+    /** What the tiles draw: [sections] in the places they took when this visit began. */
+    val tiles: List<Section> = sections,
+    /** False while the sections are the app's own nine and an answer is on its way. */
+    val sectionsKnown: Boolean = true,
     /** The popular feed. */
     val feed: FeedPane = FeedPane(),
     /** Everything published, newest first: the New chip. */
@@ -64,6 +72,7 @@ class ExploreViewModel @Inject constructor(
     preferences: AppPreferences,
     private val clock: CommunityClock,
     private val catalog: SectionCatalog,
+    private val first: FirstScreens,
     afterSignIn: FollowAfterSignIn,
 ) : ViewModel() {
 
@@ -72,7 +81,7 @@ class ExploreViewModel @Inject constructor(
     private val menu = ListMenuActions(preferences, community, viewModelScope) { notes.send(it) }
 
     internal val feed = FeedLoader(FeedKeys.EXPLORE, viewModelScope, cache, clock, menu::isVisible) { after ->
-        community.feed(sort = FeedSort.Popular, after = after)
+        if (after == null) popularWithRow() else community.feed(sort = FeedSort.Popular, after = after)
     }
 
     internal val newest = FeedLoader(FeedKeys.EXPLORE_NEWEST, viewModelScope, cache, clock, menu::isVisible) { after ->
@@ -81,6 +90,18 @@ class ExploreViewModel @Inject constructor(
 
     /** As the server sent it; [freshShown] is the part not hidden. */
     private var freshAnswer: List<PublishedListSummary> = emptyList()
+
+    /** The row has been asked for and comes with Popular's first page: nobody else needs to ask. */
+    private var rowComing = true
+
+    private val steady = SteadySections()
+
+    /** Counts the arrivals: each may draw the tiles anew. */
+    private val visit = MutableStateFlow(0)
+    private var opened = false
+
+    /** The sections were asked for and the answer, or its failure, is in. */
+    private val sectionsHeard = MutableStateFlow(false)
     private val freshShown = MutableStateFlow<List<PublishedListSummary>>(emptyList())
 
     val picturesOnWifiOnly: () -> Boolean = preferences::picturesOnWifiOnly
@@ -89,27 +110,47 @@ class ExploreViewModel @Inject constructor(
         catalog.directory.value.shown.any { it.matchesSearch(typed) }
     }
 
+    init {
+        // Come before the tab was opened: it is there on the first frame, so before [state] takes its first value.
+        first.ready?.let(::showFirst)
+    }
+
     val state: StateFlow<ExploreUiState> = combine(
-        catalog.directory,
+        combine(catalog.directory, sectionsHeard, visit, ::Triple),
         combine(feed.pane, newest.pane, freshShown, ::Triple),
         search.query,
         search.results,
         search.popularTopics,
-    ) { directory, (pane, newestPane, freshLists), q, found, topics ->
-        val featured = pane.lists.filter { it.featured }
+    ) { sections, lists, q, found, topics ->
+        drawn(sections, lists).copy(query = q, results = found, popularTopics = topics)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        drawn(
+            Triple(catalog.directory.value, sectionsHeard.value, visit.value),
+            Triple(feed.pane.value, newest.pane.value, freshShown.value),
+        ),
+    )
+
+    private fun drawn(
+        sections: Triple<SectionDirectory, Boolean, Int>,
+        lists: Triple<FeedPane, FeedPane, List<PublishedListSummary>>,
+    ): ExploreUiState {
+        val (directory, heard, visiting) = sections
+        val (popular, newestPane, freshLists) = lists
+        val featured = popular.lists.filter { it.featured }
         val onTop = freshOnTop(freshLists, featured)
-        ExploreUiState(
+        return ExploreUiState(
             sections = directory.shown,
-            feed = pane.without(featured + onTop),
+            tiles = steady.arrange(directory.shown, visiting),
+            sectionsKnown = heard || directory.counted || directory.sections != Section.BUILT_IN,
+            feed = popular.without(featured + onTop),
             newest = newestPane,
             fresh = onTop,
             featured = featured,
-            query = q,
-            results = found,
-            popularTopics = topics,
             nowMillis = clock.nowMillis(),
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, ExploreUiState())
+    }
 
     private val guest = GuestFollows(afterSignIn, viewModelScope)
 
@@ -127,7 +168,7 @@ class ExploreViewModel @Inject constructor(
             network.available.collect {
                 feed.onNetworkBack()
                 newest.onNetworkBack()
-                if (freshAnswer.isEmpty()) loadFresh()
+                if (freshAnswer.isEmpty() && !rowComing) loadFresh()
                 if (!catalog.directory.value.counted) loadSections()
             }
         }
@@ -136,40 +177,53 @@ class ExploreViewModel @Inject constructor(
     /**
      * Every arrival: the kept feed first, then the server, every time. The
      * fresh row is read from the phone before Popular is, so the two open
-     * together rather than the row pushing the feed down a moment later.
-     * With none kept yet (the first open after an update), Popular waits for
-     * the server's row a little, in its skeleton (Danylo, 29.11: no flicker).
+     * together rather than the row pushing the feed down a moment later
+     * (Danylo, 29.11: no flicker). A phone that kept nothing opens on the
+     * site's first screen, or on the answer if that comes sooner.
      */
     fun open() {
+        // The first arrival is the one the tiles were already drawn for.
+        if (opened) visit.value++
+        opened = true
         viewModelScope.launch {
-            val awaited = freshAnswer.isEmpty() && !showKeptFresh() && withTimeoutOrNull(FIRST_FRESH_WAIT_MS) { fetchFresh() } == true
+            if (freshAnswer.isEmpty()) cache.read(FeedKeys.EXPLORE_FRESH)?.let { showFresh(it.page.lists) }
             feed.open()
-            if (!awaited) loadFresh()
+            if (cache.read(FeedKeys.EXPLORE) == null) first.get()?.let(::showFirst)
         }
         loadSections()
     }
 
-    private suspend fun showKeptFresh(): Boolean {
-        val kept = cache.read(FeedKeys.EXPLORE_FRESH) ?: return false
-        showFresh(kept.page.lists)
-        return true
+    private fun showFirst(screen: FirstScreen) {
+        if (feed.pane.value.phase == FeedPhase.Ready) return
+        if (freshAnswer.isEmpty()) showFresh(screen.fresh)
+        feed.showFirst(screen.popular, screen.atMillis)
+    }
+
+    /** Both asked for at once, so a cold server is waited for once; a row not on screen yet is given a little longer than the page. */
+    private suspend fun popularWithRow(): Result<CommunityPage> {
+        rowComing = true
+        val row = viewModelScope.async { community.fresh() }
+        val page = community.feed(sort = FeedSort.Popular)
+        val together = if (freshAnswer.isEmpty()) withTimeoutOrNull(ROW_AFTER_PAGE_MS) { row.await() } else null
+        if (together != null) freshArrived(together) else viewModelScope.launch { freshArrived(row.await()) }
+        return page
     }
 
     /** Popular pulled down: its feed and the row over it. */
-    fun refreshPopular() {
-        feed.pullToRefresh()
-        loadFresh()
-    }
+    fun refreshPopular() = feed.pullToRefresh()
 
     /** A failure keeps what was there: the row is a bonus, never a reason for an error. */
     private fun loadFresh() {
-        viewModelScope.launch { fetchFresh() }
+        viewModelScope.launch { freshArrived(community.fresh()) }
     }
 
-    private suspend fun fetchFresh(): Boolean = community.fresh().onSuccess {
-        showFresh(it)
-        cache.write(FeedKeys.EXPLORE_FRESH, CommunityPage(it), clock.nowMillis())
-    }.isSuccess
+    private suspend fun freshArrived(answer: Result<List<PublishedListSummary>>) {
+        rowComing = false
+        answer.onSuccess {
+            showFresh(it)
+            cache.write(FeedKeys.EXPLORE_FRESH, CommunityPage(it), clock.nowMillis())
+        }
+    }
 
     private fun showFresh(lists: List<PublishedListSummary>) {
         freshAnswer = lists
@@ -185,7 +239,10 @@ class ExploreViewModel @Inject constructor(
 
     /** At most every ten minutes: the catalog keeps the rest. */
     private fun loadSections() {
-        viewModelScope.launch { catalog.refresh() }
+        viewModelScope.launch {
+            catalog.refresh()
+            sectionsHeard.value = true
+        }
     }
 
     fun follow(sectionId: String) {
@@ -239,8 +296,8 @@ class ExploreViewModel @Inject constructor(
 /** Fewer than this and the row stays away: a single card is not a row. */
 internal const val FRESH_ON_TOP = 4
 
-/** Longer, and Popular opens without the row; it comes in when it does. */
-internal const val FIRST_FRESH_WAIT_MS = 3_000L
+/** Longer after Popular's page, and it shows without the row; the row comes in when it does. */
+internal const val ROW_AFTER_PAGE_MS = 1_000L
 
 /**
  * New's row: the fresh lists that are not already in Featured above it, four of them. `?fresh=1` never says

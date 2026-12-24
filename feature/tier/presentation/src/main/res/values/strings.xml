@@ -133,7 +133,6 @@
     <string name="cd_trash_back">Navigate back</string>
 
     <string name="home_start_with">Start with</string>
-    <string name="home_start_hint">Creates a list straight away. Tap its title to rename.</string>
     <string name="home_new_list">New list</string>
     <string name="home_suggestion_films">Films</string>
     <string name="home_suggestion_games">Games</string>
@@ -343,6 +342,8 @@
     <string name="started_updated_elsewhere">Updated from another device</string>
     <string name="ready_list_label">NEW HERE?</string>
     <string name="ready_list_try">Try it</string>
+    <string name="ready_list_title">Best pets</string>
+    <string name="ready_list_more">More lists in Community</string>
     <plurals name="ready_list_cards">
         <item quantity="one">A ready list · %1$d card</item>
         <item quantity="other">A ready list · %1$d cards</item>

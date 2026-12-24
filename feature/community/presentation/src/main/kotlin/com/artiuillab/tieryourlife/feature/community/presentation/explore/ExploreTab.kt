@@ -74,6 +74,8 @@ internal fun TilesBlock(
     sections: List<Section>,
     actions: TileActions,
     modifier: Modifier = Modifier,
+    /** How many there are in all, for the way to all of them to say; null until that is known. */
+    total: Int? = sections.size,
 ) {
     val home = homeTiles(sections, layout)
     val style = if (layout == HomeLayout.Cover) TileStyle.Cover else TileStyle()
@@ -88,10 +90,11 @@ internal fun TilesBlock(
             centredLabel = centred,
             style = style,
             longPressMenu = layout != HomeLayout.Cover,
+            answered = total != null,
         )
     }
     val slot: @Composable (Section?, Modifier) -> Unit = { section, slotModifier ->
-        if (section != null) tile(section, slotModifier, false) else AllSectionsTile(home.total, actions.onOpenAll, slotModifier, style = style)
+        if (section != null) tile(section, slotModifier, false) else AllSectionsTile(total, actions.onOpenAll, slotModifier, style = style)
     }
     // Null stands for the slot that leads to every section.
     val slots: List<Section?> = home.tiles + if (home.allSections) listOf(null) else emptyList()
@@ -109,7 +112,7 @@ internal fun TilesBlock(
         HomeLayout.Portrait -> Column(modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TileRows(home.tiles, columns = 2, gap = 10.dp) { section, rowModifier -> tile(section, rowModifier.height(96.dp), false) }
             home.row?.let { tile(it, Modifier.fillMaxWidth().height(56.dp), true) }
-            if (home.allSections) AllSectionsTile(home.total, actions.onOpenAll, Modifier.fillMaxWidth().height(56.dp), row = true)
+            if (home.allSections) AllSectionsTile(total, actions.onOpenAll, Modifier.fillMaxWidth().height(56.dp), row = true)
         }
 
         HomeLayout.Medium, HomeLayout.Cover -> {
@@ -190,7 +193,7 @@ internal fun HomeFeedGrid(
                 verticalArrangement = Arrangement.spacedBy(feedSpacing(layout)),
             ) {
                 item(key = "tiles", span = { GridItemSpan(maxLineSpan) }) {
-                    TilesBlock(layout, explore.sections, tiles)
+                    TilesBlock(layout, explore.tiles, tiles, total = explore.sections.size.takeIf { explore.sectionsKnown })
                 }
                 item(key = "chips", span = { GridItemSpan(maxLineSpan) }) {
                     HomeChips(chip, onChip, Modifier.padding(top = if (layout == HomeLayout.CompactHeight) 0.dp else 2.dp))

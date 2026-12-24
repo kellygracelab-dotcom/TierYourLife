@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.domain
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionDirectory
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityClock
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.FirstScreens
 import com.artiuillab.tieryourlife.feature.community.domain.repository.KeptSectionCatalog
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SectionStore
 import kotlinx.coroutines.CoroutineScope
@@ -31,4 +32,5 @@ fun sectionCatalogFor(
     store: SectionStore = FakeSectionStore(),
     clock: CommunityClock = FakeCommunityClock(),
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-): KeptSectionCatalog = KeptSectionCatalog(community, store, clock, scope)
+    first: FirstScreens = FakeFirstScreens(),
+): KeptSectionCatalog = KeptSectionCatalog(community, store, clock, scope, first = first)

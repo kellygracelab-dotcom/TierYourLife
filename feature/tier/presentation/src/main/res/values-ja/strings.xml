@@ -123,7 +123,6 @@
     <string name="cd_trash_back">戻る</string>
 
     <string name="home_start_with">まずは</string>
-    <string name="home_start_hint">すぐにリストを作ります。名前はタイトルをタップして変更できます。</string>
     <string name="home_new_list">新しいリスト</string>
     <string name="home_suggestion_films">映画</string>
     <string name="home_suggestion_games">ゲーム</string>
@@ -323,6 +322,8 @@
     <string name="started_updated_elsewhere">別の端末で更新されました</string>
     <string name="ready_list_label">はじめての方へ</string>
     <string name="ready_list_try">試してみる</string>
+    <string name="ready_list_title">ペットランキング</string>
+    <string name="ready_list_more">コミュニティでほかのリストを見る</string>
     <plurals name="ready_list_cards">
         <item quantity="other">できあがったリスト · %1$d枚</item>
     </plurals>
