@@ -72,20 +72,20 @@
         <item quantity="other">%1$d generation credits</item>
     </plurals>
     <string name="merge_title">Lists made without an account</string>
-    <string name="merge_body">This phone has %1$s made without an account. Move them into %2$s?</string>
-    <string name="merge_footnote">Kept on this phone, they show whenever you’re signed out. Nothing is deleted either way.</string>
+    <string name="merge_body">This phone has %1$s made without an account. Move into %2$s?</string>
+    <string name="merge_footnote">What you keep on this phone shows whenever you’re signed out. Nothing is deleted either way.</string>
     <string name="merge_held_title">Lists from an account you were signed out of</string>
-    <string name="merge_held_body">This phone has %1$s from an account it was signed out of. Copy them into %2$s?</string>
+    <string name="merge_held_body">This phone has %1$s from an account it was signed out of. Copy into %2$s?</string>
     <string name="merge_held_footnote">The lists themselves stay on this phone and go back to that account when you sign in to it again. Nothing is deleted.</string>
-    <string name="merge_held_action_copy_in">Copy them into %1$s</string>
+    <string name="merge_held_action_copy_in">Copy into %1$s</string>
     <string name="merge_name_suffix">(from this phone)</string>
     <string name="account_face_position_title">Place your face</string>
     <string name="account_face_position_body">Drag the picture and pinch to zoom. The circle is what people see.</string>
     <string name="account_face_position_use">Use this</string>
     <string name="account_face_position_failed">The picture could not be shown here. It can still be used as it is.</string>
     <string name="account_face_position_frame">The picture to place in the circle</string>
-    <string name="merge_action_move_in">Move them into %1$s</string>
-    <string name="merge_action_keep_here">Keep them on this phone only</string>
+    <string name="merge_action_move_in">Move into %1$s</string>
+    <string name="merge_action_keep_here">Keep on this phone only</string>
     <string name="merge_account_fallback">your account</string>
     <string name="public_rules_title">Rules for what you post on TierYourLife</string>
     <string name="public_rules_intro">Before anything of yours goes public, please read and accept these rules.</string>

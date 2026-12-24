@@ -27,6 +27,16 @@ class BoardOrderTest {
 
     private fun ids(lists: List<TierListSummary>) = lists.map { it.id }
 
+    // QA, 24.12: the column beside a board on a tablet ran the other way round.
+    @Test
+    fun `beside a board the lists stand as the home screen opens`() {
+        val lists = listOf(board(1, editedAt = 100), board(2, editedAt = 300), board(3, editedAt = 200))
+        assertEquals(listOf(2L, 3L, 1L), ids(BoardOrder.asOnHome(lists)))
+
+        val starred = lists + board(4, editedAt = 50, favouritedAt = 10)
+        assertEquals(listOf(4L, 2L, 3L, 1L), ids(BoardOrder.asOnHome(starred)))
+    }
+
     @Test
     fun `newest first means most recently touched first`() {
         val arranged = BoardOrder.arrange(

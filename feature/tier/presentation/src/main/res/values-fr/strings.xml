@@ -143,7 +143,7 @@
     <string name="cd_trash_back">Retour</string>
 
     <string name="home_start_with">Commencez par</string>
-    <string name="home_start_hint">Crée la liste tout de suite. Touchez son titre pour le renommer.</string>
+    <string name="home_start_hint">Créez la liste tout de suite. Touchez son titre pour le renommer.</string>
     <string name="home_new_list">Nouvelle liste</string>
     <string name="home_suggestion_films">Films</string>
     <string name="home_suggestion_games">Jeux</string>
@@ -317,15 +317,15 @@
     <string name="publish_sheet_cover_auto">Collage · automatique</string>
     <string name="publish_sheet_cover_colours">Couleurs des niveaux · automatique</string>
     <string name="publish_sheet_cover_card">L’image d’une carte</string>
-    <string name="publish_sheet_cover_photo">Ta propre photo</string>
-    <string name="publish_sheet_cover_hint">Importe ta propre photo et recadre-la comme tu veux, fais de l’image d’une carte la bannière, ou compose ton propre collage.</string>
+    <string name="publish_sheet_cover_photo">Votre propre photo</string>
+    <string name="publish_sheet_cover_hint">Importez votre propre photo et recadrez-la comme vous voulez, faites de l’image d’une carte la bannière, ou composez votre propre collage.</string>
     <string name="publish_sheet_cover_change">Modifier la couverture</string>
     <string name="publish_sheet_change">Modifier</string>
     <string name="publish_sheet_cover">Couverture</string>
     <plurals name="publish_sheet_cover_collage">
-        <item quantity="one">Ton collage · images : %d</item>
-        <item quantity="many">Ton collage · images : %d</item>
-        <item quantity="other">Ton collage · images : %d</item>
+        <item quantity="one">Votre collage · images : %d</item>
+        <item quantity="many">Votre collage · images : %d</item>
+        <item quantity="other">Votre collage · images : %d</item>
     </plurals>
     <plurals name="started_placed">
         <item quantity="one">%1$d sur %2$d placée</item>

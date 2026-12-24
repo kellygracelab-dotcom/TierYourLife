@@ -42,12 +42,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -284,10 +286,13 @@ private fun GameChoice(picker: Picker, actions: PickerActions, across: Int = 2) 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val large = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
         val columns = if (maxWidth >= TILE_MIN_WIDTH * across + TILE_GAP * (across - 1)) across else 2
-        if (large || maxWidth < TILES_MIN_WIDTH) {
-            GameRows(picker, actions)
-        } else {
-            GameTiles(picker, actions, columns)
+        // Made anew when the direction turns: a text measured for its row's height keeps the old one (QA: ".Min 1").
+        key(LocalLayoutDirection.current) {
+            if (large || maxWidth < TILES_MIN_WIDTH) {
+                GameRows(picker, actions)
+            } else {
+                GameTiles(picker, actions, columns)
+            }
         }
     }
 }
@@ -779,9 +784,15 @@ private fun ColumnScope.WideGamesPage(picker: Picker, actions: PickerActions) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PlayHeading(picker, actions, style = WIDE_TITLE)
-        if (picker.offersFirst) NewGameHeader(picker, actions)
-        PlaceIntoRow(picker, actions, wide = true)
-        GameChoice(picker, actions, across = picker.games.size)
+        if (picker.offersFirst) {
+            // Under an offer there is room for one more row: the games, or nobody sees there are any (QA, 24.12).
+            NewGameHeader(picker, actions)
+            GameChoice(picker, actions, across = picker.games.size)
+            PlaceIntoRow(picker, actions, wide = true)
+        } else {
+            PlaceIntoRow(picker, actions, wide = true)
+            GameChoice(picker, actions, across = picker.games.size)
+        }
         PlayNotes(picker)
         if (picker.offersFirst) StartButton(picker, actions.onStart, Modifier.align(Alignment.End))
     }

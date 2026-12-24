@@ -115,6 +115,14 @@ class BigBoardScreenshotTest {
     @Config(qualifiers = "w930dp-h411dp-land-xhdpi")
     fun aPlacedBoard_landscape() = capture("play_placed_board_landscape") { WideDialog(placed) }
 
+    // QA, 24.12: every card placed, and the games were out of sight under "Place into".
+    @Test
+    @Config(qualifiers = "w930dp-h411dp-land-xhdpi")
+    fun aPlacedBoard_nothingNew_landscape_theGamesRightUnderTheOffer() = capture("play_placed_board_edges_landscape") {
+        val offer = PlacedOffer(placed = 25, fresh = 0, placeDuels = 0, edgeDuels = 12)
+        WideDialog(placed.copy(groups = GROUPS, chosen = GROUPS.map { it.tierId }.toSet(), placed = offer, placeInto = PlaceInto(GROUPS)))
+    }
+
     @Test
     fun aBoardOfOneTier() = capture("play_one_tier_board") { Sheet(oneTier) }
 

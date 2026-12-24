@@ -215,6 +215,7 @@ class TopicViewModel @Inject constructor(
 
     fun hideList(summary: PublishedListSummary) {
         preferences.hideList(summary.id, summary.title)
+        search.refilter()
         _state.update { current ->
             val now = current.feed as? CommunityFeed.Ready ?: return@update current
             current.copy(feed = now.copy(lists = now.lists.filterNot { it.id == summary.id }))
@@ -224,6 +225,7 @@ class TopicViewModel @Inject constructor(
     /** Everything from this person goes from the topic's lists now, and stays gone when it opens again. */
     fun hideAuthor(authorUid: String, name: String) {
         preferences.hideAuthor(authorUid, name)
+        search.refilter()
         _state.update { current ->
             val now = current.feed as? CommunityFeed.Ready ?: return@update current
             current.copy(feed = now.copy(lists = now.lists.filterNot(preferences::hides)))
@@ -236,6 +238,7 @@ class TopicViewModel @Inject constructor(
             community.report(summary.id, reason, note).onSuccess { onFiled(true) }.onFailure { error ->
                 Timber.w(error, "Could not file the report")
                 preferences.unhideList(summary.id)
+                search.refilter()
                 messages.send(reportFailure(error))
                 onFiled(false)
             }

@@ -20,6 +20,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.domain.lists.BoardOrder
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
@@ -218,7 +219,7 @@ class TierDetailViewModel @Inject constructor(
     private fun loadBoardsBeside() {
         viewModelScope.launch {
             runSuspendCatching { repository.getTierListSummaries() }
-                .onSuccess { lists -> allLists = lists }
+                .onSuccess { lists -> allLists = BoardOrder.asOnHome(lists) }
                 .onFailure { Timber.w(it, "Reading the lists beside this board failed") }
         }
     }

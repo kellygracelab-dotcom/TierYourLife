@@ -297,12 +297,23 @@ class SectionViewModel @Inject constructor(
         }
     }
 
-    fun hideList(summary: PublishedListSummary) = menu.hideList(feed, summary)
+    fun hideList(summary: PublishedListSummary) {
+        menu.hideList(feed, summary)
+        search.refilter()
+    }
 
-    fun hideAuthor(authorUid: String, name: String) = menu.hideAuthor(loaders.values.toList(), authorUid, name)
+    fun hideAuthor(authorUid: String, name: String) {
+        menu.hideAuthor(loaders.values.toList(), authorUid, name)
+        search.refilter()
+    }
 
-    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, onFiled: OnFiled = {}) =
-        menu.report(feed, summary, reason, note, onFiled)
+    fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, onFiled: OnFiled = {}) {
+        menu.report(feed, summary, reason, note) { sent ->
+            if (!sent) search.refilter()
+            onFiled(sent)
+        }
+        search.refilter()
+    }
 }
 
 private const val SENT_TO_TOPIC = "sentToMergedTopic"

@@ -4,12 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.os.LocaleListCompat
@@ -17,7 +19,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
@@ -38,6 +39,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
+    private val viewModel: AppViewModel by viewModels()
+
     @Inject
     lateinit var publicRules: PublicRulesConsent
 
@@ -57,6 +60,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Android 13 and later: the app's page in the system settings has a language of its own.
+        languageChosenInAndroid()?.let(viewModel::adoptLanguage)
         val app = application as TierYourLifeApplication
         app.colourSync.backOnScreen()
         app.profileOnReturn.backOnScreen()
@@ -87,7 +92,6 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) { reviewMoments.asks.collect { askForReview() } }
         }
         setContent {
-            val viewModel: AppViewModel = viewModel()
             val state by viewModel.state.collectAsStateWithLifecycle()
             val colour by viewModel.colour.collectAsStateWithLifecycle()
 
@@ -124,10 +128,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Do not clear a locale selected through Android settings when no value is stored.
+    // Neither cleared nor overruled: a language selected through Android settings is the later choice.
     private fun applyStoredLocale() {
-        appPreferences.languageTag()?.let(::applyLocale)
+        if (languageChosenInAndroid() == null) appPreferences.languageTag()?.let(::applyLocale)
     }
+
+    private fun languageChosenInAndroid(): String? = LocaleManagerCompat.getApplicationLocales(this)[0]?.toLanguageTag()
 
     private fun applyLocale(tag: String?) {
         val locales = tag?.let { LocaleListCompat.forLanguageTags(it) } ?: LocaleListCompat.getEmptyLocaleList()

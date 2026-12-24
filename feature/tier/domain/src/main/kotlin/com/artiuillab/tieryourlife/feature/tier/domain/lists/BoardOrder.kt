@@ -39,6 +39,12 @@ object BoardOrder {
      */
     fun ungrouped(arrangement: BoardArrangement, sort: BoardSort): List<TierListSummary> =
         arrangement.all.sortedWith(sort.comparator)
+
+    /** As the home screen opens: the starred on top when there are others, the newest first. For the column beside a board. */
+    fun asOnHome(lists: List<TierListSummary>): List<TierListSummary> {
+        val arrangement = arrange(lists, BoardSort.Newest)
+        return if (shouldGroup(arrangement, narrowed = false)) arrangement.all else ungrouped(arrangement, BoardSort.Newest)
+    }
 }
 
 data class BoardArrangement(
