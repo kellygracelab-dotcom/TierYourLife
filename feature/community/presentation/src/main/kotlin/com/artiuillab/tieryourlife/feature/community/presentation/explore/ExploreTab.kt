@@ -61,8 +61,6 @@ internal class CardActions(
     val onOpenFresh: (PublishedListSummary) -> Unit = onOpen,
 )
 
-private val FeedSpacing = 12.dp
-
 /**
  * The section tiles, laid out the way the window has room for (§2.1, §6.1,
  * §7.1), in the order given: as many as the slots hold, the last one leading
@@ -98,38 +96,37 @@ internal fun TilesBlock(
     }
     // Null stands for the slot that leads to every section.
     val slots: List<Section?> = home.tiles + if (home.allSections) listOf(null) else emptyList()
-    when (layout) {
-        HomeLayout.CompactHeight -> LazyRow(
+    val grid = tileGrid(layout)
+    when {
+        grid == null -> LazyRow(
             modifier = modifier
                 .fillMaxWidth()
                 .edgeToEdge(gridSide(layout)),
             contentPadding = PaddingValues(top = 12.dp, start = gridSide(layout), end = gridSide(layout)),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(slots, key = { it?.id ?: ALL_SECTIONS_KEY }) { section -> slot(section, Modifier.size(width = 160.dp, height = 88.dp)) }
+            items(slots, key = { it?.id ?: ALL_SECTIONS_KEY }) { section -> slot(section, Modifier.size(RowTile)) }
         }
 
-        HomeLayout.Portrait -> Column(modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TileRows(home.tiles, columns = 2, gap = 10.dp) { section, rowModifier -> tile(section, rowModifier.height(96.dp), false) }
+        layout == HomeLayout.Portrait -> Column(modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(grid.gap)) {
+            TileRows(home.tiles, grid.columns, grid.gap) { section, rowModifier -> tile(section, rowModifier.height(grid.height), false) }
             home.row?.let { tile(it, Modifier.fillMaxWidth().height(56.dp), true) }
             if (home.allSections) AllSectionsTile(total, actions.onOpenAll, Modifier.fillMaxWidth().height(56.dp), row = true)
         }
 
-        HomeLayout.Medium, HomeLayout.Cover -> {
-            val height = if (layout == HomeLayout.Cover) 70.dp else 120.dp
-            val gap = if (layout == HomeLayout.Cover) 6.dp else 10.dp
-            Column(modifier.padding(top = if (layout == HomeLayout.Cover) 0.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
-                TileRows(slots, columns = 3, gap = gap) { section, rowModifier -> slot(section, rowModifier.height(height)) }
-            }
-        }
-
-        HomeLayout.Wide -> Column(modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TileRows(slots, columns = 5, gap = 12.dp) { section, rowModifier -> slot(section, rowModifier.height(112.dp)) }
+        else -> Column(modifier.padding(top = tilesTop(layout)), verticalArrangement = Arrangement.spacedBy(grid.gap)) {
+            TileRows(slots, grid.columns, grid.gap) { section, rowModifier -> slot(section, rowModifier.height(grid.height)) }
         }
     }
 }
 
 private const val ALL_SECTIONS_KEY = "all-sections"
+
+private fun tilesTop(layout: HomeLayout) = when (layout) {
+    HomeLayout.Cover -> 0.dp
+    HomeLayout.Wide -> 20.dp
+    else -> 16.dp
+}
 
 /** Rows of [columns] equal tiles; a short last row keeps the same widths and leaves the rest empty. */
 @Composable
@@ -268,10 +265,6 @@ private val HomeChip.label: Int
         HomeChip.New -> R.string.feed_chip_new
         HomeChip.Following -> R.string.explore_tab_following
     }
-
-private fun gridSide(layout: HomeLayout) = if (layout == HomeLayout.Wide) 24.dp else 16.dp
-
-private fun feedSpacing(layout: HomeLayout) = if (layout == HomeLayout.Wide) 16.dp else FeedSpacing
 
 /** The feed part of a grid: skeletons, cards (or the note where one was hidden), or the block that says why there are none. */
 internal fun LazyGridScope.feedItems(

@@ -78,8 +78,10 @@ private fun webOriginalPath(url: HttpUrl): String? {
 }
 
 /**
- * The web's smaller copy of a published card picture, /img/{200|400|800|1200}/published/{id}/{picture},
- * for its address in our bucket or the web's address for its original, as lists now carry it.
+ * The path the web keeps smaller copies of, "published/{id}/{picture}" and the like, for a picture's
+ * address in our bucket or the web's address for its original, as lists and sections now carry it.
  */
-internal fun publishedCopyUrl(url: HttpUrl, width: Int): String? =
-    (publicPath(url) ?: webOriginalPath(url))?.takeIf { it.startsWith("published/") }?.let { "$PUBLIC_ORIGIN/img/$width/$it" }
+internal fun copiedPath(url: HttpUrl): String? = publicPath(url) ?: webOriginalPath(url)
+
+/** The web's copy of it, /img/{width}/published/{id}/{picture}. */
+internal fun copyUrl(path: String, width: Int): String = "$PUBLIC_ORIGIN/img/$width/$path"

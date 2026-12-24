@@ -240,8 +240,8 @@ private fun ColumnScope.TierRowsBoard(rows: BoardRows) {
 private fun PlayTipRest(rows: BoardRows, modifier: Modifier) {
     val pool = rows.pool?.takeIf { rows.layout.poolBeside } ?: return
     val dragController = rows.dragController
-    val clearOfCards = remember(dragController, pool.id) { { area: Rect -> dragController.noPlacedCardUnder(area, pool.id) } }
-    Box(modifier.navigationBarsPadding().tipRest(Tip.Play, inside = true, isClear = clearOfCards))
+    val placedCards = remember(dragController, pool.id) { { dragController.placedCardBounds(pool.id) } }
+    Box(modifier.navigationBarsPadding().tipRest(Tip.Play, inside = true, cards = placedCards))
 }
 
 /** Clear of the system bars, unless a pool under the rows already is. */

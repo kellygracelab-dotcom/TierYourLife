@@ -178,6 +178,38 @@ class SmallCardCopiesTest {
     }
 
     @Test
+    fun aSectionsPicture_comesAsTheCopyItsTileNeeds() = runBlocking {
+        for (width in listOf(480, 800, 1600)) sizes["https://tieryourlife.com/img/$width/sections/food/art"] = width to width * 10 / 16
+
+        load("https://tieryourlife.com/img/original/sections/food/art", 477, 288)
+        load("https://tieryourlife.com/img/original/sections/food/art", 484, 252)
+        load("${STORAGE}topics%2Ftopic-1%2Fart?alt=media", 126, 126)
+        load("https://tieryourlife.com/img/original/sections/food/art", 1080, 600)
+
+        assertEquals(
+            listOf<Any>(
+                "https://tieryourlife.com/img/480/sections/food/art",
+                "https://tieryourlife.com/img/800/sections/food/art",
+                "https://tieryourlife.com/img/480/topics/topic-1/art",
+                "https://tieryourlife.com/img/1600/sections/food/art",
+            ),
+            asked,
+        )
+    }
+
+    @Test
+    fun aSectionsCopyThatDoesNotCome_givesWayToTheOriginal() = runBlocking {
+        failing = { it.contains("/img/800/") }
+
+        load("https://tieryourlife.com/img/original/sections/food/art", 484, 252)
+
+        assertEquals(
+            listOf<Any>("https://tieryourlife.com/img/800/sections/food/art", "https://tieryourlife.com/img/original/sections/food/art"),
+            asked,
+        )
+    }
+
+    @Test
     fun aCopyThatDoesNotCome_givesWayToTheOriginal() = runBlocking {
         failing = { it.contains("/img/") }
 
@@ -188,11 +220,9 @@ class SmallCardCopiesTest {
     }
 
     @Test
-    fun othersStayAsTheyWere_avatarsSectionsOwnPicturesAndBigOnes() = runBlocking {
+    fun othersStayAsTheyWere_avatarsOwnPicturesAndBigOnes() = runBlocking {
         val unchanged = listOf(
             "${STORAGE}avatars%2Fuser-1%2Fface?alt=media",
-            "${STORAGE}sections%2Fsection-1%2Fart?alt=media",
-            "${STORAGE}topics%2Ftopic-1%2Fart?alt=media",
             "${STORAGE}users%2Fowner%2Fpictures%2Fphoto?alt=media&token=private",
             "https://images.igdb.com/igdb/image/upload/t_cover_big/coqa1.jpg",
             "file:///data/pictures/own.jpg",

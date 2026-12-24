@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.R
@@ -122,7 +123,7 @@ fun TipHost(
                 text = tip.text,
                 anchor = anchor.bounds.translate(-origin),
                 beside = anchor.beside,
-                rest = anchors.restOf(tip.tip)?.let { it.copy(bounds = it.bounds.translate(-origin), isClear = { at -> it.isClear(at.translate(origin)) }) },
+                rest = anchors.restOf(tip.tip)?.let { it.copy(bounds = it.bounds.translate(-origin), cards = { it.cards().map { card -> card.translate(-origin) } }) },
                 onClose = onClose,
                 onNoMore = onNoMore,
                 onBubblePlaced = { bubble = it },
@@ -134,11 +135,12 @@ fun TipHost(
 }
 
 /**
- * Where [tip]'s bubble stands while it [isClear] there, given its place in the root: over this, or
- * [inside] it at the foot. Else, or without this, the bubble stands beside what the tip is about.
+ * Where [tip]'s bubble stands: over this, or [inside] it at the foot. Where it would hide one of the
+ * [cards], given by their places in the root, it moves to where it hides the least of them, if need
+ * be over the top [lap] of this. Without this, the bubble stands beside what the tip is about.
  */
-fun Modifier.tipRest(tip: Tip, inside: Boolean = false, isClear: (Rect) -> Boolean = { true }): Modifier =
-    this then TipRestElement(tip, inside, isClear)
+fun Modifier.tipRest(tip: Tip, inside: Boolean = false, lap: Dp = 0.dp, cards: () -> List<Rect> = { emptyList() }): Modifier =
+    this then TipRestElement(tip, inside, lap, cards)
 
 /** Marks what [tip] is about. Outside a [TipHost] it does nothing. */
 fun Modifier.tipAnchor(tip: Tip, beside: Boolean = false): Modifier = this then TipAnchorElement(tip, beside)
@@ -200,13 +202,24 @@ private fun TipOverlay(
 
         layout(width, height) {
             ringPlaceable.place(anchor.left.roundToInt() - halo, anchor.top.roundToInt() - halo)
-            val rested = rest?.placeBubble(w, h, gutter, REST_GAP.roundToPx(), layoutDirection)?.takeIf { it.top >= gutter && !it.overlaps(anchor.inflate(halo.toFloat())) && rest.isClear(it) }
-            if (rested != null) {
+            val placement = placeBubble(anchor, beside, w, h, width, height, gutter, gap + halo)
+            val besideAnchor = Rect(Offset(placement.x.toFloat(), placement.y.toFloat()), Size(w.toFloat(), h.toFloat()))
+            val stands = rest?.let {
+                leastCovering(
+                    rest = it.placeBubble(w, h, gutter, REST_GAP.roundToPx(), layoutDirection),
+                    lap = if (it.inside) 0f else (REST_GAP + it.lap).toPx(),
+                    beside = besideAnchor,
+                    ring = anchor.inflate(halo.toFloat()),
+                    cards = it.cardsInSight(),
+                    top = gutter.toFloat(),
+                    breath = halo.toFloat(),
+                )
+            } ?: besideAnchor
+            if (stands != besideAnchor) {
                 // Away from what it is about there is nothing for an arrow to point at: the ring says it.
-                bubblePlaceable.place(rested.left.roundToInt(), rested.top.roundToInt())
+                bubblePlaceable.place(stands.left.roundToInt(), stands.top.roundToInt())
                 return@layout
             }
-            val placement = placeBubble(anchor, beside, w, h, width, height, gutter, gap + halo)
             // The arrow first, so the bubble covers all of it but its point.
             val half = arrowSize / 2
             val arrow = when (placement.side) {
@@ -227,6 +240,10 @@ private fun TipRest.placeBubble(w: Int, h: Int, gutter: Int, gap: Int, direction
     val y = if (inside) bounds.bottom - gutter - h else bounds.top - gap - h
     return Rect(Offset(x, y), Size(w.toFloat(), h.toFloat()))
 }
+
+/** What lies under a sheet the bubble stands over is hidden already. */
+private fun TipRest.cardsInSight(): List<Rect> =
+    if (inside) cards() else cards().map { it.copy(bottom = minOf(it.bottom, bounds.top)) }.filterNot { it.isEmpty }
 
 private enum class Side { Above, Below, Start, End }
 
@@ -287,7 +304,7 @@ private fun Bubble(text: AnnotatedString, onClose: () -> Unit, onNoMore: () -> U
 
 private class TipAnchor(val owner: Any, val bounds: Rect, val beside: Boolean)
 
-private data class TipRest(val owner: Any, val bounds: Rect, val inside: Boolean, val isClear: (Rect) -> Boolean)
+private data class TipRest(val owner: Any, val bounds: Rect, val inside: Boolean, val lap: Dp, val cards: () -> List<Rect>)
 
 private class TipAnchors {
     private val placed = mutableStateMapOf<Tip, TipAnchor>()
@@ -354,18 +371,19 @@ private class TipAnchorNode(var tip: Tip, var beside: Boolean) :
     }
 }
 
-private data class TipRestElement(val tip: Tip, val inside: Boolean, val isClear: (Rect) -> Boolean) : ModifierNodeElement<TipRestNode>() {
-    override fun create() = TipRestNode(tip, inside, isClear)
+private data class TipRestElement(val tip: Tip, val inside: Boolean, val lap: Dp, val cards: () -> List<Rect>) : ModifierNodeElement<TipRestNode>() {
+    override fun create() = TipRestNode(tip, inside, lap, cards)
 
     override fun update(node: TipRestNode) {
         if (node.tip != tip) node.forget()
         node.tip = tip
         node.inside = inside
-        node.isClear = isClear
+        node.lap = lap
+        node.cards = cards
     }
 }
 
-private class TipRestNode(var tip: Tip, var inside: Boolean, var isClear: (Rect) -> Boolean) :
+private class TipRestNode(var tip: Tip, var inside: Boolean, var lap: Dp, var cards: () -> List<Rect>) :
     Modifier.Node(),
     GlobalPositionAwareModifierNode,
     CompositionLocalConsumerModifierNode {
@@ -374,7 +392,7 @@ private class TipRestNode(var tip: Tip, var inside: Boolean, var isClear: (Rect)
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         val found = anchors ?: currentValueOf(LocalTipAnchors)?.also { anchors = it } ?: return
-        found.rest(tip, TipRest(this, coordinates.boundsInRoot(), inside, isClear))
+        found.rest(tip, TipRest(this, coordinates.boundsInRoot(), inside, lap, cards))
     }
 
     fun forget() {

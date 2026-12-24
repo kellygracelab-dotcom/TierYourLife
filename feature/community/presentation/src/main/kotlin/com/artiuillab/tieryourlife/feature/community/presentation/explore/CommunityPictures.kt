@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -37,21 +38,29 @@ class CommunityPicturesViewModel @Inject constructor(
     }
 }
 
-/** While a newcomer looks at Your lists: the pictures of Community's first screen, at the size its tab will draw them. */
+/**
+ * While a newcomer looks at Your lists: the pictures of Community's first
+ * screen, at the size its tab will draw them. [beside] is the width something
+ * next to the tab takes from the window, as the rail does.
+ */
 @Composable
-fun PrepareCommunityPictures(viewModel: CommunityPicturesViewModel = hiltViewModel()) {
+fun PrepareCommunityPictures(beside: Dp = 0.dp, viewModel: CommunityPicturesViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val window = LocalWindowInfo.current.containerSize
     val shape = currentWindowShape
     val density = LocalDensity.current
     LaunchedEffect(viewModel) {
         val screen = viewModel.screenToPrepare() ?: return@LaunchedEffect
-        val layout = with(density) { homeLayoutFor(shape, window.height.toDp()) }
-        val tileWidth = window.width / if (layout == HomeLayout.Portrait) 2 else TILES_ACROSS
-        val tiles = homeTiles(screen.sections, layout).tiles.map { ArtPictures(it.pictureUrl, emptyList(), it.pictureFocus) }
-        prefetchArt(context, tiles, tileWidth, with(density) { TILE_HEIGHT.roundToPx() }, viewModel.onWifiOnly)
-        val cardWidth = window.width / layout.feedColumns
-        prefetchArt(context, screen.firstCards().map { it.art() }, cardWidth, (cardWidth / LIST_ART_ASPECT).toInt(), viewModel.onWifiOnly)
+        with(density) {
+            val layout = homeLayoutFor(shape, window.height.toDp())
+            val content = window.width.toDp() - beside
+            val tile = tileSize(layout, content)
+            val tiles = homeTiles(screen.sections, layout).tiles.map { ArtPictures(it.pictureUrl, emptyList(), it.pictureFocus) }
+            prefetchArt(context, tiles, tile.width.roundToPx(), tile.height.roundToPx(), viewModel.onWifiOnly)
+            val card = cardArtSize(layout, content)
+            val covers = screen.firstCards().map { it.art() }
+            prefetchArt(context, covers, card.width.roundToPx(), card.height.roundToPx(), viewModel.onWifiOnly)
+        }
     }
 }
 
@@ -64,7 +73,3 @@ internal fun FirstScreen.firstCards(): List<PublishedListSummary> {
 internal fun PublishedListSummary.art() = ArtPictures(coverImageUrl, previewImages, coverFocus, previewFocus, collageUrl)
 
 private const val FIRST_CARDS = 8
-private const val TILES_ACROSS = 3
-
-/** The tallest a tile is on any window. */
-private val TILE_HEIGHT = 120.dp

@@ -217,8 +217,8 @@ private fun NavHostController.goTo(destination: RailDestination) {
 private fun NavGraphBuilder.homeScreen(navController: NavHostController, openList: (CommunityRoute.CommunityList) -> Unit) {
     composable<Route.TierLists> { backStackEntry ->
         val route = backStackEntry.toRoute<Route.TierLists>()
-        PrepareCommunityPictures()
         val hasRail = currentWindowShape.hasRail
+        PrepareCommunityPictures(beside = if (hasRail) RAIL_WIDTH else 0.dp)
         HomeScreen(
             startOnCommunity = route.community,
             mine = { tabs, arrival, toCommunity ->
