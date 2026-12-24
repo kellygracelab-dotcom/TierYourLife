@@ -322,6 +322,7 @@ fun TierListsScreenContent(
     }
 
     val showsEmptyState = state is TierListsUiState.Success &&
+        !state.listsOnTheirWay &&
         mode !is HomeMode.Searching &&
         totalListCount == 0
 
@@ -420,12 +421,7 @@ fun TierListsScreenContent(
                 },
             ) {
                 when (state) {
-                    TierListsUiState.Loading -> Box(
-                        Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(Modifier.testTag(TierListsTestTags.LOADING))
-                    }
+                    TierListsUiState.Loading -> ListsLoading()
 
                     TierListsUiState.Error -> Text(
                         text = stringResource(R.string.tier_lists_load_error),
@@ -441,6 +437,13 @@ fun TierListsScreenContent(
                             onTierListClick = onTierListClick,
                             onToggleFavourite = onToggleFavourite,
                         )
+
+                        state.listsOnTheirWay -> Column {
+                            if (continuing != null) {
+                                Box(Modifier.padding(horizontal = 16.dp).widthIn(max = ContentWidth.Reading)) { continuing() }
+                            }
+                            ListsLoading(Modifier.weight(1f))
+                        }
 
                         totalListCount == 0 && continuing != null -> Column {
                             Box(Modifier.padding(horizontal = 16.dp).widthIn(max = ContentWidth.Reading)) { continuing() }
@@ -528,6 +531,13 @@ fun TierListsScreenContent(
                     .padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun ListsLoading(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(Modifier.testTag(TierListsTestTags.LOADING))
     }
 }
 
