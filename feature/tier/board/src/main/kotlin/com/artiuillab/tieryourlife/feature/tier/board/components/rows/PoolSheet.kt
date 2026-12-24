@@ -98,6 +98,9 @@ private val DOCKED_GAP = 10.dp
 private val DOCKED_ADD_FIELD_WIDTH = 300.dp
 private val STRIP_GAP = 10.dp
 private val STRIP_SCROLL_EDGE = 48.dp
+
+/** The handle and the space around it: what a tip may stand over, with nothing under it to read. */
+private val HANDLE_ROOM = 18.dp
 private const val STRIP_SCROLL_SPEED_DP_PER_SEC = 600
 
 /**
@@ -162,7 +165,7 @@ fun PoolSheet(
     val count = pool.items.size
     val panelInTray = panelInTray(docked, offered = oneByOnePanel != null && starters == null, memory.oneCardAtATime, expanded, count)
     val description = poolDescription(expanded, count)
-    val clearOfCards = remember(dragController, pool.id) { { area: Rect -> dragController.noPlacedCardUnder(area, pool.id) } }
+    val placedCards = remember(dragController, pool.id) { { dragController.placedCardBounds(pool.id) } }
 
     DisposableEffect(pool.id) {
         onDispose { dragController.unregisterRowBounds(pool.id) }
@@ -173,7 +176,7 @@ fun PoolSheet(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .onGloballyPositioned { coordinates -> dragController.registerRowBounds(pool.id, coordinates.boundsInRoot()) }
-            .tipRest(Tip.Play, isClear = clearOfCards)
+            .tipRest(Tip.Play, lap = HANDLE_ROOM, cards = placedCards)
             .testTag(TierDetailTestTags.POOL_PANEL)
             .poolReturnTarget(returnCard)
             .background(MaterialTheme.colorScheme.surfaceContainer)

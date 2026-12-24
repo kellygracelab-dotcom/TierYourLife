@@ -13,6 +13,9 @@ import kotlin.math.ceil
 /** The web's copies of a published card picture, by width. */
 internal val CARD_COPY_WIDTHS = listOf(200, 400, 800, 1200)
 
+/** And of a section's or a topic's picture, uploaded at 1600×1000. */
+internal val SECTION_COPY_WIDTHS = listOf(480, 800, 1600)
+
 /** A copy's height is rounded on the server, a decoded size on the phone. */
 private const val ROUNDING_PX = 1
 
@@ -27,25 +30,33 @@ private const val ROUNDING_PX = 1
  * needs a wider copy than the tile: the first one that came tells its shape,
  * and one that falls short is followed by the copy, or the original, that
  * does cover it, rather than stretched (Danylo, 28.11: "не мыльно").
+ *
+ * A section's and a topic's picture the same way: the original of a tile 484
+ * pixels wide was up to 319 KB and left the web's cache after a minute, so on
+ * a first launch the tiles filled after the covers under them (24.12).
  */
 class SmallCardCopies : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
+        val tile = Tile.of(chain.size)
+        val path = (chain.request.data as? String)?.toHttpUrlOrNull()?.let(::copiedPath)
+        val copy = if (tile != null && path != null) coveringCopy(chain, path, tile) else null
+        return copy ?: chain.proceed()
+    }
+
+    /** Null where the original is to come instead. */
+    private suspend fun coveringCopy(chain: Interceptor.Chain, path: String, tile: Tile): ImageResult? {
         val request = chain.request
-        val tile = Tile.of(chain.size) ?: return chain.proceed()
-        val url = (request.data as? String)?.toHttpUrlOrNull() ?: return chain.proceed()
-        var width = copyWidthFor(chain.size)
+        val widths = copyWidthsOf(path)
+        var covering: ImageResult? = null
+        var width = copyWidthFor(chain.size, widths)
         while (width != null) {
-            val copy = publishedCopyUrl(url, width) ?: return chain.proceed()
             // Never enlarged on decoding, so the picture's own size tells whether it covers.
-            val came = chain.withRequest(request.newBuilder().data(copy).precision(Precision.INEXACT).build()).proceed()
-            if (came !is SuccessResult) return chain.proceed()
-            when (val next = nextFor(came.image.width, came.image.height, width, tile, request.scale)) {
-                Cover.Enough -> return came
-                Cover.Original -> return chain.proceed()
-                is Cover.Copy -> width = next.width
-            }
+            val came = chain.withRequest(request.newBuilder().data(copyUrl(path, width)).precision(Precision.INEXACT).build()).proceed()
+            val next = if (came is SuccessResult) nextFor(came.image.width, came.image.height, width, tile, request.scale, widths) else Cover.Original
+            if (next == Cover.Enough) covering = came
+            width = (next as? Cover.Copy)?.width
         }
-        return chain.proceed()
+        return covering
     }
 }
 
@@ -65,15 +76,22 @@ internal sealed interface Cover {
     data class Copy(val width: Int) : Cover
 }
 
+/** The widths the web keeps for this kind of picture; none for an avatar. */
+internal fun copyWidthsOf(path: String): List<Int> = when (path.substringBefore('/')) {
+    "published" -> CARD_COPY_WIDTHS
+    "sections", "topics" -> SECTION_COPY_WIDTHS
+    else -> emptyList()
+}
+
 /**
  * The first copy to ask for a tile of [size]: wide enough for its longer side,
  * which covers any picture no wider than it is tall; null for an unknown size
  * or one past the largest copy.
  */
-internal fun copyWidthFor(size: Size): Int? {
+internal fun copyWidthFor(size: Size, widths: List<Int> = CARD_COPY_WIDTHS): Int? {
     val longer = maxOf(size.width.pxOrElse { 0 }, size.height.pxOrElse { 0 })
     if (longer <= 0) return null
-    return CARD_COPY_WIDTHS.firstOrNull { longer <= it }
+    return widths.firstOrNull { longer <= it }
 }
 
 /**
@@ -81,7 +99,7 @@ internal fun copyWidthFor(size: Size): Int? {
  * [tile] without being enlarged, and if not, the copy that would. A copy
  * narrower than asked is already the whole original.
  */
-internal fun nextFor(width: Int, height: Int, asked: Int, tile: Tile, scale: Scale): Cover {
+internal fun nextFor(width: Int, height: Int, asked: Int, tile: Tile, scale: Scale, widths: List<Int> = CARD_COPY_WIDTHS): Cover {
     if (width <= 0 || height <= 0) return Cover.Enough
     val covers = when (scale) {
         Scale.FILL -> width + ROUNDING_PX >= tile.width && height + ROUNDING_PX >= tile.height
@@ -93,5 +111,5 @@ internal fun nextFor(width: Int, height: Int, asked: Int, tile: Tile, scale: Sca
         Scale.FILL -> maxOf(tile.width, widthForHeight)
         Scale.FIT -> minOf(tile.width, widthForHeight)
     }
-    return CARD_COPY_WIDTHS.firstOrNull { it > asked && it >= needed }?.let { Cover.Copy(it) } ?: Cover.Original
+    return widths.firstOrNull { it > asked && it >= needed }?.let { Cover.Copy(it) } ?: Cover.Original
 }
