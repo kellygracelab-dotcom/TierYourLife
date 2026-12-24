@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.CenteredContent
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
+import com.artiuillab.tieryourlife.core.theme.tips.Tip
+import com.artiuillab.tieryourlife.core.theme.tips.tipRest
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.BoardFastScroll
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
@@ -53,6 +55,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.RankedPool
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierReorderOverlay
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.wordsFor
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
@@ -130,6 +133,9 @@ internal class BoardRows(
     val rankedTiers = list.tiers.filterNot { it.isPool }
     val pool = list.tiers.firstOrNull { it.isPool }
     val canAddCards = !readOnly || actions.readerTierEditable
+
+    /** Only one's own list, which can be added to, asks for its first cards. */
+    val trayAsk = actions.trayAsk.takeIf { !readOnly && actions.onAddClick != null }
 }
 
 /** A ranked list: the one column, and its pool under it. */
@@ -224,8 +230,18 @@ private fun ColumnScope.TierRowsBoard(rows: BoardRows) {
             if (footer != null) item { footer() }
         }
         RowsOverlay(rows, padding)
+        PlayTipRest(rows, Modifier.matchParentSize())
     }
     if (pool != null && !poolBeside && !glanceable) DockedPool(rows, pool)
+}
+
+/** With the pool beside the rows, Play's tip stands at their foot; under them, the pool's own sheet holds it up. */
+@Composable
+private fun PlayTipRest(rows: BoardRows, modifier: Modifier) {
+    val pool = rows.pool?.takeIf { rows.layout.poolBeside } ?: return
+    val dragController = rows.dragController
+    val clearOfCards = remember(dragController, pool.id) { { area: Rect -> dragController.noPlacedCardUnder(area, pool.id) } }
+    Box(modifier.navigationBarsPadding().tipRest(Tip.Play, inside = true, isClear = clearOfCards))
 }
 
 /** Clear of the system bars, unless a pool under the rows already is. */
@@ -347,6 +363,7 @@ private fun DockedPool(rows: BoardRows, pool: Tier) {
             anyPlaced = rankedTiers.any { it.items.isNotEmpty() },
             placedTray = actions.placedTray,
             starters = actions.starters,
+            ask = rows.trayAsk.wordsFor(rows.list.tiers),
         )
     }
 }
@@ -386,6 +403,7 @@ private fun PoolBeside(rows: BoardRows) {
         side = actions.poolSide,
         oneByOnePanel = oneByOnePanel,
         starters = actions.starters,
+        ask = rows.trayAsk.wordsFor(rows.list.tiers),
         modifier = Modifier
             .navigationBarsPadding()
             .padding(POOL_COLUMN_MARGIN),

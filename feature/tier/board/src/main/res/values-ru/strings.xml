@@ -238,6 +238,12 @@
         <item quantity="other">разложено %d</item>
     </plurals>
     <string name="board_nothing_placed">пока ничего не разложено</string>
+    <string name="tray_pick_films">Выберите 3 фильма для начала</string>
+    <string name="tray_pick_games">Выберите 3 игры для начала</string>
+    <string name="tray_pick_books">Выберите 3 книги для начала</string>
+    <string name="tray_add_cards">Добавьте 3 карточки для начала</string>
+    <string name="board_no_cards">Карточек пока нет</string>
+    <string name="board_name_hint">Назовите список</string>
     <string name="board_header_counts">%1$s · %2$s</string>
     <string name="board_names_on_cards">Названия на карточках</string>
     <string name="board_names_on_cards_sub">Полоска с названием внизу каждой картинки</string>

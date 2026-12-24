@@ -262,6 +262,12 @@
         <item quantity="other">وُضع %d</item>
     </plurals>
     <string name="board_nothing_placed">لم يوضع شيء بعد</string>
+    <string name="tray_pick_films">اختر 3 أفلام للبدء</string>
+    <string name="tray_pick_games">اختر 3 ألعاب للبدء</string>
+    <string name="tray_pick_books">اختر 3 كتب للبدء</string>
+    <string name="tray_add_cards">أضف 3 بطاقات للبدء</string>
+    <string name="board_no_cards">لا توجد بطاقات بعد</string>
+    <string name="board_name_hint">سمِّ قائمتك</string>
     <string name="board_header_counts">%1$s · %2$s</string>
     <string name="board_names_on_cards">الأسماء على البطاقات</string>
     <string name="board_names_on_cards_sub">شريط بالاسم أسفل كل صورة</string>

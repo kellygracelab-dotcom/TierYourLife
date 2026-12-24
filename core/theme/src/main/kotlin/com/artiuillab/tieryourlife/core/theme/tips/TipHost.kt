@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.R
 import kotlin.math.roundToInt
@@ -120,6 +122,7 @@ fun TipHost(
                 text = tip.text,
                 anchor = anchor.bounds.translate(-origin),
                 beside = anchor.beside,
+                rest = anchors.restOf(tip.tip)?.let { it.copy(bounds = it.bounds.translate(-origin), isClear = { at -> it.isClear(at.translate(origin)) }) },
                 onClose = onClose,
                 onNoMore = onNoMore,
                 onBubblePlaced = { bubble = it },
@@ -130,6 +133,13 @@ fun TipHost(
     }
 }
 
+/**
+ * Where [tip]'s bubble stands while it [isClear] there, given its place in the root: over this, or
+ * [inside] it at the foot. Else, or without this, the bubble stands beside what the tip is about.
+ */
+fun Modifier.tipRest(tip: Tip, inside: Boolean = false, isClear: (Rect) -> Boolean = { true }): Modifier =
+    this then TipRestElement(tip, inside, isClear)
+
 /** Marks what [tip] is about. Outside a [TipHost] it does nothing. */
 fun Modifier.tipAnchor(tip: Tip, beside: Boolean = false): Modifier = this then TipAnchorElement(tip, beside)
 
@@ -138,6 +148,7 @@ private fun TipOverlay(
     text: AnnotatedString,
     anchor: Rect,
     beside: Boolean,
+    rest: TipRest?,
     onClose: () -> Unit,
     onNoMore: () -> Unit,
     onBubblePlaced: (Rect) -> Unit,
@@ -189,6 +200,12 @@ private fun TipOverlay(
 
         layout(width, height) {
             ringPlaceable.place(anchor.left.roundToInt() - halo, anchor.top.roundToInt() - halo)
+            val rested = rest?.placeBubble(w, h, gutter, REST_GAP.roundToPx(), layoutDirection)?.takeIf { it.top >= gutter && !it.overlaps(anchor.inflate(halo.toFloat())) && rest.isClear(it) }
+            if (rested != null) {
+                // Away from what it is about there is nothing for an arrow to point at: the ring says it.
+                bubblePlaceable.place(rested.left.roundToInt(), rested.top.roundToInt())
+                return@layout
+            }
             val placement = placeBubble(anchor, beside, w, h, width, height, gutter, gap + halo)
             // The arrow first, so the bubble covers all of it but its point.
             val half = arrowSize / 2
@@ -202,6 +219,13 @@ private fun TipOverlay(
             bubblePlaceable.place(placement.x, placement.y)
         }
     }
+}
+
+/** The bubble at the end of the resting place: over its top edge, or [TipRest.inside] at its foot. */
+private fun TipRest.placeBubble(w: Int, h: Int, gutter: Int, gap: Int, direction: LayoutDirection): Rect {
+    val x = if (direction == LayoutDirection.Ltr) bounds.right - gutter - w else bounds.left + gutter
+    val y = if (inside) bounds.bottom - gutter - h else bounds.top - gap - h
+    return Rect(Offset(x, y), Size(w.toFloat(), h.toFloat()))
 }
 
 private enum class Side { Above, Below, Start, End }
@@ -263,8 +287,21 @@ private fun Bubble(text: AnnotatedString, onClose: () -> Unit, onNoMore: () -> U
 
 private class TipAnchor(val owner: Any, val bounds: Rect, val beside: Boolean)
 
+private data class TipRest(val owner: Any, val bounds: Rect, val inside: Boolean, val isClear: (Rect) -> Boolean)
+
 private class TipAnchors {
     private val placed = mutableStateMapOf<Tip, TipAnchor>()
+    private val rests = mutableStateMapOf<Tip, TipRest>()
+
+    fun restOf(tip: Tip): TipRest? = rests[tip]
+
+    fun rest(tip: Tip, at: TipRest) {
+        if (rests[tip] != at) rests[tip] = at
+    }
+
+    fun removeRest(owner: Any, tip: Tip) {
+        if (rests[tip]?.owner === owner) rests.remove(tip)
+    }
 
     fun of(tip: Tip): TipAnchor? = placed[tip]
 
@@ -316,6 +353,41 @@ private class TipAnchorNode(var tip: Tip, var beside: Boolean) :
         anchors = null
     }
 }
+
+private data class TipRestElement(val tip: Tip, val inside: Boolean, val isClear: (Rect) -> Boolean) : ModifierNodeElement<TipRestNode>() {
+    override fun create() = TipRestNode(tip, inside, isClear)
+
+    override fun update(node: TipRestNode) {
+        if (node.tip != tip) node.forget()
+        node.tip = tip
+        node.inside = inside
+        node.isClear = isClear
+    }
+}
+
+private class TipRestNode(var tip: Tip, var inside: Boolean, var isClear: (Rect) -> Boolean) :
+    Modifier.Node(),
+    GlobalPositionAwareModifierNode,
+    CompositionLocalConsumerModifierNode {
+
+    private var anchors: TipAnchors? = null
+
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val found = anchors ?: currentValueOf(LocalTipAnchors)?.also { anchors = it } ?: return
+        found.rest(tip, TipRest(this, coordinates.boundsInRoot(), inside, isClear))
+    }
+
+    fun forget() {
+        anchors?.removeRest(this, tip)
+    }
+
+    override fun onDetach() {
+        forget()
+        anchors = null
+    }
+}
+
+private val REST_GAP = 8.dp
 
 private const val RING = "ring"
 private const val ARROW = "arrow"

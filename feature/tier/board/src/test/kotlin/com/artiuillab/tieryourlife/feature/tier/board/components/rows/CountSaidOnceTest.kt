@@ -66,6 +66,11 @@ class CountSaidOnceTest {
     }
 
     @Test
+    fun noCards_saysOnlyThat() {
+        assertEquals("No cards yet", countsOf(board(placed = 0, left = 0), PlayButton(cards = 0, saved = false, onClick = {})))
+    }
+
+    @Test
     fun nonePlaced_saysSo() {
         assertEquals("3 cards · nothing placed yet", countsOf(board(placed = 0, left = 3)))
     }

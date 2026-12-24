@@ -69,7 +69,8 @@
         <item quantity="other">%2$s: %1$s результата</item>
     </plurals>
     <string name="item_search_everywhere">Искать везде</string>
-    <string name="item_search_empty_everywhere_body">Поискать во всех каталогах и в интернете?</string>
+    <string name="item_search_empty_here">«%1$s» здесь пока нет</string>
+    <string name="item_search_empty_more">Можно поискать в других местах и в интернете.</string>
     <string name="item_search_notice_web_daily">Поиск в интернете на сегодня закончился. Ищем в каталогах — завтра снова везде.</string>
     <string name="item_search_notice_web_off">Поиск в интернете пока отдыхает. Ищем в каталогах.</string>
     <string name="item_search_limit">Слишком много поисков картинок. Снова можно в %1$s.</string>
@@ -80,7 +81,7 @@
     <string name="item_search_down_body">Сбой на их стороне, а не в вашем подключении. Попробуйте через минуту или добавьте карточку по названию.</string>
     <string name="item_search_busy">Сайт картинки занят. Попробуйте снова в %1$s.</string>
     <string name="item_search_busy_soon">Сайт картинки занят. Попробуйте чуть позже.</string>
-    <string name="item_search_waiting">Ждём источник до %1$s…</string>
+    <string name="item_search_waiting">Поиск занят. Продолжится сам в %1$s.</string>
     <string name="item_search_from_sources">Из %1$s</string>
     <string name="item_search_web_source">интернета</string>
     <string name="item_search_kind_movie">Фильм</string>

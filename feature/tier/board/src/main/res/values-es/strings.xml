@@ -226,6 +226,12 @@
         <item quantity="other">%d colocadas</item>
     </plurals>
     <string name="board_nothing_placed">nada colocado todavía</string>
+    <string name="tray_pick_films">Elige 3 películas para empezar</string>
+    <string name="tray_pick_games">Elige 3 juegos para empezar</string>
+    <string name="tray_pick_books">Elige 3 libros para empezar</string>
+    <string name="tray_add_cards">Añade 3 tarjetas para empezar</string>
+    <string name="board_no_cards">Aún no hay tarjetas</string>
+    <string name="board_name_hint">Ponle nombre a la lista</string>
     <string name="board_header_counts">%1$s · %2$s</string>
     <string name="board_names_on_cards">Nombres en las tarjetas</string>
     <string name="board_names_on_cards_sub">Una franja con el nombre al pie de cada imagen</string>

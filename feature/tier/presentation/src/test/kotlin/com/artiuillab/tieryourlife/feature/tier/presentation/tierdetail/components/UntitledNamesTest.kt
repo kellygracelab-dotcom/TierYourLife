@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.compone
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.artiuillab.tieryourlife.feature.tier.domain.model.UntitledNames
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

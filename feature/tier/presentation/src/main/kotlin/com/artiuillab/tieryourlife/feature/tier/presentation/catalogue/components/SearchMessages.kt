@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.feature.tier.domain.model.SearchNotice
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
@@ -115,6 +117,45 @@ internal fun CenteredMessage(
                     .padding(8.dp),
             )
         }
+    }
+}
+
+/** Nothing among the catalogues asked so far, and a button to ask the rest and the web: only its tap does. */
+@Composable
+internal fun NotHereYet(query: String, onSearchEverywhere: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.item_search_empty_here, query),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.item_search_empty_more),
+                modifier = Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        // The button brings 4 dp above itself of its 48 dp target.
+        FilledTonalButton(
+            onClick = onSearchEverywhere,
+            modifier = Modifier
+                .padding(top = 12.dp)
+                .testTag(CatalogueSearchTestTags.ITEM_SEARCH_EVERYWHERE),
+        ) { Text(stringResource(R.string.item_search_everywhere)) }
     }
 }
 

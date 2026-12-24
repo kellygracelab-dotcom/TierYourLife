@@ -114,6 +114,19 @@ class TierListsViewModelTest {
         assertEquals(0, state.totalListCount)
     }
 
+    // Danylo, 24.12: a newcomer's first lists come as pictures, and lists already there keep their rows.
+    @Test
+    fun theFirstLoad_settlesTheView_byWhetherThereAreLists() = runBlocking {
+        suspend fun picturesWith(lists: List<TierList>): Boolean {
+            val viewModel = testTierListsViewModel(FakeTierRepository(initial = lists), TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+            viewModel.loadTierLists()
+            return (viewModel.state.firstWithin { it is TierListsUiState.Success } as TierListsUiState.Success).asPictures
+        }
+
+        assertTrue(picturesWith(emptyList()))
+        assertEquals(false, picturesWith(listOf(fakeList(id = 1, title = "Mine"))))
+    }
+
     @Test
     fun secondLoad_afterARenameOnTheRepository_showsTheNewTitle() = runBlocking {
         val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Old title")))

@@ -64,7 +64,8 @@
         <item quantity="other">%1$s resultados em %2$s</item>
     </plurals>
     <string name="item_search_everywhere">Buscar em tudo</string>
-    <string name="item_search_empty_everywhere_body">Buscar em todos os catálogos e na web?</string>
+    <string name="item_search_empty_here">“%1$s” ainda não está aqui</string>
+    <string name="item_search_empty_more">Podemos buscar em mais lugares e na web.</string>
     <string name="item_search_notice_web_daily">A busca na web acabou por hoje. Buscando nos catálogos — amanhã em tudo de novo.</string>
     <string name="item_search_notice_web_off">A busca na web está pausada. Buscando nos catálogos.</string>
     <string name="item_search_limit">Buscas de imagens demais. Busque de novo às %1$s.</string>
@@ -75,7 +76,7 @@
     <string name="item_search_down_body">O problema é do lado deles, não da sua conexão. Tente de novo em um minuto ou adicione o card pelo nome.</string>
     <string name="item_search_busy">O site da imagem está ocupado. Tente de novo às %1$s.</string>
     <string name="item_search_busy_soon">O site da imagem está ocupado. Tente de novo daqui a pouco.</string>
-    <string name="item_search_waiting">Esperando a fonte até %1$s…</string>
+    <string name="item_search_waiting">A busca está sobrecarregada. Ela continua sozinha às %1$s.</string>
     <string name="item_search_from_sources">De %1$s</string>
     <string name="item_search_web_source">web</string>
     <string name="item_search_kind_movie">Filme</string>

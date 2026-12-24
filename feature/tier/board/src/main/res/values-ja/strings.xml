@@ -202,6 +202,12 @@
         <item quantity="other">%d 枚を配置</item>
     </plurals>
     <string name="board_nothing_placed">まだ何も配置していません</string>
+    <string name="tray_pick_films">まず映画を3本選びましょう</string>
+    <string name="tray_pick_games">まずゲームを3本選びましょう</string>
+    <string name="tray_pick_books">まず本を3冊選びましょう</string>
+    <string name="tray_add_cards">まずカードを3枚追加しましょう</string>
+    <string name="board_no_cards">カードはまだありません</string>
+    <string name="board_name_hint">リストに名前を付ける</string>
     <string name="board_header_counts">%1$s · %2$s</string>
     <string name="board_names_on_cards">カードに名前</string>
     <string name="board_names_on_cards_sub">各画像の下に名前の帯を表示</string>

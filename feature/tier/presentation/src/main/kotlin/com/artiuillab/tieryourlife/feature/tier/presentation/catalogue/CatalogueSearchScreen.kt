@@ -31,6 +31,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.component
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.HeldMessage
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.LinkChoice
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.LinkDraft
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.NotHereYet
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.NoticeLine
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.PasteLinkChip
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.ResultsGrid
@@ -130,13 +131,7 @@ fun CatalogueSearchScreenContent(
                     Spacer(Modifier.height(24.dp))
                     // An empty scope is not a dead end: one tap asks everything, the web included.
                     if (scopes != null && !state.searchedEverywhere) {
-                        CenteredMessage(
-                            text = stringResource(R.string.item_search_empty_title, state.query),
-                            body = stringResource(R.string.item_search_empty_everywhere_body),
-                            actionLabel = stringResource(R.string.item_search_everywhere),
-                            onAction = onSearchEverywhere,
-                            actionTag = CatalogueSearchTestTags.ITEM_SEARCH_EVERYWHERE,
-                        )
+                        NotHereYet(state.query, onSearchEverywhere)
                     } else {
                         CenteredMessage(text = stringResource(R.string.item_search_empty_title, state.query))
                     }

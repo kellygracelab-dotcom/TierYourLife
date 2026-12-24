@@ -173,6 +173,10 @@ class TierDragController {
         tileBounds[itemId] = TileRecord(tierId, index, bounds)
     }
 
+    /** True while no card outside [poolId] shows under [area], both in the root. */
+    fun noPlacedCardUnder(area: Rect, poolId: Long): Boolean =
+        tileBounds.values.none { it.tierId != poolId && !it.bounds.isEmpty && it.bounds.overlaps(area) }
+
     fun unregisterTileBounds(itemId: Long) {
         tileBounds.remove(itemId)
     }

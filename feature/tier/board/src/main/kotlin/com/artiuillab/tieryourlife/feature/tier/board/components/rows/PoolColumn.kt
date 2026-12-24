@@ -135,6 +135,8 @@ fun PoolColumn(
     openAtStart: Boolean = false,
     /** Popular cards to start with, in the place of the pool's own. */
     starters: StarterTray? = null,
+    /** What the head asks for in place of its count, on one's own list with almost nothing on it. */
+    ask: String? = null,
 ) {
     val memory = LocalBoardLayoutMemory.current
     val count = pool.items.size
@@ -202,6 +204,7 @@ fun PoolColumn(
             onAddClick = onAddClick.takeUnless { panelOwnsHead },
             onGenerateClick = onGenerateClick,
             cardsLeft = panelOwnsHead,
+            ask = ask.takeUnless { panelOwnsHead },
         )
         OpenColumnBody(
             pool = pool,
@@ -342,13 +345,14 @@ private fun OpenColumnHead(
     onAddClick: (() -> Unit)?,
     onGenerateClick: () -> Unit,
     cardsLeft: Boolean = false,
+    ask: String? = null,
 ) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
         if (lifting) {
             PoolHeadTrash(dragController = dragController, caption = stringResource(R.string.tier_detail_drop_unrank_column))
             return@Column
         }
-        OpenHead(count = count, roomy = roomy, onFold = onFold, cardsLeft = cardsLeft)
+        OpenHead(count = count, roomy = roomy, onFold = onFold, cardsLeft = cardsLeft, ask = ask)
         note?.let { line -> Box(Modifier.fillMaxWidth().padding(bottom = 6.dp)) { line() } }
         if (!readOnly && onAddClick != null) {
             AddCardField(onAddClick = onAddClick, onGenerateClick = onGenerateClick, modifier = Modifier.fillMaxWidth())
@@ -357,18 +361,18 @@ private fun OpenColumnHead(
 }
 
 @Composable
-private fun OpenHead(count: Int, roomy: Boolean, onFold: () -> Unit, cardsLeft: Boolean) {
+private fun OpenHead(count: Int, roomy: Boolean, onFold: () -> Unit, cardsLeft: Boolean, ask: String?) {
     val foldDescription = pluralStringResource(R.plurals.tier_detail_ranked_pool_expanded_description, count, count)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = tapATierOr(
+        AskOrCount(
+            ask = ask,
+            count = tapATierOr(
                 if (cardsLeft) pluralStringResource(R.plurals.pool_cards_left, count, count) else stringResource(R.string.tier_detail_pool_count, count),
             ),
-            modifier = Modifier.weight(1f),
             style = if (roomy) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            tallest = 40.dp,
+            countLines = 1,
+            modifier = Modifier.weight(1f),
         )
         IconButton(
             onClick = onFold,

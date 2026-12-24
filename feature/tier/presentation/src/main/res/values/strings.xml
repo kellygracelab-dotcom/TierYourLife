@@ -59,7 +59,8 @@
         <item quantity="other">%1$s results in %2$s</item>
     </plurals>
     <string name="item_search_everywhere">Search everywhere</string>
-    <string name="item_search_empty_everywhere_body">Search every catalogue and the web?</string>
+    <string name="item_search_empty_here">No “%1$s” here yet</string>
+    <string name="item_search_empty_more">We can look in more places and on the web.</string>
     <string name="item_search_notice_web_daily">Web search is done for today. Searching the catalogues — tomorrow everywhere again.</string>
     <string name="item_search_notice_web_off">Web search is resting for now. Searching the catalogues.</string>
     <string name="item_search_limit">Too many picture searches. Search again at %1$s.</string>
@@ -70,7 +71,7 @@
     <string name="item_search_down_body">The fault is on their side, not your connection. Try again in a minute, or add the card by its name.</string>
     <string name="item_search_busy">The picture’s site is busy. Try again at %1$s.</string>
     <string name="item_search_busy_soon">The picture’s site is busy. Try again in a moment.</string>
-    <string name="item_search_waiting">Waiting for the source until %1$s…</string>
+    <string name="item_search_waiting">Search is busy. It will resume by itself at %1$s.</string>
     <string name="item_search_from_sources">From %1$s</string>
     <string name="item_search_web_source">the web</string>
     <string name="item_search_kind_movie">Film</string>

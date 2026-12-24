@@ -19,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.compare.UpdateCompareWindow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalPictureLost
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TrayAsk
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
@@ -172,6 +173,7 @@ fun TierDetailScreen(
                     playOpen = true
                 },
                 starters = starters,
+                trayAsk = TrayAsk.of(loadedList?.category),
                 playSaved = playRequest?.let { play.isSaved(it.key) } == true,
                 onPublish = barPublish(viewModel, screen.signedIn, onSignIn, onShowRanking = { showRanking = true }),
             ),

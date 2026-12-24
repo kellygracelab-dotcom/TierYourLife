@@ -114,6 +114,12 @@ interface AppPreferences {
 
     fun setBoardsAsPictures(asPictures: Boolean)
 
+    /**
+     * The view to start with, settled once and only while nobody has chosen one: pictures for a
+     * person with [noLists] yet, and the rows they know for one who has some.
+     */
+    fun settleBoardsView(noLists: Boolean) = Unit
+
     /** When a sync run last got through, or null while none ever has. */
     fun lastSyncedAtMs(): Long?
 

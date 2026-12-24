@@ -69,7 +69,8 @@
         <item quantity="other">%2$s: %1$s wyniku</item>
     </plurals>
     <string name="item_search_everywhere">Szukaj wszędzie</string>
-    <string name="item_search_empty_everywhere_body">Szukać we wszystkich katalogach i w internecie?</string>
+    <string name="item_search_empty_here">„%1$s” jeszcze tu nie ma</string>
+    <string name="item_search_empty_more">Możemy poszukać w innych miejscach i w internecie.</string>
     <string name="item_search_notice_web_daily">Wyszukiwanie w internecie na dziś się skończyło. Szukamy w katalogach — jutro znów wszędzie.</string>
     <string name="item_search_notice_web_off">Wyszukiwanie w internecie chwilowo odpoczywa. Szukamy w katalogach.</string>
     <string name="item_search_limit">Za dużo wyszukiwań obrazów. Spróbuj ponownie o %1$s.</string>
@@ -80,7 +81,7 @@
     <string name="item_search_down_body">Błąd leży po ich stronie, nie w Twoim połączeniu. Spróbuj ponownie za minutę albo dodaj kartę po nazwie.</string>
     <string name="item_search_busy">Strona obrazu jest zajęta. Spróbuj ponownie o %1$s.</string>
     <string name="item_search_busy_soon">Strona obrazu jest zajęta. Spróbuj za chwilę.</string>
-    <string name="item_search_waiting">Czekam na źródło do %1$s…</string>
+    <string name="item_search_waiting">Wyszukiwarka jest zajęta. Ruszy sama o %1$s.</string>
     <string name="item_search_from_sources">Z %1$s</string>
     <string name="item_search_web_source">internetu</string>
     <string name="item_search_kind_movie">Film</string>
