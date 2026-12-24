@@ -183,10 +183,10 @@
         <item quantity="other">%1$d списка</item>
     </plurals>
     <string name="local_only_footer">%1$s, только на этом телефоне</string>
-    <string name="local_only_notice_keep_one">Войдите, чтобы она осталась при смене телефона.</string>
+    <string name="local_only_notice_keep_one">Войдите, чтобы он остался при смене телефона.</string>
     <string name="local_only_notice_keep_many">Войдите, чтобы они остались при смене телефона.</string>
     <string name="local_only_footer_device">%1$s, только на этом устройстве</string>
-    <string name="local_only_notice_keep_one_device">Войдите, чтобы она осталась при смене устройства.</string>
+    <string name="local_only_notice_keep_one_device">Войдите, чтобы он остался при смене устройства.</string>
     <string name="local_only_notice_keep_many_device">Войдите, чтобы они остались при смене устройства.</string>
     <string name="local_only_card_not_now">Не сейчас</string>
     <string name="local_only_card_sign_in">Войти</string>
