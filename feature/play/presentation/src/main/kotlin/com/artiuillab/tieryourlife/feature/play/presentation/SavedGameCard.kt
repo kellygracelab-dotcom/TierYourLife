@@ -106,7 +106,8 @@ private fun savedStage(offer: ResumeOffer): String {
         offer.changed -> name
         offer.sorting?.over == false -> stringResource(R.string.play_saved_count, name, offer.played, offer.total)
         bracket != null -> stringResource(R.string.play_saved_round_progress, name, bracket.round, bracket.rounds, bracket.asked, bracket.duels)
-        else -> stringResource(R.string.play_saved_progress, name, offer.played, offer.total)
+        // The duel it opens on, not the one last answered.
+        else -> stringResource(R.string.play_saved_progress, name, (offer.played + 1).coerceAtMost(offer.total), offer.total)
     }
 }
 

@@ -73,10 +73,13 @@ class ExploreSearch(
 
     private var job: Job? = null
 
+    /** The lists as the server sent them, hidden ones too: a report that could not be sent brings its list back. */
+    private var answered: List<PublishedListSummary> = emptyList()
+
     fun enter(within: SearchScope? = null) {
         _within.value = within
         _query.value = ""
-        _results.value = SearchResults()
+        show(SearchResults())
         if (within == null && _popularTopics.value.isEmpty()) {
             scope.launch {
                 community.topics().onSuccess { topics ->
@@ -98,7 +101,7 @@ class ExploreSearch(
         _query.value = typed
         job?.cancel()
         if (typed.isBlank()) {
-            _results.value = SearchResults()
+            show(SearchResults())
             return
         }
         _results.value = _results.value.copy(loading = true, failed = false)
@@ -111,19 +114,14 @@ class ExploreSearch(
             }
             val lists = community.feed(category = within.section, topic = within.topic, query = typed)
             val found = topics.await()
-            _results.value = when {
-                lists.isFailure && found.getOrNull().isNullOrEmpty() -> SearchResults(failed = true)
+            val page = lists.getOrNull()
+            val answer = when {
+                page == null && found.getOrNull().isNullOrEmpty() -> SearchResults(failed = true)
                 // Topics found are still an answer when the lists could not be read, and the other way round.
-                lists.isFailure -> SearchResults(topics = found.getOrThrow(), partFailed = true)
-                else -> lists.getOrThrow().let { page ->
-                    SearchResults(
-                        lists = page.lists.filter(visible),
-                        topics = found.getOrDefault(emptyList()),
-                        cursor = page.nextCursor,
-                        partFailed = found.isFailure,
-                    )
-                }
+                page == null -> SearchResults(topics = found.getOrThrow(), partFailed = true)
+                else -> SearchResults(topics = found.getOrDefault(emptyList()), cursor = page.nextCursor, partFailed = found.isFailure)
             }
+            show(answer, page?.lists.orEmpty())
             if (within == null && _results.value.foundNothing && !sectionMatches(typed)) community.reportSearchMiss(typed)
         }
     }
@@ -139,13 +137,19 @@ class ExploreSearch(
         job = scope.launch {
             community.feed(category = within.section, topic = within.topic, query = typed, after = after).fold(
                 onSuccess = { page ->
-                    val known = _results.value.lists.mapTo(mutableSetOf()) { it.id }
-                    val more = page.lists.filter { it.id !in known && visible(it) }
-                    _results.value = _results.value.copy(lists = _results.value.lists + more, cursor = page.nextCursor, loadingMore = false)
+                    show(_results.value.copy(cursor = page.nextCursor, loadingMore = false), (answered + page.lists).distinctBy { it.id })
                 },
                 onFailure = { _results.value = _results.value.copy(loadingMore = false) },
             )
         }
+    }
+
+    /** After something was hidden or shown again: the answer on screen follows. */
+    fun refilter() = show(_results.value, answered)
+
+    private fun show(results: SearchResults, lists: List<PublishedListSummary> = emptyList()) {
+        answered = lists
+        _results.value = results.copy(lists = lists.filter(visible))
     }
 
     fun retry() {
@@ -156,7 +160,7 @@ class ExploreSearch(
         job?.cancel()
         _query.value = null
         _within.value = null
-        _results.value = SearchResults()
+        show(SearchResults())
     }
 }
 

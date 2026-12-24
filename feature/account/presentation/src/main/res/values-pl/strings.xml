@@ -64,10 +64,10 @@
         <item quantity="other">%1$d listy</item>
     </plurals>
     <string name="merge_title">Listy bez konta</string>
-    <string name="merge_body">Na tym telefonie są listy zrobione bez konta (%1$s). Przenieść je na konto %2$s?</string>
-    <string name="merge_footnote">Zostawione na telefonie widać zawsze, gdy nie jesteś zalogowany. Nic nie zostaje usunięte w żadnym przypadku.</string>
+    <string name="merge_body">Na tym telefonie zrobiono bez konta: %1$s. Przenieść na konto %2$s?</string>
+    <string name="merge_footnote">To, co zostawisz na telefonie, widać zawsze, gdy nie jesteś zalogowany. Nic nie zostaje usunięte w żadnym przypadku.</string>
     <string name="merge_held_title">Listy z konta, z którego cię wylogowano</string>
-    <string name="merge_held_body">Na tym telefonie są listy z konta, z którego cię wylogowano (%1$s). Skopiować je na konto %2$s?</string>
+    <string name="merge_held_body">Na tym telefonie zostało z konta, z którego cię wylogowano: %1$s. Skopiować na konto %2$s?</string>
     <string name="merge_held_footnote">Same listy zostają na telefonie i wrócą na tamto konto, gdy znów się na nie zalogujesz. Nic nie zostaje usunięte.</string>
     <string name="merge_held_action_copy_in">Skopiuj na konto %1$s</string>
     <string name="merge_name_suffix">(z tego telefonu)</string>

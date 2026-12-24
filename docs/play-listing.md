@@ -510,7 +510,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 **Claims** (resource names; default `values` unless said):
 
-- *Guest lists stay on the phone, moved into the account by choice on Google sign-in:* `feature/account/presentation`: `merge_title`, `merge_body` («…made without an account. Move them into …?»), `merge_action_move_in`, `merge_action_keep_here`, `merge_footnote`; Google is the only sign-in (`account_action_sign_in_google`).
+- *Guest lists stay on the phone, moved into the account by choice on Google sign-in:* `feature/account/presentation`: `merge_title`, `merge_body` («…made without an account. Move into …?»), `merge_action_move_in`, `merge_action_keep_here`, `merge_footnote`; Google is the only sign-in (`account_action_sign_in_google`).
 - *Rankings show shared versions; showing yours and liking need sign-in:* `core/theme`: `ranking_offer_show`, `ranking_offer_sign_in`, `ranking_choice_storage_guest`; `feature/community/presentation`: `community_rankings_title` (uk/ru «Рейтинги»), `community_rankings_body`, `community_sign_in_to_show_ranking`, `community_sign_in_to_like`, `community_remove_from_rankings`.
 - *Losers stay is not a knockout:* `swissRound` in `feature/play/domain/.../Games.kt` pairs every card each round and drops none; a card left without a partner sits that round out. The knockout is Bracket (`play_game_bracket_short`).
 - *What needs sign-in:* publishing (`publish_sheet_needs_account`, `list_settings_public_needs_account`, which also says reading and saving others' lists needs none), likes (`community_sign_in_to_like`), pictures from links (`item_search_link_sign_in_text`), showing a ranking (`play_sign_in_to_show`).

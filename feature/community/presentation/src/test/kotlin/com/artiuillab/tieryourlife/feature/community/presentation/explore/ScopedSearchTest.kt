@@ -134,6 +134,28 @@ class ScopedSearchTest {
         assertEquals(listOf("zzz"), community.misses)
     }
 
+    // QA, 24.12: "Hide this list" from a search left the list there until the next search.
+    @Test
+    fun aListHiddenFromTheSearch_leavesItAtOnce_andComesBackWhenShownAgain() = runBlocking {
+        val hidden = mutableSetOf<String>()
+        val search = ExploreSearch(Community(), scope, visible = { it.id !in hidden }) { false }
+        search.enter()
+        search.update("naruto")
+        search.results.firstWithin { it.lists.isNotEmpty() }
+
+        hidden += "everywhere"
+        search.refilter()
+        assertTrue(search.results.value.lists.isEmpty())
+
+        hidden.clear()
+        search.refilter()
+        assertEquals(listOf("everywhere"), search.results.value.lists.map { it.id })
+
+        search.update("")
+        search.refilter()
+        assertTrue(search.results.value.lists.isEmpty())
+    }
+
     @Test
     fun topicsFound_stayWhenTheListsCannotBeRead_andSaySoThePartFailed() = runBlocking {
         val community = object : Community() {

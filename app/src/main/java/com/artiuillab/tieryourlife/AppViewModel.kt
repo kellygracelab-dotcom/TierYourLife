@@ -44,4 +44,9 @@ class AppViewModel @Inject constructor(
         appPreferences.setLanguageTag(tag)
         _state.update { it.copy(languageTag = tag) }
     }
+
+    /** The language Android already shows the app in, chosen in the system settings: Settings names it too. */
+    fun adoptLanguage(tag: String) {
+        if (tag != _state.value.languageTag) setLanguageTag(tag)
+    }
 }

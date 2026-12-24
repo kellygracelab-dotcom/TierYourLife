@@ -58,10 +58,10 @@
         <item quantity="other">%1$d Listen</item>
     </plurals>
     <string name="merge_title">Listen ohne Konto</string>
-    <string name="merge_body">Auf diesem Telefon sind %1$s, die du ohne Konto gemacht hast. In das Konto %2$s verschieben?</string>
-    <string name="merge_footnote">Auf dem Telefon behalten, erscheinen sie, wann immer du abgemeldet bist. In keinem Fall wird etwas gelöscht.</string>
+    <string name="merge_body">Dieses Telefon hat %1$s, die du ohne Konto gemacht hast. In das Konto %2$s verschieben?</string>
+    <string name="merge_footnote">Was auf dem Telefon bleibt, erscheint, wann immer du abgemeldet bist. In keinem Fall wird etwas gelöscht.</string>
     <string name="merge_held_title">Listen eines Kontos, von dem du abgemeldet wurdest</string>
-    <string name="merge_held_body">Auf diesem Telefon sind %1$s eines Kontos, von dem du abgemeldet wurdest. In das Konto %2$s kopieren?</string>
+    <string name="merge_held_body">Dieses Telefon hat %1$s eines Kontos, von dem du abgemeldet wurdest. In das Konto %2$s kopieren?</string>
     <string name="merge_held_footnote">Die Listen selbst bleiben auf dem Telefon und gehen an dieses Konto zurück, sobald du dich dort wieder anmeldest. Es wird nichts gelöscht.</string>
     <string name="merge_held_action_copy_in">In das Konto %1$s kopieren</string>
     <string name="merge_name_suffix">(von diesem Telefon)</string>

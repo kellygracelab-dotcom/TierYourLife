@@ -42,6 +42,18 @@ class AppViewModelTest {
     }
 
     @Test
+    fun aLanguageChosenInAndroid_isTheOneSettingsNames_andStoredOnce() {
+        val preferences = FakeAppPreferences(languageTag = "en")
+        val viewModel = viewModelOf(preferences)
+
+        viewModel.adoptLanguage("de")
+        viewModel.adoptLanguage("de")
+
+        assertEquals("de", viewModel.state.value.languageTag)
+        assertEquals(listOf("de"), preferences.storedLanguageTags)
+    }
+
+    @Test
     fun choosingTheSystemLanguage_storesNull_ratherThanSkippingTheWrite() {
         val preferences = FakeAppPreferences(languageTag = "ja")
         val viewModel = viewModelOf(preferences)

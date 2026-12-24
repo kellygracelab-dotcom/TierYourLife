@@ -208,19 +208,21 @@ class ExploreViewModel @Inject constructor(
     /** From the popular feed, or with [fromNewest] the New one: the note goes where the card was, and the other feed drops it too. */
     fun hideList(summary: PublishedListSummary, fromNewest: Boolean = false) {
         menu.hideList(loaderOf(fromNewest), summary)
-        loaderOf(!fromNewest).refilter()
-        refilterFresh()
+        refreshHidden()
     }
 
     fun hideAuthor(authorUid: String, name: String) {
         menu.hideAuthor(listOf(feed, newest), authorUid, name)
-        refilterFresh()
+        refreshHidden()
     }
 
     fun report(summary: PublishedListSummary, reason: ReportReason, note: String?, fromNewest: Boolean = false, onFiled: OnFiled = {}) {
-        menu.report(loaderOf(fromNewest), summary, reason, note, onFiled)
-        loaderOf(!fromNewest).refilter()
-        refilterFresh()
+        menu.report(loaderOf(fromNewest), summary, reason, note) { sent ->
+            // Not sent, the list is shown again, wherever it stood.
+            if (!sent) refreshHidden()
+            onFiled(sent)
+        }
+        refreshHidden()
     }
 
     private fun loaderOf(newestFeed: Boolean) = if (newestFeed) newest else feed
@@ -230,6 +232,7 @@ class ExploreViewModel @Inject constructor(
         feed.refilter()
         newest.refilter()
         refilterFresh()
+        search.refilter()
     }
 }
 

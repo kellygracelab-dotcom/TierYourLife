@@ -62,7 +62,7 @@
     </plurals>
     <string name="merge_title">Listas feitas sem conta</string>
     <string name="merge_body">Este telefone tem %1$s que você fez sem conta. Mover para a conta %2$s?</string>
-    <string name="merge_footnote">Mantidas aqui, elas aparecem sempre que você estiver fora da conta. Nada é apagado em nenhum dos casos.</string>
+    <string name="merge_footnote">O que você mantiver aqui aparece sempre que você estiver fora da conta. Nada é apagado em nenhum dos casos.</string>
     <string name="merge_held_title">Listas de uma conta da qual você saiu</string>
     <string name="merge_held_body">Este telefone tem %1$s de uma conta da qual você saiu. Copiar para a conta %2$s?</string>
     <string name="merge_held_footnote">As listas continuam neste telefone e voltam para essa conta quando você entrar nela de novo. Nada é apagado.</string>
