@@ -61,8 +61,8 @@
         <item quantity="other">%1$d listes</item>
     </plurals>
     <string name="merge_title">Listes créées sans compte</string>
-    <string name="merge_body">Sur ce téléphone, sans compte : %1$s. Déplacer dans le compte %2$s ?</string>
-    <string name="merge_footnote">Ce que vous gardez sur ce téléphone s’affiche dès que vous êtes déconnecté. Rien n’est supprimé dans les deux cas.</string>
+    <string name="merge_body">Ce téléphone a %1$s sans compte. Déplacer dans le compte %2$s ?</string>
+    <string name="merge_footnote">Ce que vous gardez sur ce téléphone s’affiche dès que vous êtes déconnecté. Dans les deux cas, rien n’est supprimé.</string>
     <string name="merge_held_title">Listes d’un compte dont vous avez été déconnecté</string>
     <string name="merge_held_body">Ce téléphone a %1$s d’un compte dont vous avez été déconnecté. Copier dans le compte %2$s ?</string>
     <string name="merge_held_footnote">Les listes elles-mêmes restent sur ce téléphone et retournent à ce compte dès que vous vous y reconnectez. Rien n’est supprimé.</string>
