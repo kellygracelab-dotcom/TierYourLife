@@ -140,7 +140,7 @@
     </plurals>
     <string name="action_remove">Usuń</string>
     <string name="remove_dialog_title">Usunąć na stałe?</string>
-    <string name="remove_dialog_body_list">%1$s i jego %2$s zostaną usunięte z tego urządzenia. Tego nie można cofnąć.</string>
+    <string name="remove_dialog_body_list">%1$s i jej %2$s zostaną usunięte z tego urządzenia. Tego nie można cofnąć.</string>
     <string name="menu_empty_trash">Opróżnij kosz</string>
     <string name="action_empty_trash">Opróżnij kosz</string>
     <string name="empty_trash_dialog_title">Opróżnić kosz?</string>

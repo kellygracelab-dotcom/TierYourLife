@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.explore
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
@@ -242,7 +244,10 @@ private fun LazyGridScope.freshItems(lists: List<PublishedListSummary>, cards: C
 /** Popular, New, Following: 32dp chips in a 48dp row, so each is still a whole finger's target. */
 @Composable
 private fun HomeChips(selected: HomeChip, onSelect: (HomeChip) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         HomeChip.entries.forEach { chip ->
             FilterChip(
                 selected = chip == selected,

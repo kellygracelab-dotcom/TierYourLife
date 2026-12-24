@@ -30,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Community's chips, where Explore · Following used to be (design audit 16.11, option B). */
 @RunWith(RobolectricTestRunner::class)
@@ -162,6 +163,17 @@ class HomeChipsTest {
         show(feeds, followed)
 
         HomeChip.entries.forEach { compose.onNodeWithTag(ExploreTestTags.chip(it)).assertTouchHeightIsEqualTo(48.dp) }
+    }
+
+    // QA's run of 24.12: "Подписки" broke in two on a 320dp phone.
+    @Test
+    @Config(qualifiers = "ru-w320dp-h640dp-xhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun onANarrowPhone_everyChipKeepsItsNameOnOneLine() {
+        show(feeds, followed)
+
+        val heights = HomeChip.entries.map { compose.onNodeWithTag(ExploreTestTags.chip(it)).fetchSemanticsNode().size.height }
+        assertEquals(1, heights.distinct().size)
     }
 
     @Test
