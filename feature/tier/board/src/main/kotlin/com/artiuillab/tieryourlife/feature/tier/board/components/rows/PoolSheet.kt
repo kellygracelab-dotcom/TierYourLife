@@ -73,6 +73,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.BoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.tips.Tip
 import com.artiuillab.tieryourlife.core.theme.tips.tipAnchor
+import com.artiuillab.tieryourlife.core.theme.tips.tipRest
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
@@ -145,6 +146,8 @@ fun PoolSheet(
     placedTray: PlacedTray? = null,
     /** Popular cards to start with, in the place of the pool's own; null once the person has begun, or where there are none. */
     starters: StarterTray? = null,
+    /** What the head asks for in place of its count, on one's own list with almost nothing on it. */
+    ask: String? = null,
 ) {
     var expanded by rememberSheetExpanded(pool, side, readOnly, openAtStart, anyPlaced, savedPoolEmpty, dragController.isDragging)
     val returnCard = LocalReturnToPool.current
@@ -159,6 +162,7 @@ fun PoolSheet(
     val count = pool.items.size
     val panelInTray = panelInTray(docked, offered = oneByOnePanel != null && starters == null, memory.oneCardAtATime, expanded, count)
     val description = poolDescription(expanded, count)
+    val clearOfCards = remember(dragController, pool.id) { { area: Rect -> dragController.noPlacedCardUnder(area, pool.id) } }
 
     DisposableEffect(pool.id) {
         onDispose { dragController.unregisterRowBounds(pool.id) }
@@ -169,6 +173,7 @@ fun PoolSheet(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .onGloballyPositioned { coordinates -> dragController.registerRowBounds(pool.id, coordinates.boundsInRoot()) }
+            .tipRest(Tip.Play, isClear = clearOfCards)
             .testTag(TierDetailTestTags.POOL_PANEL)
             .poolReturnTarget(returnCard)
             .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -215,6 +220,7 @@ fun PoolSheet(
                 countsCardsLeft = countsCardsLeft,
                 anyPlaced = anyPlaced,
                 placedTray = placedTray,
+                ask = ask,
             )
         }
         SheetCards(
@@ -308,6 +314,7 @@ private fun SheetHead(
     countsCardsLeft: Boolean,
     anyPlaced: Boolean,
     placedTray: PlacedTray?,
+    ask: String?,
 ) {
     val allPlaced = !readOnly && anyPlaced && pool.items.isEmpty()
     if (docked) {
@@ -322,6 +329,7 @@ private fun SheetHead(
             toggle = toggle,
             countsCardsLeft = countsCardsLeft,
             allPlaced = allPlaced,
+            ask = ask,
         )
         return
     }
@@ -330,7 +338,7 @@ private fun SheetHead(
     if (placed != null) {
         PlacedTrayLine(placedTray, onAddClick = placed)
     } else {
-        TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft)
+        TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, ask)
     }
 }
 
@@ -350,6 +358,7 @@ private fun TrayHead(
     panelInTray: Boolean,
     countWhenEmpty: Boolean,
     countsCardsLeft: Boolean,
+    ask: String?,
 ) {
     val count = pool.items.size
     val adds = !readOnly && onAddClick != null
@@ -366,6 +375,7 @@ private fun TrayHead(
         title = if (panelInTray) null else poolTitle(count, countsCardsLeft),
         countsCardsLeft = countsCardsLeft,
         addLeads = nothingToPlace,
+        ask = ask,
     )
 }
 
@@ -575,6 +585,7 @@ private fun StripHead(
     countsCardsLeft: Boolean,
     /** No card on the board at all: Add is the next step. */
     addLeads: Boolean = false,
+    ask: String? = null,
 ) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val adds = !readOnly && onAddClick != null
     // The count and the chips sit on one line while they fit. When they do
@@ -584,7 +595,9 @@ private fun StripHead(
     // Every count is measured beside the switch, so the strip keeps its lines down to none.
     val titles = title?.let { poolTitles(pool.items.size, countsCardsLeft) + it }
     if (!headFitsOneLine(titles, adds, maxWidth)) {
-        StripHeadInTwoLines(title, onAddClick.takeIf { adds }, onGenerateClick, toggle, addLeads)
+        // The words have the whole line here, and only one: a second would make the tray taller.
+        val asked = ask?.takeIf { fitsTray(it, MaterialTheme.typography.titleSmall, maxWidth - 32.dp, lines = 1, tallest = SWITCH_HEIGHT) }
+        StripHeadInTwoLines(title?.let { asked ?: it }, onAddClick.takeIf { adds }, onGenerateClick, toggle, addLeads)
         return@BoxWithConstraints
     }
     Row(
@@ -594,24 +607,7 @@ private fun StripHead(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.weight(1f).heightIn(min = GLIMPSE_TILE),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (title != null) {
-                Text(
-                    text = title,
-                    modifier = Modifier.testTag(TierDetailTestTags.POOL_COUNT),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                )
-            }
-            if (!expanded && title != null) {
-                Glimpse(pool.items, Modifier.weight(1f))
-            }
-        }
+        StripTitle(title, ask, pool.items.takeUnless { expanded }.orEmpty(), Modifier.weight(1f))
         // Someone else's pool is material to rank, not a place to add to.
         if (adds || toggle != null) {
             Row(
@@ -623,6 +619,28 @@ private fun StripHead(
                 if (adds && onAddClick != null) StripAddChips(onAddClick, onGenerateClick, filled = addLeads)
             }
         }
+    }
+}
+
+/** What the tray asks for, or its count and, folded, a glimpse of its cards. */
+@Composable
+private fun StripTitle(title: String?, ask: String?, glimpse: List<TierItem>, modifier: Modifier) = BoxWithConstraints(modifier) {
+    if (title == null) return@BoxWithConstraints
+    val style = MaterialTheme.typography.titleSmall
+    val asked = ask?.takeIf { fitsTray(it, style, maxWidth, ASK_LINES, SWITCH_HEIGHT) }
+    Row(
+        modifier = Modifier.heightIn(min = GLIMPSE_TILE),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = asked ?: title,
+            modifier = Modifier.testTag(TierDetailTestTags.POOL_COUNT),
+            style = style,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = if (asked != null) ASK_LINES else 1,
+        )
+        if (asked == null && glimpse.isNotEmpty()) Glimpse(glimpse, Modifier.weight(1f))
     }
 }
 
@@ -701,6 +719,7 @@ private fun DockedHead(
     toggle: (@Composable (worded: Boolean) -> Unit)?,
     countsCardsLeft: Boolean,
     allPlaced: Boolean,
+    ask: String?,
 ) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         if (lifting) {
@@ -708,17 +727,19 @@ private fun DockedHead(
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = tapATierOr(
+            AskOrCount(
+                ask = ask,
+                count = tapATierOr(
                     when {
                         allPlaced -> stringResource(R.string.tray_all_placed)
                         countsCardsLeft -> pluralStringResource(R.plurals.pool_cards_left, count, count)
                         else -> stringResource(R.string.tier_detail_pool_count, count)
                     },
                 ),
-                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                tallest = 40.dp,
+                countLines = Int.MAX_VALUE,
+                modifier = Modifier.weight(1f),
             )
             toggle?.let { Box(Modifier.padding(end = 12.dp)) { it(true) } }
             if (!readOnly && onAddClick != null) {

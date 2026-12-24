@@ -59,9 +59,13 @@ class FakeAppPreferences(
         hiddenAuthors -= authorUid
     }
 
-    private var asPictures = false
+    private var asPictures: Boolean? = null
 
-    override fun boardsAsPictures(): Boolean = asPictures
+    override fun boardsAsPictures(): Boolean = asPictures == true
+
+    override fun settleBoardsView(noLists: Boolean) {
+        if (asPictures == null) asPictures = noLists
+    }
 
     override fun setBoardsAsPictures(asPictures: Boolean) {
         this.asPictures = asPictures

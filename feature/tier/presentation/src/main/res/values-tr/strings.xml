@@ -59,7 +59,8 @@
         <item quantity="other">%2$s içinde %1$s sonuç</item>
     </plurals>
     <string name="item_search_everywhere">Her yerde ara</string>
-    <string name="item_search_empty_everywhere_body">Tüm kataloglarda ve web’de aransın mı?</string>
+    <string name="item_search_empty_here">“%1$s” henüz burada yok</string>
+    <string name="item_search_empty_more">Daha fazla yerde ve web’de arayabiliriz.</string>
     <string name="item_search_notice_web_daily">Bugünlük web araması bitti. Kataloglarda arıyoruz; yarın yine her yerde.</string>
     <string name="item_search_notice_web_off">Web araması şimdilik dinleniyor. Kataloglarda arıyoruz.</string>
     <string name="item_search_limit">Çok fazla resim araması yapıldı. %1$s itibarıyla yeniden arayabilirsiniz.</string>
@@ -70,7 +71,7 @@
     <string name="item_search_down_body">Sorun bağlantınızda değil, onlarda. Bir dakika sonra tekrar deneyin veya kartı adıyla ekleyin.</string>
     <string name="item_search_busy">Görselin sitesi meşgul. %1$s itibarıyla tekrar deneyin.</string>
     <string name="item_search_busy_soon">Görselin sitesi meşgul. Biraz sonra tekrar deneyin.</string>
-    <string name="item_search_waiting">Kaynak %1$s saatine kadar bekleniyor…</string>
+    <string name="item_search_waiting">Arama meşgul. %1$s itibarıyla kendiliğinden devam eder.</string>
     <string name="item_search_from_sources">Kaynak: %1$s</string>
     <string name="item_search_web_source">web</string>
     <string name="item_search_kind_movie">Film</string>

@@ -238,6 +238,12 @@
         <item quantity="other">розкладено %d</item>
     </plurals>
     <string name="board_nothing_placed">ще нічого не розкладено</string>
+    <string name="tray_pick_films">Виберіть 3 фільми для початку</string>
+    <string name="tray_pick_games">Виберіть 3 гри для початку</string>
+    <string name="tray_pick_books">Виберіть 3 книги для початку</string>
+    <string name="tray_add_cards">Додайте 3 картки для початку</string>
+    <string name="board_no_cards">Карток ще немає</string>
+    <string name="board_name_hint">Назвіть список</string>
     <string name="board_header_counts">%1$s · %2$s</string>
     <string name="board_names_on_cards">Назви на картках</string>
     <string name="board_names_on_cards_sub">Смужка з назвою внизу кожної картинки</string>

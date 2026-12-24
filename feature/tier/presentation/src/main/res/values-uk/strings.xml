@@ -69,7 +69,8 @@
         <item quantity="other">%2$s: %1$s результату</item>
     </plurals>
     <string name="item_search_everywhere">Шукати всюди</string>
-    <string name="item_search_empty_everywhere_body">Пошукати в усіх каталогах та в інтернеті?</string>
+    <string name="item_search_empty_here">«%1$s» тут поки немає</string>
+    <string name="item_search_empty_more">Можна пошукати в інших місцях та в інтернеті.</string>
     <string name="item_search_notice_web_daily">Пошук в інтернеті на сьогодні закінчився. Шукаємо в каталогах — завтра знову всюди.</string>
     <string name="item_search_notice_web_off">Пошук в інтернеті поки відпочиває. Шукаємо в каталогах.</string>
     <string name="item_search_limit">Забагато пошуків картинок. Знову можна о %1$s.</string>
@@ -80,7 +81,7 @@
     <string name="item_search_down_body">Збій на їхньому боці, а не у вашому зʼєднанні. Спробуйте за хвилину або додайте картку за назвою.</string>
     <string name="item_search_busy">Сайт картинки зайнятий. Спробуйте знову о %1$s.</string>
     <string name="item_search_busy_soon">Сайт картинки зайнятий. Спробуйте трохи згодом.</string>
-    <string name="item_search_waiting">Чекаємо на джерело до %1$s…</string>
+    <string name="item_search_waiting">Пошук зайнятий. Продовжиться сам о %1$s.</string>
     <string name="item_search_from_sources">З %1$s</string>
     <string name="item_search_web_source">інтернету</string>
     <string name="item_search_kind_movie">Фільм</string>

@@ -219,6 +219,7 @@ class TierListsViewModel @Inject constructor(
 
         runSuspendCatching {
             lastLoadedLists = repository.getTierListSummaries()
+            preferences.settleBoardsView(noLists = lastLoadedLists.isEmpty())
             started = startedLists()
             loaded = true
             emitSuccess().join()

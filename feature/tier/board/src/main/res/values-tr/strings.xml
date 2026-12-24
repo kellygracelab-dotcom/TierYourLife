@@ -214,6 +214,12 @@
         <item quantity="other">%d yerleştirildi</item>
     </plurals>
     <string name="board_nothing_placed">henüz yerleştirilen yok</string>
+    <string name="tray_pick_films">Başlamak için 3 film seçin</string>
+    <string name="tray_pick_games">Başlamak için 3 oyun seçin</string>
+    <string name="tray_pick_books">Başlamak için 3 kitap seçin</string>
+    <string name="tray_add_cards">Başlamak için 3 kart ekleyin</string>
+    <string name="board_no_cards">Henüz kart yok</string>
+    <string name="board_name_hint">Listenize ad verin</string>
     <string name="board_header_counts">%1$s · %2$s</string>
     <string name="board_names_on_cards">Kartlarda adlar</string>
     <string name="board_names_on_cards_sub">Her görselin altında adın yazdığı bir şerit</string>

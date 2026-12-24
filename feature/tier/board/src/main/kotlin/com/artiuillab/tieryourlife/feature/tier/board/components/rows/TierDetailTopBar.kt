@@ -112,6 +112,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.play.PLAY_MIN_CARDS
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.UntitledNames
 import kotlin.math.roundToInt
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
@@ -845,10 +846,12 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename:
         )
     } else if (folded > FOLDED_TITLE_FROM) {
         val renameLabel = stringResource(R.string.tier_detail_content_description_edit_title)
+        val unnamed = onRename != null && UntitledNames.isUntitled(title)
         Text(
-            text = title,
+            text = if (unnamed) stringResource(R.string.board_name_hint) else title,
             modifier = Modifier
                 .fillMaxWidth()
+                .saidAs(title.takeIf { unnamed })
                 .heightIn(min = 48.dp)
                 .then(if (onRename != null) Modifier.clickable(onClickLabel = renameLabel, onClick = onRename) else Modifier)
                 .wrapContentHeight()
@@ -857,10 +860,18 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename:
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = nameColor(unnamed),
         )
     }
 }
+
+/** The word to name a list stands quieter than a name. */
+@Composable
+private fun nameColor(unnamed: Boolean) = if (unnamed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+
+/** Read aloud as the [name] the list goes by, whatever stands in its place. */
+private fun Modifier.saidAs(name: String?): Modifier =
+    if (name.isNullOrBlank()) this else semantics { contentDescription = name }
 
 internal const val FOLDED_TITLE_FROM = 0.5f
 
@@ -918,12 +929,13 @@ private fun FoldingStorey(state: TopAppBarState, content: @Composable () -> Unit
 }
 
 /**
- * "12 cards" when every card is placed, "12 cards · 5 placed" when some are, "1 card · nothing placed yet" when none.
+ * "No cards yet" on an empty board, "12 cards" when every card is placed, "12 cards · 5 placed" when some are, "1 card · nothing placed yet" when none.
  * With [play] still short of cards, "2 cards · Play from 3 cards": the minimum seen before Play is tapped (Codex AD23).
  */
 @Composable
 fun boardCounts(list: TierList, play: PlayButton? = null): String {
     val cards = list.tiers.sumOf { it.items.size }
+    if (cards == 0) return stringResource(R.string.board_no_cards)
     val placed = list.tiers.filterNot { it.isPool }.sumOf { it.items.size }
     val all = pluralStringResource(R.plurals.board_cards_count, cards, cards)
     if (play != null && !play.enabled) {
@@ -948,7 +960,8 @@ private fun EditableListTitle(
 ) {
     if (editing) {
         var fieldValue by remember {
-            mutableStateOf(TextFieldValue(text = title, selection = TextRange(title.length)))
+            val name = nameToEdit(title)
+            mutableStateOf(TextFieldValue(text = name, selection = TextRange(name.length)))
         }
         var hasFocused by remember { mutableStateOf(false) }
         // Done closes the field, and its focus leaves after: one rename, not two.
@@ -990,22 +1003,43 @@ private fun EditableListTitle(
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commit() }),
+            decorationBox = { field -> NameField(title, typed = fieldValue.text, style = style, field = field) },
         )
 
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
     } else {
-        val renameLabel = stringResource(R.string.tier_detail_content_description_edit_title)
-        Text(
-            text = title,
-            modifier = modifier
-                .clickable(onClickLabel = renameLabel) { onEditingChange(true) }
-                .testTag(TierDetailTestTags.HEADER_TITLE),
-            style = style,
-            maxLines = if (wraps) WRAPPED_TITLE_LINES else 1,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        NameToTap(title, style, maxLines = if (wraps) WRAPPED_TITLE_LINES else 1, onTap = { onEditingChange(true) }, modifier = modifier)
     }
+}
+
+/** A list nobody has named yet opens an empty field: there is no name to wipe first. */
+private fun nameToEdit(title: String): String = if (UntitledNames.isUntitled(title)) "" else title
+
+/** The field for a name; on a list with none it asks for one until something is typed. */
+@Composable
+private fun NameField(title: String, typed: String, style: TextStyle, field: @Composable () -> Unit) {
+    Box {
+        if (typed.isEmpty() && UntitledNames.isUntitled(title)) Text(stringResource(R.string.board_name_hint), style = style, color = nameColor(unnamed = true))
+        field()
+    }
+}
+
+/** The name, or the word to give one, which a tap opens for writing. */
+@Composable
+private fun NameToTap(title: String, style: TextStyle, maxLines: Int, onTap: () -> Unit, modifier: Modifier) {
+    val unnamed = UntitledNames.isUntitled(title)
+    val renameLabel = stringResource(R.string.tier_detail_content_description_edit_title)
+    Text(
+        text = if (unnamed) stringResource(R.string.board_name_hint) else title,
+        modifier = modifier
+            .saidAs(title.takeIf { unnamed })
+            .clickable(onClickLabel = renameLabel) { onTap() }
+            .testTag(TierDetailTestTags.HEADER_TITLE),
+        style = style,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        color = nameColor(unnamed),
+    )
 }
 
 private const val WRAPPED_TITLE_LINES = 3

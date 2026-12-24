@@ -161,6 +161,7 @@ class StarterTrayTest {
                         state = TierDetailUiState.Success(board(mine.values.toList())),
                         actions = TierDetailActions(
                             onAddClick = {},
+                            trayAsk = TrayAsk.Films,
                             starters = StarterTray(
                                 title = TITLE,
                                 cards = cards.mapIndexed { at, card -> StarterCard(card, added = mine[at]) },

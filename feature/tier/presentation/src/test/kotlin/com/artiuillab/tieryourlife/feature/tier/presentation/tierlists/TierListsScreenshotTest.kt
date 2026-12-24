@@ -132,6 +132,20 @@ class TierListsScreenshotTest {
         capture("lists_empty_offline", dark = true) { EmptyLists() }
     }
 
+    // Designer, 24.12, point 7: the first list, as a picture from the start of its line.
+    private val first = TierListsUiState.Success(previewTierLists.take(1), 1, 0, asPictures = true)
+
+    @Composable
+    private fun FirstList() = TierListsScreenContent(first, onTierListClick = {}, tabs = { HomeTabs(HomeTab.Mine, onSelect = {}) })
+
+    @Test
+    @Config(qualifiers = "w360dp-h880dp-xhdpi")
+    fun theFirstList() = capture("lists_first") { FirstList() }
+
+    @Test
+    @Config(qualifiers = "w360dp-h880dp-xhdpi")
+    fun theFirstList_dark() = capture("lists_first_dark", dark = true) { FirstList() }
+
     @Test
     fun lists_phonePortrait() = capture("lists_phone_portrait") { TierListsScreenContent(boards, onTierListClick = {}) }
 

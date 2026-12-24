@@ -59,7 +59,8 @@
         <item quantity="other">%1$s Ergebnisse in %2$s</item>
     </plurals>
     <string name="item_search_everywhere">Überall suchen</string>
-    <string name="item_search_empty_everywhere_body">In allen Katalogen und im Web suchen?</string>
+    <string name="item_search_empty_here">„%1$s“ ist hier noch nicht dabei</string>
+    <string name="item_search_empty_more">Wir können an mehr Stellen und im Web suchen.</string>
     <string name="item_search_notice_web_daily">Die Websuche ist für heute aufgebraucht. Wir suchen in den Katalogen – morgen wieder überall.</string>
     <string name="item_search_notice_web_off">Die Websuche pausiert gerade. Wir suchen in den Katalogen.</string>
     <string name="item_search_limit">Zu viele Bildsuchen. Wieder möglich um %1$s.</string>
@@ -70,7 +71,7 @@
     <string name="item_search_down_body">Der Fehler liegt bei ihnen, nicht an deiner Verbindung. Versuch es in einer Minute erneut oder füge die Karte mit ihrem Namen hinzu.</string>
     <string name="item_search_busy">Die Seite des Bildes ist ausgelastet. Versuch es um %1$s noch einmal.</string>
     <string name="item_search_busy_soon">Die Seite des Bildes ist ausgelastet. Versuch es gleich noch einmal.</string>
-    <string name="item_search_waiting">Warten auf die Quelle bis %1$s…</string>
+    <string name="item_search_waiting">Die Suche ist ausgelastet. Sie geht um %1$s von selbst weiter.</string>
     <string name="item_search_from_sources">Aus %1$s</string>
     <string name="item_search_web_source">dem Web</string>
     <string name="item_search_kind_movie">Film</string>

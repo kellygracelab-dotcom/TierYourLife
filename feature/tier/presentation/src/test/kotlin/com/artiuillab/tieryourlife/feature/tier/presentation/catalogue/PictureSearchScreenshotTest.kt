@@ -230,6 +230,18 @@ class PictureSearchScreenshotTest {
     }
 
     @Test
+    fun nothingInAll_offersEverywhere_dark() = capture("picture_search_empty_all_dark", dark = true) {
+        CatalogueSearchScreenContent(
+            state = CatalogueSearchUiState.Empty(query = "borscht"),
+            query = "borscht",
+            onQueryChange = {},
+            onSearchClick = {},
+            listTitle = "PS2 era games",
+            scopes = ScopeChoice(first = PictureScope.Games, selected = PictureScope.All, onSelect = {}),
+        )
+    }
+
+    @Test
     fun theWebsDayIsUsedUp_saysSoInOneLine_dark() = capture("picture_search_web_limit_dark", dark = true) {
         CatalogueSearchScreenContent(
             state = CatalogueSearchUiState.Success(items = naruto().take(3), notice = SearchNotice.WebDailyLimit),

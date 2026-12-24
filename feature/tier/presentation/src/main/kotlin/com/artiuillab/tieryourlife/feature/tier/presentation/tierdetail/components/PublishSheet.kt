@@ -56,6 +56,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.common.choosableSections
 import com.artiuillab.tieryourlife.feature.tier.board.common.label
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.publishErrorText
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.UntitledNames
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.topicpicker.MAX_TOPIC_NAME_LENGTH
 import com.artiuillab.tieryourlife.feature.tier.presentation.topicpicker.cleanTopicName

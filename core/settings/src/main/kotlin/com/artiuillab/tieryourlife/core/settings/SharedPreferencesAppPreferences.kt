@@ -258,12 +258,14 @@ class SharedPreferencesAppPreferences @Inject constructor(
         prefs.edit { putBoolean(KEY_SEND_USAGE, on) }
     }
 
-    // Rows by default: they say how many cards are ranked and how many wait,
-    // which pictures cannot, and that is the more useful thing to open on.
     override fun boardsAsPictures(): Boolean = prefs.getBoolean(KEY_BOARDS_AS_PICTURES, false)
 
     override fun setBoardsAsPictures(asPictures: Boolean) {
         prefs.edit { putBoolean(KEY_BOARDS_AS_PICTURES, asPictures) }
+    }
+
+    override fun settleBoardsView(noLists: Boolean) {
+        if (!prefs.contains(KEY_BOARDS_AS_PICTURES)) setBoardsAsPictures(noLists)
     }
 
     override fun backUpBoards(account: String): Boolean = prefs.getBoolean(backUpKey(account), true)

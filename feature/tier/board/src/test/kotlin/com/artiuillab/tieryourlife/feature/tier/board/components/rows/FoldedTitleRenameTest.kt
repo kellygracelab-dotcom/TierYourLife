@@ -6,7 +6,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,11 +37,11 @@ class FoldedTitleRenameTest {
     private val state = TopAppBarState(-Float.MAX_VALUE, 0f, 0f)
     private var settings = 0
 
-    private fun showFolded(renames: Boolean = true) {
+    private fun showFolded(renames: Boolean = true, title: String = "Studio Ghibli films") {
         composeRule.setContent {
             TierYourLifeTheme {
                 OwnBoardTopBar(
-                    title = "Studio Ghibli films",
+                    title = title,
                     counts = "12 cards",
                     state = state,
                     onBack = {},
@@ -72,6 +74,14 @@ class FoldedTitleRenameTest {
             .assert(SemanticsMatcher("says Rename list") { it.config[SemanticsActions.OnClick].label == "Rename list" })
             .performClick()
         typeTheName()
+    }
+
+    @Test
+    fun aListWithNoName_asksForOne_andIsStillSaidByWhatItIsCalled() {
+        showFolded(title = "Untitled list")
+        composeRule.onNodeWithTag(TierDetailTestTags.FOLDED_TITLE)
+            .assertTextEquals("Name your list")
+            .assertContentDescriptionEquals("Untitled list")
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.artiuillab.tieryourlife.feature.tier.board
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.tips.InMemoryTipMemory
 import com.artiuillab.tieryourlife.core.theme.tips.LocalTipMemory
@@ -55,9 +59,15 @@ class BoardTipsTest {
         )
     }
 
-    private fun show(list: TierList, memory: InMemoryTipMemory, actions: TierDetailActions = TierDetailActions(), dark: Boolean = false) {
+    private fun show(
+        list: TierList,
+        memory: InMemoryTipMemory,
+        actions: TierDetailActions = TierDetailActions(),
+        dark: Boolean = false,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+    ) {
         composeRule.setContent {
-            CompositionLocalProvider(LocalTipMemory provides memory) {
+            CompositionLocalProvider(LocalTipMemory provides memory, LocalLayoutDirection provides direction) {
                 TierYourLifeTheme(darkTheme = dark) {
                     TierDetailScreenContent(state = TierDetailUiState.Success(list), actions = actions)
                 }
@@ -213,6 +223,63 @@ class BoardTipsTest {
 
     @Test
     fun playTip_light() = capture("tip_play_light", board(placed = 1, inPool = 24), tips(Tip.Place), TierDetailActions(onPlay = {}))
+
+    // Designer, 24.12, point 8: the Play tip hid the card just placed.
+    private fun boundsOf(tag: String): Rect = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+
+    private fun dp(value: Int): Float = with(composeRule.density) { value.dp.toPx() }
+
+    /** Five tiers, one card in the [tier]-th, the rest in the pool. */
+    private fun oneIn(tier: Int): TierList {
+        val cards = (1L..12L).map { TierItem(id = it, title = "Card $it", imageUrl = null) }
+        val tiers = listOf("S", "A", "B", "C", "D").mapIndexed { at, label ->
+            Tier(id = at + 1L, label = label, colorLight = "#B03A32", colorDark = "#F1948C", items = cards.take(1).takeIf { at == tier }.orEmpty())
+        }
+        return TierList(id = 1, title = "Sci-fi films", tiers = tiers + Tier(POOL, "Pool", "#000000", "#000000", cards.drop(1), isPool = true))
+    }
+
+    private val play = TierDetailActions(onPlay = {}, onAddClick = {})
+
+    @Test
+    fun playTip_standsOverTheTray_clearOfThePlacedCard() {
+        show(oneIn(tier = 0), tips(Tip.Place), play)
+
+        val bubble = boundsOf(TipTestTags.BUBBLE)
+        assertEquals(boundsOf(TierDetailTestTags.POOL_PANEL).top - dp(8), bubble.bottom, 1f)
+        assertEquals(boundsOf(TierDetailTestTags.POOL_PANEL).right - dp(12), bubble.right, 1f)
+        assertFalse(bubble.overlaps(boundsOf(TierDetailTestTags.tile(1))))
+        composeRule.onNodeWithTag(TipTestTags.RING).assertIsDisplayed()
+    }
+
+    @Test
+    fun playTip_inArabic_standsAtTheLinesEnd() {
+        show(oneIn(tier = 0), tips(Tip.Place), play, direction = LayoutDirection.Rtl)
+
+        assertEquals(dp(12), boundsOf(TipTestTags.BUBBLE).left, 1f)
+    }
+
+    @Test
+    @Config(qualifiers = CI_EMULATOR)
+    fun playTip_overACardLowOnASmallScreen_goesBackUnderPlay() {
+        // B is the lowest tier whole on this screen, right over the tray.
+        show(oneIn(tier = 2), tips(Tip.Place), play)
+
+        val bubble = boundsOf(TipTestTags.BUBBLE)
+        assertTrue(bubble.top > boundsOf(TierDetailTestTags.PLAY).bottom)
+        assertTrue(bubble.bottom < boundsOf(TierDetailTestTags.POOL_PANEL).top - dp(8) - 1f)
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/tip_play_320x640_low.png", roborazziOptions = OPTIONS)
+    }
+
+    @Test
+    @Config(qualifiers = PHONE_LANDSCAPE)
+    fun playTip_withThePoolBeside_standsAtTheBoardsFoot() {
+        show(oneIn(tier = 0), tips(Tip.Place), play)
+
+        val bubble = boundsOf(TipTestTags.BUBBLE)
+        assertTrue(bubble.right < boundsOf(TierDetailTestTags.POOL_COLUMN).left)
+        assertEquals(composeRule.onRoot().fetchSemanticsNode().boundsInRoot.bottom - dp(12), bubble.bottom, 1f)
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/tip_play_landscape.png", roborazziOptions = OPTIONS)
+    }
 
     @Test
     fun addTip_light() = capture("tip_add_light", board(placed = 0, inPool = 0), tips())

@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.StarterTray
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TrayAsk
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
@@ -113,6 +114,8 @@ data class TierDetailActions(
     val placedTray: PlacedTray? = null,
     /** Popular cards in the tray of a list just started with a theme. */
     val starters: StarterTray? = null,
+    /** What the tray of one's own list asks for while it holds almost nothing; null leaves it its count. */
+    val trayAsk: TrayAsk? = null,
     /** The card in «Your list is live» asking for notifications; null where it is not offered. */
     val pushAsk: PushAsk? = null,
 )

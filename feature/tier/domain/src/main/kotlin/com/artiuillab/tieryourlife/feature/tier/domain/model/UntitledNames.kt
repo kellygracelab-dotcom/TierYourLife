@@ -1,4 +1,4 @@
-package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components
+package com.artiuillab.tieryourlife.feature.tier.domain.model
 
 /**
  * What a list made without a name is called, in each language the app is
@@ -6,7 +6,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.compone
  * language since: a list made untitled in Russian is still untitled in
  * Ukrainian. A test holds this to every translation.
  */
-internal object UntitledNames {
+object UntitledNames {
     private val names = setOf(
         "Untitled list",
         "قائمة بلا عنوان",
