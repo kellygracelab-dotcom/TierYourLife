@@ -103,7 +103,10 @@ class TierListsViewModel @Inject constructor(
         conflictsSeen = preferences.conflictsSeen()
         viewModelScope.launch {
             pictures.restoring.collect { progress ->
+                // The boards are all here by then: shown now, not after the last of their pictures.
+                val began = restoringPictures.finished && !progress.finished
                 restoringPictures = progress
+                if (loaded && began) showWhatTheRunLeft()
                 if (loaded) emitSuccess()
             }
         }

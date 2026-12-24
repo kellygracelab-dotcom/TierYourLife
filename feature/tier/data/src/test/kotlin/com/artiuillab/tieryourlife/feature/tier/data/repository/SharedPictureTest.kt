@@ -26,8 +26,7 @@ class SharedPictureTest : SyncEngineBench() {
         shared = File(store.copyToInternalStorage("content://poster"))
         val (original, copy) = listOf(givenLocalBoard("Films", owner = "ann"), givenLocalBoard("Films", owner = "bob"))
             .map { uid -> dao.itemsOf(dao.boardByUid(uid)!!.id).single() }
-        dao.setItemImage(original.uid, shared.path)
-        dao.setItemImage(copy.uid, shared.path)
+        listOf(original, copy).forEach { dao.updateItem(it.copy(imageUrl = shared.path)) }
         return original.id to copy.id
     }
 

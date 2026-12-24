@@ -206,6 +206,28 @@ class TierListsViewModelTest {
         }
     }
 
+    // A run ends with its last picture: on a new phone Your lists stood empty under the banner until then.
+    @Test
+    fun boardsThatCameDown_areShownWhileTheirPicturesStillCome() = runBlocking<Unit> {
+        val accounts = FakeAccountRepository(Account.SignedIn(email = "a@example.com", photoUrl = null, uid = "uid-a"))
+        val repository = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Before")))
+        val sync = HeldSync()
+        val restore = object : PictureRestore {
+            override val restoring = MutableStateFlow(PictureRestore.Progress.Idle)
+        }
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), accounts, sync, restore, NoOwnerChange)
+        viewModel.loadTierLists()
+        withTimeout(5_000) { sync.runs.first { it == 1 } }
+
+        repository.renameTierList(1, "Came from the account")
+        restore.restoring.value = PictureRestore.Progress(done = 0, total = 40)
+
+        viewModel.state.firstWithin {
+            it is TierListsUiState.Success && it.lists.singleOrNull()?.title == "Came from the account" && it.restoringPictures.total == 40
+        }
+        sync.release.complete(Unit)
+    }
+
     // A12: a run started by a returning connection changed the boards, and
     // the list kept showing what was there before until something else redrew it.
     @Test

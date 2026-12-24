@@ -3,7 +3,12 @@ package com.artiuillab.tieryourlife.feature.tier.board.components
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -24,6 +29,8 @@ import coil3.size.Scale
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.orDefaultFor
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.PicturesArrived
+import java.io.File
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -53,28 +60,24 @@ fun FocusedImage(
     val fadeMillis = if (LocalInspectionMode.current) 0 else crossfadeMillis
     val preview = remember(cardPicture, cardPictureBefore) { shownBefore(cardPicture, cardPictureBefore) }
     val success = successOf(cardPicture, onShown)
-    val error: ((AsyncImagePainter.State.Error) -> Unit)? = if (onError == null && onFailure == null) {
-        null
-    } else {
-        { failed ->
-            onError?.invoke()
-            onFailure?.invoke(failed.result.throwable)
-        }
-    }
+    val arrival = arrivalOf(model)
+    val error = errorOf(arrival, onError, onFailure)
     // A board draws hundreds of cards at their picture's own size: measuring each first is kept for a close crop.
     if (zoom <= CoverFocus.MIN_ZOOM) {
         val request = remember(model, fadeMillis, preview) {
             ImageRequest.Builder(context).data(model).placeholderMemoryCacheKey(preview).apply { if (fadeMillis > 0) crossfade(fadeMillis) }.build()
         }
-        AsyncImage(
-            model = request,
-            contentDescription = contentDescription,
-            contentScale = focusScale(focus),
-            alignment = focusAlignment(focus),
-            modifier = modifier,
-            onSuccess = success,
-            onError = error,
-        )
+        key(arrival?.came) {
+            AsyncImage(
+                model = request,
+                contentDescription = contentDescription,
+                contentScale = focusScale(focus),
+                alignment = focusAlignment(focus),
+                modifier = modifier,
+                onSuccess = success,
+                onError = error,
+            )
+        }
         return
     }
     BoxWithConstraints(modifier) {
@@ -94,15 +97,48 @@ fun FocusedImage(
                 }
                 .build()
         }
-        AsyncImage(
-            model = request,
-            contentDescription = contentDescription,
-            contentScale = focusScale(focus),
-            alignment = focusAlignment(focus),
-            modifier = Modifier.fillMaxSize(),
-            onSuccess = success,
-            onError = error,
-        )
+        key(arrival?.came) {
+            AsyncImage(
+                model = request,
+                contentDescription = contentDescription,
+                contentScale = focusScale(focus),
+                alignment = focusAlignment(focus),
+                modifier = Modifier.fillMaxSize(),
+                onSuccess = success,
+                onError = error,
+            )
+        }
+    }
+}
+
+/** One of this phone's own pictures that was not here when asked for: still on its way from the account. */
+private class Arrival {
+    var missed by mutableStateOf(false)
+
+    /** Drawn anew once, not again: a file that is here and will not open would be asked for without end. */
+    var came by mutableStateOf(false)
+}
+
+/** Null for a picture from the web, which nothing brings to this phone. */
+@Composable
+private fun arrivalOf(model: Any?): Arrival? {
+    val path = (model as? String)?.takeIf { File(it).isAbsolute } ?: return null
+    val arrival = remember(path) { Arrival() }
+    if (arrival.missed && !arrival.came) {
+        LaunchedEffect(arrival) {
+            PicturesArrived.await(path)
+            arrival.came = true
+        }
+    }
+    return arrival
+}
+
+private fun errorOf(arrival: Arrival?, onError: (() -> Unit)?, onFailure: ((Throwable) -> Unit)?): ((AsyncImagePainter.State.Error) -> Unit)? {
+    if (arrival == null && onError == null && onFailure == null) return null
+    return { failed ->
+        arrival?.missed = true
+        onError?.invoke()
+        onFailure?.invoke(failed.result.throwable)
     }
 }
 
