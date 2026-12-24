@@ -103,8 +103,10 @@ class FeedLoader(
      */
     fun open() {
         val reader = cache.reader()
-        if (reader != readFor) {
-            readFor = reader
+        val before = readFor
+        readFor = reader
+        // A first launch turns nobody into a guest under the feed: what shows is nobody's, and it stays.
+        if (before != null && reader != before) {
             readKept = false
             refreshJob?.cancel()
             moreJob?.cancel()
@@ -124,6 +126,11 @@ class FeedLoader(
             }
             refresh(pulled = false)
         }
+    }
+
+    /** The first screen, for a phone with nothing kept: anything already shown is newer or this person's own. */
+    fun showFirst(page: CommunityPage, atMillis: Long) {
+        if (_pane.value.phase != FeedPhase.Ready) show(page, atMillis, answered = false)
     }
 
     fun pullToRefresh() = refresh(pulled = true)

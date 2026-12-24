@@ -83,7 +83,6 @@ import com.artiuillab.tieryourlife.feature.community.presentation.section.Waitin
 import com.artiuillab.tieryourlife.feature.community.presentation.section.WaitingTopicSheet
 import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
 import com.artiuillab.tieryourlife.feature.tier.board.common.rememberSectionNames
-import com.artiuillab.tieryourlife.feature.tier.board.components.ArtPictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.PrefetchArt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -270,7 +269,7 @@ fun CommunityHomeContent(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val layout = homeLayoutFor(currentWindowShape, maxHeight)
             if (layout == HomeLayout.Cover) {
-                CoverCommunityGrid(onBack = null, sections = explore.sections, onOpenSection = destinations.onOpenSection)
+                CoverCommunityGrid(onBack = null, sections = explore.tiles, onOpenSection = destinations.onOpenSection)
             } else {
                 HomeBody(explore, following, layout, feeds, exploreCalls, destinations, tabs, startOnFollowing)
                 if (picturesOnWifiOnly != null) {
@@ -291,7 +290,7 @@ fun CommunityHomeContent(
 private fun PrefetchCovers(explore: FeedPane, following: FeedPane, cardWidth: Int, picturesOnWifiOnly: () -> Boolean) {
     val coverHeight = (cardWidth / LIST_ART_ASPECT).toInt()
     val arts = remember(explore, following) {
-        (explore.kept() + following.kept()).map { ArtPictures(it.coverImageUrl, it.previewImages, it.coverFocus, it.previewFocus, it.collageUrl) }
+        (explore.kept() + following.kept()).map { it.art() }
     }
     PrefetchArt(arts, cardWidth, coverHeight, picturesOnWifiOnly)
 }

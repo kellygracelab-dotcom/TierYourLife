@@ -3,9 +3,9 @@
 A successful **push-main CI** starts .github/workflows/play-internal.yml through
 workflow_run. It signs the exact CI-produced release AAB and releases
 com.artiuillab.tieryourlife to **internal**, status **completed**.
-Once a night the same workflow also moves the newest Internal build already
-served to **closed testing (alpha)**; see below. Production stays Danylo's manual
-decision. There is no selectable package/track input. This workflow never
+Production stays Danylo's manual decision: the app has been public on Google
+Play since 24.12.2026, and a new production release is made by hand in Console.
+Closed testing (alpha) ended the same day; see below. There is no selectable package/track input. This workflow never
 installs anything on his phone.
 
 Every existing Android CI gate remains mandatory. Code changes require build,
@@ -123,54 +123,15 @@ commit marker whose specific Commit step demonstrably never started, recovery
 can resume; missing/ambiguous history stays conservative. Store propagation and
 the real Samsung Google-login check remain the coordinator's separate runtime QA.
 
-## Nightly closed testing (alpha)
+## Closed testing (alpha) has ended
 
-Danylo's decision of 26.11.2026: closed testing gets the latest build by itself,
-without a manual hold each time. .github/workflows/play-alpha-night.yml is only a
-clock (00:30 UTC, 02:30/03:30 Kyiv; it can also be dispatched on main). Its
-completion starts the **alpha** job of play-internal.yml through workflow_run, so
-the existing WIF binding (play-internal.yml, workflow_run, environment
-play-internal) applies unchanged. The job reads no signing secret.
+From 26.11 to 24.12.2026 a nightly clock, play-alpha-night.yml, moved the newest
+served Internal build to closed testing. Danylo ended that test on 24.12.2026,
+when the app went public, and the clock is gone.
 
-Once a night, not on every push: each closed-testing release goes through Google's
-review, and a new one every push would keep restarting it.
-
-The job:
-1. Waits until no other Play Internal run is going: an alpha commit would
-   invalidate an Internal edit still open.
-2. Reads a new edit. Internal must have one completed release; its bundle hash
-   must equal this workflow's own SERVED receipt (play-result artifact of a
-   trusted main run). Nothing else is promoted.
-3. Does nothing when alpha already has that version or newer, or has it sent and
-   not yet live (ALREADY_SENT), when any track has a draft, when an alpha rollout
-   is not completed, or when any alpha release is in a lifecycle other than
-   PUBLISHED (applications.tracks.releases.list for alpha): in review, waiting
-   to be sent, or a state this code does not know. A refused lifecycle read is
-   asked again a few times; still refused, nothing is sent that night
-   (SKIPPED_LIFECYCLE_UNREADABLE). A release Google rejected (NOT_APPROVED)
-   stops the job red with ALPHA_REJECTED and nothing sent, so a person looks.
-   The lifecycle of every alpha release before any write is in the log and
-   the receipt.
-4. Otherwise writes **only the alpha track**: the same version code, no upload,
-   release name closed-<versionCode>-<sha12>, with "What's new" from
-   docs/whats-new/{en-US,uk,ru}.txt (2–5 short lines a tester can read, at most
-   500 characters each; fixes from tester reports first). A missing or too long
-   file sends nothing. Staging is confirmed only with all three notes, and the
-   receipt lists the languages Play shows (releaseNotes). The Android chat
-   rewrites the notes with each user-visible PR, for the PRs since the last
-   alpha. Commit uses ERROR_IF_IN_REVIEW;
-   a review is never cancelled. A commit Play refuses while the edit stays open
-   (HTTP 400/409) changed nothing: the receipt says NOT_SENT and the next night
-   tries again. Any other refusal, e.g. a missing permission, fails the job.
-5. Reports honestly: SERVED only when the alpha lifecycle is PUBLISHED and a new
-   read edit shows the version completed with the exact bundle hash;
-   SENT_FOR_REVIEW or APPROVED_NOT_PUBLISHED while Google has it; otherwise
-   COMMITTED with the lifecycle state as Play names it (or none, when this
-   account may not read it). Every receipt lists alpha's lifecycle by version. Receipt artifact:
-   play-alpha-<run>-<attempt>, plus the run summary.
-
-Production and other tracks are never written. The service account's testing
-release access covers closed testing; no broader permission is requested.
+The **alpha** job of play-internal.yml and .github/scripts/play_internal/alpha.py
+are still in the repository. Only a run of that clock could start the job, so it
+never runs and nothing is sent to alpha.
 
 ## Hold for manual Console changes
 
@@ -179,10 +140,8 @@ Neither a track snapshot nor ERROR_IF_IN_REVIEW fully enumerates unsent listing,
 data-safety and other metadata. Do not claim that those are all visible to this
 API. Use a **specific manual-write window**, not a confirmation for each release.
 
-Moving a build to closed testing no longer needs this hold: the nightly job
-does it. The hold is only for other Console changes (production, listing, data
-safety and so on). Before preparing them, the owner disables **only Play
-Internal**, which also stops the nightly closed-testing job:
+The hold is for Console changes made by hand (production, listing, data safety
+and so on). Before preparing them, the owner disables **only Play Internal**:
 
     gh workflow disable play-internal.yml -R kellygracelab-dotcom/TierYourLife
 
@@ -205,7 +164,7 @@ hold or confirmation.
 
 ## The review card's moment
 
-Since 23.12.2026 every build, the closed test's included, asks for Google's review
+Since 23.12.2026 every build asks for Google's review
 card at production's moment (Marketing, 12.12): a list of five cards or more
 finished to the end on the second day of use, or the third such list, whichever
 comes first. Still never in the first ten minutes after installing, once per

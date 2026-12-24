@@ -41,6 +41,7 @@ import com.artiuillab.tieryourlife.feature.account.presentation.navigation.navig
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.aiStudioScreen
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.navigateToAiStudio
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CommunityHomeScreen
+import com.artiuillab.tieryourlife.feature.community.presentation.explore.PrepareCommunityPictures
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ProvideAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.CommunityRoute
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.allSectionsScreen
@@ -96,8 +97,6 @@ fun TierYourLifeNavHost(
     handOff: HandOff? = null,
     onHandOffDone: () -> Unit = {},
     onBoardShown: (Long?) -> Unit = {},
-    /** Someone with no lists yet starts on the community's, where there is something to see. */
-    startOnCommunity: Boolean = false,
     opening: PushOpen? = null,
     onOpened: () -> Unit = {},
 ) {
@@ -124,7 +123,6 @@ fun TierYourLifeNavHost(
                 onThemeChoiceChange = onThemeChoiceChange,
                 languageTag = languageTag,
                 onLanguageTagChange = onLanguageTagChange,
-                startOnCommunity = startOnCommunity,
             )
         }
     }
@@ -219,9 +217,11 @@ private fun NavHostController.goTo(destination: RailDestination) {
 private fun NavGraphBuilder.homeScreen(navController: NavHostController, openList: (CommunityRoute.CommunityList) -> Unit) {
     composable<Route.TierLists> { backStackEntry ->
         val route = backStackEntry.toRoute<Route.TierLists>()
+        PrepareCommunityPictures()
+        val hasRail = currentWindowShape.hasRail
         HomeScreen(
             startOnCommunity = route.community,
-            mine = { tabs, arrival ->
+            mine = { tabs, arrival, toCommunity ->
                 TierListsScreen(
                     makeBoard = route.makeBoard,
                     onTierListClick = { id -> navController.navigateToTierDetail(id) },
@@ -230,7 +230,11 @@ private fun NavGraphBuilder.homeScreen(navController: NavHostController, openLis
                     onNewListCreated = { id, first -> navController.navigateToTierDetail(id, fresh = true, firstBoard = first) },
                     tabs = tabs,
                     onContinueStarted = { id, resume -> openList(CommunityRoute.CommunityList(publishedId = id, resumeGame = resume)) },
-                    onTryReadyList = { id -> openList(CommunityRoute.CommunityList(publishedId = id, rankFirst = true)) },
+                    onTryReadyList = { id, title, cards ->
+                        openList(CommunityRoute.CommunityList(publishedId = id, title = title, itemCount = cards, anonymous = true, rankFirst = true))
+                    },
+                    // The rail shows which half is open, so there it is the rail's own way over.
+                    onMoreLists = { if (hasRail) navController.goTo(RailDestination.Community) else toCommunity() },
                     arrival = arrival,
                 )
             },
@@ -318,7 +322,6 @@ private fun NavContent(
     onThemeChoiceChange: (ThemeChoice) -> Unit,
     languageTag: String?,
     onLanguageTagChange: (String?) -> Unit,
-    startOnCommunity: Boolean,
 ) {
     // A card that knows the list is the reader's own goes to its board, with no page pushed in between.
     val openList = rememberListOpener(
@@ -328,7 +331,7 @@ private fun NavContent(
     val shift = with(LocalDensity.current) { AXIS_SHIFT.roundToPx() }
     NavHost(
         navController = navController,
-        startDestination = Route.TierLists(community = startOnCommunity),
+        startDestination = Route.TierLists(),
         enterTransition = {
             when {
                 betweenTopLevels() -> topLevelIn()

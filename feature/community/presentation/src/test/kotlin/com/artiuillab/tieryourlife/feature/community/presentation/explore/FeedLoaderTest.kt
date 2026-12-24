@@ -80,6 +80,42 @@ class FeedLoaderTest {
         assertEquals(listOf<String?>(null, null), asked)
     }
 
+    // Danylo, 24.12: the first launch showed grey cards for five seconds.
+    @Test
+    fun theFirstScreen_showsUntilTheAnswer_andNeverOverIt_norIsKeptAsOne() = runTest {
+        val cache = FakeCommunityFeedCache()
+        val loader = loader(cache)
+        loader.showFirst(page("a", next = "a"), 1L)
+        assertEquals(listOf("a"), loader.pane.value.lists.map { it.id })
+        assertTrue(cache.kept.isEmpty())
+
+        answers += Result.success(page("a", "b"))
+        loader.open()
+        advanceUntilIdle()
+        assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
+
+        loader.showFirst(page("late"), 2L)
+        assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
+    }
+
+    @Test
+    fun becomingAGuestOnTheFirstLaunch_leavesTheFeedOnScreen() = runTest {
+        val cache = object : FakeCommunityFeedCache() {
+            var who: String? = null
+            override fun reader(): String? = who
+        }
+        val loader = loader(cache)
+        answers += Result.success(page("a", "b"))
+        loader.open()
+        advanceUntilIdle()
+
+        cache.who = "guest"
+        answers += Result.success(page("a", "b"))
+        loader.open()
+
+        assertEquals(listOf("a", "b"), loader.pane.value.lists.map { it.id })
+    }
+
     @Test
     fun theSamePersonComingBack_asksTheServerAgain() = runTest {
         answers += Result.success(page("a"))

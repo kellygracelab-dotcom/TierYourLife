@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -130,7 +129,9 @@ fun TierListsScreen(
     /** Someone else's list begun here, opened where it was left, with its game when [resumeGame]. */
     onContinueStarted: (listId: String, resumeGame: Boolean) -> Unit = { _, _ -> },
     /** "Try it" on the ready list a newcomer is offered: opened to be ranked. */
-    onTryReadyList: (listId: String) -> Unit = {},
+    onTryReadyList: (listId: String, title: String, cards: Int) -> Unit = { _, _, _ -> },
+    /** The way from an empty Your lists to the other half. */
+    onMoreLists: () -> Unit = {},
     /** From the home screen, which outlives a tab switch; null when this screen stands alone. */
     arrival: Any? = null,
     viewModel: TierListsViewModel = hiltViewModel(),
@@ -182,6 +183,7 @@ fun TierListsScreen(
         picturesOnWifiOnly = viewModel::picturesOnWifiOnly,
         onContinueStarted = onContinueStarted,
         onTryReadyList = onTryReadyList,
+        onMoreLists = onMoreLists,
         onDiscardStarted = viewModel::discardStarted,
         onUndoDiscardStarted = viewModel::undoDiscardStarted,
         updatedElsewhere = viewModel.updatedElsewhere,
@@ -218,7 +220,9 @@ fun TierListsScreenContent(
     /** Null draws without fetching any pictures ahead, as a test or a preview should. */
     picturesOnWifiOnly: (() -> Boolean)? = null,
     onContinueStarted: (listId: String, resumeGame: Boolean) -> Unit = { _, _ -> },
-    onTryReadyList: (listId: String) -> Unit = {},
+    onTryReadyList: (listId: String, title: String, cards: Int) -> Unit = { _, _, _ -> },
+    /** The way from an empty Your lists to the other half. */
+    onMoreLists: () -> Unit = {},
     onDiscardStarted: (listId: String) -> Unit = {},
     onUndoDiscardStarted: () -> Unit = {},
     updatedElsewhere: Flow<Unit> = emptyFlow(),
@@ -440,13 +444,19 @@ fun TierListsScreenContent(
 
                         totalListCount == 0 && continuing != null -> Column {
                             Box(Modifier.padding(horizontal = 16.dp).widthIn(max = ContentWidth.Reading)) { continuing() }
-                            HomeEmptyState(onCreateNamedList = onCreateNamedList, modifier = Modifier.weight(1f), readyListMayCome = false)
+                            HomeEmptyState(
+                                onCreateNamedList = onCreateNamedList,
+                                onCreateList = onCreateList,
+                                modifier = Modifier.weight(1f),
+                                offersReadyList = false,
+                            )
                         }
 
                         totalListCount == 0 -> HomeEmptyState(
                             onCreateNamedList = onCreateNamedList,
-                            readyList = success?.readyList,
+                            onCreateList = onCreateList,
                             onTryReadyList = onTryReadyList,
+                            onMoreLists = onMoreLists,
                         )
 
                         else -> HomeContent(
@@ -473,45 +483,30 @@ fun TierListsScreenContent(
             }
             }
 
-            // The button moved into the rail.
-            if (mode == HomeMode.Browsing && !hasRail) {
+            // The button moved into the rail; an empty screen draws its own, with room kept for it.
+            val noListsShown = showsEmptyState || state is TierListsUiState.Loading
+            if (mode == HomeMode.Browsing && !hasRail && !noListsShown) {
                 val newListDescription = stringResource(R.string.cd_new_list)
-                val fabModifier = Modifier
-                    .semantics { contentDescription = newListDescription }
-                    .testTag(TierListsTestTags.FAB)
-                val fabPlace = Modifier
-                    .align(Alignment.BottomEnd)
-                    .navigationBarsPadding()
-                    .padding(16.dp)
-
-                // A bare plus has nothing to take its meaning from until the
-                // first board exists.
-                if (showsEmptyState) {
-                    ExtendedFloatingActionButton(
+                AnimatedVisibility(
+                    visible = rememberShownWhileScrollingUp(boardsScroll),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                    enter = scaleIn() + fadeIn(),
+                    exit = scaleOut() + fadeOut(),
+                ) {
+                    FloatingActionButton(
                         onClick = onCreateList,
-                        modifier = fabPlace.then(fabModifier),
+                        modifier = Modifier
+                            .semantics { contentDescription = newListDescription }
+                            .testTag(TierListsTestTags.FAB)
+                            .size(56.dp),
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         shape = RoundedCornerShape(16.dp),
-                        icon = { PlusIcon(24.dp, MaterialTheme.colorScheme.onPrimaryContainer) },
-                        text = { Text(stringResource(R.string.home_new_list)) },
-                    )
-                } else {
-                    AnimatedVisibility(
-                        visible = rememberShownWhileScrollingUp(boardsScroll),
-                        modifier = fabPlace,
-                        enter = scaleIn() + fadeIn(),
-                        exit = scaleOut() + fadeOut(),
                     ) {
-                        FloatingActionButton(
-                            onClick = onCreateList,
-                            modifier = fabModifier.size(56.dp),
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            shape = RoundedCornerShape(16.dp),
-                        ) {
-                            PlusIcon(24.dp, MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
+                        PlusIcon(24.dp, MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             }

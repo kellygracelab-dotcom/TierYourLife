@@ -34,14 +34,15 @@ import com.artiuillab.tieryourlife.feature.community.presentation.R
  */
 @Composable
 internal fun AllSectionsTile(
-    count: Int,
+    /** Null while nobody has said how many. */
+    count: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     row: Boolean = false,
     style: TileStyle = TileStyle(),
 ) {
     val title = stringResource(R.string.all_sections_title)
-    val counted = countText(R.plurals.all_sections_count, count)
+    val counted = count?.let { countText(R.plurals.all_sections_count, it) }.orEmpty()
     val ink = MaterialTheme.colorScheme.onSurface
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     Box(
@@ -49,7 +50,7 @@ internal fun AllSectionsTile(
             .clip(RoundedCornerShape(style.corner))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick)
-            .semantics { contentDescription = "$title, $counted" }
+            .semantics { contentDescription = if (count == null) title else "$title, $counted" }
             .testTag(ExploreTestTags.ALL_SECTIONS_TILE),
     ) {
         if (row) {

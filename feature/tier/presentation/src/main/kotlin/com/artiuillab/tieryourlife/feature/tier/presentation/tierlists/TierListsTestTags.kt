@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.lists.PublishedFilter
 internal object TierListsTestTags {
     const val SUMMARY = "tier_lists_summary"
     const val READY_LIST = "tier_lists_ready_list"
+    const val READY_LIST_MORE = "tier_lists_ready_list_more"
     const val READY_LIST_TRY = "tier_lists_ready_list_try"
     const val LOADING = "tier_lists_loading"
     const val LISTS = "tier_lists"

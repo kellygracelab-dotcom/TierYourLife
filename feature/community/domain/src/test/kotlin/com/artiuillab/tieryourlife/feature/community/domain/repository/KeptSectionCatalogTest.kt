@@ -2,7 +2,9 @@ package com.artiuillab.tieryourlife.feature.community.domain.repository
 
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityClock
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.FakeFirstScreens
 import com.artiuillab.tieryourlife.feature.community.domain.FakeSectionStore
+import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionDirectory
 import com.artiuillab.tieryourlife.feature.community.domain.model.SectionLookup
@@ -86,6 +88,45 @@ class KeptSectionCatalogTest {
 
         assertEquals(1, community.reads)
         assertEquals(SectionDirectory(), catalog.directory.value)
+    }
+
+    // Danylo, 24.12: on a first launch the tiles had no pictures for five seconds.
+    @Test
+    fun aFirstLaunch_drawsTheFirstScreensSections_andBecomingAGuestTakesNothingAway() = runBlocking {
+        val person = MutableStateFlow<String?>(null)
+        val first = listOf(cars.copy(pictureUrl = "https://p/cars"))
+        val screen = FirstScreen(first, emptyList(), CommunityPage(emptyList()), 1L)
+        val gate = CompletableDeferred<Unit>()
+        val community = object : Community(answer = Result.success(listOf(cars))) {
+            override suspend fun sections(): Result<List<Section>> {
+                gate.await()
+                return super.sections()
+            }
+        }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val catalog = KeptSectionCatalog(community, FakeSectionStore(), clock, scope, person, FakeFirstScreens(screen))
+        assertEquals(first, catalog.directory.value.sections)
+        assertFalse(catalog.directory.value.counted)
+
+        person.value = "guest"
+        assertEquals(first, catalog.directory.value.sections)
+
+        gate.complete(Unit)
+        assertEquals(listOf(cars), catalog.directory.value.sections)
+    }
+
+    @Test
+    fun whatWasKept_isNotReplacedByAFirstScreen() = runBlocking {
+        val kept = SectionDirectory(sections = listOf(cars), fetchedAtMillis = 1L)
+        var asked = false
+        val first = FakeFirstScreens {
+            asked = true
+            null
+        }
+        val catalog = sectionCatalogFor(Community(), FakeSectionStore(kept), clock, first = first)
+
+        assertEquals(kept, catalog.directory.value)
+        assertFalse(asked)
     }
 
     @Test

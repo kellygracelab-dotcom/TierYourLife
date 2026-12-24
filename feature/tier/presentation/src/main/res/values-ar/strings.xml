@@ -173,7 +173,6 @@
     <string name="cd_trash_back">رجوع</string>
 
     <string name="home_start_with">ابدأ بـ</string>
-    <string name="home_start_hint">تُنشئ القائمة فورًا. اضغط على العنوان لتغيير الاسم.</string>
     <string name="home_new_list">قائمة جديدة</string>
     <string name="home_suggestion_films">أفلام</string>
     <string name="home_suggestion_games">ألعاب</string>
@@ -418,6 +417,8 @@
     <string name="started_updated_elsewhere">تم التحديث من جهاز آخر</string>
     <string name="ready_list_label">جديد هنا؟</string>
     <string name="ready_list_try">جرّبها</string>
+    <string name="ready_list_title">أفضل الحيوانات الأليفة</string>
+    <string name="ready_list_more">المزيد من القوائم في المجتمع</string>
     <plurals name="ready_list_cards">
         <item quantity="zero">قائمة جاهزة · %1$d بطاقة</item>
         <item quantity="one">قائمة جاهزة · بطاقة واحدة</item>

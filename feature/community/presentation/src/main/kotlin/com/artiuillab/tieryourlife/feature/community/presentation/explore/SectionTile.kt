@@ -84,6 +84,8 @@ internal fun SectionTile(
     longPressMenu: Boolean = true,
     /** Framed as the long-press menu frames it: picked on the empty Following tab. */
     selected: Boolean = false,
+    /** False while the server has not said what picture it has: then no picture is not yet none. */
+    answered: Boolean = true,
 ) {
     var menuOpen by rememberSaveable(section.id) { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -121,7 +123,7 @@ internal fun SectionTile(
                 .semantics { contentDescription = name }
                 .testTag(ExploreTestTags.tile(section.id)),
         ) {
-            SectionArt(section, Modifier.fillMaxSize())
+            SectionArt(section, Modifier.fillMaxSize(), answered = answered)
             Row(
                 Modifier
                     .align(if (centredLabel) Alignment.CenterStart else Alignment.BottomStart)

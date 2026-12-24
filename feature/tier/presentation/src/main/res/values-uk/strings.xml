@@ -36,7 +36,7 @@
         <item quantity="other">%1$d списку видалено</item>
     </plurals>
     <string name="action_undo">Скасувати</string>
-    <string name="home_empty_title">Оцінюй будь-що</string>
+    <string name="home_empty_title">Оцінюйте будь-що</string>
     <string name="home_empty_body">Фільми, ігри, ресторани, альбоми — будь-що.</string>
     <string name="cd_new_list">Новий список</string>
     <string name="default_tier_list_title">Список без назви</string>
@@ -153,7 +153,6 @@
     <string name="cd_trash_back">Назад</string>
 
     <string name="home_start_with">Почніть з</string>
-    <string name="home_start_hint">Список створиться одразу. Торкніться назви, щоб перейменувати.</string>
     <string name="home_new_list">Новий список</string>
     <string name="home_suggestion_films">Фільми</string>
     <string name="home_suggestion_games">Ігри</string>
@@ -380,6 +379,8 @@
     <string name="started_updated_elsewhere">Оновлено з іншого пристрою</string>
     <string name="ready_list_label">ВПЕРШЕ ТУТ?</string>
     <string name="ready_list_try">Спробувати</string>
+    <string name="ready_list_title">Найкращі домашні улюбленці</string>
+    <string name="ready_list_more">Більше списків у Спільноті</string>
     <plurals name="ready_list_cards">
         <item quantity="one">Готовий список · %1$d картка</item>
         <item quantity="few">Готовий список · %1$d картки</item>

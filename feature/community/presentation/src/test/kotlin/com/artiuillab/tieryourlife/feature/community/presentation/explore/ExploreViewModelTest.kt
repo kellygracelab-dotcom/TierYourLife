@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityClock
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityFeedCache
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityNetwork
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.FakeFirstScreens
 import com.artiuillab.tieryourlife.feature.community.domain.FakeSectionStore
 import com.artiuillab.tieryourlife.feature.community.domain.model.CommunityPage
 import com.artiuillab.tieryourlife.feature.community.domain.model.FeedKeys
@@ -21,6 +22,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.TargetIsStaff
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CachedFeed
+import com.artiuillab.tieryourlife.feature.community.domain.repository.FirstScreen
+import com.artiuillab.tieryourlife.feature.community.domain.repository.FirstScreens
 import com.artiuillab.tieryourlife.feature.community.domain.sectionCatalogFor
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowRefusal
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.signedInFollows
@@ -110,13 +113,15 @@ class ExploreViewModelTest {
         cache: FakeCommunityFeedCache = FakeCommunityFeedCache(),
         kept: SectionDirectory? = null,
         preferences: FakeAppPreferences = FakeAppPreferences(),
+        first: FirstScreens = FakeFirstScreens(),
     ) = ExploreViewModel(
         community,
         cache,
         FakeCommunityNetwork(),
         preferences,
         clock,
-        sectionCatalogFor(community, FakeSectionStore(kept), clock),
+        sectionCatalogFor(community, FakeSectionStore(kept), clock, first = first),
+        first,
         signedInFollows(),
     ).also { made += it }
 
@@ -325,8 +330,123 @@ class ExploreViewModelTest {
         assertEquals(arrived, cache.kept[FeedKeys.EXPLORE_FRESH]?.page?.lists)
     }
 
+    // Danylo, 24.12: a first launch asked for the row, waited for it, and only then asked for Popular.
     @Test
-    fun withNoFreshListsKept_popularWaitsForTheRow_soNothingMovesUnderTheFinger() = runBlocking {
+    fun aFirstLaunchOnAColdServer_showsListsBeforeAnyAnswer_andAsksForEverythingAtOnce() = runBlocking {
+        val cold = CompletableDeferred<Unit>()
+        val out = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+        val arrived = (1..4).map { summary("n$it") }
+        val community = object : Community(freshLists = Result.success(arrived)) {
+            override suspend fun feed(
+                category: String?,
+                query: String?,
+                author: String?,
+                after: String?,
+                sort: FeedSort,
+                following: Boolean,
+                topic: String?,
+            ): Result<CommunityPage> {
+                out += "popular"
+                cold.await()
+                return super.feed(category, query, author, after, sort, following, topic)
+            }
+
+            override suspend fun fresh(): Result<List<PublishedListSummary>> {
+                out += "fresh"
+                cold.await()
+                return super.fresh()
+            }
+
+            override suspend fun sections(): Result<List<Section>> {
+                out += "sections"
+                cold.await()
+                return super.sections()
+            }
+        }
+        val busiest = Section.BUILT_IN.reversed().map { it.copy(pictureUrl = "https://p/${it.id}") }
+        val screen = FirstScreen(busiest, emptyList(), CommunityPage(listOf(summary("house"))), atMillis = 0L)
+        val viewModel = viewModel(community, first = FakeFirstScreens { screen })
+        val seen = viewModel.state.value.tiles.map { it.id }
+
+        viewModel.open()
+        val first = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        assertEquals(listOf("house"), first.feed.lists.map { it.id })
+        // They get their pictures and keep the places they were first drawn in.
+        val pictured = viewModel.state.firstWithin { it.tiles.all { tile -> tile.pictureUrl != null } }
+        assertEquals(seen, pictured.tiles.map { it.id })
+        assertEquals(busiest.map { it.id }, pictured.sections.map { it.id })
+        withTimeout(5_000) { while (out.size < 3) delay(10) }
+
+        cold.complete(Unit)
+        val answered = viewModel.state.firstWithin { it.feed.lists.map { list -> list.id } == listOf("a", "b") }
+        assertEquals(arrived.map { it.id }, answered.fresh.map { it.id })
+    }
+
+    @Test
+    fun aFirstScreenThatCameBeforeTheTab_isThereOnItsFirstFrame() = runBlocking<Unit> {
+        val screen = FirstScreen(Section.BUILT_IN.map { it.copy(lists30d = 1) }, emptyList(), CommunityPage(listOf(summary("house"))), atMillis = 0L)
+        val viewModel = viewModel(Community(), first = FakeFirstScreens(ready = screen))
+
+        assertEquals(listOf("house"), viewModel.state.value.feed.lists.map { it.id })
+        viewModel.state.firstWithin { it.sectionsKnown }
+    }
+
+    // Danylo, 24.12: Games and Film & TV swapped places under the eye, and nine became eleven.
+    @Test
+    fun tilesSeenBeforeTheAnswer_keepTheirPlaces_untilTheNextArrival() = runBlocking {
+        val cold = CompletableDeferred<Unit>()
+        val answer = (Section.BUILT_IN.dropLast(1).reversed() + Section(id = "cars", name = "Cars") + Section.BUILT_IN.last())
+            .map { it.copy(pictureUrl = "https://p/${it.id}") }
+        val community = object : Community() {
+            override suspend fun sections(): Result<List<Section>> {
+                cold.await()
+                return Result.success(answer)
+            }
+        }
+        val viewModel = viewModel(community)
+
+        viewModel.open()
+        val seen = viewModel.state.value
+        assertFalse(seen.sectionsKnown)
+
+        cold.complete(Unit)
+        val answered = viewModel.state.firstWithin { it.sectionsKnown && it.tiles.all { tile -> tile.pictureUrl != null } }
+        assertEquals(seen.tiles.map { it.id }, answered.tiles.map { it.id })
+        assertEquals(answer.size, answered.sections.size)
+
+        viewModel.open()
+        val next = viewModel.state.firstWithin { it.tiles.size == answer.size }
+        assertEquals(answer.map { it.id }, next.tiles.map { it.id })
+    }
+
+    @Test
+    fun aSecondLaunch_showsTheLastAnswer_andAsksForNoFirstScreen() = runBlocking<Unit> {
+        val cache = FakeCommunityFeedCache(mapOf(FeedKeys.EXPLORE to CachedFeed(CommunityPage(listOf(summary("kept"))), clock.now)))
+        val cold = CompletableDeferred<Unit>()
+        val community = object : Community() {
+            override suspend fun fresh(): Result<List<PublishedListSummary>> {
+                cold.await()
+                return super.fresh()
+            }
+        }
+        var asked = false
+        val first = FakeFirstScreens {
+            asked = true
+            null
+        }
+        val viewModel = viewModel(community, cache, kept = SectionDirectory(Section.BUILT_IN, fetchedAtMillis = clock.now), first = first)
+
+        viewModel.open()
+        val state = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+
+        assertEquals(listOf("kept"), state.feed.lists.map { it.id })
+        assertFalse(asked)
+        cold.complete(Unit)
+        viewModel.state.firstWithin { it.feed.lists.map { list -> list.id } == listOf("a", "b") }
+    }
+
+    @Test
+    fun withNoFreshListsKept_whatIsKeptShowsAtOnce_andTheRowComesWithTheAnswer() = runBlocking {
         val cache = FakeCommunityFeedCache(mapOf(FeedKeys.EXPLORE to CachedFeed(CommunityPage(listOf(summary("kept"))), clock.now)))
         val answer = CompletableDeferred<Unit>()
         val arrived = (1..4).map { summary("n$it") }
@@ -341,11 +461,11 @@ class ExploreViewModelTest {
         val viewModel = viewModel(community, cache)
 
         viewModel.open()
-        delay(300)
-        assertEquals(FeedPhase.Loading, viewModel.state.value.feed.phase)
+        val kept = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        assertEquals(listOf("kept"), kept.feed.lists.map { it.id })
 
         answer.complete(Unit)
-        val first = viewModel.state.firstWithin { it.feed.phase == FeedPhase.Ready }
+        val first = viewModel.state.firstWithin { it.feed.lists.map { list -> list.id } == listOf("a", "b") }
         assertEquals(arrived.map { it.id }, first.fresh.map { it.id })
         assertEquals(1, asked)
     }

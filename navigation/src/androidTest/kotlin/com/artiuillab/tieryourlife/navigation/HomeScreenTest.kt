@@ -1,10 +1,12 @@
 package com.artiuillab.tieryourlife.navigation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -45,6 +47,26 @@ class HomeScreenTest {
         composeRule.onNodeWithText("community").assertIsDisplayed()
     }
 
+    // "More lists in Community" on an empty Your lists.
+    @Test
+    fun yourLists_canLeadToTheCommunity() {
+        composeRule.setContent {
+            TierYourLifeTheme {
+                CompositionLocalProvider(LocalWindowShape provides WindowShape.Narrow) {
+                    HomeScreen(
+                        startOnCommunity = false,
+                        mine = { _, _, toCommunity -> Text("more", Modifier.clickable(onClick = toCommunity)) },
+                        community = { Text("community") },
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("more").performClick()
+
+        composeRule.onNodeWithText("community").assertIsDisplayed()
+    }
+
     // The rail navigates here again to switch tabs, so a change in the route
     // has to move the tab even though the screen is already up.
     @Test
@@ -55,7 +77,7 @@ class HomeScreenTest {
                 CompositionLocalProvider(LocalWindowShape provides WindowShape.Wide) {
                     HomeScreen(
                         startOnCommunity = startOnCommunity,
-                        mine = { _, _ -> Text("mine") },
+                        mine = { _, _, _ -> Text("mine") },
                         community = { Text("community") },
                     )
                 }
@@ -79,7 +101,7 @@ class HomeScreenTest {
                 CompositionLocalProvider(LocalWindowShape provides WindowShape.Narrow) {
                     HomeScreen(
                         startOnCommunity = false,
-                        mine = { tabs, _ ->
+                        mine = { tabs, _, _ ->
                             tabs()
                             Text("mine")
                         },
@@ -118,7 +140,7 @@ class HomeScreenTest {
                 CompositionLocalProvider(LocalWindowShape provides WindowShape.Narrow) {
                     HomeScreen(
                         startOnCommunity = false,
-                        mine = { tabs, arrival ->
+                        mine = { tabs, arrival, _ ->
                             tabs()
                             arrivals += arrival
                             Text("mine")
@@ -148,7 +170,7 @@ class HomeScreenTest {
                     HomeScreen(
                         startOnCommunity = startOnCommunity,
                         // Each half draws the tabs it was handed, as the real ones do.
-                        mine = { tabs, _ ->
+                        mine = { tabs, _, _ ->
                             tabs()
                             Text("mine")
                         },

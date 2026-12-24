@@ -316,11 +316,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.path == '.github/workflows/ci.yml'", jobs["verify"])
         self.assertIn("needs: verify", jobs["publish"])
 
-    def test_the_clock_has_no_permissions(self):
-        night = (WORKFLOWS / "play-alpha-night.yml").read_text(encoding="utf-8")
-        self.assertIn("permissions: {}", night)
-        self.assertNotIn("secrets.", night)
-        self.assertNotIn("uses:", night)
+    def test_the_clock_is_gone_so_nothing_goes_to_alpha(self):
+        # Closed testing ended on 24.12.2026: the alpha job answers only this file, by its path.
+        self.assertFalse((WORKFLOWS / "play-alpha-night.yml").exists())
+        named = [path.name for path in WORKFLOWS.glob("*.y*ml") if re.search(r"(?m)^name: *Play Alpha Night", path.read_text(encoding="utf-8"))]
+        self.assertEqual([], named)
 
 
 if __name__ == "__main__":
