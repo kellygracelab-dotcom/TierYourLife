@@ -49,6 +49,33 @@
         </activity>
 
         <!--
+            A list's link opens here rather than in the browser. Android checks
+            /.well-known/assetlinks.json on both hosts for the certificate this
+            copy is signed with; Firebase Hosting writes that file from the
+            fingerprints registered in the project. www only redirects, which
+            the check refuses, so it is not named.
+        -->
+        <activity
+            android:name=".OpenLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="tieryourlife.com" />
+                <data android:host="tieryourlife.web.app" />
+                <data android:pathPrefix="/l/" />
+            </intent-filter>
+        </activity>
+
+        <!--
             How a picture of a board reaches another app. A content URI with a
             one-off read grant, never a file path: other apps cannot read this
             app's cache, and should not be able to read anything but the one
