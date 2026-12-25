@@ -79,11 +79,8 @@
         <item quantity="other">%1$d枚を山札に追加しました</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">現在ここにあります</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">未配置のまま、リストには残ります</string>
     <string name="tier_detail_move_sheet_pool_title">山札に戻す</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">直後なら元に戻せます</string>
     <string name="tier_detail_move_sheet_adjust_title">画像を調整</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">表示する部分を選ぶ</string>
     <string name="tier_detail_move_sheet_remove_title">リストから削除</string>
     <string name="tier_detail_move_sheet_subtitle">ティアに移動</string>
     <string name="tier_detail_move_sheet_photo_credit">写真：%1$s</string>
@@ -237,7 +234,6 @@
     </plurals>
     <string name="board_menu_rename">名前を変更</string>
     <string name="tier_detail_move_sheet_rename_title">名前を変更</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">カード名を変える</string>
     <string name="rename_card_title">カードの名前を変更</string>
     <string name="rename_card_field">カード名</string>
     <string name="rename_card_save">保存</string>
@@ -285,4 +281,9 @@
     <string name="ranking_offer_you">あなた</string>
     <string name="ranking_offer_google">Google でログイン</string>
     <string name="tray_all_placed">すべて配置済み</string>
+    <string name="view_picture">画像を見る</string>
+    <string name="picture_position">%2$d中%1$d番目</string>
+    <string name="picture_count">%1$d / %2$d</string>
+    <string name="picture_previous">前の画像</string>
+    <string name="picture_next">次の画像</string>
 </resources>

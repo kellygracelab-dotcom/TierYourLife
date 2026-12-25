@@ -87,11 +87,8 @@
         <item quantity="other">%1$d cartões adicionados ao monte</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Está aqui agora</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">Não posicionado, permanece na lista</string>
     <string name="tier_detail_move_sheet_pool_title">Devolver ao monte</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">Dá para desfazer logo em seguida</string>
     <string name="tier_detail_move_sheet_adjust_title">Ajustar imagem</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">Escolha qual parte aparece</string>
     <string name="tier_detail_move_sheet_remove_title">Remover da lista</string>
     <string name="tier_detail_move_sheet_subtitle">Mover para um nível</string>
     <string name="tier_detail_move_sheet_photo_credit">Foto: %1$s</string>
@@ -265,7 +262,6 @@
     </plurals>
     <string name="board_menu_rename">Renomear</string>
     <string name="tier_detail_move_sheet_rename_title">Renomear</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">Mudar o nome do cartão</string>
     <string name="rename_card_title">Renomear cartão</string>
     <string name="rename_card_field">Nome do cartão</string>
     <string name="rename_card_save">Salvar</string>
@@ -313,4 +309,9 @@
     <string name="ranking_offer_you">Você</string>
     <string name="ranking_offer_google">Entrar com o Google</string>
     <string name="tray_all_placed">Todos posicionados</string>
+    <string name="view_picture">Ver imagem</string>
+    <string name="picture_position">%1$d de %2$d</string>
+    <string name="picture_count">%1$d de %2$d</string>
+    <string name="picture_previous">Imagem anterior</string>
+    <string name="picture_next">Próxima imagem</string>
 </resources>

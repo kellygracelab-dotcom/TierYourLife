@@ -69,6 +69,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.dashedBorder
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.DraggableTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPickedCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 
@@ -354,7 +355,10 @@ private fun OpenColumnHead(
         }
         OpenHead(count = count, roomy = roomy, onFold = onFold, cardsLeft = cardsLeft, ask = ask)
         note?.let { line -> Box(Modifier.fillMaxWidth().padding(bottom = 6.dp)) { line() } }
-        if (!readOnly && onAddClick != null) {
+        val onView = LocalPickedCard.current?.onView
+        if (onView != null) {
+            ViewPictureButton(onView, worded = true, modifier = Modifier.fillMaxWidth(), touch = 40.dp)
+        } else if (!readOnly && onAddClick != null) {
             AddCardField(onAddClick = onAddClick, onGenerateClick = onGenerateClick, modifier = Modifier.fillMaxWidth())
         }
     }
@@ -363,8 +367,12 @@ private fun OpenColumnHead(
 @Composable
 private fun OpenHead(count: Int, roomy: Boolean, onFold: () -> Unit, cardsLeft: Boolean, ask: String?) {
     val foldDescription = pluralStringResource(R.plurals.tier_detail_ranked_pool_expanded_description, count, count)
+    val picked = LocalPickedCard.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        AskOrCount(
+        if (picked != null) {
+            PickedWords(picked.item, pickedHint(), Modifier.weight(1f))
+        } else {
+            AskOrCount(
             ask = ask,
             count = tapATierOr(
                 if (cardsLeft) pluralStringResource(R.plurals.pool_cards_left, count, count) else stringResource(R.string.tier_detail_pool_count, count),
@@ -374,6 +382,7 @@ private fun OpenHead(count: Int, roomy: Boolean, onFold: () -> Unit, cardsLeft: 
             countLines = 1,
             modifier = Modifier.weight(1f),
         )
+        }
         IconButton(
             onClick = onFold,
             modifier = Modifier
@@ -466,7 +475,10 @@ private fun FoldedStrip(
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        if (!readOnly && onAddClick != null) {
+        val onView = LocalPickedCard.current?.onView
+        if (onView != null) {
+            ViewPictureButton(onView, worded = false)
+        } else if (!readOnly && onAddClick != null) {
             val addDescription = stringResource(R.string.tier_detail_add_card)
             FilledTonalIconButton(
                 onClick = onAddClick,

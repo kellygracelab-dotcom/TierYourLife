@@ -8,6 +8,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.PictureViewer
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.MoveItemSheet
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.RenameCardDialog
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.TierEditorActions
@@ -50,7 +51,7 @@ internal fun BoardLiveSheet(
     )
 }
 
-/** A card's sheet, its rename, and a band's editor; each open while its id is held. */
+/** A card's sheet, its picture on the whole screen, its rename, and a band's editor; each open while its id is held. */
 @Composable
 internal fun BoardItemSheets(
     list: TierList,
@@ -60,6 +61,7 @@ internal fun BoardItemSheets(
     chooser: MutableState<Long?>,
     renaming: MutableState<Long?>,
     editing: MutableState<Long?>,
+    viewing: MutableState<Long?>,
     deleteAndAnnounce: (Long) -> Unit,
     deleteTierAndAnnounce: (Long) -> Unit,
 ) {
@@ -96,8 +98,11 @@ internal fun BoardItemSheets(
                     chooser.value = null
                 }
             },
+            // The details stay open under the picture, to come back to.
+            onViewPicture = { viewing.value = chosenId },
         )
     }
+    viewing.value?.let { PictureViewer(list, it, onClose = { viewing.value = null }) }
 
     val renamed = renaming.value?.let { id -> list.tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == id } } }
     val renameItem = actions.onRenameItem

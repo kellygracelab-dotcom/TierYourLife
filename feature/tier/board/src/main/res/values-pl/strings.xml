@@ -91,11 +91,8 @@
         <item quantity="other">%1$d karty dodanej do talii</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Obecnie tutaj</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">Nieumieszczona, pozostaje na liście</string>
     <string name="tier_detail_move_sheet_pool_title">Zwróć do talii</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">Można cofnąć zaraz potem</string>
     <string name="tier_detail_move_sheet_adjust_title">Dopasuj obraz</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">Wybierz, która część jest widoczna</string>
     <string name="tier_detail_move_sheet_remove_title">Usuń z listy</string>
     <string name="tier_detail_move_sheet_subtitle">Przenieś do poziomu</string>
     <string name="tier_detail_move_sheet_photo_credit">Zdjęcie: %1$s</string>
@@ -279,7 +276,6 @@
     </plurals>
     <string name="board_menu_rename">Zmień nazwę</string>
     <string name="tier_detail_move_sheet_rename_title">Zmień nazwę</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">Zmiana nazwy karty</string>
     <string name="rename_card_title">Zmień nazwę karty</string>
     <string name="rename_card_field">Nazwa karty</string>
     <string name="rename_card_save">Zapisz</string>
@@ -327,4 +323,9 @@
     <string name="ranking_offer_you">Ty</string>
     <string name="ranking_offer_google">Zaloguj się przez Google</string>
     <string name="tray_all_placed">Wszystkie umieszczone</string>
+    <string name="view_picture">Zobacz obraz</string>
+    <string name="picture_position">%1$d z %2$d</string>
+    <string name="picture_count">%1$d z %2$d</string>
+    <string name="picture_previous">Poprzedni obraz</string>
+    <string name="picture_next">Następny obraz</string>
 </resources>

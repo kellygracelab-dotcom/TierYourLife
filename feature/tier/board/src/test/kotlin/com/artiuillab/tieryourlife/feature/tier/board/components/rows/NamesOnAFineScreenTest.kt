@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,7 +25,6 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -68,16 +68,16 @@ class NamesOnAFineScreenTest {
     }
 
     @Test
-    fun theMoveSheet_keepsTheNameInItsBadge_andWritesItOutBeside() {
+    fun theMoveSheet_writesTheNameOnItsButton_inOneLine_andSaysTheTiersWords() {
         show(board(label = LONG_NAME, caption = "Every time"))
         composeRule.onNodeWithTag(TierDetailTestTags.tile(previewTierList.tiers[1].items.first().id)).performTouchInput { doubleClick() }
 
-        val inTheSheet = hasAnyAncestor(hasTestTag(TierDetailTestTags.moveSheetTierOption(previewTierList.tiers[0].id)))
-        val nodes = composeRule.onAllNodes(hasText(LONG_NAME) and inTheSheet, useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals("the badge and the name beside it", 2, nodes.size)
-        val badge = nodes.minBy { it.boundsInRoot.width }.boundsInRoot
-        assertTrue("the badge's name took $badge", badge.width <= 40 * composeRule.density.density && badge.height <= 40 * composeRule.density.density)
-        assertEquals(1, composeRule.onAllNodes(hasText("Every time") and inTheSheet, useUnmergedTree = true).fetchSemanticsNodes().size)
+        val button = hasTestTag(TierDetailTestTags.moveSheetTierOption(previewTierList.tiers[0].id))
+        val name = composeRule.onAllNodes(hasText(LONG_NAME) and hasAnyAncestor(button), useUnmergedTree = true).fetchSemanticsNodes().single().boundsInRoot
+        val bounds = composeRule.onNode(button, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("$name on $bounds", name.left >= bounds.left && name.right <= bounds.right)
+        assertTrue("one line, a thumb high: $bounds", bounds.height <= 49 * composeRule.density.density)
+        composeRule.onNode(button and hasContentDescription("$LONG_NAME, Every time")).assertExists()
     }
 
     private fun show(list: TierList) = composeRule.setContent {

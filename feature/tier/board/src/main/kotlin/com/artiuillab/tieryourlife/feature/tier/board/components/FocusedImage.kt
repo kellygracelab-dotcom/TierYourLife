@@ -152,7 +152,7 @@ private fun successOf(cardPicture: String?, onShown: ((DataSource) -> Unit)?): (
 }
 
 /** A card moved from a catalogue's address to our copy keeps what it showed until the copy arrives. */
-private fun shownBefore(address: String?, before: String?): MemoryCache.Key? =
+internal fun shownBefore(address: String?, before: String?): MemoryCache.Key? =
     (address?.let(CardPicturePreviews::get) ?: before?.let(CardPicturePreviews::get))?.let { MemoryCache.Key(it.key, it.extras) }
 
 /** Remember only Coil’s cache key. Eviction still releases the pixels, and the final request always uses the board URL. */

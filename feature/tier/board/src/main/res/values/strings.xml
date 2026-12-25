@@ -83,11 +83,8 @@
         <item quantity="other">%1$d cards added to Cards left</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Currently here</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">Not placed, stays in the list</string>
     <string name="tier_detail_move_sheet_pool_title">Back to Cards left</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">Can be undone right after</string>
     <string name="tier_detail_move_sheet_adjust_title">Adjust picture</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">Choose which part of it shows</string>
     <string name="tier_detail_move_sheet_remove_title">Remove from list</string>
     <string name="tier_detail_move_sheet_subtitle">Move to a tier</string>
     <string name="tier_detail_move_sheet_photo_credit">Photo: %1$s</string>
@@ -252,7 +249,6 @@
     </plurals>
     <string name="board_menu_rename">Rename</string>
     <string name="tier_detail_move_sheet_rename_title">Rename</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">Change the card’s name</string>
     <string name="rename_card_title">Rename card</string>
     <string name="rename_card_field">Card name</string>
     <string name="rename_card_save">Save</string>
@@ -301,4 +297,9 @@
     <string name="ranking_offer_you">You</string>
     <string name="ranking_offer_google">Sign in with Google</string>
     <string name="tray_all_placed">All placed</string>
+    <string name="view_picture">View picture</string>
+    <string name="picture_position">%1$d of %2$d</string>
+    <string name="picture_count">%1$d of %2$d</string>
+    <string name="picture_previous">Previous picture</string>
+    <string name="picture_next">Next picture</string>
 </resources>

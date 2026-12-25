@@ -152,7 +152,7 @@ class EditorPoolGestureTest : TierDetailScreenTestBase() {
     }
 
     private fun checkTapAndUndo(empty: Boolean, folded: Boolean = empty) {
-        val ranked = tier(1, "S", listOf(item(11, "First"), item(12, "Second"), item(13, "Third")))
+        val ranked = tier(1, "S", listOf(item(11, "First"), item(12, "Second").copy(imageUrl = "https://img.invalid/12.jpg"), item(13, "Third")))
         val pool = tier(100, "Pool", if (empty) emptyList() else listOf(item(50, "Unranked")), isPool = true)
         val original = (listOf(ranked) + (2L..20L).map { tier(it, "Tier $it", emptyList()) } + pool).asTierList()
         val board = mutableStateOf(original)
@@ -175,8 +175,12 @@ class EditorPoolGestureTest : TierDetailScreenTestBase() {
         val items = composeRule.onNodeWithTag(TierDetailTestTags.POOL_ITEMS)
         val toggle = composeRule.onNodeWithTag(TierDetailTestTags.POOL_TOGGLE)
         if (folded && !empty) toggle.performTouchInput { click(Offset(centerX, 8.dp.toPx())) }
-        composeRule.onNodeWithTag(TierDetailTestTags.tile(12)).performTouchInput { click() }
         composeRule.onNodeWithTag(TierDetailTestTags.ADD_CHIP).performTouchInput { click() }
+        composeRule.onNodeWithTag(TierDetailTestTags.tile(12)).performTouchInput { click() }
+        // The head returns the picked card, its button does not: it only shows the picture.
+        composeRule.onNodeWithTag(TierDetailTestTags.VIEW_PICTURE).performTouchInput { click() }
+        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_CLOSE).performTouchInput { click() }
+        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertDoesNotExist()
         composeRule.runOnIdle {
             assertEquals(1, addTaps)
             assertEquals(original, board.value)
