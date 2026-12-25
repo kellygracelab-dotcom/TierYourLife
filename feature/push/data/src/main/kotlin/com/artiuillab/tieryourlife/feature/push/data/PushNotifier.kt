@@ -3,7 +3,6 @@ package com.artiuillab.tieryourlife.feature.push.data
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -103,9 +102,7 @@ class PushNotifier @Inject constructor(
     }
 
     private fun opening(tag: String, opens: PushOpen): PendingIntent? {
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        opens.toExtras().forEach { (key, value) -> launch.putExtra(key, value) }
+        val launch = opens.launchIntent(context) ?: return null
         return PendingIntent.getActivity(context, tag.hashCode(), launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
