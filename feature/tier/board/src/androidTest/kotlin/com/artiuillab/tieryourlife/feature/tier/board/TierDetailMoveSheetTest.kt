@@ -6,8 +6,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -58,7 +58,7 @@ class TierDetailMoveSheetTest : TierDetailScreenTestBase() {
 
         composeRule.onNodeWithTag(TierDetailTestTags.tile(100)).performTouchInput { doubleClick() }
 
-        composeRule.onNodeWithText("Currently here").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("S, Currently here").assertIsDisplayed()
 
         composeRule.onNodeWithTag(TierDetailTestTags.moveSheetTierOption(1)).performClick()
 
@@ -133,6 +133,23 @@ class TierDetailMoveSheetTest : TierDetailScreenTestBase() {
 
         composeRule.runOnIdle { assertEquals(listOf(100L to "Arrival"), renamed) }
         composeRule.onNodeWithTag(TierDetailTestTags.RENAME_CARD_FIELD).assertDoesNotExist()
+    }
+
+    @Test
+    fun thePicture_opensOverTheDetails_andClosingReturnsToThem() {
+        val list = listOf(
+            tier(id = 1, label = "S", items = listOf(item(100, "Interstellar").copy(imageUrl = "https://img.invalid/100.jpg"))),
+            tier(id = 6, label = "Pool", items = emptyList(), isPool = true),
+        ).asTierList()
+        setScreen(TierDetailUiState.Success(list))
+
+        composeRule.onNodeWithTag(TierDetailTestTags.tile(100)).performTouchInput { doubleClick() }
+        composeRule.onNodeWithTag(TierDetailTestTags.MOVE_SHEET_PICTURE).performClick()
+        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertIsDisplayed()
+        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_CLOSE).performClick()
+
+        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertDoesNotExist()
+        composeRule.onNodeWithTag(TierDetailTestTags.MOVE_SHEET).assertIsDisplayed()
     }
 
     @Test

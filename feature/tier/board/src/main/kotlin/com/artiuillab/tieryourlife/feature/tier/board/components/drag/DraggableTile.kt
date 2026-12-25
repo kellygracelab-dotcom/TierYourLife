@@ -31,6 +31,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.toSize
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTextCardRoom
@@ -83,9 +85,7 @@ fun DraggableTile(
 ) {
     var rootPosition by remember { mutableStateOf(Offset.Zero) }
     var sizePx by remember { mutableStateOf(Offset.Zero) }
-    val picking = LocalCardPicking.current
-    // Read when tapped: a pick redraws the board, and a gesture restarted then would lose the double tap's second tap.
-    val currentPicking by rememberUpdatedState(picking)
+    val taps = rememberTileTaps(item, onDoubleTap)
     val moveItem by rememberUpdatedState(onMoveItem)
     val deleteItem by rememberUpdatedState(onDeleteItem)
     val isDragging = dragController.draggedPayload?.itemId == item.id ||
@@ -93,11 +93,6 @@ fun DraggableTile(
     val haptic = LocalHapticFeedback.current
     val textRoom by rememberUpdatedState(LocalTextCardRoom.current)
     val baseViewConfiguration = LocalViewConfiguration.current
-    val detailsLabel = stringResource(R.string.tier_detail_card_details)
-    // A screen reader picks the card the way a tap does (Codex AU03); the tier then takes it with its own action.
-    val pickLabel = stringResource(
-        picking?.label ?: if (picking?.selectedId == item.id) R.string.tier_detail_card_let_go else R.string.tier_detail_card_pick,
-    )
     val dragViewConfiguration = remember(baseViewConfiguration) {
         ShortLongPressViewConfiguration(baseViewConfiguration, DRAG_LONG_PRESS_TIMEOUT_MILLIS)
     }
@@ -123,14 +118,14 @@ fun DraggableTile(
                 .semantics(mergeDescendants = true) {
                     contentDescription = spoken
                     role = Role.Button
-                    onClick(label = detailsLabel) {
-                        onDoubleTap(item.id)
+                    onClick(label = taps.openLabel) {
+                        taps.open()
                         true
                     }
-                    if (picking != null) {
+                    taps.pick?.let { pick ->
                         customActions = listOf(
-                            CustomAccessibilityAction(pickLabel) {
-                                currentPicking?.onPick(item.id)
+                            CustomAccessibilityAction(taps.pickLabel) {
+                                pick()
                                 true
                             },
                         )
@@ -138,7 +133,7 @@ fun DraggableTile(
                 }
                 .onKeyEvent { event ->
                     if (event.type == KeyEventType.KeyUp && event.key in DETAIL_KEYS) {
-                        onDoubleTap(item.id)
+                        taps.open()
                         true
                     } else {
                         false
@@ -185,23 +180,53 @@ fun DraggableTile(
                         onDragCancel = { dragController.cancelDrag() },
                     )
                 }
-                .pointerInput(item.id, picking != null) {
-                    // A tap picks the card to move; a double tap still opens it.
-                    if (picking != null) {
-                        detectTapThenDoubleTap(onTap = { currentPicking?.onPick(item.id) }, onDoubleTap = { onDoubleTap(item.id) })
-                    } else {
-                        detectDoubleTapOnPress { onDoubleTap(item.id) }
-                    }
-                },
+                .pointerInput(item.id, taps.pick != null, taps.showsPicture) { detectTileTaps(taps) },
         ) {
             if (isDragging) {
                 Box(if (collapseWhileLifted && dragController.returning == null) Modifier.size(0.dp) else Modifier.size(width, height))
             } else {
                 ItemTile(item = item, width = width, height = height)
-                if (picking?.selectedId == item.id) PickedOutline(width, height)
+                if (taps.isPicked) PickedOutline(width, height)
             }
         }
     }
+}
+
+/** What a tap on a card does: [pick] takes it up where cards are placed; [open] shows its picture, or its details. */
+private class TileTaps(
+    val open: () -> Unit,
+    val openLabel: String,
+    val showsPicture: Boolean,
+    val pick: (() -> Unit)?,
+    val pickLabel: String,
+    val isPicked: Boolean,
+)
+
+@Composable
+private fun rememberTileTaps(item: TierItem, onDetails: (itemId: Long) -> Unit): TileTaps {
+    val picking = LocalCardPicking.current
+    // Where nothing can be placed, one tap shows the picture; a card without one has only its details.
+    val view = LocalPictureTap.current?.takeIf { item.imageUrl != null }
+    val isPicked = picking?.selectedId == item.id
+    // Read when tapped: a pick redraws the board, and a gesture restarted then would lose the double tap's second tap.
+    val currentPicking by rememberUpdatedState(picking)
+    val currentOpen by rememberUpdatedState(view ?: onDetails)
+    return TileTaps(
+        open = { currentOpen(item.id) },
+        openLabel = stringResource(if (view != null) R.string.view_picture else R.string.tier_detail_card_details),
+        showsPicture = view != null,
+        pick = if (picking == null) null else ({ currentPicking?.onPick(item.id) }),
+        // A screen reader picks the card the way a tap does (Codex AU03); the tier then takes it with its own action.
+        pickLabel = stringResource(picking?.label ?: if (isPicked) R.string.tier_detail_card_let_go else R.string.tier_detail_card_pick),
+        isPicked = isPicked,
+    )
+}
+
+/** A tap picks the card to move and a double tap opens it; where a tap already opens, a second one adds nothing. */
+private suspend fun PointerInputScope.detectTileTaps(taps: TileTaps) = when {
+    taps.showsPicture -> detectTapThenDoubleTap(onTap = { taps.open() }, onDoubleTap = {})
+    taps.pick != null -> detectTapThenDoubleTap(onTap = { taps.pick() }, onDoubleTap = { taps.open() })
+    else -> detectDoubleTapOnPress { taps.open() }
 }
 
 @Composable

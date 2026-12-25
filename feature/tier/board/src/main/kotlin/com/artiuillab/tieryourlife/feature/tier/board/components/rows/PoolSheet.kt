@@ -338,10 +338,12 @@ private fun SheetHead(
     }
     val placed = onAddClick.takeIf { allPlaced }
     if (placed == null || placedTray == null) accessories?.invoke(!expanded)
-    if (placed != null) {
-        PlacedTrayLine(placedTray, onAddClick = placed)
-    } else {
-        TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, ask)
+    InPlaceWhilePicked(picked = { card, twoLines -> PickedCardRow(card, twoLines, Modifier.padding(horizontal = 16.dp, vertical = if (twoLines) 4.dp else 8.dp)) }) {
+        if (placed != null) {
+            PlacedTrayLine(placedTray, onAddClick = placed)
+        } else {
+            TrayHead(pool, expanded, readOnly, onAddClick, onGenerateClick, toggle, panelInTray, countWhenEmpty, countsCardsLeft, ask)
+        }
     }
 }
 
@@ -729,24 +731,26 @@ private fun DockedHead(
             PoolHeadTrash(dragController = dragController, caption = stringResource(R.string.tier_detail_drop_unrank_dock))
             return@Column
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AskOrCount(
-                ask = ask,
-                count = tapATierOr(
-                    when {
-                        allPlaced -> stringResource(R.string.tray_all_placed)
-                        countsCardsLeft -> pluralStringResource(R.plurals.pool_cards_left, count, count)
-                        else -> stringResource(R.string.tier_detail_pool_count, count)
-                    },
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                tallest = 40.dp,
-                countLines = Int.MAX_VALUE,
-                modifier = Modifier.weight(1f),
-            )
-            toggle?.let { Box(Modifier.padding(end = 12.dp)) { it(true) } }
-            if (!readOnly && onAddClick != null) {
-                AddCardField(onAddClick = onAddClick, onGenerateClick = onGenerateClick, modifier = Modifier.width(DOCKED_ADD_FIELD_WIDTH))
+        InPlaceWhilePicked(picked = { card, twoLines -> PickedCardRow(card, twoLines) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AskOrCount(
+                    ask = ask,
+                    count = tapATierOr(
+                        when {
+                            allPlaced -> stringResource(R.string.tray_all_placed)
+                            countsCardsLeft -> pluralStringResource(R.plurals.pool_cards_left, count, count)
+                            else -> stringResource(R.string.tier_detail_pool_count, count)
+                        },
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    tallest = 40.dp,
+                    countLines = Int.MAX_VALUE,
+                    modifier = Modifier.weight(1f),
+                )
+                toggle?.let { Box(Modifier.padding(end = 12.dp)) { it(true) } }
+                if (!readOnly && onAddClick != null) {
+                    AddCardField(onAddClick = onAddClick, onGenerateClick = onGenerateClick, modifier = Modifier.width(DOCKED_ADD_FIELD_WIDTH))
+                }
             }
         }
         note?.let { line -> Box(Modifier.padding(top = 4.dp)) { line() } }

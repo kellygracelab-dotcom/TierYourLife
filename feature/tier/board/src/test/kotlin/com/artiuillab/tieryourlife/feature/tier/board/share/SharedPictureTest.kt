@@ -179,7 +179,8 @@ class SharedPictureTest {
 
         composeRule.waitUntil(SHEET_GONE_MS) { composeRule.onAllNodes(hasTestTag(ShareTestTags.PROGRESS)).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).assertIsNotEnabled()
-        assertNull(SharedPictures.get(key))
+        // The sheet stands before the kept picture is looked for.
+        composeRule.waitUntil(SHEET_GONE_MS) { SharedPictures.get(key) == null }
         SingletonImageLoader.reset()
     }
 

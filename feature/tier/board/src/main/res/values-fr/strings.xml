@@ -87,11 +87,8 @@
         <item quantity="other">%1$d cartes ajoutées à la pioche</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Actuellement ici</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">Non placée, reste dans la liste</string>
     <string name="tier_detail_move_sheet_pool_title">Remettre dans la pioche</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">Annulable juste après</string>
     <string name="tier_detail_move_sheet_adjust_title">Ajuster l’image</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">Choisir la partie visible</string>
     <string name="tier_detail_move_sheet_remove_title">Retirer de la liste</string>
     <string name="tier_detail_move_sheet_subtitle">Déplacer vers un rang</string>
     <string name="tier_detail_move_sheet_photo_credit">Photo : %1$s</string>
@@ -265,7 +262,6 @@
     </plurals>
     <string name="board_menu_rename">Renommer</string>
     <string name="tier_detail_move_sheet_rename_title">Renommer</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">Changer le nom de la carte</string>
     <string name="rename_card_title">Renommer la carte</string>
     <string name="rename_card_field">Nom de la carte</string>
     <string name="rename_card_save">Enregistrer</string>
@@ -313,4 +309,9 @@
     <string name="ranking_offer_you">Vous</string>
     <string name="ranking_offer_google">Se connecter avec Google</string>
     <string name="tray_all_placed">Toutes placées</string>
+    <string name="view_picture">Voir l’image</string>
+    <string name="picture_position">%1$d sur %2$d</string>
+    <string name="picture_count">%1$d sur %2$d</string>
+    <string name="picture_previous">Image précédente</string>
+    <string name="picture_next">Image suivante</string>
 </resources>

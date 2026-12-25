@@ -300,5 +300,18 @@ fun ShareIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
     for (node in listOf(right, left, bottom)) drawCircle(color, radius = 2.6f * scale, center = node)
 }
 
+/** Two arrows out to opposite corners: a picture on the whole screen. */
+@Composable
+fun OpenInFullIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    val stroke = 1.8f * scale
+    fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
+        drawLine(color, Offset(x1 * scale, y1 * scale), Offset(x2 * scale, y2 * scale), stroke, StrokeCap.Round)
+    line(4f, 20f, 20f, 4f)
+    line(13f, 4f, 20f, 4f)
+    line(20f, 4f, 20f, 11f)
+    line(4f, 13f, 4f, 20f)
+    line(4f, 20f, 11f, 20f)
+}
+
 /** A five-pointed star drawn as eight alternate outer and inner points. */
 private const val STAR_POINTS = 8

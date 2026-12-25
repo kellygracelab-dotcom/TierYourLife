@@ -83,11 +83,8 @@
         <item quantity="other">%1$d kart desteye eklendi</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Şu anda burada</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">Yerleştirilmedi, listede kalır</string>
     <string name="tier_detail_move_sheet_pool_title">Desteye geri gönder</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">Hemen ardından geri alınabilir</string>
     <string name="tier_detail_move_sheet_adjust_title">Resmi ayarla</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">Hangi kısmın görüneceğini seçin</string>
     <string name="tier_detail_move_sheet_remove_title">Listeden sil</string>
     <string name="tier_detail_move_sheet_subtitle">Bir seviyeye taşı</string>
     <string name="tier_detail_move_sheet_photo_credit">Fotoğraf: %1$s</string>
@@ -251,7 +248,6 @@
     </plurals>
     <string name="board_menu_rename">Yeniden adlandır</string>
     <string name="tier_detail_move_sheet_rename_title">Yeniden adlandır</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">Kartın adını değiştir</string>
     <string name="rename_card_title">Kartı yeniden adlandır</string>
     <string name="rename_card_field">Kart adı</string>
     <string name="rename_card_save">Kaydet</string>
@@ -299,4 +295,9 @@
     <string name="ranking_offer_you">Siz</string>
     <string name="ranking_offer_google">Google ile oturum aç</string>
     <string name="tray_all_placed">Hepsi yerleştirildi</string>
+    <string name="view_picture">Görseli aç</string>
+    <string name="picture_position">%2$d içinde %1$d</string>
+    <string name="picture_count">%1$d / %2$d</string>
+    <string name="picture_previous">Önceki görsel</string>
+    <string name="picture_next">Sonraki görsel</string>
 </resources>

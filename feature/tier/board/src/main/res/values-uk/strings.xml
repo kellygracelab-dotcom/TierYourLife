@@ -91,11 +91,8 @@
         <item quantity="other">%1$d картки додано до колоди</item>
     </plurals>
     <string name="tier_detail_move_sheet_current_tier">Зараз тут</string>
-    <string name="tier_detail_move_sheet_pool_subtitle">Не розкладена, залишається у списку</string>
     <string name="tier_detail_move_sheet_pool_title">Повернути в колоду</string>
-    <string name="tier_detail_move_sheet_remove_subtitle">Одразу після можна скасувати</string>
     <string name="tier_detail_move_sheet_adjust_title">Налаштувати картинку</string>
-    <string name="tier_detail_move_sheet_adjust_subtitle">Вибрати, яку частину видно</string>
     <string name="tier_detail_move_sheet_remove_title">Видалити зі списку</string>
     <string name="tier_detail_move_sheet_subtitle">Перемістити до рівня</string>
     <string name="tier_detail_move_sheet_photo_credit">Фото: %1$s</string>
@@ -279,7 +276,6 @@
     </plurals>
     <string name="board_menu_rename">Перейменувати</string>
     <string name="tier_detail_move_sheet_rename_title">Перейменувати</string>
-    <string name="tier_detail_move_sheet_rename_subtitle">Змінити назву картки</string>
     <string name="rename_card_title">Перейменувати картку</string>
     <string name="rename_card_field">Назва картки</string>
     <string name="rename_card_save">Зберегти</string>
@@ -327,4 +323,9 @@
     <string name="ranking_offer_you">Ви</string>
     <string name="ranking_offer_google">Увійти через Google</string>
     <string name="tray_all_placed">Усі розкладено</string>
+    <string name="view_picture">Відкрити картинку</string>
+    <string name="picture_position">%1$d з %2$d</string>
+    <string name="picture_count">%1$d з %2$d</string>
+    <string name="picture_previous">Попередня картинка</string>
+    <string name="picture_next">Наступна картинка</string>
 </resources>

@@ -64,6 +64,10 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.cardsInShownOrd
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDragTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPickedCard
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.hasPicture
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.rememberPickedCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberCardPicturesAhead
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberNetworkReturns
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberTileReveal
@@ -201,7 +205,7 @@ internal fun TierScreenBody(
     val layoutDirection = LocalLayoutDirection.current
     val dragController = remember { TierDragController() }
     val chooser = rememberSaveable { mutableStateOf<Long?>(null) }
-    var chooserItemId by chooser
+    val viewing = rememberSaveable { mutableStateOf<Long?>(null) }
     val renamingItem = rememberSaveable { mutableStateOf<Long?>(null) }
     val onCardLifted by rememberUpdatedState(actions.onCardLifted)
     LaunchedEffect(dragController) {
@@ -362,6 +366,9 @@ internal fun TierScreenBody(
                 else -> null
             }
         }
+        // Nothing to place here, on someone's own order or a cover: a tap opens the picture.
+        val pictureTap: ((Long) -> Unit)? = if (arrangeable && !glanceable) null else ({ viewing.value = it })
+        val pickedCard = rememberPickedCard(list, if (tapOffered) tapPlacing.picked(list) else null) { viewing.value = it }
         // Back lets the picked card go before it leaves the board.
         BackHandler(enabled = tapOffered && tapPlacing.picked(list) != null) { tapPlacing.letGo() }
         val placing: ((Long) -> Unit)? = if (tapPicked != null) {
@@ -417,7 +424,7 @@ internal fun TierScreenBody(
                 layout,
                 BoardCalls(
                     moveOnBoard, deleteAndAnnounce, deleteTierAndAnnounce,
-                    onPick = { itemId -> chooserItemId = itemId },
+                    onPick = { itemId -> if (pictureTap != null && list.hasPicture(itemId)) pictureTap(itemId) else chooser.value = itemId },
                     onEditTier = { tierId -> if (onReaderMoreClick == null || actions.readerTierEditable) editingTierId = tierId },
                     onGenerateClick = onGenerateClick,
                 ),
@@ -441,6 +448,8 @@ internal fun TierScreenBody(
             LocalAddedPoolCard provides added,
             LocalCardPicking provides picking,
             LocalTierPlacing provides placing,
+            LocalPictureTap provides pictureTap,
+            LocalPickedCard provides pickedCard,
             LocalReturnToPool provides if (tapPicked != null && pool != null && pool.items.none { it.id == tapPicked }) {
                 { tapPlacing.place(list, pool.id) }
             } else {
@@ -513,5 +522,5 @@ internal fun TierScreenBody(
     if (liveSheet) {
         BoardLiveSheet(list, actions, liveAwaitingApproval, share, shareLink, copyLink, viewPublished) { liveSheet = false }
     }
-    BoardItemSheets(list, actions, readOnly, readerBoard = onReaderMoreClick != null, chooser, renamingItem, editingTier, deleteAndAnnounce, deleteTierAndAnnounce)
+    BoardItemSheets(list, actions, readOnly, readerBoard = onReaderMoreClick != null, chooser, renamingItem, editingTier, viewing, deleteAndAnnounce, deleteTierAndAnnounce)
 }
