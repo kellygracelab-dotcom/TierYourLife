@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
+import com.artiuillab.tieryourlife.feature.community.domain.model.says
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRanking
@@ -293,7 +294,7 @@ internal class PrivateRankingProgress(
         val ranked = tiers.filterNot { it.isPool }
         val sameVersion = originVersion == source.summary.updatedAtMillis
         val seen = mutableSetOf<Int>()
-        fun TierItem.at(): Int? = sourceIndex?.takeIf { it in source.items.indices && (sameVersion || source.items[it].title == title) && seen.add(it) }
+        fun TierItem.at(): Int? = sourceIndex?.takeIf { it in source.items.indices && (sameVersion || source.says(source.items[it].title, title)) && seen.add(it) }
         val rows = ranked.map { tier -> tier.items.mapNotNull { it.at() } }
         if (ranked.size != source.tiers.size || seen.isEmpty()) return null
         return RankingDraft(

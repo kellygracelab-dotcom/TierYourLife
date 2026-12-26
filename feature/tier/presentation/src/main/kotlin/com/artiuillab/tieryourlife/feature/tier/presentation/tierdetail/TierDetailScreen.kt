@@ -16,6 +16,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
+import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
 import com.artiuillab.tieryourlife.feature.tier.board.components.compare.UpdateCompareWindow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalPictureLost
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
@@ -72,6 +73,8 @@ fun TierDetailScreen(
     val publication by viewModel.publicationState.collectAsStateWithLifecycle()
     val back = { viewModel.leave(onBack) }
     BackHandler(enabled = screen.untouchedDraft, onBack = back)
+    val languageTag = currentLanguageTag()
+    LaunchedEffect(viewModel, languageTag) { viewModel.readIn(languageTag) }
     LifecycleResumeEffect(viewModel) {
         viewModel.screenResumed()
         onPauseOrDispose {}

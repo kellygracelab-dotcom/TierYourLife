@@ -144,6 +144,18 @@ class TierDetailViewModel @Inject constructor(
     /** Back on the board: what the website did meanwhile comes in, as on the boards screen (QA 15.12, N1). */
     fun screenResumed() = syncHere()
 
+    private var readIn: String? = null
+
+    /** On opening, and again once the app speaks another language: a copy says its list's words in the reader's. */
+    fun readIn(languageTag: String) {
+        val turned = readIn.let { it != null && it != languageTag }
+        readIn = languageTag
+        viewModelScope.launch {
+            val found = runSuspendCatching { repository.refreshWords(tierListId) }.onFailure { Timber.w(it, "Finding a copy's words failed") }.getOrDefault(false)
+            if (found || turned) reloadTierList()
+        }
+    }
+
     private fun syncHere() {
         if (syncing?.isActive == true) return
         syncing = viewModelScope.launch { runSuspendCatching { boardSync.sync() } }
