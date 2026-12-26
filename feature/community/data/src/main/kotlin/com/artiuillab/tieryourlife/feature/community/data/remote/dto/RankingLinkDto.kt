@@ -28,6 +28,12 @@ data class OwnCardsDto(val revision: Long, val keys: List<String>)
 data class MadeLinkDto(val code: String, val claimToken: String? = null)
 
 @Serializable
+data class MyLinksDto(val rankings: List<MyLinkDto> = emptyList())
+
+@Serializable
+data class MyLinkDto(val code: String, val listId: String)
+
+@Serializable
 data class ClaimTokenDto(val claimToken: String? = null)
 
 @Serializable

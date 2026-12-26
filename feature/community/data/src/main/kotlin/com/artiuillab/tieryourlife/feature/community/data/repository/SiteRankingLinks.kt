@@ -78,7 +78,20 @@ internal class SiteRankingLinks @Inject constructor(
             SharedCardDto(key, card.title.ifBlank { null }, card.imageUrl, card.pictureId, card.attribution, card.credit)
         }
         val link = ownLink(listId, person)
-        "${AppLinks.SITE}/r/${say(listId, linked.body, cards, link, person) ?: make(listId, linked.body, cards, person)}"
+        val code = say(listId, linked.body, cards, link, person)
+            ?: say(listId, linked.body, cards, madeElsewhere(listId, person, link?.code), person)
+            ?: make(listId, linked.body, cards, person)
+        "${AppLinks.SITE}/r/$code"
+    }
+
+    /**
+     * The account's link to its placing of this list, made on the website or on another phone: one placing has one link,
+     * and one set of own cards that the last press replaces. [gone] is the one known here that was just turned off.
+     */
+    private suspend fun madeElsewhere(listId: String, person: Person, gone: String?): KeptRankingLink? {
+        if (person.isGuest) return null
+        val made = links.mine(person.expected).rankings.firstOrNull { it.listId == listId && it.code != gone }
+        return made?.let { KeptRankingLink(listId, person.key, it.code) }
     }
 
     override suspend fun refresh(board: TierList, listId: String): Result<Unit> = answering("Bringing a ranking's link up to date") {

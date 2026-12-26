@@ -5,8 +5,10 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ClaimTokenD
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.KeptCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.LinkBodyDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.MadeLinkDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.MyLinksDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardsDto
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.HTTP
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -16,6 +18,10 @@ import retrofit2.http.Tag
 
 /** The site's links to one placing (CONTRACT.md, "Rankings"). */
 internal interface RankingLinksApi {
+    /** The account's links, wherever they were made. */
+    @GET("api/me/rankings")
+    suspend fun mine(@Tag expectedUser: ExpectedUser?): MyLinksDto
+
     @POST("api/rank")
     suspend fun make(@Body body: LinkBodyDto, @Tag expectedUser: ExpectedUser?): MadeLinkDto
 
