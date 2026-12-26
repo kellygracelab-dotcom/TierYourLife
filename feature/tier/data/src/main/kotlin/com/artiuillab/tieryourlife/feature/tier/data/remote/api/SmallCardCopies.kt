@@ -48,7 +48,7 @@ class SmallCardCopies : Interceptor {
         val request = chain.request
         val widths = copyWidthsOf(path)
         var covering: ImageResult? = null
-        var width = copyWidthFor(chain.size, widths)
+        var width = copyWidthFor(chain.size, widths, request.scale)
         while (width != null) {
             // Never enlarged on decoding, so the picture's own size tells whether it covers.
             val came = chain.withRequest(request.newBuilder().data(copyUrl(path, width)).precision(Precision.INEXACT).build()).proceed()
@@ -85,13 +85,16 @@ internal fun copyWidthsOf(path: String): List<Int> = when (path.substringBefore(
 
 /**
  * The first copy to ask for a tile of [size]: wide enough for its longer side,
- * which covers any picture no wider than it is tall; null for an unknown size
- * or one past the largest copy.
+ * which covers any picture no wider than it is tall, or as wide as the tile
+ * where the picture is fitted whole; null for an unknown size or one past the
+ * largest copy.
  */
-internal fun copyWidthFor(size: Size, widths: List<Int> = CARD_COPY_WIDTHS): Int? {
-    val longer = maxOf(size.width.pxOrElse { 0 }, size.height.pxOrElse { 0 })
+internal fun copyWidthFor(size: Size, widths: List<Int> = CARD_COPY_WIDTHS, scale: Scale = Scale.FILL): Int? {
+    val width = size.width.pxOrElse { 0 }
+    val longer = maxOf(width, size.height.pxOrElse { 0 })
     if (longer <= 0) return null
-    return widths.firstOrNull { longer <= it }
+    val needed = if (scale == Scale.FIT && width > 0) width else longer
+    return widths.firstOrNull { needed <= it }
 }
 
 /**

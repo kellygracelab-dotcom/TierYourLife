@@ -20,7 +20,7 @@ internal fun TierList.pictures(): List<ShownPicture> {
     return (ranked + pool).flatMap { tier -> tier.items.filter { it.imageUrl != null }.map { ShownPicture(it, tier) } }
 }
 
-internal fun TierList.hasPicture(itemId: Long): Boolean = tiers.any { tier -> tier.items.any { it.id == itemId && it.imageUrl != null } }
+internal fun TierList.pictureOf(itemId: Long): String? = tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == itemId } }?.imageUrl
 
 /** The card a tap picked, for the panel that says what to do with it; [onView] is null for a card without a picture. */
 internal class PickedCard(val item: TierItem, val onView: (() -> Unit)?)

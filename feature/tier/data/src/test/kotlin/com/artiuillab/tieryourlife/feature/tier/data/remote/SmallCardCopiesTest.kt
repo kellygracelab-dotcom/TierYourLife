@@ -52,6 +52,14 @@ class SmallCardCopiesTest {
     }
 
     @Test
+    fun aPictureFittedWhole_needsACopyAsWideAsItsFrame_howeverTallThatIs() {
+        // A phone's whole screen: 1200 wide covers it, and is half the original's weight.
+        assertEquals(1200, copyWidthFor(Size(1080, 1800), scale = Scale.FIT))
+        assertNull(copyWidthFor(Size(1080, 1800), scale = Scale.FILL))
+        assertNull("zoomed into, it is the original", copyWidthFor(Size(2160, 3600), scale = Scale.FIT))
+    }
+
+    @Test
     fun aCopyCoversItsTile_orNamesTheOneThatWould() {
         val tall = Tile(137, 200)
         // A poster, taller than wide: the first copy is enough.

@@ -64,9 +64,11 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.cardsInShownOrd
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDragTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPickedCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
-import com.artiuillab.tieryourlife.feature.tier.board.components.picture.hasPicture
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.pictureOf
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.rememberLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.rememberPickedCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberCardPicturesAhead
 import com.artiuillab.tieryourlife.feature.tier.board.components.rememberNetworkReturns
@@ -206,6 +208,7 @@ internal fun TierScreenBody(
     val dragController = remember { TierDragController() }
     val chooser = rememberSaveable { mutableStateOf<Long?>(null) }
     val viewing = rememberSaveable { mutableStateOf<Long?>(null) }
+    val largePictures = rememberLargePictures()
     val renamingItem = rememberSaveable { mutableStateOf<Long?>(null) }
     val onCardLifted by rememberUpdatedState(actions.onCardLifted)
     LaunchedEffect(dragController) {
@@ -424,7 +427,11 @@ internal fun TierScreenBody(
                 layout,
                 BoardCalls(
                     moveOnBoard, deleteAndAnnounce, deleteTierAndAnnounce,
-                    onPick = { itemId -> if (pictureTap != null && list.hasPicture(itemId)) pictureTap(itemId) else chooser.value = itemId },
+                    onPick = { itemId ->
+                        // The details show the picture and open it: it is on its way before they are drawn.
+                        val picture = list.pictureOf(itemId)?.also(largePictures::ask)
+                        if (pictureTap != null && picture != null) pictureTap(itemId) else chooser.value = itemId
+                    },
                     onEditTier = { tierId -> if (onReaderMoreClick == null || actions.readerTierEditable) editingTierId = tierId },
                     onGenerateClick = onGenerateClick,
                 ),
@@ -449,6 +456,7 @@ internal fun TierScreenBody(
             LocalCardPicking provides picking,
             LocalTierPlacing provides placing,
             LocalPictureTap provides pictureTap,
+            LocalLargePictures provides largePictures,
             LocalPickedCard provides pickedCard,
             LocalReturnToPool provides if (tapPicked != null && pool != null && pool.items.none { it.id == tapPicked }) {
                 { tapPlacing.place(list, pool.id) }
@@ -522,5 +530,7 @@ internal fun TierScreenBody(
     if (liveSheet) {
         BoardLiveSheet(list, actions, liveAwaitingApproval, share, shareLink, copyLink, viewPublished) { liveSheet = false }
     }
-    BoardItemSheets(list, actions, readOnly, readerBoard = onReaderMoreClick != null, chooser, renamingItem, editingTier, viewing, deleteAndAnnounce, deleteTierAndAnnounce)
+    CompositionLocalProvider(LocalLargePictures provides largePictures) {
+        BoardItemSheets(list, actions, readOnly, readerBoard = onReaderMoreClick != null, chooser, renamingItem, editingTier, viewing, deleteAndAnnounce, deleteTierAndAnnounce)
+    }
 }

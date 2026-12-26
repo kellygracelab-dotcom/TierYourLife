@@ -56,7 +56,9 @@ import androidx.compose.ui.unit.toSize
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.onPress
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalCardPicking
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTextCardRoom
@@ -86,6 +88,7 @@ fun DraggableTile(
     var rootPosition by remember { mutableStateOf(Offset.Zero) }
     var sizePx by remember { mutableStateOf(Offset.Zero) }
     val taps = rememberTileTaps(item, onDoubleTap)
+    val pictures = LocalLargePictures.current
     val moveItem by rememberUpdatedState(onMoveItem)
     val deleteItem by rememberUpdatedState(onDeleteItem)
     val isDragging = dragController.draggedPayload?.itemId == item.id ||
@@ -180,7 +183,8 @@ fun DraggableTile(
                         onDragCancel = { dragController.cancelDrag() },
                     )
                 }
-                .pointerInput(item.id, taps.pick != null, taps.showsPicture) { detectTileTaps(taps) },
+                .pointerInput(item.id, taps.pick != null, taps.showsPicture) { detectTileTaps(taps) }
+                .then(if (taps.showsPicture) Modifier.onPress(item.imageUrl) { item.imageUrl?.let { pictures?.ask(it) } } else Modifier),
         ) {
             if (isDragging) {
                 Box(if (collapseWhileLifted && dragController.returning == null) Modifier.size(0.dp) else Modifier.size(width, height))
