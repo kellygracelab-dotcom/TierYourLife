@@ -41,8 +41,10 @@ import com.artiuillab.tieryourlife.core.theme.ui.OpenInFullIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPickedCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.PickedCard
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.onPress
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 
 /**
@@ -129,10 +131,13 @@ internal fun ViewPictureButton(onView: () -> Unit, worded: Boolean, modifier: Mo
     val word = stringResource(R.string.view_picture)
     val ground = MaterialTheme.colorScheme.primaryContainer
     val content = MaterialTheme.colorScheme.onPrimaryContainer
+    val pictures = LocalLargePictures.current
+    val address = LocalPickedCard.current?.item?.imageUrl
     Box(
         modifier
             .heightIn(min = touch)
             .widthIn(min = 48.dp)
+            .onPress(address) { address?.let { pictures?.ask(it) } }
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onView)
             .then(if (worded) Modifier else Modifier.semantics { contentDescription = word })
