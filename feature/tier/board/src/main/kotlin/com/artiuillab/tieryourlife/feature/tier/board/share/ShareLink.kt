@@ -71,6 +71,21 @@ fun rememberShareLink(originalBoard: Boolean = false): (TierList) -> Unit {
     }
 }
 
+/** The same for a placing's own link, [url]: the hook speaks for whoever placed it, so only their own link carries it. */
+@Composable
+fun rememberSharePlacingLink(): (list: TierList, url: String, mine: Boolean) -> Unit {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val usage = LocalUsage.current
+    return { list, url, mine ->
+        if (sendText(context, if (mine) shareLinkText(resources, list, url) else "${list.title}\n$url")) {
+            usage.shared(UsageFeature.ShareLink)
+        } else {
+            Toast.makeText(context, resources.getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
 /** The published list's link on the clipboard; Android 13 and later say so themselves, earlier ones get a toast. */
 @Composable
 fun rememberCopyListLink(): (publishedId: String) -> Unit {

@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -18,10 +19,11 @@ class DelayedLinkUpkeepTest {
 
     private val sent = mutableListOf<String>()
     private val unsent = mutableListOf<String>()
+    private var refreshed: Result<Unit> = Result.success(Unit)
     private val links = object : RankingLinks by RankingLinks.None {
         override suspend fun refresh(board: TierList, listId: String): Result<Unit> {
             sent += board.title
-            return Result.success(Unit)
+            return refreshed
         }
 
         override suspend fun noteUnsent(listId: String) {
@@ -59,6 +61,24 @@ class DelayedLinkUpkeepTest {
         upkeep.left("list")
         runCurrent()
         assertEquals(listOf("mine"), sent)
+    }
+
+    @Test
+    fun onlyALinkThatWasBroughtUpToDate_isNamed() = runTest {
+        val upkeep = upkeep()
+        val said = mutableListOf<String>()
+        backgroundScope.launch { upkeep.said.collect { said += it } }
+        runCurrent()
+        refreshed = Result.failure(IllegalStateException("offline"))
+        upkeep.changed(board("mine"), "list")
+        upkeep.left("list")
+        runCurrent()
+        assertTrue(said.isEmpty())
+        refreshed = Result.success(Unit)
+        upkeep.changed(board("mine"), "list")
+        upkeep.left("list")
+        runCurrent()
+        assertEquals(listOf("list"), said)
     }
 
     @Test

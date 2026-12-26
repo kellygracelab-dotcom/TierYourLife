@@ -7,4 +7,7 @@ sealed interface ReportSubject {
 
     /** The person: their name and profile. */
     data class Author(val uid: String) : ReportSubject
+
+    /** The person's own cards on the link [code]. */
+    data class Link(val code: String) : ReportSubject
 }

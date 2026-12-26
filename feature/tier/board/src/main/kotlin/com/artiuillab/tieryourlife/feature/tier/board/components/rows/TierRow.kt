@@ -63,6 +63,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.common.rowTintFor
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.DRAG_LONG_PRESS_TIMEOUT_MILLIS
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.DraggableTile
+import com.artiuillab.tieryourlife.feature.tier.board.components.drag.LocalCardsStay
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.ShortLongPressViewConfiguration
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDropOutcome
@@ -99,6 +100,7 @@ fun TierRow(
 ) {
     val colors = tierRowColors(tier.colorLight, tier.colorDark).let { if (tier.caption.isNullOrBlank()) it else it.forSmallText() }
     val rowDensity = LocalTierRowDensity.current
+    val stays = LocalCardsStay.current
     val placing = LocalTierPlacing.current?.takeUnless { tier.isPool }
     val currentDeleteTier by rememberUpdatedState(onDeleteTier)
     val currentEditTier by rememberUpdatedState(onEditTier)
@@ -185,7 +187,7 @@ fun TierRow(
                     .background(colors.band)
                     .testTag(TierDetailTestTags.tierBand(tier.id))
                     .then(
-                        if (!tier.isPool) {
+                        if (!tier.isPool && !stays) {
                             Modifier
                                 .onGloballyPositioned { coordinates ->
                                     bandRootPosition = coordinates.positionInRoot()

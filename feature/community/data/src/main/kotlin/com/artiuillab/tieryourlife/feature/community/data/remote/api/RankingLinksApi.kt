@@ -6,7 +6,9 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.KeptCardsDt
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.LinkBodyDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.MadeLinkDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardsDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedRankingDto
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.HTTP
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -16,6 +18,9 @@ import retrofit2.http.Tag
 
 /** The site's links to one placing (CONTRACT.md, "Rankings"). */
 internal interface RankingLinksApi {
+    @GET("api/rank/{code}")
+    suspend fun open(@Path("code") code: String): SharedRankingDto
+
     @POST("api/rank")
     suspend fun make(@Body body: LinkBodyDto, @Tag expectedUser: ExpectedUser?): MadeLinkDto
 

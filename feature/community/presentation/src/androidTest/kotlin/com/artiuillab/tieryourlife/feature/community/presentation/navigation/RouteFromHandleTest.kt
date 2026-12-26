@@ -31,6 +31,15 @@ class RouteFromHandleTest {
     }
 
     @Test
+    fun aSharedRankingRoute_readsTheSameWithoutBundle() {
+        val route = CommunityRoute.SharedRanking("k7mnp2xq")
+        val entry = entryFor(route)
+
+        assertEquals(entry.toRoute<CommunityRoute.SharedRanking>(), entry.savedStateHandle.sharedRankingRoute())
+        assertEquals(route, entry.savedStateHandle.sharedRankingRoute())
+    }
+
+    @Test
     fun aPublishedListRoute_readsTheSameWithoutBundle() {
         val route = CommunityRoute.CommunityList(publishedId = "abc")
         val entry = entryFor(route)

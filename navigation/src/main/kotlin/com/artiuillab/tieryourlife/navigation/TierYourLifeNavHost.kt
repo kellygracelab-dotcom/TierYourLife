@@ -43,7 +43,10 @@ import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.navi
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CommunityHomeScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.PrepareCommunityPictures
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ProvideAdminWaiting
+import com.artiuillab.tieryourlife.feature.community.presentation.link.SharedRankingWays
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.CommunityRoute
+import com.artiuillab.tieryourlife.feature.community.presentation.navigation.navigateToSharedRanking
+import com.artiuillab.tieryourlife.feature.community.presentation.navigation.sharedRankingScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.allSectionsScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.authorScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.communityListScreen
@@ -140,6 +143,7 @@ private fun PushDelivery(navController: NavHostController, opening: PushOpen?, o
             PushOpen.Home -> navController.navigateToHome(community = false)
             PushOpen.Community -> navController.navigateToHome(community = true)
             is PushOpen.PublishedList -> navController.navigateToCommunityList(target.id)
+            is PushOpen.SharedRanking -> navController.navigateToSharedRanking(target.code)
             is PushOpen.Admin -> navController.navigateToModeration(target.pane)
         }
         onDone()
@@ -470,6 +474,14 @@ private fun NavContent(
             onSignIn = { navController.navigateToAccount() },
             onOpenTopic = { route -> navController.navigateToTopic(route) },
             onOpenSection = { route -> navController.navigateToSection(route) },
+        )
+        sharedRankingScreen(
+            SharedRankingWays(
+                onBack = { navController.popBackStack() },
+                onOpenList = { id, toRank -> navController.navigateToCommunityList(CommunityRoute.CommunityList(id, rankFirst = toRank)) },
+                onOpenBoard = { id -> navController.navigateToTierDetail(id) },
+                onOpenCommunity = { navController.navigateToHome(community = true) },
+            ),
         )
         communityListScreen(
             cardPicker = { board, dismiss, items, signIn ->

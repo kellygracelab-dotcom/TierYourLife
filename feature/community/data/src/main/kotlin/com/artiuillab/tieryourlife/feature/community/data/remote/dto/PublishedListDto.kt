@@ -252,7 +252,7 @@ data class SubjectReportRequestDto(
 )
 
 @Serializable
-data class ReportTargetDto(val kind: String, val uid: String, val listId: String? = null)
+data class ReportTargetDto(val kind: String, val uid: String? = null, val listId: String? = null, val code: String? = null)
 
 @Serializable
 data class BasedOnDto(

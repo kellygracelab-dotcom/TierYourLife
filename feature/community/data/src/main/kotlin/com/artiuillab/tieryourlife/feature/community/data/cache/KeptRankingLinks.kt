@@ -49,6 +49,10 @@ class KeptRankingLinks internal constructor(file: File) {
     suspend fun read(listId: String, owner: String?): KeptRankingLink? =
         locked { all().firstOrNull { it.listId == listId && it.owner == owner } }
 
+    /** Whether [code] was made here by [owner], or before anybody signed in and not claimed since. */
+    suspend fun holds(code: String, owner: String?): Boolean =
+        locked { all().any { it.code == code && (it.owner == owner || (it.owner == null && it.claimToken != null)) } }
+
     /** In place of the one this person had to the list. */
     suspend fun keep(link: KeptRankingLink) = locked { write(all().without(link.listId, link.owner) + link) }
 

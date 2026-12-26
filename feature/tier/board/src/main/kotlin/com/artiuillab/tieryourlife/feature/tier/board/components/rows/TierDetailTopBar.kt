@@ -644,6 +644,9 @@ fun OwnBoardTopBar(
     readerActions: ReaderHeaderActions? = null,
     readerAuthor: (@Composable () -> Unit)? = null,
     expandedContentMaxHeight: Dp = Dp.Infinity,
+    countsLines: Int = 1,
+    /** In the overflow button's place, which may be nothing. */
+    overflow: (@Composable () -> Unit)? = null,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
@@ -691,7 +694,9 @@ fun OwnBoardTopBar(
             if (readerActions == null) {
                 BarActions(publish, share, play, playWorded = playKeepsItsWord(publish, barWidth, share != null), iconsOnly = titleUp)
             }
-            if (startRename != null) {
+            if (overflow != null) {
+                overflow()
+            } else if (startRename != null) {
                 OwnBoardMenu(moreDescription, onRename = startRename, onSettings = onMoreClick)
             } else {
                 IconButton(
@@ -742,7 +747,7 @@ fun OwnBoardTopBar(
                         modifier = Modifier.padding(top = 2.dp).testTag(TierDetailTestTags.OWN_BAR_COUNTS),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = countsLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 } else {

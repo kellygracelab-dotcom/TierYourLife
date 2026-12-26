@@ -85,6 +85,10 @@ fun DraggableTile(
     collapseWhileLifted: Boolean = false,
     scroll: TileScroll = TileScroll.UpAndDown,
 ) {
+    if (LocalCardsStay.current) {
+        ShownTile(item, width, height, modifier)
+        return
+    }
     var rootPosition by remember { mutableStateOf(Offset.Zero) }
     var sizePx by remember { mutableStateOf(Offset.Zero) }
     val taps = rememberTileTaps(item, onDoubleTap)
