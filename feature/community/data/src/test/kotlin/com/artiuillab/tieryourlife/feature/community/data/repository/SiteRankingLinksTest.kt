@@ -76,10 +76,16 @@ class SiteRankingLinksTest {
             .body(body.toResponseBody("application/json".toMediaType())).build()
     }
 
+    /** What the account has on the site, as code to list. */
+    private val onTheSite = mutableListOf<Pair<String, String>>()
+
     private fun allWell(request: Request): String = when (request.method) {
-        "GET" ->
+        "GET" -> if (request.url.encodedPath == "/api/me/rankings") {
+            onTheSite.joinToString(",", """{"more":false,"rankings":[""", "]}") { (code, list) -> """{"code":"$code","listId":"$list","title":"-"}""" }
+        } else {
             """{"id":"list","title":"Pizza","authorName":"Ann","updatedAt":7,
             "tiers":[{"label":"Love","colorLight":"#111111","colorDark":"#EEEEEE"}],"items":[{"title":"A"},{"title":"B"}]}"""
+        }
         "POST" -> """{"code":"code${++made}","claimToken":"token$made"}"""
         "PUT" -> """{"revision":${++revision}}"""
         else -> "{}"
@@ -124,6 +130,51 @@ class SiteRankingLinksTest {
             refuse("PUT api/rank/code${index + 1}", status, code)
             assertEquals("https://tieryourlife.com/r/code${index + 2}", shared())
         }
+    }
+
+    @Test
+    fun aLinkMadeOnTheWebsite_isTheOneSharedHere() = runTest {
+        accounts.accounts.value = ann
+        onTheSite += listOf("other" to "another list", "site" to "list")
+        assertEquals("https://tieryourlife.com/r/site", shared())
+        assertEquals("https://tieryourlife.com/r/site", shared())
+        assertEquals(listOf("PUT api/rank/site", "PUT api/rank/site"), calls)
+        assertTrue(links.has("list"))
+    }
+
+    @Test
+    fun turnedOffOnTheWebsite_theNextShareMakesANewOne() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        refuse("PUT api/rank/code1", 410, "LINK_OFF")
+        assertEquals("https://tieryourlife.com/r/code2", shared())
+    }
+
+    @Test
+    fun turnedOffAndMadeAnewOnTheWebsite_theNewOneIsShared() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        onTheSite += listOf("code1" to "list", "anew" to "list")
+        refuse("PUT api/rank/code1", 410, "LINK_OFF")
+        assertEquals("https://tieryourlife.com/r/anew", shared())
+        assertEquals(listOf("POST api/rank", "PUT api/rank/code1", "PUT api/rank/anew"), calls)
+    }
+
+    @Test
+    fun withoutWordFromTheWebsite_noSecondLinkIsMade() = runTest {
+        accounts.accounts.value = ann
+        refuse("GET api/me/rankings", 503, "UNAVAILABLE")
+        assertEquals(RankingLinkRefusal.Failed, refusalOf())
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun cardsOfOnesOwn_goToTheLinkMadeOnTheWebsite() = runTest {
+        accounts.accounts.value = ann
+        onTheSite += "site" to "list"
+        shared(withPhoto)
+        assertEquals(listOf("PUT lists/list/shared-cards/mine", "PUT api/rank/site"), calls)
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["mine"]}""" in bodies.last())
     }
 
     @Test
