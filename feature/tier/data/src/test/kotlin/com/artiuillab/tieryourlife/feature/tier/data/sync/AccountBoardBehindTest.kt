@@ -164,6 +164,18 @@ class AccountBoardBehindTest : SyncEngineBench() {
 
     // Published before cards' places were kept: nobody can say, so Update is offered.
     @Test
+    fun aPictureAtAnotherOfItsAddresses_isNotBehind() = runBlocking {
+        val stored = "https://firebasestorage.googleapis.com/v0/b/tieryourlife.firebasestorage.app/o/published%2Fpub-1%2Fhades?alt=media"
+        val listed = "https://tieryourlife.com/img/original/published/pub-1/hades"
+        val here = syncAgainst(Published(cards = listOf("Hades" to listed, "Celeste" to null, "Inside" to null))) { board ->
+            val hades = dao.itemsOf(board.id).first { it.title == "Hades" }
+            dao.updateItem(hades.copy(imageUrl = stored))
+        }
+
+        assertFalse(behind(here))
+    }
+
+    @Test
     fun aListThatNeverSaidWhereCardsWent_showsAsBehind() = runBlocking {
         val here = syncAgainst(Published(arrangement = emptyList()))
 

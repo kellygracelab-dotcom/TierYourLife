@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.pictureKey
 
 /** The ids to drop from the boards, and whose each remaining one is. */
 internal data class PublishedReconciliation(
@@ -77,9 +78,9 @@ internal fun sameAsPublished(title: String, tiers: List<ListedTier>, cards: List
         cards.zip(listed).all { (here, there) -> here.tier == there.tier && here.title == there.title && samePicture(here.picture, there.picture) }
 }
 
-/** An address as it is; this phone's own picture by its name, which the list's copy of it keeps in its address. */
+/** An address by what it shows; this phone's own picture by its name, which the list's copy of it keeps in its address. */
 private fun samePicture(here: String?, there: String?): Boolean =
-    here == there || (here != null && there != null && !here.startsWith("https://") && here in there.substringBefore('?'))
+    pictureKey(here) == pictureKey(there) || (here != null && there != null && !here.startsWith("https://") && here in there.substringBefore('?'))
 
 /**
  * Boards that lost track of their list, by board uid, and the list each gets
