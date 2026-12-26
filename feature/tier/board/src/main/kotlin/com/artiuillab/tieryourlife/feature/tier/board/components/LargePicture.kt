@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -18,8 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
-import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ScaleFactor
@@ -34,6 +33,7 @@ import coil3.size.Precision
 import coil3.size.Scale
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.Large
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.SmallOriginals
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.asLarge
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.largeRequest
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -50,16 +50,17 @@ private const val SHARPEN_MILLIS = 180
 
 /**
  * A card's whole picture, never cropped: the small copy the tile already has at once, the large one over it when it
- * comes, and the small one alone if it never does. The large one fades in where the small one stands and, when it may
- * not be stretched that far, settles to its own size. One seen before is sharp at once. [closer] asks for
- * that many times the frame's pixels, for a picture zoomed into. [over] stands on the picture itself rather than on
- * the frame around it.
+ * comes, and the small one alone if it never does. The large one fades in where the small one stands and keeps that
+ * room, though it be a little soft: a jump is worse (Designer, 26.12). Nobody having seen the small one [onScreen], or
+ * once it is seen again, it has its own size. [closer] asks for that many times the frame's pixels, for a picture
+ * zoomed into. [over] stands on the picture itself rather than on the frame around it.
  */
 @Composable
 internal fun LargePicture(
     item: TierItem,
     modifier: Modifier = Modifier,
     closer: Int = 1,
+    onScreen: Boolean = true,
     over: @Composable BoxScope.() -> Unit = {},
 ) {
     val address = item.imageUrl ?: return
@@ -69,8 +70,9 @@ internal fun LargePicture(
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val seen = remember(address) { pictures?.inMemory(address) }
-        val sharpening = remember(address) { Sharpening(seen) }
+        // Another window lays the screen out anew, and the picture with it.
+        val sharpening = remember(address, pictures) { Sharpening(pictures?.inMemory(address), original = SmallOriginals[address]) }
+        if (!onScreen) SideEffect { sharpening.outOfSight() }
         sharpening.frame = Size(width.toFloat(), height.toFloat())
         val still = LocalInspectionMode.current
         LaunchedEffect(sharpening, sharpening.large != null) { if (sharpening.large != null) sharpening.settle(still) }
@@ -84,7 +86,10 @@ internal fun LargePicture(
                 model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().graphicsLayer { scaleBy(sharpening.smallScale) },
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = sharpening.smallScale
+                    scaleY = sharpening.smallScale
+                },
                 onLoading = { state -> state.painter?.intrinsicSize?.takeIf { it.isDrawable() }?.let { sharpening.small = it } },
                 onSuccess = { state -> sharpening.small = state.result.pixels() },
             )
@@ -100,11 +105,12 @@ internal fun LargePicture(
                 contentScale = WholeAndSharp,
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     alpha = sharpening.progress
-                    scaleBy(sharpening.largeScale)
+                    scaleX = sharpening.largeScale
+                    scaleY = sharpening.largeScale
                 },
                 onSuccess = { state ->
                     val came = state.result.asLarge()
-                    sharpening.large = came
+                    sharpening.came(came, onScreen)
                     if (closer == 1) pictures?.came(address, came)
                 },
             )
@@ -115,38 +121,48 @@ internal fun LargePicture(
     }
 }
 
-private fun GraphicsLayerScope.scaleBy(scale: Float) {
-    scaleX = scale
-    scaleY = scale
-}
-
-/** The way from the small copy to the large one, both in the middle of [frame]; over at once for one [seen] before. */
+/**
+ * The large copy over the small one, both in the middle of [frame]; there at once for one [seen] before. Where the
+ * [original] is known to be a small one, the small copy takes no more room than it from the start.
+ */
 @Stable
-internal class Sharpening(seen: Large?) {
+internal class Sharpening(seen: Large?, private val original: Size? = null) {
     private val way = Animatable(if (seen == null) 0f else 1f)
+
+    /** The room the small copy took is the large one's too, however far that stretches it: nothing moves under the eye. */
+    private var held by mutableStateOf(false)
     var frame by mutableStateOf(Size.Zero)
     var small by mutableStateOf<Size?>(null)
     var large by mutableStateOf(seen)
+        private set
 
     val progress: Float get() = way.value
-    val isDone: Boolean by derivedStateOf { way.value == 1f }
+    val isDone: Boolean by derivedStateOf { progress == 1f }
 
-    private val smallDrawn get() = small?.let { it * fitScale(it, frame) }
-    private val largeDrawn get() = large?.let { it.pixels * sharpScale(it.pixels, frame) }
+    private val smallDrawn get() = small?.let { it * fitScale(it, original?.let { own -> own * sharpScale(own, frame) } ?: frame) }
 
     /** The room the picture takes on the screen now. */
-    val drawn: Size? get() {
-        val to = largeDrawn ?: return smallDrawn
-        return smallDrawn?.let { lerp(it, to, progress) } ?: to
+    val drawn: Size? get() = large?.let { it.pixels * sharpScale(it.pixels, frame) * largeScale } ?: smallDrawn
+
+    /** What the small copy is drawn at, of the size that fills the frame. */
+    val smallScale: Float get() = small?.let { copy -> smallDrawn?.let { it.width / (copy.width * fitScale(copy, frame)) } } ?: 1f
+
+    /** What the large copy is drawn at, of the size it may be stretched to. */
+    val largeScale: Float get() {
+        val own = large?.pixels ?: return 1f
+        val room = smallDrawn?.takeIf { held } ?: return 1f
+        return fitScale(own, room) / sharpScale(own, frame)
     }
 
-    /** What each copy is drawn at, of its own size, for both to stand in the same place all the way. */
-    val smallScale: Float get() = scaleOf(smallDrawn)
-    val largeScale: Float get() = scaleOf(largeDrawn)
+    /** [onScreen] when the small copy is looked at. */
+    fun came(large: Large, onScreen: Boolean) {
+        if (this.large == null) held = onScreen && small != null
+        this.large = large
+    }
 
-    private fun scaleOf(own: Size?): Float {
-        val now = drawn ?: return 1f
-        return if (own == null || own.width <= 0f) 1f else now.width / own.width
+    /** Out of sight it goes back to its own size, and is met at that. */
+    fun outOfSight() {
+        held = false
     }
 
     suspend fun settle(still: Boolean) {
