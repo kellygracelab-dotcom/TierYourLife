@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.picture
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.createBitmap
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -41,14 +43,17 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.Sharpening
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
@@ -72,11 +77,54 @@ class LargePicturesTest {
     fun down() = SingletonImageLoader.reset()
 
     @Test
-    fun aPickedCard_asksForNothingLarge_untilAFingerComesDownOnItsButton() {
+    fun aPickedCard_bringsItsPicture_beforeItsButtonIsTouched() {
         setBoard()
         node(TierDetailTestTags.tile(FIRST)).performClick()
+        awaitLarge(FIRST)
+        node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { click() }
         settle()
+        assertEquals(1, server.large().count { it == url(FIRST) })
+    }
+
+    @Test
+    fun cardsPickedOneAfterAnother_bringOnlyTheOneStayedOn() = steppingTheClock {
+        node(TierDetailTestTags.tile(FIRST)).performClick()
+        step(BRIEFLY)
+        node(TierDetailTestTags.tile(SECOND)).performClick()
+        step(BRIEFLY)
         assertEquals(emptyList<String>(), server.large())
+        step(LONG_ENOUGH)
+        assertEquals(listOf(url(SECOND)), server.large())
+    }
+
+    @Test
+    fun aCardLetGo_dropsItsDownload_butNotOnceItsButtonIsPressed() = steppingTheClock {
+        server.gate = CompletableDeferred()
+        node(TierDetailTestTags.tile(FIRST)).performClick()
+        step(LONG_ENOUGH)
+        assertEquals(listOf(url(FIRST)), server.large())
+        node(TierDetailTestTags.tile(SECOND)).performClick()
+        step(BRIEFLY)
+        assertEquals(1, server.dropped)
+
+        step(LONG_ENOUGH)
+        node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { down(center) }
+        node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { cancel() }
+        node(TierDetailTestTags.tile(FIRST)).performClick()
+        step(BRIEFLY)
+        assertEquals("asked for by a finger, it comes", 1, server.dropped)
+    }
+
+    @Test
+    fun whereDataIsSaved_aPickedCard_asksForNothingLarge_untilAFingerComesDownOnItsButton() {
+        val network = composeRule.activity.getSystemService(ConnectivityManager::class.java)
+        shadowOf(network).setRestrictBackgroundStatus(ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)
+        assertTrue(network.isActiveNetworkMetered)
+        steppingTheClock {
+            node(TierDetailTestTags.tile(FIRST)).performClick()
+            step(LONG_ENOUGH)
+            assertEquals(emptyList<String>(), server.large())
+        }
 
         node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { down(center) }
         awaitLarge(FIRST)
@@ -174,18 +222,82 @@ class LargePicturesTest {
     }
 
     @Test
-    fun aSmallOriginal_leavesFromWhereItsSmallCopyStood_withoutAJump() {
-        val sharpening = Sharpening(seen = null).apply {
-            frame = Size(1000f, 1500f)
-            small = Size(200f, 300f)
-        }
-        assertEquals(Size(1000f, 1500f), sharpening.drawn)
-
-        sharpening.large = Large(Size(400f, 600f), key = null)
-        assertEquals("the first frame of the large one stands exactly where the small one did", Size(1000f, 1500f), sharpening.drawn)
-        assertEquals(1f, sharpening.smallScale, 0.001f)
+    fun aSmallOriginal_keepsTheRoomItsSmallCopyTook_untilItIsOutOfSight() {
+        val sharpening = opened()
+        sharpening.came(Large(Size(400f, 600f), key = null), onScreen = true)
+        assertEquals("not a pixel moves", Size(1000f, 1500f), sharpening.drawn)
         assertEquals("a quarter past its pixels is 500 wide", 2f, sharpening.largeScale, 0.001f)
-        assertEquals(0f, sharpening.progress, 0f)
+
+        sharpening.outOfSight()
+        assertEquals(Size(500f, 750f), sharpening.drawn)
+        assertEquals(1f, sharpening.largeScale, 0.001f)
+    }
+
+    @Test
+    fun aLargeOneOfSlightlyOtherShape_standsWholeInTheSameRoom() {
+        val sharpening = opened()
+        sharpening.came(Large(Size(440f, 600f), key = null), onScreen = true)
+        assertEquals(1000f, sharpening.drawn!!.width, 0.01f)
+        assertEquals(1000f * 600 / 440, sharpening.drawn!!.height, 0.01f)
+    }
+
+    @Test
+    fun unseenYet_orKnownToBeSmall_itHasItsOwnSizeFromTheStart() {
+        val unseen = opened()
+        unseen.came(Large(Size(400f, 600f), key = null), onScreen = false)
+        assertEquals(Size(500f, 750f), unseen.drawn)
+
+        val known = opened(original = Size(400f, 600f))
+        assertEquals("the small copy already", Size(500f, 750f), known.drawn)
+        assertEquals(0.5f, known.smallScale, 0.001f)
+        known.came(Large(Size(400f, 600f), key = null), onScreen = true)
+        assertEquals(Size(500f, 750f), known.drawn)
+    }
+
+    // The Witcher 3 on Danylo's phone, 26.12: over the whole width, and then two thirds of it.
+    @Test
+    fun onASlowNetwork_nothingMovesAsTheLargeOneComes() {
+        server.original = IntSize(600, 800)
+        server.gate = CompletableDeferred()
+        setBoard()
+        node(TierDetailTestTags.tile(SLOW)).performClick()
+        node(TierDetailTestTags.VIEW_PICTURE).performClick()
+        awaitLarge(SLOW)
+        val before = sharpSpan(SMALL)
+        assertTrue("over the whole width: $before", before > 1000)
+
+        server.gate?.complete(Unit)
+        awaitThat { server.answered(url(SLOW)) == 1 }
+        settle()
+        assertEquals(before, sharpSpan(SHARP))
+    }
+
+    private fun opened(original: Size? = null) = Sharpening(seen = null, original = original).apply {
+        frame = Size(1000f, 1500f)
+        small = Size(200f, 300f)
+    }
+
+    /** How wide [colour] stands across the middle of the viewer. */
+    private fun sharpSpan(colour: Int): Int {
+        val drawn = node(TierDetailTestTags.PICTURE_VIEWER).captureToImage().toPixelMap()
+        return (0 until drawn.width).count { drawn[it, drawn.height / 2].toArgb() == colour }
+    }
+
+    /** On the board with time standing still but for [step], so that nothing depends on the machine. */
+    private fun steppingTheClock(test: () -> Unit) {
+        setBoard()
+        composeRule.mainClock.autoAdvance = false
+        test()
+        composeRule.mainClock.autoAdvance = true
+    }
+
+    private fun step(millis: Long) {
+        composeRule.mainClock.advanceTimeBy(millis)
+        repeat(SETTLING) {
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(10)
+            composeRule.mainClock.advanceTimeByFrame()
+        }
     }
 
     private fun awaitLarge(id: Long, times: Int = 1) = awaitThat { server.large().count { it == url(id) } >= times }
@@ -210,7 +322,7 @@ class LargePicturesTest {
     private fun node(tag: String) = composeRule.onNodeWithTag(tag, useUnmergedTree = true)
 
     private fun setBoard(readOnly: Boolean = false) {
-        val s = Tier(1, "S", "#B03A32", "#F1948C", listOf(card(FIRST), card(SECOND)))
+        val s = Tier(1, "S", "#B03A32", "#F1948C", listOf(card(FIRST), card(SECOND), card(SLOW)))
         val list = TierList(1, "Cats", listOf(s, Tier(2, "Pool", "#B03A32", "#F1948C", emptyList(), isPool = true)))
         composeRule.setContent {
             TierYourLifeTheme { TierDetailScreenContent(state = TierDetailUiState.Success(list), actions = TierDetailActions(), readOnly = readOnly) }
@@ -228,6 +340,10 @@ class LargePicturesTest {
         private val answered = mutableListOf<String>()
         var gate: CompletableDeferred<Unit>? = null
         var down = false
+        var original = IntSize(900, 1200)
+
+        @Volatile
+        var dropped = 0
 
         @OptIn(DelicateCoilApi::class)
         fun install(context: Context) = SingletonImageLoader.setUnsafe(
@@ -238,11 +354,16 @@ class LargePicturesTest {
 
         private suspend fun answer(address: String, scale: Scale): ImageFetchResult {
             synchronized(asked) { asked += address to scale }
-            if (scale == Scale.FIT) gate?.await()
+            try {
+                if (scale == Scale.FIT) gate?.await()
+            } catch (cancelled: CancellationException) {
+                dropped++
+                throw cancelled
+            }
             val refused = down
             if (scale == Scale.FIT) synchronized(asked) { answered += address }
             if (refused) throw IOException("no network")
-            val bitmap = if (scale == Scale.FIT) createBitmap(900, 1200).apply { eraseColor(SHARP) } else createBitmap(200, 267)
+            val bitmap = if (scale == Scale.FIT) createBitmap(original.width, original.height).apply { eraseColor(SHARP) } else createBitmap(200, 267).apply { eraseColor(SMALL) }
             // A tile's copy is a smaller one, and does not do for the whole screen.
             return ImageFetchResult(bitmap.asImage(), isSampled = scale != Scale.FIT, dataSource = DataSource.NETWORK)
         }
@@ -255,9 +376,13 @@ class LargePicturesTest {
     private companion object {
         const val FIRST = 100L
         const val SECOND = 101L
+        const val SLOW = 102L
         const val SETTLING = 12
+        const val BRIEFLY = 20L
+        const val LONG_ENOUGH = 400L
         const val WAIT_MS = 10_000L
         const val SHARP = 0xFF2E7D32.toInt()
+        const val SMALL = 0xFFB71C1C.toInt()
         const val MEMORY = 64L * 1024 * 1024
     }
 }
