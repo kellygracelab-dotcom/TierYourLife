@@ -32,6 +32,9 @@ import coil3.decode.DataSource
 import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
 import coil3.memory.MemoryCache
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.size.Precision
 import coil3.size.Scale
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
@@ -208,6 +211,25 @@ class LargePicturesTest {
         composeRule.mainClock.autoAdvance = true
         settle()
         assertEquals("neither the small copy nor the large is fetched", asked, server.asked.size)
+    }
+
+    // It drew the small one in its place, and offline nothing sharper (CI, 26.12).
+    @Test
+    fun aSmallCopyThatComesLater_leavesTheLargeOneInMemory() {
+        lateinit var pictures: LargePictures
+        composeRule.setContent { pictures = rememberLargePictures() }
+        composeRule.runOnIdle { pictures.ask(url(FIRST)) }
+        awaitThat { pictures.inMemory(url(FIRST)) != null }
+
+        val loader = SingletonImageLoader.get(composeRule.activity)
+        val small = ImageRequest.Builder(composeRule.activity).data(url(FIRST)).size(200).scale(Scale.FILL).precision(Precision.INEXACT)
+            // One already on its way when the large one came: it finds nothing in memory, and is put there after it.
+            .memoryCachePolicy(CachePolicy.WRITE_ONLY).build()
+        val answer = loader.enqueue(small).job
+        awaitThat { answer.isCompleted }
+
+        val kept = requireNotNull(loader.memoryCache?.get(requireNotNull(pictures.inMemory(url(FIRST))?.key))).image
+        assertEquals(server.original, IntSize(kept.width, kept.height))
     }
 
     // The frame settles after its first layout; each change of it cut the download short and began another.
