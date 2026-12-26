@@ -356,4 +356,17 @@
     <string name="picture_count">%1$d من %2$d</string>
     <string name="picture_previous">الصورة السابقة</string>
     <string name="picture_next">الصورة التالية</string>
+    <string name="ranking_link">رابط ترتيبي</string>
+    <string name="ranking_link_sub">يفتح ترتيبك مع تغييراتك اللاحقة. يمكنك إيقافه هنا</string>
+    <string name="ranking_link_making">جارٍ إنشاء الرابط…</string>
+    <string name="ranking_link_own_cards">سيرى كل من لديه الرابط بطاقاتك الخاصة وصورها وكيف تنقلها لاحقًا</string>
+    <string name="ranking_link_sign_in">سجّل الدخول لمشاركة رابط يتضمّن بطاقاتك الخاصة</string>
+    <string name="ranking_link_off">إيقاف رابط ترتيبي</string>
+    <string name="ranking_link_off_sub">سيتوقف عن العمل لدى الجميع</string>
+    <string name="ranking_link_turned_off">تم إيقاف الرابط</string>
+    <string name="ranking_link_limit">لا يمكن إنشاء روابط جديدة الآن. حاول لاحقًا أو أرسل الصورة.</string>
+    <string name="ranking_link_list_changed">تغيّرت هذه القائمة، لذلك لا يمكن للرابط إظهار نسختك. أرسل الصورة بدلًا من ذلك.</string>
+    <string name="ranking_link_failed">تعذّر إنشاء الرابط. تحقّق من الاتصال وحاول مرة أخرى.</string>
+    <string name="original_link_sub">يفتح القائمة من دون ترتيبك</string>
+    <string name="original_link">رابط القائمة</string>
 </resources>

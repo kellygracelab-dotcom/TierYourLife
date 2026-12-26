@@ -365,7 +365,6 @@
     <string name="reader_open_copy">Abrir la copia</string>
     <string name="reader_update_copy">Actualizar la copia</string>
     <string name="reader_original_link_hint">Quien reciba el enlace abrirá la lista original.</string>
-    <string name="reader_original_link">Enlace al tablero original</string>
     <string name="reader_my_image">Imagen de mi clasificación</string>
     <string name="reader_current_image">Imagen de esta clasificación</string>
     <string name="reader_public_visibility">Tu clasificación y tu nombre de perfil los verá cualquiera que abra las clasificaciones de este tablero.</string>
@@ -595,4 +594,16 @@
     <string name="community_rankings_first_body">Nadie ha mostrado aún su clasificación de esta lista. Coloca las tarjetas y luego muestra la tuya.</string>
     <string name="community_rankings_first_body_mine">Nadie ha mostrado aún su clasificación de esta lista. La tuya puede ser la primera.</string>
     <string name="community_rankings_show_mine">Mostrar la mía</string>
+    <string name="shared_ranking_by_visitor">clasificada por un visitante</string>
+    <string name="shared_ranking_by_you">clasificada por ti</string>
+    <string name="shared_ranking_edit">Editar</string>
+    <string name="shared_ranking_rank_this">Clasificar esta lista</string>
+    <string name="shared_ranking_list_gone">La lista con la que se hizo esta clasificación ya no está disponible.</string>
+    <string name="shared_ranking_unavailable_title">Esta clasificación no está disponible</string>
+    <string name="shared_ranking_unavailable_body">No hay nada en esta dirección. Puede que el enlace se haya copiado mal.</string>
+    <string name="shared_ranking_failed">No se pudo abrir esta clasificación</string>
+    <string name="link_off_title">Este enlace está desactivado</string>
+    <string name="link_off_body">La clasificación ya no se abre aquí, pero puedes abrir la lista y clasificarla tú.</string>
+    <string name="link_off_open_list">Abrir la lista original</string>
+    <string name="link_off_body_gone">La clasificación ya no se abre aquí y la lista original tampoco está disponible. Hay otras listas en la comunidad.</string>
 </resources>

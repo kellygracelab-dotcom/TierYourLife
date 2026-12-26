@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote
 
 import com.artiuillab.tieryourlife.core.network.networkJson
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.OwnCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -10,7 +11,7 @@ import java.net.HttpURLConnection.HTTP_FORBIDDEN
 private const val TARGET_IS_MODERATOR = "TARGET_IS_MODERATOR"
 
 @Serializable
-private data class CodedRefusalDto(
+internal data class CodedRefusalDto(
     @SerialName("code") val code: String? = null,
     @SerialName("detail") val detail: String? = null,
     @SerialName("error") val error: String? = null,
@@ -18,6 +19,8 @@ private data class CodedRefusalDto(
     @SerialName("revision") val revision: Long? = null,
     @SerialName("outcome") val outcome: String? = null,
     @SerialName("published") val published: PublishedListDto? = null,
+    @SerialName("listId") val listId: String? = null,
+    @SerialName("ownCards") val ownCards: OwnCardsDto? = null,
 )
 
 /**
@@ -51,7 +54,7 @@ internal fun Throwable.proxyPublished(): PublishedListDto? = codedRefusal()?.pub
 /** The refusal in words, which is all that tells one `413 TOO_LARGE` limit from another. */
 internal fun Throwable.proxyError(): String? = codedRefusal()?.error
 
-private fun Throwable.codedRefusal(): CodedRefusalDto? =
+internal fun Throwable.codedRefusal(): CodedRefusalDto? =
     runCatching { networkJson.decodeFromString<CodedRefusalDto>(errorText()) }.getOrNull()
 
 /**

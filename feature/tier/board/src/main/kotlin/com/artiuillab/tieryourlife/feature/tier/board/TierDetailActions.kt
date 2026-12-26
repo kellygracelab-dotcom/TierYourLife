@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.StarterTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TrayAsk
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
+import com.artiuillab.tieryourlife.feature.tier.board.share.OwnLinkActions
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 
@@ -41,6 +42,8 @@ data class TierDetailActions(
     val onSeeInCommunity: ((publishedId: String) -> Unit)? = null,
     /** The Community list a copy was made from; null on a board that is nobody's copy. */
     val onOpenOriginal: (() -> Unit)? = null,
+    /** The link to one's own placing of somebody's list; null where the board is not a copy of one. */
+    val ownLink: OwnLinkActions? = null,
     /** A section id. */
     val onSetCategory: (String) -> Unit = {},
     val onCategoryNotChosen: () -> Unit = {},

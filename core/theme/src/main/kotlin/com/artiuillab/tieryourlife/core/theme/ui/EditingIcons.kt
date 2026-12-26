@@ -192,6 +192,18 @@ fun ImagePlaceholderIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { sc
 /** Material's link: two open loops and the bar between them, for a picture's address (Codex review 22.12, point 5). */
 @Composable
 fun LinkIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    drawChain(color, scale)
+    drawLine(color, Offset(8f * scale, 12f * scale), Offset(16f * scale, 12f * scale), 1.6f * scale, StrokeCap.Round)
+}
+
+/** The same chain, broken and struck through: a link that stops opening. */
+@Composable
+fun LinkOffIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    drawChain(color, scale)
+    drawLine(color, Offset(5f * scale, 3.5f * scale), Offset(19f * scale, 20.5f * scale), 1.6f * scale, StrokeCap.Round)
+}
+
+private fun DrawScope.drawChain(color: Color, scale: Float) {
     val stroke = Stroke(1.6f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val left = Path().apply {
         moveTo(10.5f * scale, 7.5f * scale)
@@ -209,7 +221,6 @@ fun LinkIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
     }
     drawPath(left, color, style = stroke)
     drawPath(right, color, style = stroke)
-    drawLine(color, Offset(8f * scale, 12f * scale), Offset(16f * scale, 12f * scale), 1.6f * scale, StrokeCap.Round)
 }
 
 @Composable

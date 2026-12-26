@@ -49,7 +49,7 @@ private val TILE_CORNER = 6.dp
 private val POOL_STRIP_HEIGHT = 74.dp
 
 /** Bands to draw for a list published before its palette travelled with it. */
-private const val ROWS_WHEN_UNKNOWN = 3
+internal const val ROWS_WHEN_UNKNOWN = 3
 
 /**
  * The screen as the card already knew it, drawn before the answer: the real
@@ -202,7 +202,7 @@ private fun PoolStripPlaceholder() {
 }
 
 @Composable
-private fun SkeletonRow(band: Color, tiles: Int, rows: TierRowDensity) {
+internal fun SkeletonRow(band: Color, tiles: Int, rows: TierRowDensity) {
     Row(
         Modifier
             .fillMaxWidth()

@@ -99,7 +99,7 @@ class TapOnTheirsTest {
         assertEquals("the author's own is as it was", films, now.theirs)
 
         assertTrue(history.undo())
-        assertEquals(theirs, now)
+        assertEquals(theirs.copy(changes = 2), now)
     }
 
     @Test

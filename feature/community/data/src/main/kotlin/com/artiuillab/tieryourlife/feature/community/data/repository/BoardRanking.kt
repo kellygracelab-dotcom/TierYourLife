@@ -16,7 +16,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 
-private const val MAX_ADDED_CARDS = 50
+internal const val MAX_ADDED_CARDS = 50
 
 /**
  * A saved copy as its reader's ranking of the list it came from (SPEC
@@ -47,7 +47,7 @@ internal suspend fun TierList.rankingRequest(listCards: Int, listTiers: Int, ver
 }
 
 /** The cards as the server takes them, their own pictures sent first. */
-private suspend fun List<TierItem>.sent(images: OwnPictures): List<PublishedItemDto> {
+internal suspend fun List<TierItem>.sent(images: OwnPictures): List<PublishedItemDto> {
     val wanted = mapNotNull { images.pictureIdOf(it.imageUrl) ?: privatePictureIdOf(it.imageUrl) }.distinct()
     val uploaded = images.sendNow(wanted)
     if (wanted.any { it !in uploaded }) throw PublishRefused(PublishError.PictureRefused)

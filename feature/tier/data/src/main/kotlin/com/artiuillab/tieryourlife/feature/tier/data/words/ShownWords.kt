@@ -11,10 +11,12 @@ import java.util.concurrent.ConcurrentHashMap
  */
 internal class ShownWords {
     private val pairs = ConcurrentHashMap<String, List<Reworded>>()
+    private val rows = ConcurrentHashMap<Long, Set<Long>>()
 
     /** [shown] is [saved] as a screen is given it. */
     fun note(saved: TierList, shown: TierList) {
         title(saved.id, saved.title, shown.title)
+        rows.merge(saved.id, saved.tiers.mapTo(mutableSetOf()) { it.id }) { known, now -> known + now }
         saved.tiers.zip(shown.tiers) { tier, said ->
             note(labelOf(tier.id), tier.label, said.label)
             note(captionOf(tier.id), tier.caption.orEmpty(), said.caption.orEmpty())
@@ -28,6 +30,7 @@ internal class ShownWords {
     fun forget(board: TierList) {
         if (pairs.isEmpty()) return
         pairs -= titleOf(board.id)
+        rows -= board.id
         board.tiers.forEach { tier ->
             pairs -= labelOf(tier.id)
             pairs -= captionOf(tier.id)
@@ -39,6 +42,12 @@ internal class ShownWords {
     fun savedLabel(tierId: Long, text: String): String = saved(labelOf(tierId), text)
     fun savedCaption(tierId: Long, text: String?): String? = text?.let { saved(captionOf(tierId), it) }
     fun savedCard(id: Long, text: String): String = saved(cardOf(id), text)
+
+    /** A tier of the board [listId] that is gone, back as it was shown: the words it was saved with. */
+    fun savedRow(listId: Long, there: Set<Long>, label: String, caption: String?): Pair<String, String?> =
+        (rows[listId].orEmpty() - there).sortedDescending()
+            .map { savedLabel(it, label) to savedCaption(it, caption) }
+            .firstOrNull { it != label to caption } ?: (label to caption)
 
     /** [board] as it is saved. */
     fun asSaved(board: TierList): TierList = board.copy(

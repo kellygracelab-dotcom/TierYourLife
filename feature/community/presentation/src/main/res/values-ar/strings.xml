@@ -386,7 +386,6 @@
     <string name="reader_open_copy">فتح النسخة المحفوظة</string>
     <string name="reader_update_copy">تحديث النسخة المحفوظة</string>
     <string name="reader_original_link_hint">سيفتح المستلم القائمة الأصلية.</string>
-    <string name="reader_original_link">رابط اللوحة الأصلية</string>
     <string name="reader_my_image">صورة ترتيبي</string>
     <string name="reader_current_image">صورة هذا الترتيب</string>
     <string name="reader_public_visibility">سيرى ترتيبك واسم ملفك الشخصي كل من يفتح تصنيفات هذه اللوحة.</string>
@@ -628,4 +627,16 @@
     <string name="community_rankings_first_body">لم يعرض أحد ترتيبه لهذه القائمة بعد. رتّب البطاقات، ثم اعرض ترتيبك.</string>
     <string name="community_rankings_first_body_mine">لم يعرض أحد ترتيبه لهذه القائمة بعد. يمكن أن يكون ترتيبك هو الأول.</string>
     <string name="community_rankings_show_mine">اعرض ترتيبي</string>
+    <string name="shared_ranking_by_visitor">رتّبه زائر</string>
+    <string name="shared_ranking_by_you">رتّبته أنت</string>
+    <string name="shared_ranking_edit">تعديل</string>
+    <string name="shared_ranking_rank_this">رتّب هذه القائمة</string>
+    <string name="shared_ranking_list_gone">القائمة التي صُنع منها هذا التصنيف لم تعد متاحة.</string>
+    <string name="shared_ranking_unavailable_title">هذا التصنيف غير متاح</string>
+    <string name="shared_ranking_unavailable_body">لا شيء على هذا العنوان. ربما نُسخ الرابط خطأ.</string>
+    <string name="shared_ranking_failed">تعذّر فتح هذا التصنيف</string>
+    <string name="link_off_title">هذا الرابط متوقف</string>
+    <string name="link_off_body">لم يعد الترتيب يُفتح هنا، لكن يمكنك فتح القائمة وترتيبها بنفسك.</string>
+    <string name="link_off_open_list">فتح القائمة الأصلية</string>
+    <string name="link_off_body_gone">لم يعد الترتيب يُفتح هنا، والقائمة الأصلية لم تعد متاحة أيضًا. ستجد قوائم أخرى في المجتمع.</string>
 </resources>

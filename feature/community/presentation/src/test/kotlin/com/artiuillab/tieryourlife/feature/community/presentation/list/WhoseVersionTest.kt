@@ -62,7 +62,7 @@ class WhoseVersionTest {
         composeRule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).performClick()
         composeRule.onNodeWithText("Image of my ranking").assertExists()
         composeRule.onNodeWithText("The recipient will open the original list.").assertIsDisplayed()
-        composeRule.onNodeWithText("Link to original board").performClick()
+        composeRule.onNodeWithText("Link to the list").performClick()
         val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
         val chooser = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
 

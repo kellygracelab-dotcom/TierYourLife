@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.DefaultTierColors
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import java.util.UUID
 
 /** What [TierDao.addItemToPool] answers for a board with no room left; no row id is ever this. */
 internal const val NO_ROOM = -1L
@@ -124,8 +125,9 @@ interface TierDao {
     suspend fun reviseReaderCopy(previous: TierList, board: TierList, owner: String?, version: Long) =
         reconcileReaderCopy(previous, board, owner, version)
 
-    private fun templateItem(tierId: Long, position: Int, item: NewPoolItem) = TierItemEntity(
+    private suspend fun templateItem(tierId: Long, position: Int, item: NewPoolItem) = TierItemEntity(
         tierId = tierId,
+        uid = freeUid(item.uid),
         position = position,
         title = item.title,
         imageUrl = item.imageUrl,
@@ -137,6 +139,13 @@ interface TierDao {
         focusY = item.focus?.y,
         focusZoom = item.focus?.zoom,
     )
+
+    /** The card's own lasting name; another when it has none, or a board already has a card by it. */
+    suspend fun freeUid(uid: String): String =
+        if (uid.isEmpty() || countItemsNamed(uid) > 0) UUID.randomUUID().toString() else uid
+
+    @Query("SELECT COUNT(*) FROM tier_items WHERE uid = :uid")
+    suspend fun countItemsNamed(uid: String): Int
 
     private fun sourceOf(item: NewPoolItem) =
         if (PictureAttribution.isTmdb(item.imageUrl, item.attribution)) "TMDB" else "MANUAL"

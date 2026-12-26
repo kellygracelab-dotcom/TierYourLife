@@ -134,6 +134,25 @@ class WordedTierRepositoryTest {
         assertEquals("Схватка", kept(id).first.items.single().title)
     }
 
+    @Test fun aTierDeletedAndBroughtBack_keepsItsSavedWords() = runBlocking {
+        val id = russianCopy()
+        boards.refreshWords(id)
+        val before = shown(id)
+        val row = before.first
+        assertTrue(boards.deleteTierToPool(row.id))
+        shown(id)
+        boards.restoreTier(id, row.label, row.caption, row.colorLight, row.colorDark, 0, row.items.map { it.id })
+        assertEquals("Лучшее" to "Люблю", kept(id).first.label to kept(id).first.caption)
+        assertEquals("and reads as it did", row.label to row.caption, shown(id).first.label to shown(id).first.caption)
+        assertEquals(before.names(), shown(id).names())
+
+        boards.renameTier(kept(id).first.id, "Моё", null)
+        val own = shown(id).first
+        boards.deleteTierToPool(own.id)
+        boards.restoreTier(id, own.label, own.caption, own.colorLight, own.colorDark, 0, own.items.map { it.id })
+        assertEquals("the person's own words come back as they are", "Моё" to null, kept(id).first.label to kept(id).first.caption)
+    }
+
     @Test fun goingOutAsAListOfItsOwn_itTakesTheWordsShown() = runBlocking {
         val id = russianCopy()
         boards.refreshWords(id)
