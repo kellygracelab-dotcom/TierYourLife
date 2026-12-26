@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.domain.model
 
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.pictureKey
 
 /** One text of a copy: as it is [saved], and as the reader's language says it. */
 data class Reworded(val saved: String, val shown: String)
@@ -59,12 +60,12 @@ private fun PublishedList.cardsFor(copy: TierList, read: Map<String, String>): M
     val cards = copy.tiers.flatMap { it.items }.filter { it.uid.isNotEmpty() }
     val sameVersion = copy.originVersion == summary.updatedAtMillis
     val placed = cards.any { it.sourceIndex != null }
-    val byPicture = if (sameVersion) emptyMap() else items.groupBy { it.imageUrl }
+    val byPicture = if (sameVersion) emptyMap() else items.groupBy { pictureKey(it.imageUrl) }
     fun candidates(card: TierItem): List<TierItem> {
         val place = card.sourceIndex
         return when {
             placed && place == null -> emptyList()
-            !sameVersion -> byPicture[card.imageUrl].orEmpty()
+            !sameVersion -> byPicture[pictureKey(card.imageUrl)].orEmpty()
             place == null -> items
             else -> listOfNotNull(items.getOrNull(place))
         }

@@ -41,5 +41,8 @@ object PictureIdentity {
     private const val HEX = 32
     private val COPY = Regex("w-([0-9a-f]{32})")
     private val ATTEMPT = Regex("_p_[0-9A-Za-z-]{8,}$")
-    private val OURS = listOf("firebasestorage.googleapis.com", "storage.googleapis.com", "tieryourlife.web.app/img/", "tieryourlife.firebaseapp.com/img/")
+    private val OURS = listOf(
+        "firebasestorage.googleapis.com", "storage.googleapis.com",
+        "tieryourlife.com/img/", "tieryourlife.web.app/img/", "tieryourlife-img.web.app/img/", "tieryourlife.firebaseapp.com/img/",
+    )
 }
