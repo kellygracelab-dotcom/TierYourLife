@@ -54,6 +54,21 @@ subprojects {
     }
 }
 
+// One module's KSP at a time. They all run in one class loader, and Hilt's processors deadlock there: XTypeName's
+// static initializer waits for XClassName, whose superclass is XTypeName. Two modules that reach the two classes in
+// the same moment wait for each other for good (CI, 26.12.2026: jvm-silent-*.txt).
+abstract class SymbolProcessing : BuildService<BuildServiceParameters.None>
+
+val symbolProcessing = gradle.sharedServices.registerIfAbsent("symbolProcessing", SymbolProcessing::class) {
+    maxParallelUsages.set(1)
+}
+
+subprojects {
+    tasks.named { it.startsWith("ksp") && it.endsWith("Kotlin") }.configureEach {
+        usesService(symbolProcessing)
+    }
+}
+
 // What the JVM tests cover of the logic. Screens are left out on purpose: the
 // emulator tests check them, and counting them here would only say that unit
 // tests do not draw pixels. Generated code is nobody's to test.
