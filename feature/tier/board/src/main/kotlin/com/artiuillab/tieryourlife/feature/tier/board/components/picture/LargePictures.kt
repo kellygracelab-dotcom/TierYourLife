@@ -26,10 +26,10 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.largeAddress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** A large copy that came: its own pixels, where the loader keeps it, and the frame it was asked for. */
-internal class Large(val pixels: Size, val key: MemoryCache.Key?, val frame: IntSize)
+/** A large copy that came: its own pixels, and where the loader keeps it. */
+internal class Large(val pixels: Size, val key: MemoryCache.Key?)
 
-internal fun SuccessResult.asLarge(frame: IntSize) = Large(Size(image.width.toFloat(), image.height.toFloat()), memoryCacheKey, frame)
+internal fun SuccessResult.asLarge() = Large(Size(image.width.toFloat(), image.height.toFloat()), memoryCacheKey)
 
 /** The large copy of [address] for a frame of [width] by [height] pixels. */
 internal fun largeRequest(context: Context, address: String, width: Int, height: Int): ImageRequest.Builder =
@@ -42,20 +42,21 @@ internal fun largeRequest(context: Context, address: String, width: Int, height:
 
 /**
  * The board's large copies: asked for as a finger comes down on what opens one, not when the screen is already open
- * (Danylo, 26.12: blurred at first), and remembered, so one seen before is sharp at once.
+ * (Danylo, 26.12: blurred at first), and remembered, so one seen before is sharp at once. Every one is asked for at the
+ * [window]'s size: a frame settles by a pixel or by a bar after its first layout, and each time the download began anew.
  */
 @Stable
-internal class LargePictures(private val context: Context, private val window: IntSize, private val scope: CoroutineScope) {
+internal class LargePictures(private val context: Context, val window: IntSize, private val scope: CoroutineScope) {
     private val coming = mutableStateSetOf<String>()
     private val came = HashMap<String, Large>()
 
     fun ask(address: String) {
-        if (window == IntSize.Zero || address in coming || inMemory(address, window) != null) return
+        if (window == IntSize.Zero || address in coming || inMemory(address) != null) return
         coming += address
         scope.launch {
             try {
                 val request = largeRequest(context, address, window.width, window.height).build()
-                (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.let { came(address, it.asLarge(window)) }
+                (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.let { came(address, it.asLarge()) }
             } finally {
                 coming -= address
             }
@@ -69,9 +70,8 @@ internal class LargePictures(private val context: Context, private val window: I
         came[address] = large
     }
 
-    /** One seen before and still kept, if it was asked for no smaller a [frame]: the details' own is too small for the whole screen. */
-    fun inMemory(address: String, frame: IntSize): Large? = came[address]?.takeIf { large ->
-        large.key != null && large.frame.width >= frame.width && large.frame.height >= frame.height && SingletonImageLoader.get(context).memoryCache?.get(large.key) != null
+    fun inMemory(address: String): Large? = came[address]?.takeIf { large ->
+        large.key != null && SingletonImageLoader.get(context).memoryCache?.get(large.key) != null
     }
 }
 

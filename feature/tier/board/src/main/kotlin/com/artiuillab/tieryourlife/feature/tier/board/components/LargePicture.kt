@@ -69,7 +69,7 @@ internal fun LargePicture(
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val seen = remember(address) { pictures?.inMemory(address, IntSize(width, height)) }
+        val seen = remember(address) { pictures?.inMemory(address) }
         val sharpening = remember(address) { Sharpening(seen) }
         sharpening.frame = Size(width.toFloat(), height.toFloat())
         val still = LocalInspectionMode.current
@@ -90,8 +90,9 @@ internal fun LargePicture(
             )
         }
         if (sharpening.large != null || pictures?.isComing(address) != true) {
-            val request = remember(address, width, height, closer, returns) {
-                largeRequest(context, address, width * closer, height * closer).placeholderMemoryCacheKey(sharpening.large?.key).build()
+            val asked = pictures?.window?.takeIf { it != IntSize.Zero } ?: IntSize(width, height)
+            val request = remember(address, asked, closer, returns) {
+                largeRequest(context, address, asked.width * closer, asked.height * closer).placeholderMemoryCacheKey(sharpening.large?.key).build()
             }
             AsyncImage(
                 model = request,
@@ -102,7 +103,7 @@ internal fun LargePicture(
                     scaleBy(sharpening.largeScale)
                 },
                 onSuccess = { state ->
-                    val came = state.result.asLarge(IntSize(width, height))
+                    val came = state.result.asLarge()
                     sharpening.large = came
                     if (closer == 1) pictures?.came(address, came)
                 },

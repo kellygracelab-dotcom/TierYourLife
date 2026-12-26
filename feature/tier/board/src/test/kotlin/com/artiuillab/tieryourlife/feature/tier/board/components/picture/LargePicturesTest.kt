@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,8 +20,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -47,7 +44,6 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -83,7 +79,7 @@ class LargePicturesTest {
         assertEquals(emptyList<String>(), server.large())
 
         node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { down(center) }
-        settle()
+        awaitLarge(FIRST)
         assertEquals(listOf(url(FIRST)), server.large())
     }
 
@@ -93,12 +89,12 @@ class LargePicturesTest {
         setBoard()
         node(TierDetailTestTags.tile(FIRST)).performClick()
         node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { click() }
-        settle()
+        awaitLarge(FIRST)
         node(TierDetailTestTags.PICTURE_VIEWER).assertExists()
         assertEquals(1, server.large().count { it == url(FIRST) })
 
         server.gate?.complete(Unit)
-        settle()
+        awaitThat { server.answered(url(FIRST)) == 1 }
         assertEquals("then it comes from memory", 1, server.large().count { it == url(FIRST) })
     }
 
@@ -106,7 +102,7 @@ class LargePicturesTest {
     fun theDetails_bringTheWholeScreensPicture_once() {
         setBoard()
         node(TierDetailTestTags.tile(FIRST)).performTouchInput { doubleClick() }
-        settle()
+        awaitLarge(FIRST)
         assertEquals(listOf(url(FIRST)), server.large())
 
         node(TierDetailTestTags.MOVE_SHEET_PICTURE).performClick()
@@ -118,7 +114,7 @@ class LargePicturesTest {
     fun whereATapOpensThePicture_theFingerComingDownAsksForIt() {
         setBoard(readOnly = true)
         node(TierDetailTestTags.tile(SECOND)).performTouchInput { down(center) }
-        settle()
+        awaitLarge(SECOND)
         assertEquals(listOf(url(SECOND)), server.large())
     }
 
@@ -128,10 +124,11 @@ class LargePicturesTest {
         setBoard()
         node(TierDetailTestTags.tile(FIRST)).performClick()
         node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { down(center) }
-        settle()
+        // Refused for certain before the network is back.
+        awaitThat { server.answered(url(FIRST)) == 1 }
         server.down = false
         node(TierDetailTestTags.VIEW_PICTURE).performTouchInput { up() }
-        settle()
+        awaitLarge(FIRST, times = 2)
         assertEquals(2, server.large().count { it == url(FIRST) })
     }
 
@@ -145,13 +142,12 @@ class LargePicturesTest {
                 Box(Modifier.fillMaxSize()) { if (shown) LargePicture(card(FIRST)) }
             }
         }
-        settle()
+        awaitThat { pictures.inMemory(url(FIRST)) != null }
         shown = false
         settle()
         server.down = true
         val asked = server.asked.size
 
-        assertTrue(pictures.inMemory(url(FIRST), IntSize(100, 100)) != null)
         composeRule.mainClock.autoAdvance = false
         shown = true
         // The first frame lays the picture out, the next one draws it.
@@ -166,17 +162,15 @@ class LargePicturesTest {
         assertEquals("neither the small copy nor the large is fetched", asked, server.asked.size)
     }
 
+    // The frame settles after its first layout; each change of it cut the download short and began another.
     @Test
-    fun aPictureSeenInASmallerFrame_isNotTakenForTheWholeScreens() {
-        lateinit var pictures: LargePictures
-        composeRule.setContent {
-            pictures = rememberLargePictures()
-            CompositionLocalProvider(LocalLargePictures provides pictures) { LargePicture(card(FIRST), Modifier.size(100.dp)) }
-        }
-        settle()
-        val frame = with(composeRule.density) { 100.dp.roundToPx() }
-        assertTrue(pictures.inMemory(url(FIRST), IntSize(frame, frame)) != null)
-        assertEquals(null, pictures.inMemory(url(FIRST), IntSize(frame, frame * 2)))
+    fun theNeighbour_isAskedForOnce_whileTheScreenSettles() {
+        server.gate = CompletableDeferred()
+        setBoard()
+        node(TierDetailTestTags.tile(FIRST)).performClick()
+        node(TierDetailTestTags.VIEW_PICTURE).performClick()
+        awaitLarge(SECOND)
+        assertEquals(1, server.large().count { it == url(SECOND) })
     }
 
     @Test
@@ -187,11 +181,22 @@ class LargePicturesTest {
         }
         assertEquals(Size(1000f, 1500f), sharpening.drawn)
 
-        sharpening.large = Large(Size(400f, 600f), key = null, frame = IntSize(1000, 1500))
+        sharpening.large = Large(Size(400f, 600f), key = null)
         assertEquals("the first frame of the large one stands exactly where the small one did", Size(1000f, 1500f), sharpening.drawn)
         assertEquals(1f, sharpening.smallScale, 0.001f)
         assertEquals("a quarter past its pixels is 500 wide", 2f, sharpening.largeScale, 0.001f)
         assertEquals(0f, sharpening.progress, 0f)
+    }
+
+    private fun awaitLarge(id: Long, times: Int = 1) = awaitThat { server.large().count { it == url(id) } >= times }
+
+    /** However slow the machine, and then a little longer, for anything that should not follow. */
+    private fun awaitThat(done: () -> Boolean) {
+        composeRule.waitUntil(WAIT_MS) {
+            ShadowLooper.idleMainLooper()
+            done()
+        }
+        settle()
     }
 
     private fun settle() {
@@ -220,6 +225,7 @@ class LargePicturesTest {
     /** Every fetch the loader could not answer from memory; a large one waits for [gate], and none comes while [down]. */
     private class Server {
         val asked = mutableListOf<Pair<String, Scale>>()
+        private val answered = mutableListOf<String>()
         var gate: CompletableDeferred<Unit>? = null
         var down = false
 
@@ -233,11 +239,15 @@ class LargePicturesTest {
         private suspend fun answer(address: String, scale: Scale): ImageFetchResult {
             synchronized(asked) { asked += address to scale }
             if (scale == Scale.FIT) gate?.await()
-            if (down) throw IOException("no network")
+            val refused = down
+            if (scale == Scale.FIT) synchronized(asked) { answered += address }
+            if (refused) throw IOException("no network")
             val bitmap = if (scale == Scale.FIT) createBitmap(900, 1200).apply { eraseColor(SHARP) } else createBitmap(200, 267)
             // A tile's copy is a smaller one, and does not do for the whole screen.
             return ImageFetchResult(bitmap.asImage(), isSampled = scale != Scale.FIT, dataSource = DataSource.NETWORK)
         }
+
+        fun answered(address: String): Int = synchronized(asked) { answered.count { it == address } }
 
         fun large(): List<String> = synchronized(asked) { asked.filter { it.second == Scale.FIT }.map { it.first } }
     }
@@ -246,6 +256,7 @@ class LargePicturesTest {
         const val FIRST = 100L
         const val SECOND = 101L
         const val SETTLING = 12
+        const val WAIT_MS = 10_000L
         const val SHARP = 0xFF2E7D32.toInt()
         const val MEMORY = 64L * 1024 * 1024
     }
