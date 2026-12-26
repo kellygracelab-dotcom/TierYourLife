@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.OwnCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
+import com.artiuillab.tieryourlife.feature.community.data.remote.proxyOwnCards
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
@@ -106,8 +107,17 @@ internal class SiteRankingLinks @Inject constructor(
     private fun KeptOwnCards.over(linked: LinkedBoard): KeptOwnCards? =
         copy(cards = cards.filter { nameOf(it) in linked.ownCards }).takeIf { it.cards.isNotEmpty() }
 
-    /** What a change made without a press sends: [own] as it was kept then, and never kept anew. */
-    private suspend fun repeated(link: KeptRankingLink, linked: LinkedBoard, own: KeptOwnCards?, person: Person) {
+    /** Of the cards another device kept since, those on this board under the names they have here. */
+    private fun OwnCardsDto.over(linked: LinkedBoard, names: Map<String, String>): KeptOwnCards? {
+        val here = keys.filter { (names[it] ?: it) in linked.ownCards }.distinctBy { names[it] ?: it }
+        return KeptOwnCards(revision, here.map { SharedCardDto(it) }, names, elsewhere = true).takeIf { here.isNotEmpty() }
+    }
+
+    /**
+     * What a change made without a press sends: [own] as it was kept then, and never kept anew. Shared from another
+     * device in between, they go once more under that keeping (Coordinator, 26.12), and after that without them.
+     */
+    private suspend fun repeated(link: KeptRankingLink, linked: LinkedBoard, own: KeptOwnCards?, person: Person, again: Boolean = false) {
         val cards = own?.cards.orEmpty()
         val body = linked.withOnly(cards.map { own?.nameOf(it).orEmpty() })
         // What is placed may be new cards alone: the link keeps what it showed last.
@@ -121,7 +131,10 @@ internal class SiteRankingLinks @Inject constructor(
         } catch (refused: HttpException) {
             when {
                 refused.isNoLinkOfTheirs() -> kept.forget(link)
-                own != null && refused.proxyCode() == OWN_CARDS_GONE -> repeated(link, linked, null, person)
+                own != null && refused.proxyCode() == OWN_CARDS_GONE -> {
+                    val now = if (again) null else refused.proxyOwnCards()?.over(linked, own.names)
+                    repeated(link, linked, now, person, again = true)
+                }
                 else -> throw refused
             }
         }
@@ -142,7 +155,7 @@ internal class SiteRankingLinks @Inject constructor(
     /** The link says it, and keeps its address; null when it is not there to change any more, or not this person's. */
     private suspend fun say(listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, link: KeptRankingLink?, person: Person): String? {
         if (link == null) return null
-        val there = link.own?.takeIf { it.cards == cards }
+        val there = link.own?.takeIf { it.cards == cards && !it.elsewhere }
         return try {
             val own = withCards(listId, body, cards, there, person) { links.change(link.code, it, person.expected) }.first
             kept.keep(link.copy(said = saidBy(body, cards), own = own, unsent = false))

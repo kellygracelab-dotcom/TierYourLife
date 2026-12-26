@@ -31,9 +31,17 @@ data class KeptRankingLink(
     val unsent: Boolean = false,
 )
 
-/** [names] are those cards' names on the board they were saved to since, by their keys in the link. */
+/**
+ * [names] are those cards' names on the board they were saved to since, by their keys in the link. [elsewhere]: another
+ * device kept them, so of these cards only the keys are known here and the next press keeps them anew.
+ */
 @Serializable
-data class KeptOwnCards(val revision: Long, val cards: List<SharedCardDto>, val names: Map<String, String> = emptyMap())
+data class KeptOwnCards(
+    val revision: Long,
+    val cards: List<SharedCardDto>,
+    val names: Map<String, String> = emptyMap(),
+    val elsewhere: Boolean = false,
+)
 
 /** The links this device made, so that sharing again changes the same one. */
 @Singleton

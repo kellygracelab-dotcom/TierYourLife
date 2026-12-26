@@ -91,8 +91,8 @@ class SiteRankingLinksTest {
         else -> "{}"
     }
 
-    private fun refuse(call: String, status: Int, code: String) {
-        refusals.getOrPut(call) { ArrayDeque() } += status to """{"code":"$code"}"""
+    private fun refuse(call: String, status: Int, code: String, more: String = "") {
+        refusals.getOrPut(call) { ArrayDeque() } += status to """{"code":"$code"$more}"""
     }
 
     private val board = TierList(
@@ -414,6 +414,46 @@ class SiteRankingLinksTest {
         assertEquals(listOf("PUT api/rank/code1", "PUT api/rank/code1"), calls)
         assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last() && "ownCards" !in bodies.last())
         assertFalse(links.hasUnsent("list"))
+    }
+
+    private fun keptElsewhere(revision: Int, vararg keys: String) =
+        refuse("PUT api/rank/code1", 409, "OWN_CARDS_GONE", ""","ownCards":{"revision":$revision,"keys":[${keys.joinToString(",") { "\"$it\"" }}]}""")
+
+    @Test
+    fun cardsSharedFromAnotherDeviceSince_goUnderThatKeeping_andTheNextPressKeepsThemAnew() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto.withSecondPhoto())
+        calls.clear()
+        keptElsewhere(9, "unknown here", "second")
+
+        links.refresh(withPhoto.withSecondPhoto().allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"ownCards":{"revision":9,"keys":["second"]}""" in bodies.last() && """"rows":[[0,2,1]]""" in bodies.last())
+
+        calls.clear()
+        links.refresh(withPhoto.withSecondPhoto().allLoved(), "list").getOrThrow()
+        assertTrue("it says so already", calls.isEmpty())
+        shared(withPhoto.withSecondPhoto())
+        assertEquals(listOf("PUT lists/list/shared-cards/mine", "PUT api/rank/code1"), calls)
+    }
+
+    @Test
+    fun cardsKeptElsewhere_areAskedForOnce_andNoneInCommonAreNone() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto)
+        calls.clear()
+        keptElsewhere(9, "mine")
+        keptElsewhere(10, "mine")
+        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        assertEquals(List(3) { "PUT api/rank/code1" }, calls)
+        assertFalse(bodies.last(), "ownCards" in bodies.last())
+
+        shared(withPhoto)
+        calls.clear()
+        keptElsewhere(11, "of another board")
+        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        assertEquals(List(2) { "PUT api/rank/code1" }, calls)
+        assertFalse(bodies.last(), "ownCards" in bodies.last())
     }
 
     @Test
