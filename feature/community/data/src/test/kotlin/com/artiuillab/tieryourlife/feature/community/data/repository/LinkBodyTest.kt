@@ -56,8 +56,8 @@ class LinkBodyTest {
     @Test
     fun aCardFoundBySearch_isCalledAsTheWebsiteCallsIt() {
         fun keyOf(uid: String) = card(17, null, uid).linkKey
-        listOf("wikidata:Q123", "tmdb:603", "a card", "x".repeat(100)).forEach { assertEquals(it, keyOf(it)) }
-        listOf("", " tmdb:603", "tmdb:603 ", "x".repeat(101)).forEach { assertEquals("card17", keyOf(it)) }
+        listOf("wikidata:Q123", "tmdb:603", "a card", "\uD83C\uDF55", "x".repeat(100)).forEach { assertEquals(it, keyOf(it)) }
+        listOf("", " tmdb:603", "tmdb:603 ", "a\tb", "a\u2028b", "a\uD83C", "x".repeat(101)).forEach { assertEquals("card17", keyOf(it)) }
     }
 
     @Test

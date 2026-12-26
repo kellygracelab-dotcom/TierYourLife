@@ -10,6 +10,9 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 /** The longest tier word a link keeps. */
 private const val MAX_TIER_WORD = 80
 private const val MAX_CARD_KEY = 100
+
+/** Control characters, half characters and line breaks: a board takes them in a uid, a link does not. */
+private val NOT_IN_A_KEY = Regex("""[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]""")
 private val FORMER_CARD_KEY = Regex("[A-Za-z0-9_-]{1,64}")
 
 /** A placing as its link takes it, all but its own cards: those by the names the link calls them, in the order of N+k. */
@@ -29,9 +32,9 @@ internal class LinkedBoard(val body: LinkBodyDto, val ownCards: Map<String, Tier
         if (former in ownCards) null else ownCards.entries.firstOrNull { it.value.formerLinkKey == former }?.key
 }
 
-/** What a link calls this card of one's own, here and on the website: its uid, whatever a board takes for one. */
+/** What a link calls this card of one's own, here and on the website: its uid, if the server takes it. */
 internal val TierItem.linkKey: String
-    get() = uid.takeIf { it.isNotEmpty() && it.length <= MAX_CARD_KEY && it == it.trim() } ?: "card$id"
+    get() = uid.takeIf { it.length in 1..MAX_CARD_KEY && it == it.trim() && NOT_IN_A_KEY !in it } ?: "card$id"
 
 /** What it was called while the server refused a uid like `tmdb:603`: links made then still say so. */
 internal val TierItem.formerLinkKey: String get() = uid.takeIf(FORMER_CARD_KEY::matches) ?: "card$id"
