@@ -54,6 +54,8 @@ internal fun ReaderWideBar(
     play: PlayButton?,
     onBack: () -> Unit,
     onMoreClick: () -> Unit,
+    /** In the overflow button's place, which may be nothing. */
+    overflow: (@Composable () -> Unit)? = null,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
@@ -89,10 +91,14 @@ internal fun ReaderWideBar(
                             actions?.copy()
                             Spacer(Modifier.width(4.dp))
                             if (play != null) PlayAction(play, worded = true)
-                            IconButton(
-                                onClick = onMoreClick,
-                                modifier = Modifier.size(48.dp).semantics { contentDescription = moreDescription }.testTag(TierDetailTestTags.MORE),
-                            ) { MoreIcon() }
+                            if (overflow != null) {
+                                overflow()
+                            } else {
+                                IconButton(
+                                    onClick = onMoreClick,
+                                    modifier = Modifier.size(48.dp).semantics { contentDescription = moreDescription }.testTag(TierDetailTestTags.MORE),
+                                ) { MoreIcon() }
+                            }
                         }
                     },
                 ),

@@ -583,4 +583,16 @@
     <string name="community_rankings_first_body">Noch niemand hat eine Rangliste zu dieser Liste gezeigt. Platziere die Karten und zeig dann deine.</string>
     <string name="community_rankings_first_body_mine">Noch niemand hat eine Rangliste zu dieser Liste gezeigt. Deine kann die erste sein.</string>
     <string name="community_rankings_show_mine">Meine zeigen</string>
+    <string name="shared_ranking_by_visitor">eingestuft von einem Besucher</string>
+    <string name="shared_ranking_by_you">eingestuft von dir</string>
+    <string name="shared_ranking_edit">Bearbeiten</string>
+    <string name="shared_ranking_rank_this">Diese Liste einordnen</string>
+    <string name="shared_ranking_list_gone">Die Liste, aus der diese Rangliste entstand, ist nicht mehr verfügbar.</string>
+    <string name="shared_ranking_unavailable_title">Diese Rangliste ist nicht verfügbar</string>
+    <string name="shared_ranking_unavailable_body">Unter dieser Adresse gibt es nichts. Vielleicht wurde der Link falsch kopiert.</string>
+    <string name="shared_ranking_failed">Diese Rangliste ließ sich nicht öffnen</string>
+    <string name="link_off_title">Dieser Link ist abgeschaltet</string>
+    <string name="link_off_body">Die Rangliste ist hier nicht mehr zu sehen. Du kannst aber die Liste öffnen und sie selbst einordnen.</string>
+    <string name="link_off_open_list">Ursprüngliche Liste öffnen</string>
+    <string name="link_off_body_gone">Die Rangliste ist hier nicht mehr zu sehen, und auch die ursprüngliche Liste ist nicht mehr verfügbar. Andere Listen findest du in der Community.</string>
 </resources>

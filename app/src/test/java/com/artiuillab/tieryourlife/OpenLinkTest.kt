@@ -12,12 +12,20 @@ class OpenLinkTest {
     }
 
     @Test
+    fun aPlacingsAddress_opensThatPlacing() {
+        assertEquals(PushOpen.SharedRanking("k7mnp2xq"), opensAt(listOf("r", "k7mnp2xq")))
+    }
+
+    @Test
     fun anythingElseUnderIt_opensCommunity() {
         listOf(
             emptyList(),
             listOf("l"),
             listOf("l", ""),
-            listOf("r", "abc"),
+            listOf("r"),
+            listOf("r", ""),
+            listOf("r", "../l"),
+            listOf("x", "abc"),
             listOf("l", "abc", "more"),
             listOf("l", ".."),
             listOf("l", "a/../../admin"),

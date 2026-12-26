@@ -594,4 +594,16 @@
     <string name="community_rankings_first_body">Ninguém mostrou ainda a própria classificação desta lista. Posicione os cartões e depois mostre a sua.</string>
     <string name="community_rankings_first_body_mine">Ninguém mostrou ainda a própria classificação desta lista. A sua pode ser a primeira.</string>
     <string name="community_rankings_show_mine">Mostrar a minha</string>
+    <string name="shared_ranking_by_visitor">classificada por um visitante</string>
+    <string name="shared_ranking_by_you">classificada por você</string>
+    <string name="shared_ranking_edit">Editar</string>
+    <string name="shared_ranking_rank_this">Classificar esta lista</string>
+    <string name="shared_ranking_list_gone">A lista de onde veio esta classificação não está mais disponível.</string>
+    <string name="shared_ranking_unavailable_title">Esta classificação não está disponível</string>
+    <string name="shared_ranking_unavailable_body">Não há nada neste endereço. O link pode ter sido copiado errado.</string>
+    <string name="shared_ranking_failed">Não foi possível abrir esta classificação</string>
+    <string name="link_off_title">Este link está desativado</string>
+    <string name="link_off_body">A classificação não abre mais aqui, mas você pode abrir a lista e classificar do seu jeito.</string>
+    <string name="link_off_open_list">Abrir a lista original</string>
+    <string name="link_off_body_gone">A classificação não abre mais aqui, e a lista original também não está mais disponível. Há outras listas na comunidade.</string>
 </resources>

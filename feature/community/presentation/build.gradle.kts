@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.coil.compose)
     // The same fakes serve the JVM tests and the emulator ones.
+    testImplementation(testFixtures(projects.core.theme))
     testImplementation(testFixtures(projects.core.usage))
     testImplementation(testFixtures(projects.feature.push.domain))
     testImplementation(platform(libs.androidx.compose.bom))

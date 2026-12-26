@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.LinkBodyDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.MadeLinkDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.MyLinksDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardsDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedRankingDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.HTTP
@@ -18,6 +19,9 @@ import retrofit2.http.Tag
 
 /** The site's links to one placing (CONTRACT.md, "Rankings"). */
 internal interface RankingLinksApi {
+    @GET("api/rank/{code}")
+    suspend fun open(@Path("code") code: String): SharedRankingDto
+
     /** The account's links, wherever they were made. */
     @GET("api/me/rankings")
     suspend fun mine(@Tag expectedUser: ExpectedUser?): MyLinksDto

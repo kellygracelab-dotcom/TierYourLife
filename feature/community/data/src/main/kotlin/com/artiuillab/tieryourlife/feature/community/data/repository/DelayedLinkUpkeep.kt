@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,6 +36,8 @@ internal class DelayedLinkUpkeep(
 
     private val waiting = mutableMapOf<String, Waiting>()
 
+    override val said = MutableSharedFlow<String>()
+
     override fun changed(board: TierList, listId: String) {
         val latest = Waiting(board, owner())
         synchronized(waiting) {
@@ -55,7 +58,7 @@ internal class DelayedLinkUpkeep(
         if (latest.owner != owner() && latest.owner != null) return
         scope.launch {
             links.noteUnsent(listId)
-            links.refresh(latest.board, listId)
+            links.refresh(latest.board, listId).onSuccess { said.emit(listId) }
         }
     }
 

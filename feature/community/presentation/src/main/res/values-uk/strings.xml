@@ -605,4 +605,16 @@
     <string name="community_rankings_first_body">Свій рейтинг цього списку ще ніхто не показав. Розкладіть картки, потім покажіть свій.</string>
     <string name="community_rankings_first_body_mine">Свій рейтинг цього списку ще ніхто не показав. Ваш може стати першим.</string>
     <string name="community_rankings_show_mine">Показати мій</string>
+    <string name="shared_ranking_by_visitor">розклав відвідувач</string>
+    <string name="shared_ranking_by_you">розклали ви</string>
+    <string name="shared_ranking_edit">Редагувати</string>
+    <string name="shared_ranking_rank_this">Розкласти цей список</string>
+    <string name="shared_ranking_list_gone">Список, за яким зроблено цей рейтинг, більше недоступний.</string>
+    <string name="shared_ranking_unavailable_title">Цей рейтинг недоступний</string>
+    <string name="shared_ranking_unavailable_body">За цією адресою нічого немає. Можливо, посилання скопіювали з помилкою.</string>
+    <string name="shared_ranking_failed">Не вдалося відкрити цей рейтинг</string>
+    <string name="link_off_title">Це посилання вимкнено</string>
+    <string name="link_off_body">Рейтинг тут більше не відкривається. Але можна відкрити список і розкласти його по-своєму.</string>
+    <string name="link_off_open_list">Відкрити початковий список</string>
+    <string name="link_off_body_gone">Рейтинг тут більше не відкривається, і початковий список теж недоступний. Інші списки є у спільноті.</string>
 </resources>

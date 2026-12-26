@@ -2,6 +2,8 @@ package com.artiuillab.tieryourlife.feature.community.domain.repository
 
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Keeps the link to one's own placing saying what the board says (Coordinator, 26.12.2026): a friend it was sent to
@@ -18,6 +20,9 @@ interface RankingLinkUpkeep {
     suspend fun hasUnsent(listId: String): Boolean
 
     fun renamed(listId: String, before: TierItem, now: TierItem)
+
+    /** The lists whose link has just been brought up to date. */
+    val said: Flow<String> get() = emptyFlow()
 
     data object None : RankingLinkUpkeep {
         override fun changed(board: TierList, listId: String) = Unit

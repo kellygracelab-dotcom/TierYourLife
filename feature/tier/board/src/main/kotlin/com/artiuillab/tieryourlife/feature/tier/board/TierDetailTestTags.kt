@@ -143,6 +143,7 @@ object TierDetailTestTags {
     fun categoryRow(sectionId: String): String = "tier_detail_category_$sectionId"
 
     const val BOARD_INDEX = "board_index"
+    const val SHOWN_BOARD = "shown_board"
 
     fun indexRow(id: Long): String = "board_index_row_$id"
 }
