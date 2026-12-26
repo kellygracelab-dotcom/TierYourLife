@@ -36,4 +36,12 @@ class PlacingWatchTest {
         assertEquals(listOf(mine to named), watch.renamed(board(a, named)))
         assertTrue(watch.renamed(board(a, named)).isEmpty())
     }
+
+    @Test
+    fun aCardWhoseNameAnotherCopyHas_isToldUnderItsNewOne() {
+        val mine = TierItem(3, "Mine", null, uid = "taken")
+        val watch = PlacingWatch(board(a, mine), 0)
+        val again = mine.copy(uid = "free")
+        assertEquals(listOf(mine to again), watch.renamed(board(a, again)))
+    }
 }

@@ -550,4 +550,24 @@ class SiteRankingLinksTest {
         links.refresh(withFound("tmdb:603"), "list").getOrThrow()
         assertTrue(bodies.last(), "ownCards" !in bodies.last())
     }
+
+    private fun found(uid: String) = TierItem(3, "The Matrix", "https://pictures.test/603", uid = uid)
+
+    @Test
+    fun aCardSentUnderItsFormerName_andNamedAnewBySaving_staysInTheLink() = runTest {
+        sharedUnderTheFormerName()
+        links.renamed("list", found("tmdb:603"), found("saved"))
+        links.refresh(withFound("saved"), "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":5,"keys":["card3"]}""" in bodies.last())
+    }
+
+    @Test
+    fun aCardNamedAnewTwice_staysInTheLink() = runTest {
+        accounts.accounts.value = ann
+        shared(withFound("first"))
+        links.renamed("list", found("first"), found("second"))
+        links.renamed("list", found("second"), found("third"))
+        links.refresh(withFound("third").allLoved(), "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["first"]}""" in bodies.last())
+    }
 }

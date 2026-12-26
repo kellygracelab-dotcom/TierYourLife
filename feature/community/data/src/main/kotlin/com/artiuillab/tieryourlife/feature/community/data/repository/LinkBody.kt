@@ -34,7 +34,7 @@ internal val TierItem.linkKey: String
     get() = uid.takeIf { it.isNotEmpty() && it.length <= MAX_CARD_KEY && it == it.trim() } ?: "card$id"
 
 /** What it was called while the server refused a uid like `tmdb:603`: links made then still say so. */
-private val TierItem.formerLinkKey: String get() = uid.takeIf(FORMER_CARD_KEY::matches) ?: "card$id"
+internal val TierItem.formerLinkKey: String get() = uid.takeIf(FORMER_CARD_KEY::matches) ?: "card$id"
 
 /** This copy of [source] as a link's placing: whatever of the list it no longer has is said to be taken off. */
 internal fun TierList.linkedTo(source: PublishedListDto): LinkedBoard {

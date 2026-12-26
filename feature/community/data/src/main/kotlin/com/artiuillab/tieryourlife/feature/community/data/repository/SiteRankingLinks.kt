@@ -200,8 +200,9 @@ internal class SiteRankingLinks @Inject constructor(
 
     override suspend fun renamed(listId: String, before: TierItem, now: TierItem) = oneAtATime.withLock {
         val link = known(listId, Person(accounts.current())) ?: return@withLock
-        val own = link.own?.takeIf { sent -> sent.cards.any { it.key == before.linkKey } } ?: return@withLock
-        kept.keep(link.copy(own = own.copy(names = own.names + (before.linkKey to now.linkKey))))
+        val own = link.own ?: return@withLock
+        val sent = own.sentAs(before) ?: return@withLock
+        kept.keep(link.copy(own = own.copy(names = own.names + (sent.key to now.linkKey))))
     }
 
     /** The guest's link as the account's; null when it can't be had, and the account makes its own. */
@@ -238,6 +239,12 @@ internal class SiteRankingLinks @Inject constructor(
 }
 
 private fun KeptOwnCards.nameOf(card: SharedCardDto): String = names[card.key] ?: card.key
+
+/** [card] among those the link has, by the name it had here last, or by the one it went under. */
+private fun KeptOwnCards.sentAs(card: TierItem): SharedCardDto? {
+    val called = if (elsewhere) setOf(card.linkKey) else setOf(card.linkKey, card.formerLinkKey)
+    return cards.firstOrNull { nameOf(it) in called } ?: cards.firstOrNull { it.key in called }
+}
 
 /** As another device kept them, by the [names] they have here. */
 private fun OwnCardsDto.kept(names: Map<String, String>) = KeptOwnCards(revision, keys.map { SharedCardDto(it) }, names, elsewhere = true)
