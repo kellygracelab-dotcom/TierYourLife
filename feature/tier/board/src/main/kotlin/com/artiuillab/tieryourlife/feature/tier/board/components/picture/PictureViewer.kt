@@ -32,6 +32,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +79,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.hasAbout
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * A card's picture on the whole screen, dark in any theme, with the board's others a swipe or an arrow away (Designer,
@@ -135,6 +137,7 @@ internal fun PictureViewerContent(pictures: List<ShownPicture>, opened: Int, onC
                 PicturePage(
                     item = pictures[page].item,
                     current = page == pager.currentPage,
+                    onScreen = remember(pager, page) { derivedStateOf { abs(pager.getOffsetDistanceInPages(page)) < 1f } }.value,
                     room = if (wide) PaddingValues(start = SIDE_ROOM, end = SIDE_ROOM, top = 8.dp, bottom = bars.calculateBottomPadding()) else bars,
                     onPull = { by -> scope.launch { pulled.snapTo((pulled.value + by).coerceAtLeast(0f)) } },
                     onLetGo = { velocity ->
@@ -158,7 +161,14 @@ private class Place(val index: Int, val count: Int) {
 }
 
 @Composable
-private fun PicturePage(item: TierItem, current: Boolean, room: PaddingValues, onPull: (Float) -> Unit, onLetGo: (Float) -> Unit) {
+private fun PicturePage(
+    item: TierItem,
+    current: Boolean,
+    onScreen: Boolean,
+    room: PaddingValues,
+    onPull: (Float) -> Unit,
+    onLetGo: (Float) -> Unit,
+) {
     val zoom = remember(item.id) { PictureZoom() }
     LaunchedEffect(current) { if (!current) zoom.reset() }
     Box(
@@ -180,6 +190,7 @@ private fun PicturePage(item: TierItem, current: Boolean, room: PaddingValues, o
                     translationY = zoom.offset.y
                 },
             closer = if (zoom.isClose) 2 else 1,
+            onScreen = onScreen,
         )
     }
 }
