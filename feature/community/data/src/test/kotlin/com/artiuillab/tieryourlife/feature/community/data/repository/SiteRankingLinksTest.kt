@@ -3,10 +3,13 @@ package com.artiuillab.tieryourlife.feature.community.data.repository
 import com.artiuillab.tieryourlife.core.network.SiteModule
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
+import com.artiuillab.tieryourlife.feature.community.data.cache.KeptOwnCards
+import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLink
 import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLinks
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.RankingLinksApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.SharedCardsApi
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardDto
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
@@ -494,5 +497,77 @@ class SiteRankingLinksTest {
         links.refresh(saved.allLoved(), "list").getOrThrow()
         assertEquals(listOf("PUT api/rank/code1"), calls)
         assertTrue(bodies.last(), """"keys":["card3"]""" in bodies.last())
+    }
+
+    private fun withFound(uid: String) = board.copy(
+        tiers = board.tiers.map { if (it.isPool) it else it.copy(items = it.items + TierItem(3, "The Matrix", "https://pictures.test/603", uid = uid)) },
+    )
+
+    /** A link made while the server took no ':' in a card's name, and the card went as `card3`. */
+    private suspend fun sharedUnderTheFormerName() {
+        accounts.accounts.value = ann
+        val card = SharedCardDto("card3", "The Matrix", "https://pictures.test/603")
+        kept.keep(KeptRankingLink("list", "ann", "code1", own = KeptOwnCards(5, listOf(card))))
+    }
+
+    @Test
+    fun aCardFoundBySearch_isKeptUnderItsUid() = runTest {
+        accounts.accounts.value = ann
+        shared(withFound("tmdb:603"))
+        assertTrue(bodies.first(), """"key":"tmdb:603"""" in bodies.first())
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["tmdb:603"]}""" in bodies.last())
+    }
+
+    @Test
+    fun aCardSentUnderItsFormerName_staysInTheLinkWhenMoved_andThePressNamesItAnew() = runTest {
+        sharedUnderTheFormerName()
+        repeat(2) { time ->
+            val placed = withFound("tmdb:603").let { if (time == 0) it else it.allLoved() }
+            links.refresh(placed, "list").getOrThrow()
+            assertTrue(bodies.last(), """"ownCards":{"revision":5,"keys":["card3"]}""" in bodies.last() && """"rows":[[0,""" in bodies.last())
+        }
+        assertEquals(List(2) { "PUT api/rank/code1" }, calls)
+        calls.clear()
+
+        shared(withFound("tmdb:603"))
+        assertEquals(listOf("PUT lists/list/shared-cards/mine", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"keys":["tmdb:603"]""" in bodies.last())
+    }
+
+    @Test
+    fun aCardSentUnderItsFormerName_isFoundByItsUid_onceTheWebsiteKeptIt() = runTest {
+        sharedUnderTheFormerName()
+        keptElsewhere(6, "tmdb:603")
+        links.refresh(withFound("tmdb:603"), "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":6,"keys":["tmdb:603"]}""" in bodies.last() && """"knownRevision":6""" in bodies.last())
+    }
+
+    @Test
+    fun anotherDevicesFormerName_isNoCardHere() = runTest {
+        sharedUnderTheFormerName()
+        keptElsewhere(6, "card3")
+        kept.keep(kept.read("list", "ann")!!.copy(own = KeptOwnCards(5, emptyList())))
+        links.refresh(withFound("tmdb:603"), "list").getOrThrow()
+        assertTrue(bodies.last(), "ownCards" !in bodies.last())
+    }
+
+    private fun found(uid: String) = TierItem(3, "The Matrix", "https://pictures.test/603", uid = uid)
+
+    @Test
+    fun aCardSentUnderItsFormerName_andNamedAnewBySaving_staysInTheLink() = runTest {
+        sharedUnderTheFormerName()
+        links.renamed("list", found("tmdb:603"), found("saved"))
+        links.refresh(withFound("saved"), "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":5,"keys":["card3"]}""" in bodies.last())
+    }
+
+    @Test
+    fun aCardNamedAnewTwice_staysInTheLink() = runTest {
+        accounts.accounts.value = ann
+        shared(withFound("first"))
+        links.renamed("list", found("first"), found("second"))
+        links.renamed("list", found("second"), found("third"))
+        links.refresh(withFound("third").allLoved(), "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["first"]}""" in bodies.last())
     }
 }

@@ -35,7 +35,7 @@ fun KeepLinkCurrent(upkeep: RankingLinkUpkeep, listId: String?, board: TierList?
 /** What was last seen of the placing, from the board the screen opened with. */
 internal class PlacingWatch(opened: TierList, private var changes: Int) {
     private var stamp = opened.stamp()
-    private var unnamed = opened.unnamed()
+    private var own = opened.own()
 
     /** Whether the person placed it otherwise: a change counted first may show only once the board is read again. */
     fun changedHere(board: TierList, changes: Int): Boolean {
@@ -47,14 +47,15 @@ internal class PlacingWatch(opened: TierList, private var changes: Int) {
         return byHand
     }
 
-    /** Cards that had no lasting name until the placing was saved. */
+    /** Cards the saving gave a lasting name: they had none, or an older copy of the list has a card by theirs. */
     fun renamed(board: TierList): List<Pair<TierItem, TierItem>> {
-        val named = board.tiers.flatMap { it.items }.filter { it.uid.isNotEmpty() }.mapNotNull { card -> unnamed[card.id]?.let { it to card } }
-        unnamed = board.unnamed()
+        val now = board.own()
+        val named = now.values.mapNotNull { card -> own[card.id]?.takeIf { card.uid.isNotEmpty() && it.uid != card.uid }?.let { it to card } }
+        own = now
         return named
     }
 
-    private fun TierList.unnamed() = tiers.flatMap { it.items }.filter { it.uid.isEmpty() && it.sourceIndex == null }.associateBy { it.id }
+    private fun TierList.own() = tiers.flatMap { it.items }.filter { it.sourceIndex == null }.associateBy { it.id }
 
     private fun TierList.stamp() = tiers.map { tier -> listOf(tier.isPool, tier.label, tier.caption, tier.colorLight, tier.colorDark, tier.items.map { it.id }) }
 }

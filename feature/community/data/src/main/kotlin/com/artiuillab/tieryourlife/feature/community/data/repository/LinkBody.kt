@@ -9,7 +9,11 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 /** The longest tier word a link keeps. */
 private const val MAX_TIER_WORD = 80
-private val CARD_KEY = Regex("[A-Za-z0-9_-]{1,64}")
+private const val MAX_CARD_KEY = 100
+
+/** Control characters, half characters and line breaks: a board takes them in a uid, a link does not. */
+private val NOT_IN_A_KEY = Regex("""[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]""")
+private val FORMER_CARD_KEY = Regex("[A-Za-z0-9_-]{1,64}")
 
 /** A placing as its link takes it, all but its own cards: those by the names the link calls them, in the order of N+k. */
 internal class LinkedBoard(val body: LinkBodyDto, val ownCards: Map<String, TierItem>, private val count: Int) {
@@ -22,10 +26,18 @@ internal class LinkedBoard(val body: LinkBodyDto, val ownCards: Map<String, Tier
         }
         return body.copy(rows = body.rows.map { it.numbered() }, poolOrder = body.poolOrder.numbered())
     }
+
+    /** What the card a link was told of as [former] is called now, when only the rule for its name changed. */
+    fun nowCalled(former: String): String? =
+        if (former in ownCards) null else ownCards.entries.firstOrNull { it.value.formerLinkKey == former }?.key
 }
 
-/** What a link calls this card of one's own: the same for as long as the card is on the page or on the board. */
-internal val TierItem.linkKey: String get() = uid.takeIf(CARD_KEY::matches) ?: "card$id"
+/** What a link calls this card of one's own, here and on the website: its uid, if the server takes it. */
+internal val TierItem.linkKey: String
+    get() = uid.takeIf { it.length in 1..MAX_CARD_KEY && it == it.trim() && NOT_IN_A_KEY !in it } ?: "card$id"
+
+/** What it was called while the server refused a uid like `tmdb:603`: links made then still say so. */
+internal val TierItem.formerLinkKey: String get() = uid.takeIf(FORMER_CARD_KEY::matches) ?: "card$id"
 
 /** This copy of [source] as a link's placing: whatever of the list it no longer has is said to be taken off. */
 internal fun TierList.linkedTo(source: PublishedListDto): LinkedBoard {

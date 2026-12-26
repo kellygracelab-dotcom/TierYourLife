@@ -54,6 +54,13 @@ class LinkBodyTest {
     }
 
     @Test
+    fun aCardFoundBySearch_isCalledAsTheWebsiteCallsIt() {
+        fun keyOf(uid: String) = card(17, null, uid).linkKey
+        listOf("wikidata:Q123", "tmdb:603", "a card", "\uD83C\uDF55", "x".repeat(100)).forEach { assertEquals(it, keyOf(it)) }
+        listOf("", " tmdb:603", "tmdb:603 ", "a\tb", "a\u2028b", "a\uD83C", "x".repeat(101)).forEach { assertEquals("card17", keyOf(it)) }
+    }
+
+    @Test
     fun oneCardTwice_isTheListsOnce() {
         val linked = board(listOf(card(10, 0), card(30, 0)), emptyList(), listOf(card(11, 1), card(12, 2), card(13, 3))).linkedTo(source)
         assertEquals(listOf(listOf(0, 4), emptyList()), linked.body.rows)
