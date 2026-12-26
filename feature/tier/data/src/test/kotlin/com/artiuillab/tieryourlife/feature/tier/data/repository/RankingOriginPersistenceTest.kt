@@ -132,6 +132,21 @@ class RankingOriginPersistenceTest {
         assertEquals("Reader added", result.tiers.single { it.isPool }.items.single().title)
     }
 
+    @Test fun aCardAddedBeforeSaving_keepsTheNameItsLinkKnowsItBy() = runBlocking {
+        fun TierList.adding(vararg cards: TierItem) = copy(tiers = tiers.map { if (it.isPool) it.copy(items = it.items + cards) else it })
+        suspend fun uids(id: Long) = requireNotNull(repository.getTierListById(id)).tiers.flatMap { it.items }.associate { it.title to it.uid }
+
+        val id = repository.saveReaderVersion(null, source().adding(TierItem(-2, "Fox", null, uid = "fox")), "original", 123, null)
+        assertEquals("fox", uids(id)["Fox"])
+
+        val before = requireNotNull(repository.getTierListById(id))
+        repository.saveReaderVersion(before, before.adding(TierItem(-3, "Elk", null, uid = "elk")), "original", 123, null)
+        assertEquals(listOf("fox", "elk"), uids(id).let { listOf(it["Fox"], it["Elk"]) })
+
+        val other = repository.saveReaderVersion(null, source().adding(TierItem(-2, "Fox", null, uid = "fox")), "another", 123, null)
+        assertTrue("one name is one card", uids(other)["Fox"] !in setOf("fox", "", null))
+    }
+
     // UX review 23.12, item 13: work kept across the author's change is saved over the copy made before it.
     @Test fun savingOverACopyOfAnOlderVersion_followsTheListsCardsToTheirNewNumbers() = runBlocking {
         val old = TierList(

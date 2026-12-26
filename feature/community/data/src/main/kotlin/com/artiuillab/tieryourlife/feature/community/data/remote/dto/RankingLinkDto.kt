@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote.dto
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /** The whole placing, the same when a link is made and when it is changed; [listId] is read only when it is made. */
 @Serializable
@@ -14,6 +15,11 @@ data class LinkBodyDto(
     /** The list's cards this person took off; they are in neither of the two above. */
     val removed: List<Int>? = null,
     val ownCards: OwnCardsDto? = null,
+    /**
+     * Only in what goes without a press: the keeping of one's own cards the link had when last heard of, JsonNull for
+     * none. The site refuses it when another device shared others since.
+     */
+    val knownRevision: JsonElement? = null,
     /** One's own words on the list's tiers; null where a tier keeps the list's. */
     val tierLabels: List<String?>? = null,
     /** One's own tiers, sent when they differ from the list's in more than the words. */

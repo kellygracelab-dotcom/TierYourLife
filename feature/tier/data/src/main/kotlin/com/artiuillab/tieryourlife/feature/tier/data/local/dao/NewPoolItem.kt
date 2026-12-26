@@ -10,6 +10,8 @@ data class NewPoolItem(
     val sourceIndex: Int? = null,
     val attribution: PictureAttribution? = null,
     val focus: CoverFocus? = null,
+    /** The card's lasting name, when it was given one before it was saved. */
+    val uid: String = "",
 )
 
 data class NewTemplateTier(
