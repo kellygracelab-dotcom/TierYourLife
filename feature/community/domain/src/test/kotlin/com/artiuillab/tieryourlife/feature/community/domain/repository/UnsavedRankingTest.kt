@@ -53,6 +53,19 @@ class UnsavedRankingTest {
     }
 
     @Test
+    fun aPictureAtAnotherOfItsAddresses_isTheSamePicture() {
+        val stored = "https://firebasestorage.googleapis.com/v0/b/tieryourlife.firebasestorage.app/o/published%2Fabc%2Fdog?alt=media"
+        val listed = "https://tieryourlife.com/img/original/published/abc/dog"
+        val kept = card(0, "Dog", "file:///kept/dog")
+        val ranking = UnsavedRanking(version = 1, cards = listOf(card(0, "Dog", stored)), tiers = listOf(tier(0, "Love", kept), pool()))
+
+        val tiers = ranking.tiersOn(list(2, listOf(card(0, "Cat", "cat.jpg"), card(1, "Good dog", listed))))
+
+        val dog = tiers.first().items.single()
+        assertEquals(listOf(1L, "Good dog", "file:///kept/dog"), listOf(dog.id, dog.title, dog.imageUrl))
+    }
+
+    @Test
     fun aTierTheAuthorTookOff_staysTheReaders_underAnIdOfItsOwn() {
         val tiers = ranking.tiersOn(list(2, before, tiers = 1))
 

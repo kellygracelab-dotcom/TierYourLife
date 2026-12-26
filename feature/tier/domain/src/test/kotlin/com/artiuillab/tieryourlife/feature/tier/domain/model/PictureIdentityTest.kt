@@ -33,5 +33,6 @@ class PictureIdentityTest {
             PictureIdentity.of("https://firebasestorage.googleapis.com/v0/b/b/o/published%2Fl%2Fphoto42_p_3f2a9c1e-77aa.jpg?alt=media"),
             PictureIdentity.of("https://tieryourlife.web.app/img/w400/published/l/photo42.webp"),
         )
+        assertEquals(PictureIdentity.of("/data/pictures/photo42.jpg"), PictureIdentity.of("https://tieryourlife.com/img/original/published/l/photo42"))
     }
 }

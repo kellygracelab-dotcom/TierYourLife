@@ -54,6 +54,8 @@ class OpenLinkActivityTest {
 
             context.startActivity(link("https://tieryourlife.com/l/second?from=share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             waitUntil { app?.asked() == PushOpen.PublishedList("second") }
+            // It has the new link a moment before it is resumed, which is when the monitor hears of it.
+            waitUntil { monitor.lastActivity != null }
             assertSame(app, monitor.lastActivity)
 
             // Back leaves the list for the app's own screen under it, not the app.

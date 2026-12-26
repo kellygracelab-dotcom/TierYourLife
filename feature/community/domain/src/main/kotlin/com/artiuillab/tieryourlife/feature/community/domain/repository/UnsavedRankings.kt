@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.domain.repository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
+import com.artiuillab.tieryourlife.feature.tier.domain.model.pictureKey
 
 /** Someone else's list as this reader left it without saving: their tiers whole, and the list's cards as they were then. */
 data class UnsavedRanking(val version: Long, val cards: List<TierItem>, val tiers: List<Tier>)
@@ -49,7 +50,7 @@ fun UnsavedRanking.tiersOn(list: PublishedList): List<Tier> {
 
 /** The list's card as it is now; a copy of its picture kept here stays while the author's picture does. */
 private fun TierItem.asIn(now: TierItem, before: List<TierItem>): TierItem {
-    val samePicture = before.any { it.id == id && it.imageUrl == now.imageUrl }
+    val samePicture = before.any { it.id == id && pictureKey(it.imageUrl) == pictureKey(now.imageUrl) }
     return if (samePicture) now.copy(uid = uid, imageUrl = imageUrl) else now.copy(uid = uid)
 }
 
@@ -58,9 +59,9 @@ private fun sameCards(before: List<TierItem>, now: List<TierItem>): Map<Long, Ti
     val found = mutableMapOf<Long, TierItem>()
     val free = now.toMutableList()
     val ways = listOf<(TierItem) -> Any?>(
-        { it.title to it.imageUrl },
+        { it.title to pictureKey(it.imageUrl) },
         { card -> card.title.takeIf { it.isNotBlank() } },
-        { it.imageUrl },
+        { pictureKey(it.imageUrl) },
     )
     ways.forEach { way ->
         before.filterNot { it.id in found }.forEach { card ->
