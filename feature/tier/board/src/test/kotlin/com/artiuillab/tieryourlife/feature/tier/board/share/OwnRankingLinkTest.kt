@@ -18,7 +18,7 @@ class OwnRankingLinkTest {
     private val board = TierList(1, "Pizza", emptyList())
     private var answer = CompletableDeferred<Result<String>>()
     private var asked = 0
-    private val links = object : RankingLinks {
+    private val links = object : RankingLinks by RankingLinks.None {
         override suspend fun has(listId: String) = false
         override suspend fun share(board: TierList, listId: String): Result<String> {
             asked++

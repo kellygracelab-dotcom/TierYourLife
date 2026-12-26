@@ -46,7 +46,7 @@ class ReaderShareTest {
     private val mine = theirs.copy(mine = board(moonlight), arranged = true, showing = Showing.Mine)
 
     private val sent = mutableListOf<Pair<String, TierList>>()
-    private val links = object : RankingLinks {
+    private val links = object : RankingLinks by RankingLinks.None {
         override suspend fun has(listId: String) = false
         override suspend fun share(board: TierList, listId: String): Result<String> {
             sent += listId to board

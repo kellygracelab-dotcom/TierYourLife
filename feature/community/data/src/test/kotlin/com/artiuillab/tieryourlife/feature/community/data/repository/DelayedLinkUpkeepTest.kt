@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.data.repository
 
+import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList

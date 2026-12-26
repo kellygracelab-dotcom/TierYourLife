@@ -3,7 +3,6 @@ package com.artiuillab.tieryourlife.feature.community.data.repository
 import com.artiuillab.tieryourlife.core.network.SiteModule
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
-import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLink
 import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLinks
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.RankingLinksApi
@@ -154,7 +153,7 @@ class SiteRankingLinksTest {
 
         assertEquals(listOf("POST api/rank", "PATCH api/rank/code1", "PUT api/rank/code1"), calls)
         assertEquals("""{"claimToken":"token1"}""", bodies[1])
-        assertEquals(KeptRankingLink("list", "ann", "code1"), kept.read("list", "ann"))
+        with(kept.read("list", "ann")!!) { assertEquals(Triple("ann", "code1", null), Triple(owner, code, claimToken)) }
         assertNull(kept.read("list", null))
     }
 
@@ -213,6 +212,7 @@ class SiteRankingLinksTest {
     fun theSitesRefusals_haveTheirReasons() = runTest {
         listOf(
             Triple(409, "LIST_CHANGED", RankingLinkRefusal.ListChanged),
+            Triple(409, "LIST_GONE", RankingLinkRefusal.AsPublishing(PublishError.OriginalGone)),
             Triple(503, "DAILY_CEILING", RankingLinkRefusal.Limit),
             Triple(429, "TOO_MANY", RankingLinkRefusal.Limit),
             Triple(404, "NOT_FOUND", RankingLinkRefusal.AsPublishing(PublishError.OriginalGone)),
@@ -334,6 +334,35 @@ class SiteRankingLinksTest {
         links.refresh(board, "list").getOrThrow()
         assertEquals("PUT api/rank/code1", calls.last())
         assertFalse(bodies.last(), "mine" in bodies.last())
+    }
+
+    private fun TierList.withSecondPhoto() = copy(
+        tiers = tiers.map { if (it.isPool) it else it.copy(items = it.items + TierItem(4, "", "file:///me/second", uid = "second")) },
+    )
+
+    @Test
+    fun someOfTheCardsTakenOff_areLeftOut_underTheSameKeeping_andOnePutBackWaitsForAPress() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto.withSecondPhoto())
+        calls.clear()
+
+        links.refresh(withPhoto, "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["mine"]}""" in bodies.last())
+        links.refresh(withPhoto.withSecondPhoto(), "list").getOrThrow()
+        assertEquals("without a press no card is kept anew", listOf("PUT api/rank/code1"), calls)
+    }
+
+    @Test
+    fun cardsGoneFromTheServer_areNotKeptAgainWithoutAPress() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto)
+        calls.clear()
+        refuse("PUT api/rank/code1", 409, "OWN_CARDS_GONE")
+
+        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last() && "ownCards" !in bodies.last())
+        assertFalse(links.hasUnsent("list"))
     }
 
     @Test

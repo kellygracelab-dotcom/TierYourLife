@@ -177,7 +177,14 @@ class ShareRankingSheetTest {
     @Test
     fun ownCards_areSaidBeforeTheLinkIsSent() {
         show(withOwnCard)
-        composeRule.onNodeWithText("Anyone with the link will see your own cards and the photos on them").assertExists()
+        composeRule.onNodeWithText("Anyone with the link will see your own cards, their photos and how you move them later").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w320dp-h640dp-mdpi")
+    fun ownCards_onTheSmallestPhone_areSaidWhole() {
+        show(withOwnCard)
+        capture("share_ranking_own_cards_320_tr")
     }
 
     @Test
@@ -211,7 +218,7 @@ class ShareRankingSheetTest {
         tiers = pizzas.tiers.mapIndexed { row, tier -> if (row == 0) tier else tier.copy(items = tier.items.mapIndexed { at, card -> card.copy(sourceIndex = row * 10 + at) }) },
     )
 
-    private val links = object : RankingLinks {
+    private val links = object : RankingLinks by RankingLinks.None {
         val answer = CompletableDeferred<Result<String>>()
         var exists = false
         var shared = 0

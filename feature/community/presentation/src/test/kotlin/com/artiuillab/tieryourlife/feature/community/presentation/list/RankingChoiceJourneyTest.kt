@@ -57,6 +57,19 @@ class RankingChoiceJourneyTest {
         assertEquals(0, fixture.shown)
     }
 
+    @Test fun aLinkIsToldOfTheReadersPlacing_neverOfTheAuthors() = onMain {
+        val vm = open(ChoiceFixture())
+        assertEquals(0, vm.loaded().changes)
+        assertNull(vm.progress.placing(vm.loaded().mine))
+
+        vm.show(Showing.Mine)
+        vm.moveItem(3, 0, 0)
+        assertEquals(1, vm.loaded().changes)
+        val told = requireNotNull(vm.progress.placing(vm.loaded().mine))
+        assertEquals(vm.loaded().version, told.originVersion)
+        assertEquals(listOf(3), told.tiers.first().items.map { it.sourceIndex })
+    }
+
     @Test fun explicitSaveKeepsOnlyTheAcceptedMovesAcrossDevices() = onMain {
         val fixture = ChoiceFixture()
         val vm = open(fixture)

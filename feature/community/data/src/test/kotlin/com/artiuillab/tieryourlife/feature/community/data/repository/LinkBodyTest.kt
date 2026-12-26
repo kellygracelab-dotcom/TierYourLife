@@ -49,7 +49,7 @@ class LinkBodyTest {
         assertEquals(listOf(listOf(4, 0), listOf(3)), linked.body.rows)
         assertEquals(listOf(5), linked.body.poolOrder)
         assertEquals(listOf(1, 2), linked.body.removed)
-        assertEquals(listOf("own-a", "card-1"), linked.ownCards.keys.toList())
+        assertEquals(listOf("own-a", "card21"), linked.ownCards.keys.toList())
         assertEquals(listOf(20L, 21L), linked.ownCards.values.map { it.id })
     }
 

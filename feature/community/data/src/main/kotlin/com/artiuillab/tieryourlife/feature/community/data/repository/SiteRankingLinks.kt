@@ -33,9 +33,13 @@ import retrofit2.HttpException
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 /** How long the site asks a second save within its two seconds to wait (429 BUSY). */
-private const val BUSY_WAIT_MS = 2_000L
+private val BUSY_WAIT = 2.seconds
+private const val MAX_BUSY_WAIT_S = 30L
+
+private const val OWN_CARDS_GONE = "OWN_CARDS_GONE"
 
 @Singleton
 internal class SiteRankingLinks @Inject constructor(
@@ -74,7 +78,7 @@ internal class SiteRankingLinks @Inject constructor(
             SharedCardDto(key, card.title.ifBlank { null }, card.imageUrl, card.pictureId, card.attribution, card.credit)
         }
         val link = ownLink(listId, person)
-        "${AppLinks.SITE}/r/${say(listId, linked.body, cards, link, person, emptyMap()) ?: make(listId, linked.body, cards, person)}"
+        "${AppLinks.SITE}/r/${say(listId, linked.body, cards, link, person) ?: make(listId, linked.body, cards, person)}"
     }
 
     override suspend fun refresh(board: TierList, listId: String): Result<Unit> = answering("Bringing a ranking's link up to date") {
@@ -82,14 +86,31 @@ internal class SiteRankingLinks @Inject constructor(
         if (known(listId, person) == null) return@answering
         val linked = linked(board, listId)
         val link = ownLink(listId, person) ?: return@answering
-        val names = link.own?.names.orEmpty()
-        val cards = link.own?.cards.orEmpty().filter { (names[it.key] ?: it.key) in linked.ownCards }
-        val body = linked.withOnly(cards.map { names[it.key] ?: it.key })
+        repeated(link, linked, link.own?.over(linked), person)
+    }
+
+    /** Those of the cards sent with a press that are still on the board. */
+    private fun KeptOwnCards.over(linked: LinkedBoard): KeptOwnCards? =
+        copy(cards = cards.filter { nameOf(it) in linked.ownCards }).takeIf { it.cards.isNotEmpty() }
+
+    /** What a change made without a press sends: [own] as it was kept then, and never kept anew. */
+    private suspend fun repeated(link: KeptRankingLink, linked: LinkedBoard, own: KeptOwnCards?, person: Person) {
+        val cards = own?.cards.orEmpty()
+        val body = linked.withOnly(cards.map { own?.nameOf(it).orEmpty() })
         // What is placed may be new cards alone: the link keeps what it showed last.
         if (body.rows.all { it.isEmpty() } || link.said == saidBy(body, cards)) {
             kept.keep(link.copy(unsent = false))
-        } else if (say(listId, body, cards, link, person, names) == null) {
-            kept.forget(link)
+            return
+        }
+        try {
+            onceMoreWhenBusy { links.change(link.code, if (own == null) body else body.naming(own), person.expected) }
+            kept.keep(link.copy(said = saidBy(body, cards), own = own, unsent = false))
+        } catch (refused: HttpException) {
+            when {
+                refused.isNoLinkOfTheirs() -> kept.forget(link)
+                own != null && refused.proxyCode() == OWN_CARDS_GONE -> repeated(link, linked, null, person)
+                else -> throw refused
+            }
         }
     }
 
@@ -106,14 +127,12 @@ internal class SiteRankingLinks @Inject constructor(
         known(listId, person)?.let { if (it.owner == person.key) it else claimed(it, person) }
 
     /** The link says it, and keeps its address; null when it is not there to change any more, or not this person's. */
-    private suspend fun say(
-        listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, link: KeptRankingLink?, person: Person, names: Map<String, String>,
-    ): String? {
+    private suspend fun say(listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, link: KeptRankingLink?, person: Person): String? {
         if (link == null) return null
         val there = link.own?.takeIf { it.cards == cards }
         return try {
             val own = withCards(listId, body, cards, there, person) { links.change(link.code, it, person.expected) }.first
-            kept.keep(link.copy(said = saidBy(body, cards), own = own?.copy(names = names), unsent = false))
+            kept.keep(link.copy(said = saidBy(body, cards), own = own, unsent = false))
             link.code
         } catch (refused: HttpException) {
             if (!refused.isNoLinkOfTheirs()) throw refused
@@ -133,12 +152,12 @@ internal class SiteRankingLinks @Inject constructor(
     ): Pair<KeptOwnCards?, T> {
         if (cards.isEmpty()) return null to onceMoreWhenBusy { send(body) }
         suspend fun keep() = KeptOwnCards(sharedCards.keep(listId, SharedCardsDto(cards), person.expected).revision, cards)
-        suspend fun name(own: KeptOwnCards) = own to onceMoreWhenBusy { send(body.copy(ownCards = OwnCardsDto(own.revision, cards.map { it.key }))) }
+        suspend fun name(own: KeptOwnCards) = own to onceMoreWhenBusy { send(body.naming(own)) }
         return try {
             name(there ?: keep())
         } catch (refused: HttpException) {
             // Another phone kept its own set in between: once more with ours.
-            if (refused.proxyCode() != "OWN_CARDS_GONE") throw refused
+            if (refused.proxyCode() != OWN_CARDS_GONE) throw refused
             name(keep())
         }
     }
@@ -188,11 +207,16 @@ internal class SiteRankingLinks @Inject constructor(
     }
 }
 
+private fun KeptOwnCards.nameOf(card: SharedCardDto): String = names[card.key] ?: card.key
+
+private fun LinkBodyDto.naming(own: KeptOwnCards) = copy(ownCards = OwnCardsDto(own.revision, own.cards.map { it.key }))
+
 private suspend fun <T> onceMoreWhenBusy(send: suspend () -> T): T = try {
     send()
 } catch (refused: HttpException) {
     if (refused.proxyCode() != "BUSY") throw refused
-    delay(BUSY_WAIT_MS)
+    val asked = refused.response()?.headers()?.get("Retry-After")?.trim()?.toLongOrNull()?.takeIf { it in 0..MAX_BUSY_WAIT_S }
+    delay(asked?.seconds ?: BUSY_WAIT)
     send()
 }
 
@@ -203,6 +227,7 @@ private fun HttpException.isNoLinkOfTheirs(): Boolean = isGone() || proxyCode() 
 internal fun Throwable.linkRefusal(): RankingLinkRefusal = when (proxyCode()) {
     "LIST_CHANGED" -> RankingLinkRefusal.ListChanged
     "DAILY_CEILING", "TOO_MANY" -> RankingLinkRefusal.Limit
+    "LIST_GONE" -> RankingLinkRefusal.AsPublishing(PublishError.OriginalGone)
     else -> when (val error = boardRankingError()) {
         // Said of a request the site did not take: nothing the person could put right.
         PublishError.Unknown, PublishError.RankInstead -> RankingLinkRefusal.Failed
