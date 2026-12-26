@@ -9,4 +9,5 @@ data class DeletedTierListRow(
     val rankingOf: String?,
     val coverImageUrl: String? = null,
     val coverImageUrls: String? = null,
+    val uid: String = "",
 )

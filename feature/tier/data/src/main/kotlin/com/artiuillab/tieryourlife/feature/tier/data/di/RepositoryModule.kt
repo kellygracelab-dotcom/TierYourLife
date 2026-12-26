@@ -2,7 +2,6 @@ package com.artiuillab.tieryourlife.feature.tier.data.di
 
 import com.artiuillab.tieryourlife.feature.tier.data.repository.BoardOwnership
 import com.artiuillab.tieryourlife.feature.tier.data.repository.RoomOwnLists
-import com.artiuillab.tieryourlife.feature.tier.data.repository.RoomTierRepository
 import com.artiuillab.tieryourlife.feature.tier.data.repository.ServerCatalogueSearch
 import com.artiuillab.tieryourlife.feature.tier.data.sync.BoardSyncEngine
 import com.artiuillab.tieryourlife.feature.tier.data.sync.Connection
@@ -13,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.sync.Pictures
 import com.artiuillab.tieryourlife.feature.tier.data.sync.RoomBoardBackup
 import com.artiuillab.tieryourlife.feature.tier.data.sync.RoomBoardMerge
 import com.artiuillab.tieryourlife.feature.tier.data.sync.SystemConnection
+import com.artiuillab.tieryourlife.feature.tier.data.words.WordedTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.BoardOwner
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.CatalogueSearchRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.OwnLists
@@ -35,7 +35,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTierRepository(
-        implementation: RoomTierRepository,
+        implementation: WordedTierRepository,
     ): TierRepository
 
     @Binds

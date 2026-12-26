@@ -23,6 +23,12 @@ interface TierRepository {
     suspend fun getAllTierLists(): List<TierList>
 
     /**
+     * Looks up again how the list a copy was taken from says its words in the reader's language. Whether the copy
+     * reads differently now: what is saved never changes by it.
+     */
+    suspend fun refreshWords(id: Long): Boolean = false
+
+    /**
      * This account's boards taken from the published list [publishedId]:
      * what [getAllTierLists] holds of it, read without every other board.
      */
