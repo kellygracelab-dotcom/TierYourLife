@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.pictureKey
 
 /** Local ids never identify source cards; duplicate-looking cards keep their source positions. */
 internal fun TierList.isCopyOf(source: PublishedList, empty: TierList): Boolean {
@@ -21,7 +22,7 @@ internal fun TierList.isCopyOf(source: PublishedList, empty: TierList): Boolean 
             cards.all { card ->
                 val original = source.items[requireNotNull(card.sourceIndex)]
                 val expected = texts[original.id] ?: original
-                card.title == expected.title && card.imageUrl == expected.imageUrl
+                card.title == expected.title && pictureKey(card.imageUrl) == pictureKey(expected.imageUrl)
             }
     }
 }

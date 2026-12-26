@@ -87,6 +87,14 @@ class CopyWordsTest {
     }
 
     @Test
+    fun onceTheListIsUpdated_aPictureIsTheSame_atAnyOfItsAddresses() {
+        val dune = TierItem(1, "Dune", "https://tieryourlife.com/img/original/published/films/dune")
+        val stored = "https://firebasestorage.googleapis.com/v0/b/tieryourlife.firebasestorage.app/o/published%2Ffilms%2Fdune?alt=media"
+        val updated = list.copy(summary = list.summary.copy(updatedAtMillis = VERSION + 1), items = listOf(list.items[1], dune))
+        assertEquals(listOf("Dune"), copy(cards = listOf(card("Дюна", 0, picture = stored))).read("en-GB", updated).names())
+    }
+
+    @Test
     fun aCopyFromBeforePlacesWereKept_isReadByItsWords() {
         val old = copy(listOf(card("Схватка", null, picture = "https://img/heat")))
         assertEquals(listOf("Сутичка"), old.read("uk").names())
