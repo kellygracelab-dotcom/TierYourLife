@@ -365,7 +365,6 @@
     <string name="reader_open_copy">Abrir la copia</string>
     <string name="reader_update_copy">Actualizar la copia</string>
     <string name="reader_original_link_hint">Quien reciba el enlace abrirá la lista original.</string>
-    <string name="reader_original_link">Enlace al tablero original</string>
     <string name="reader_my_image">Imagen de mi clasificación</string>
     <string name="reader_current_image">Imagen de esta clasificación</string>
     <string name="reader_public_visibility">Tu clasificación y tu nombre de perfil los verá cualquiera que abra las clasificaciones de este tablero.</string>

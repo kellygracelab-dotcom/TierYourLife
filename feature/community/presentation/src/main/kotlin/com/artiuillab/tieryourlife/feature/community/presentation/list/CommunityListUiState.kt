@@ -110,6 +110,8 @@ sealed interface CommunityListUiState {
         val rankingShown: Boolean = false,
         /** Mine as it stood when it was last shown in Rankings, or before its first change since; null until known. */
         val rankingAt: TierList? = null,
+        /** How many times the reader changed Mine on this page, an Undo included. */
+        val changes: Int = 0,
     ) : CommunityListUiState {
         /** What the board area is drawing right now. */
         val shown: TierList get() = if (showing == Showing.Theirs) theirs else mine

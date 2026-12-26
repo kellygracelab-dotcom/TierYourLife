@@ -372,7 +372,6 @@
     <string name="reader_open_copy">Відкрити копію</string>
     <string name="reader_update_copy">Оновити копію</string>
     <string name="reader_original_link_hint">Одержувач відкриє початковий список.</string>
-    <string name="reader_original_link">Посилання на початкову дошку</string>
     <string name="reader_my_image">Зображення моєї розстановки</string>
     <string name="reader_current_image">Зображення цієї розстановки</string>
     <string name="reader_public_visibility">Вашу розстановку та ім’я профілю побачать усі, хто відкриє рейтинги цієї дошки.</string>

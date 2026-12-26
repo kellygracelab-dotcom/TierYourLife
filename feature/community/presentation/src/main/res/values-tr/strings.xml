@@ -358,7 +358,6 @@
     <string name="reader_open_copy">Kayıtlı kopyayı aç</string>
     <string name="reader_update_copy">Kayıtlı kopyayı güncelle</string>
     <string name="reader_original_link_hint">Alıcı özgün listeyi açar.</string>
-    <string name="reader_original_link">Orijinal panonun bağlantısı</string>
     <string name="reader_my_image">Sıralamamın görseli</string>
     <string name="reader_current_image">Bu sıralamanın görseli</string>
     <string name="reader_public_visibility">Sıralamanızı ve profil adınızı bu panonun sıralamalarını açan herkes görecek.</string>

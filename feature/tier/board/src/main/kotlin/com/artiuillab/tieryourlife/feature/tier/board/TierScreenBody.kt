@@ -171,9 +171,15 @@ internal fun TierScreenBody(
     val share = rememberShareBoard(actions.ownName)
     val shareLink = rememberShareLink()
     val copyLink = rememberCopyListLink()
+    val shareOriginal = rememberShareLink(originalBoard = true)
     var sharingRanking by rememberSaveable { mutableStateOf(false) }
     if (sharingRanking) {
-        ShareRankingSheet(list, onCopyLink = copyLink, onShowInRankings = { actions.onPublish?.invoke(Publishing.ShareRanking) }, onDone = { sharingRanking = false })
+        ShareRankingSheet(
+            list, actions.ownLink,
+            onShareOriginal = { shareOriginal(list.copy(publishedId = it)) },
+            onShowInRankings = { actions.onPublish?.invoke(Publishing.ShareRanking) },
+            onDone = { sharingRanking = false },
+        )
     }
     // Right after a first publish: the moment a list is most worth sending.
     var liveSheet by rememberSaveable { mutableStateOf(false) }

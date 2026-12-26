@@ -25,6 +25,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.board.share.KeepLinkCurrent
 import com.artiuillab.tieryourlife.feature.tier.board.share.ShowRankingSheet
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RemovedTier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -67,6 +68,7 @@ fun TierDetailScreen(
     originalLinks: OriginalLinkViewModel = hiltViewModel(),
     pushAsks: PushAskViewModel = hiltViewModel(),
     starterCards: StarterCardsViewModel = hiltViewModel(),
+    ownLink: OwnLinkViewModel = hiltViewModel(),
 ) {
     val pushAsk = rememberPushAsk(pushAsks.card)
     val screen by viewModel.screen.collectAsStateWithLifecycle()
@@ -81,6 +83,7 @@ fun TierDetailScreen(
     }
     val state = screen.board
     val publish = screen.publish
+    KeepLinkCurrent(ownLink.upkeep, (state as? TierDetailUiState.Success)?.list?.original(), (state as? TierDetailUiState.Success)?.list, screen.changes)
     var incomingPoolCard by rememberSaveable(focusPoolCardId) { mutableStateOf(focusPoolCardId) }
     var addSheetVisible by rememberSaveable { mutableStateOf(false) }
     var playOpen by rememberSaveable { mutableStateOf(false) }
@@ -134,6 +137,7 @@ fun TierDetailScreen(
                 onUpdatePublished = viewModel::updatePublished,
                 onSeeInCommunity = onSeeInCommunity,
                 onOpenOriginal = loadedList?.original()?.let { id -> { onOpenPublishedList(id) } },
+                ownLink = ownLinkOf(loadedList, ownLink.link, screen.signedIn, onSignInAtOnce),
                 onSetCategory = viewModel::setCategory,
                 onCategoryNotChosen = viewModel::categoryNotChosen,
                 onProposeSection = onProposeSection?.let { propose -> { fileUnder -> propose(fileUnder, null) } },

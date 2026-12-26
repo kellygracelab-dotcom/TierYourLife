@@ -1,0 +1,436 @@
+package com.artiuillab.tieryourlife.feature.community.data.repository
+
+import com.artiuillab.tieryourlife.core.network.SiteModule
+import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
+import com.artiuillab.tieryourlife.feature.account.domain.model.Account
+import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLinks
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.RankingLinksApi
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.SharedCardsApi
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
+import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
+import kotlinx.coroutines.test.runTest
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class SiteRankingLinksTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val ann = Account.SignedIn(email = null, photoUrl = null, uid = "ann")
+    private val accounts = FakeAccountRepository(Account.Guest)
+    private val calls = mutableListOf<String>()
+    private val bodies = mutableListOf<String>()
+
+    /** What the next call of that kind is answered with, once; then all goes well again. */
+    private val refusals = mutableMapOf<String, ArrayDeque<Pair<Int, String>>>()
+    private var made = 0
+    private var revision = 0
+
+    private val kept by lazy { KeptRankingLinks(folder.root.resolve("links.json")) }
+    private val links by lazy {
+        val client = OkHttpClient.Builder().addInterceptor { answer(it.request()) }.build()
+        val retrofit = SiteModule.siteRetrofit("https://site.test/", client)
+        SiteRankingLinks(
+            retrofit.create(RankingLinksApi::class.java), retrofit.create(SharedCardsApi::class.java), retrofit.create(CommunityApi::class.java),
+            Uploaded, kept, accounts,
+        )
+    }
+
+    private object Uploaded : OwnPictures {
+        override fun pictureIdOf(imageUrl: String?) = imageUrl?.takeIf { it.startsWith("file:") }?.substringAfterLast('/')
+        override suspend fun sendNow(pictureIds: List<String>) = pictureIds.toSet()
+    }
+
+    private fun answer(request: Request): Response {
+        val call = "${request.method} ${request.url.encodedPath.removePrefix("/")}"
+        if (request.method != "GET") {
+            calls += call
+            bodies += Buffer().also { request.body?.writeTo(it) }.readUtf8()
+        }
+        val (code, body) = refusals[call]?.removeFirstOrNull() ?: (200 to allWell(request))
+        return Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("-")
+            .body(body.toResponseBody("application/json".toMediaType())).build()
+    }
+
+    /** What the account has on the site, as code to list. */
+    private val onTheSite = mutableListOf<Pair<String, String>>()
+
+    private fun allWell(request: Request): String = when (request.method) {
+        "GET" -> if (request.url.encodedPath == "/api/me/rankings") {
+            onTheSite.joinToString(",", """{"more":false,"rankings":[""", "]}") { (code, list) -> """{"code":"$code","listId":"$list","title":"-"}""" }
+        } else {
+            """{"id":"list","title":"Pizza","authorName":"Ann","updatedAt":7,
+            "tiers":[{"label":"Love","colorLight":"#111111","colorDark":"#EEEEEE"}],"items":[{"title":"A"},{"title":"B"}]}"""
+        }
+        "POST" -> """{"code":"code${++made}","claimToken":"token$made"}"""
+        "PUT" -> """{"revision":${++revision}}"""
+        else -> "{}"
+    }
+
+    private fun refuse(call: String, status: Int, code: String) {
+        refusals.getOrPut(call) { ArrayDeque() } += status to """{"code":"$code"}"""
+    }
+
+    private val board = TierList(
+        1, "Pizza",
+        listOf(
+            Tier(1, "Love", "#111111", "#EEEEEE", listOf(TierItem(1, "A", null, sourceIndex = 0))),
+            Tier(2, "Pool", "#111111", "#EEEEEE", listOf(TierItem(2, "B", null, sourceIndex = 1)), isPool = true),
+        ),
+        originVersion = 7,
+    )
+    private val withPhoto = board.copy(
+        tiers = board.tiers.map { if (it.isPool) it else it.copy(items = it.items + TierItem(3, "", "file:///me/photo", uid = "mine")) },
+    )
+
+    private suspend fun shared(what: TierList = board) = links.share(what, "list").getOrThrow()
+    private suspend fun refusalOf(what: TierList = board) = (links.share(what, "list").exceptionOrNull() as RankingLinkRefused).reason
+
+    @Test
+    fun sharingAgain_changesTheSameLink() = runTest {
+        assertFalse(links.has("list"))
+        assertEquals("https://tieryourlife.com/r/code1", shared())
+        assertTrue(links.has("list"))
+        assertEquals("https://tieryourlife.com/r/code1", shared())
+
+        assertEquals(listOf("POST api/rank", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.first(), """"listId":"list"""" in bodies.first())
+        assertFalse(bodies.last(), "listId" in bodies.last())
+        assertTrue(bodies.last(), """"version":7,"rows":[[0]],"poolOrder":[1]""" in bodies.last())
+    }
+
+    @Test
+    fun aLinkThatIsOffOrNotTheirsAnyMore_givesWayToANewOne() = runTest {
+        listOf(410 to "LINK_OFF", 404 to "NOT_FOUND", 403 to "NOT_YOURS").forEachIndexed { index, (status, code) ->
+            shared()
+            refuse("PUT api/rank/code${index + 1}", status, code)
+            assertEquals("https://tieryourlife.com/r/code${index + 2}", shared())
+        }
+    }
+
+    @Test
+    fun aLinkMadeOnTheWebsite_isTheOneSharedHere() = runTest {
+        accounts.accounts.value = ann
+        onTheSite += listOf("other" to "another list", "site" to "list")
+        assertEquals("https://tieryourlife.com/r/site", shared())
+        assertEquals("https://tieryourlife.com/r/site", shared())
+        assertEquals(listOf("PUT api/rank/site", "PUT api/rank/site"), calls)
+        assertTrue(links.has("list"))
+    }
+
+    @Test
+    fun turnedOffOnTheWebsite_theNextShareMakesANewOne() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        refuse("PUT api/rank/code1", 410, "LINK_OFF")
+        assertEquals("https://tieryourlife.com/r/code2", shared())
+    }
+
+    @Test
+    fun turnedOffAndMadeAnewOnTheWebsite_theNewOneIsShared() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        onTheSite += listOf("code1" to "list", "anew" to "list")
+        refuse("PUT api/rank/code1", 410, "LINK_OFF")
+        assertEquals("https://tieryourlife.com/r/anew", shared())
+        assertEquals(listOf("POST api/rank", "PUT api/rank/code1", "PUT api/rank/anew"), calls)
+    }
+
+    @Test
+    fun withoutWordFromTheWebsite_noSecondLinkIsMade() = runTest {
+        accounts.accounts.value = ann
+        refuse("GET api/me/rankings", 503, "UNAVAILABLE")
+        assertEquals(RankingLinkRefusal.Failed, refusalOf())
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun cardsOfOnesOwn_goToTheLinkMadeOnTheWebsite() = runTest {
+        accounts.accounts.value = ann
+        onTheSite += "site" to "list"
+        shared(withPhoto)
+        assertEquals(listOf("PUT lists/list/shared-cards/mine", "PUT api/rank/site"), calls)
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["mine"]}""" in bodies.last())
+    }
+
+    @Test
+    fun aRefusalThatPasses_neverCostsTheLinkItsAddress() = runTest {
+        shared()
+        refuse("PUT api/rank/code1", 503, "UNAVAILABLE")
+        assertEquals(RankingLinkRefusal.Failed, refusalOf())
+        assertEquals("https://tieryourlife.com/r/code1", shared())
+    }
+
+    @Test
+    fun askedToWait_itWaitsOnce() = runTest {
+        refuse("POST api/rank", 429, "BUSY")
+        shared()
+        assertEquals(listOf("POST api/rank", "POST api/rank"), calls)
+
+        repeat(2) { refuse("PUT api/rank/code1", 429, "BUSY") }
+        assertEquals(RankingLinkRefusal.Failed, refusalOf())
+    }
+
+    @Test
+    fun aGuestsLink_isClaimedByTheAccountTheySignInTo() = runTest {
+        shared()
+        accounts.accounts.value = ann
+        assertTrue(links.has("list"))
+        assertEquals("https://tieryourlife.com/r/code1", shared())
+
+        assertEquals(listOf("POST api/rank", "PATCH api/rank/code1", "PUT api/rank/code1"), calls)
+        assertEquals("""{"claimToken":"token1"}""", bodies[1])
+        with(kept.read("list", "ann")!!) { assertEquals(Triple("ann", "code1", null), Triple(owner, code, claimToken)) }
+        assertNull(kept.read("list", null))
+    }
+
+    @Test
+    fun aGuestsLinkAnotherAccountHas_isLeft_andThisOneMakesItsOwn() = runTest {
+        shared()
+        accounts.accounts.value = ann
+        refuse("PATCH api/rank/code1", 409, "CLAIMED")
+        assertEquals("https://tieryourlife.com/r/code2", shared())
+        assertNull("an account needs no token", kept.read("list", "ann")!!.claimToken)
+    }
+
+    @Test
+    fun onesOwnCards_areKeptFirst_thenTheLinkNamesThem() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto)
+
+        assertEquals(listOf("PUT lists/list/shared-cards/mine", "POST api/rank"), calls)
+        assertEquals("""{"addedCards":[{"key":"mine","pictureId":"photo"}]}""", bodies.first())
+        assertTrue(bodies.last(), """"rows":[[0,2]]""" in bodies.last() && """"ownCards":{"revision":1,"keys":["mine"]}""" in bodies.last())
+    }
+
+    @Test
+    fun ownCardsReplacedInBetween_areKeptOnceMore_andTheLinkNamesTheNewOnes() = runTest {
+        accounts.accounts.value = ann
+        refuse("POST api/rank", 409, "OWN_CARDS_GONE")
+        shared(withPhoto)
+        assertEquals(listOf("PUT lists/list/shared-cards/mine", "POST api/rank", "PUT lists/list/shared-cards/mine", "POST api/rank"), calls)
+        assertTrue(bodies.last(), """"revision":2""" in bodies.last())
+
+        repeat(2) { refuse("PUT api/rank/code1", 409, "OWN_CARDS_GONE") }
+        assertEquals("no more than once", RankingLinkRefusal.Failed, refusalOf(withPhoto))
+    }
+
+    @Test
+    fun aGuestWithOwnCards_isAskedToSignIn_andNothingIsSent() = runTest {
+        assertEquals(RankingLinkRefusal.SignInForOwnCards, refusalOf(withPhoto))
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun aPhotographRefused_makesNoLink() = runTest {
+        accounts.accounts.value = ann
+        refuse("PUT lists/list/shared-cards/mine", 422, "PICTURE_REFUSED")
+        assertEquals(RankingLinkRefusal.AsPublishing(PublishError.PictureRefused), refusalOf(withPhoto))
+        assertFalse(links.has("list"))
+    }
+
+    @Test
+    fun aCopyOfAnOlderVersion_isNotSent() = runTest {
+        assertEquals(RankingLinkRefusal.ListChanged, refusalOf(board.copy(originVersion = 6)))
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun theSitesRefusals_haveTheirReasons() = runTest {
+        listOf(
+            Triple(409, "LIST_CHANGED", RankingLinkRefusal.ListChanged),
+            Triple(409, "LIST_GONE", RankingLinkRefusal.AsPublishing(PublishError.OriginalGone)),
+            Triple(503, "DAILY_CEILING", RankingLinkRefusal.Limit),
+            Triple(429, "TOO_MANY", RankingLinkRefusal.Limit),
+            Triple(404, "NOT_FOUND", RankingLinkRefusal.AsPublishing(PublishError.OriginalGone)),
+            Triple(400, "INVALID", RankingLinkRefusal.Failed),
+            Triple(401, "APP_UNVERIFIED", RankingLinkRefusal.Failed),
+        ).forEach { (status, code, reason) ->
+            refuse("POST api/rank", status, code)
+            assertEquals(code, reason, refusalOf())
+        }
+    }
+
+    @Test
+    fun turnedOff_theLinkIsForgotten_andTheNextIsNew() = runTest {
+        shared()
+        links.turnOff("list").getOrThrow()
+        assertEquals("DELETE api/rank/code1", calls.last())
+        assertEquals("""{"claimToken":"token1"}""", bodies.last())
+        assertFalse(links.has("list"))
+        assertEquals("https://tieryourlife.com/r/code2", shared())
+    }
+
+    @Test
+    fun notTurnedOff_theLinkStaysKnown_butOneAlreadyGoneIsOff() = runTest {
+        shared()
+        refuse("DELETE api/rank/code1", 503, "UNAVAILABLE")
+        assertTrue(links.turnOff("list").isFailure)
+        assertTrue(links.has("list"))
+        refuse("DELETE api/rank/code1", 410, "LINK_OFF")
+        assertTrue(links.turnOff("list").isSuccess)
+        assertFalse(links.has("list"))
+    }
+
+    @Test
+    fun theLinksOutliveTheApp_eachPersonsApart() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        accounts.accounts.value = Account.Guest
+        assertFalse(links.has("list"))
+        assertEquals("code1", KeptRankingLinks(folder.root.resolve("links.json")).read("list", "ann")!!.code)
+    }
+
+    private fun TierList.returned() = copy(
+        tiers = tiers.map { tier -> tier.copy(items = if (tier.isPool) tiers.flatMap { it.items } else emptyList()) },
+    )
+
+    private fun TierList.allLoved() = copy(
+        tiers = tiers.map { tier -> tier.copy(items = if (tier.isPool) emptyList() else tiers.flatMap { it.items }) },
+    )
+
+    @Test
+    fun aLaterChange_goesToTheLinkThereIs_andNoneIsMadeForIt() = runTest {
+        links.refresh(board, "list").getOrThrow()
+        assertTrue("no link, nothing to say", calls.isEmpty())
+
+        shared()
+        links.refresh(board.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("POST api/rank", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last())
+    }
+
+    @Test
+    fun whatTheLinkSaysAlready_isNotSentAgain_andIsNoLongerUnsent() = runTest {
+        shared()
+        links.noteUnsent("list")
+        assertTrue(links.hasUnsent("list"))
+        links.refresh(board, "list").getOrThrow()
+        assertEquals(listOf("POST api/rank"), calls)
+        assertFalse(links.hasUnsent("list"))
+    }
+
+    @Test
+    fun anEmptiedBoard_leavesTheLinkAsItWas() = runTest {
+        shared()
+        links.refresh(board.returned(), "list").getOrThrow()
+        assertEquals(listOf("POST api/rank"), calls)
+        assertTrue(links.has("list"))
+    }
+
+    @Test
+    fun aChangeThatDidNotGo_staysUnsent_andTheLinkKnown() = runTest {
+        shared()
+        links.noteUnsent("list")
+        refuse("PUT api/rank/code1", 503, "UNAVAILABLE")
+        assertTrue(links.refresh(board.allLoved(), "list").isFailure)
+        assertTrue(links.hasUnsent("list"))
+        assertTrue(links.has("list"))
+    }
+
+    @Test
+    fun aLinkThatIsGone_isForgotten_andNoNewOneIsMade() = runTest {
+        shared()
+        refuse("PUT api/rank/code1", 410, "LINK_OFF")
+        links.refresh(board.allLoved(), "list").getOrThrow()
+        assertFalse(links.has("list"))
+        assertEquals(1, calls.count { it.startsWith("POST") })
+    }
+
+    @Test
+    fun aNewCardOfOnesOwn_waitsForAPress() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        links.refresh(withPhoto, "list").getOrThrow()
+        assertEquals("the photograph was not agreed to", listOf("POST api/rank"), calls)
+
+        shared(withPhoto)
+        assertTrue("PUT lists/list/shared-cards/mine" in calls)
+    }
+
+    @Test
+    fun aCardAlreadySent_movesAndLeavesByItself_withNoNewKeepingOfAMove() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto)
+        calls.clear()
+
+        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"revision":1,"keys":["mine"]""" in bodies.last())
+
+        links.refresh(board, "list").getOrThrow()
+        assertEquals("PUT api/rank/code1", calls.last())
+        assertFalse(bodies.last(), "mine" in bodies.last())
+    }
+
+    private fun TierList.withSecondPhoto() = copy(
+        tiers = tiers.map { if (it.isPool) it else it.copy(items = it.items + TierItem(4, "", "file:///me/second", uid = "second")) },
+    )
+
+    @Test
+    fun someOfTheCardsTakenOff_areLeftOut_underTheSameKeeping_andOnePutBackWaitsForAPress() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto.withSecondPhoto())
+        calls.clear()
+
+        links.refresh(withPhoto, "list").getOrThrow()
+        assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["mine"]}""" in bodies.last())
+        links.refresh(withPhoto.withSecondPhoto(), "list").getOrThrow()
+        assertEquals("without a press no card is kept anew", listOf("PUT api/rank/code1"), calls)
+    }
+
+    @Test
+    fun cardsGoneFromTheServer_areNotKeptAgainWithoutAPress() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto)
+        calls.clear()
+        refuse("PUT api/rank/code1", 409, "OWN_CARDS_GONE")
+
+        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last() && "ownCards" !in bodies.last())
+        assertFalse(links.hasUnsent("list"))
+    }
+
+    @Test
+    fun aCardNamedAnewBySaving_isTheSameCardToTheLink() = runTest {
+        accounts.accounts.value = ann
+        fun named(uid: String) = withPhoto.copy(
+            tiers = withPhoto.tiers.map { tier -> tier.copy(items = tier.items.map { if (it.sourceIndex == null) it.copy(uid = uid) else it }) },
+        )
+        fun TierList.own() = tiers.flatMap { it.items }.single { it.sourceIndex == null }
+        val page = named("")
+        val saved = named("saved")
+        shared(page)
+        links.renamed("list", page.own(), saved.own())
+        calls.clear()
+
+        links.refresh(saved.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"keys":["card3"]""" in bodies.last())
+    }
+}

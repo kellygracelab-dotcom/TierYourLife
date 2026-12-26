@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +50,8 @@ import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.board.share.KeepLinkCurrent
+import com.artiuillab.tieryourlife.feature.tier.board.share.OwnLinkActions
 import com.artiuillab.tieryourlife.feature.tier.board.share.ShowRankingSheet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -69,6 +72,7 @@ fun CommunityListScreen(
     cardPicker: ReaderCardPicker? = null,
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     viewModel: CommunityListViewModel = hiltViewModel(),
+    ownLinks: OwnLinkViewModel = hiltViewModel(),
 ) {
     val written by viewModel.state.collectAsStateWithLifecycle()
     val languageTag = currentLanguageTag()
@@ -90,6 +94,11 @@ fun CommunityListScreen(
             resumed = true
             playOpen = true
         }
+    }
+
+    val own = (written as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }
+    key(own?.reader) {
+        KeepLinkCurrent(ownLinks.upkeep, viewModel.publishedId, own?.mine, own?.changes ?: 0, viewModel.progress::placing)
     }
 
     CommunityListScreenContent(
@@ -143,6 +152,7 @@ fun CommunityListScreen(
         listNotices = viewModel.listNotices,
         onTurnGame = viewModel.game::turn,
         onStartOver = viewModel.theirsStart::startOver,
+        ownLink = viewModel.ownLink(ownLinks.link, signedIn = loaded?.signedIn == true, onSignIn = onSignInAtOnce),
     )
     if (showRanking && loaded != null) {
         MyRankingSheet(loaded, viewModel, onSignInAtOnce) { showRanking = false }
@@ -229,6 +239,7 @@ fun CommunityListScreenContent(
     cardPicker: ReaderCardPicker? = null,
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
+    ownLink: OwnLinkActions? = null,
 ) {
     var actionsVisible by remember { mutableStateOf(false) }
     // A card in the air on Theirs: the strip says what dropping it will do.
@@ -237,7 +248,7 @@ fun CommunityListScreenContent(
     val sheetSnackbars = remember { SnackbarHostState() }
     val loadedNow = state as? CommunityListUiState.Success
     val editor = readerEditActions(loadedNow, onPersonalEdit, cardPicker, onSignIn)
-    val shareOwn = rememberReaderShare(loadedNow)
+    val shareOwn = rememberReaderShare(loadedNow, ownLink)
     val onOwnBoard: () -> Unit = {
         when (loadedNow?.ownBoardAction) {
             OwnBoardAction.Restore -> own.onRestore()

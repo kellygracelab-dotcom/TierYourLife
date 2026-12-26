@@ -372,7 +372,6 @@
     <string name="reader_open_copy">Открыть копию</string>
     <string name="reader_update_copy">Обновить копию</string>
     <string name="reader_original_link_hint">Получатель откроет исходный список.</string>
-    <string name="reader_original_link">Ссылка на исходную доску</string>
     <string name="reader_my_image">Картинка моей расстановки</string>
     <string name="reader_current_image">Картинка этой расстановки</string>
     <string name="reader_public_visibility">Вашу расстановку и имя профиля увидят все, кто откроет рейтинги этой доски.</string>

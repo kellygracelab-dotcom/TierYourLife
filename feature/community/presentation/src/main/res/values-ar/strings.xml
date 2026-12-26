@@ -386,7 +386,6 @@
     <string name="reader_open_copy">فتح النسخة المحفوظة</string>
     <string name="reader_update_copy">تحديث النسخة المحفوظة</string>
     <string name="reader_original_link_hint">سيفتح المستلم القائمة الأصلية.</string>
-    <string name="reader_original_link">رابط اللوحة الأصلية</string>
     <string name="reader_my_image">صورة ترتيبي</string>
     <string name="reader_current_image">صورة هذا الترتيب</string>
     <string name="reader_public_visibility">سيرى ترتيبك واسم ملفك الشخصي كل من يفتح تصنيفات هذه اللوحة.</string>
