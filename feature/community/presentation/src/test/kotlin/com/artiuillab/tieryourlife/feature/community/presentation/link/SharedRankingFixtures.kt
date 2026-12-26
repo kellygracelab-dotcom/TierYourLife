@@ -29,6 +29,7 @@ internal val sharedRanking = SharedRanking(
         ),
         items = names.mapIndexed { at, name -> TierItem(at.toLong(), name, TestPictures.POSTER.takeIf { at % 2 == 0 }) },
     ),
+    author = "Olena M.",
     listAvailable = true,
     rows = listOf(listOf(1, 0), listOf(2, 4, 3), listOf(5)),
     pool = listOf(6, 7, 8),

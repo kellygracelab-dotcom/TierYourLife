@@ -2,7 +2,6 @@ package com.artiuillab.tieryourlife.feature.community.data.repository
 
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
-import com.artiuillab.tieryourlife.feature.account.domain.model.recordKey
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLinks
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.RankingLinksApi
@@ -60,6 +59,7 @@ internal fun SharedRankingDto.toDomain(code: String, mine: Boolean): SharedRanki
     return SharedRanking(
         code = code,
         list = list,
+        author = snapshot.authorName.takeUnless { snapshot.editorial },
         listAvailable = listAvailable,
         rows = placed,
         pool = once(poolOrder) + list.items.indices.filterNot { it in seen },

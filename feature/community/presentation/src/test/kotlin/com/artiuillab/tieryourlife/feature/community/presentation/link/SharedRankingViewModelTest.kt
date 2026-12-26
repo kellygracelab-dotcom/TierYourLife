@@ -2,6 +2,8 @@ package com.artiuillab.tieryourlife.feature.community.presentation.link
 
 import androidx.lifecycle.SavedStateHandle
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
+import com.artiuillab.tieryourlife.core.testing.firstWithin
+import com.artiuillab.tieryourlife.core.testing.onMain
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
@@ -20,8 +22,9 @@ import com.artiuillab.tieryourlife.feature.community.presentation.list.FakeUnsav
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -61,39 +64,50 @@ class SharedRankingViewModelTest {
         override suspend fun keep(listId: String, draft: RankingDraft, owner: String?) = Unit
     }
     private var boards = emptyList<TierList>()
+    private val tiers = object : TierRepository by RecordingTierRepository() {
+        override suspend fun getCopiesOf(publishedId: String) = boards.filter { it.takenFrom == publishedId }
+    }
 
     private fun model() = SharedRankingViewModel(
-        links, community, PlacingsHere(RecordingTierRepository(boards = boards), keptDrafts, unsaved), accounts, upkeep, SavedStateHandle(mapOf("code" to "k7mnp2xq")),
+        links, community, PlacingsHere(tiers, keptDrafts, unsaved), accounts, upkeep, SavedStateHandle(mapOf("code" to "k7mnp2xq")),
     )
 
     private fun mine(available: Boolean = true) {
         answer = Result.success(sharedRanking.copy(mine = true, listAvailable = available))
     }
 
-    private fun ownAfterOpening() = (model().state.value as SharedRankingUiState.Shown).own
+    private suspend fun SharedRankingViewModel.opened() = state.firstWithin { it != SharedRankingUiState.Loading }
+
+    private suspend fun SharedRankingViewModel.shown(matches: (SharedRankingUiState.Shown) -> Boolean = { true }) =
+        state.firstWithin { it is SharedRankingUiState.Shown && matches(it) } as SharedRankingUiState.Shown
+
+    private suspend fun ownAfterOpening() = model().shown().own
+
+    /** Lets whatever was started run as far as it goes: every fake answers at once. */
+    private suspend fun settle() = repeat(20) { yield() }
 
     @Test
-    fun anAddress_opensWhatItSays() {
-        assertEquals(SharedRankingUiState.Shown(sharedRanking), model().state.value)
+    fun anAddress_opensWhatItSays() = onMain {
+        assertEquals(SharedRankingUiState.Shown(sharedRanking), model().opened())
         answer = Result.failure(LinkTurnedOff("a24"))
-        assertEquals(SharedRankingUiState.TurnedOff("a24"), model().state.value)
+        assertEquals(SharedRankingUiState.TurnedOff("a24"), model().opened())
         answer = Result.failure(NoSuchLink())
-        assertEquals(SharedRankingUiState.Missing, model().state.value)
+        assertEquals(SharedRankingUiState.Missing, model().opened())
         assertEquals(setOf("k7mnp2xq"), asked.toSet())
     }
 
     @Test
-    fun whatWasNotReadThisTime_isAskedForAgain() {
+    fun whatWasNotReadThisTime_isAskedForAgain() = onMain {
         answer = Result.failure(IllegalStateException("offline"))
         val model = model()
-        assertEquals(SharedRankingUiState.Failed, model.state.value)
+        assertEquals(SharedRankingUiState.Failed, model.opened())
         answer = Result.success(sharedRanking)
         model.retry()
-        assertEquals(SharedRankingUiState.Shown(sharedRanking), model.state.value)
+        assertEquals(SharedRankingUiState.Shown(sharedRanking), model.opened())
     }
 
     @Test
-    fun onesOwnLink_leadsToThePlacing_whereverItIsKept() {
+    fun onesOwnLink_leadsToThePlacing_whereverItIsKept() = onMain {
         mine()
         assertNull("nothing of it here", ownAfterOpening())
 
@@ -112,7 +126,7 @@ class SharedRankingViewModelTest {
     }
 
     @Test
-    fun withTheListGone_onlyASavedCopyCanBeChanged() {
+    fun withTheListGone_onlyASavedCopyCanBeChanged() = onMain {
         mine(available = false)
         drafts["a24" to null] = RankingDraft(1, listOf(listOf(0)), listOf(1))
         assertNull(ownAfterOpening())
@@ -121,53 +135,67 @@ class SharedRankingViewModelTest {
     }
 
     @Test
-    fun somebodyElsesLink_neverOffersToChangeIt() {
+    fun somebodyElsesLink_neverOffersToChangeIt() = onMain {
         boards = listOf(TierList(7, "Mine", emptyList(), takenFrom = "a24"))
         assertNull(ownAfterOpening())
     }
 
     @Test
-    fun anotherAccount_asksWhoseItIsAgain() {
+    fun anotherAccount_asksWhoseItIsAgain() = onMain {
         val model = model()
+        model.shown()
         mine()
         accounts.accounts.value = ann
-        assertEquals(true, (model.state.value as SharedRankingUiState.Shown).ranking.mine)
+        model.shown { it.ranking.mine }
         assertEquals(2, asked.size)
     }
 
     @Test
-    fun onesOwnLink_isReadAgainAfterAChange_andAFailureKeepsTheBoard() = runTest {
+    fun onesOwnLink_isReadAgainAfterAChange_andAFailureKeepsTheBoard() = onMain {
         mine()
         val model = model()
+        model.shown()
+        settle()
         said.emit("another list")
+        settle()
         assertEquals(1, asked.size)
         said.emit("a24")
+        settle()
+        assertEquals(2, asked.size)
         model.returned()
+        settle()
         assertEquals(3, asked.size)
         answer = Result.failure(IllegalStateException("offline"))
         model.returned()
+        settle()
+        assertEquals(4, asked.size)
         assertEquals(true, (model.state.value as SharedRankingUiState.Shown).ranking.mine)
     }
 
     @Test
-    fun comingBackToSomebodyElsesLink_asksNothing() {
-        model().returned()
+    fun comingBackToSomebodyElsesLink_asksNothing() = onMain {
+        val model = model()
+        model.shown()
+        model.returned()
+        settle()
         assertEquals(1, asked.size)
     }
 
     @Test
-    fun aReport_isAboutTheLink_andSaysWhetherItWentIn() {
+    fun aReport_isAboutTheLink_andSaysWhetherItWentIn() = onMain {
         val model = model()
         val filed = mutableListOf<Boolean>()
         model.report(ReportReason.entries.first(), null) { filed += it }
+        settle()
         filing = Result.failure(IllegalStateException("offline"))
         model.report(ReportReason.entries.first(), null) { filed += it }
+        settle()
         assertEquals(listOf<ReportSubject>(ReportSubject.Link("k7mnp2xq"), ReportSubject.Link("k7mnp2xq")), subjects)
         assertEquals(listOf(true, false), filed)
     }
 
     @Test
-    fun theBoard_isAsPlaced_inTheReadersWords() {
+    fun theBoard_isAsPlaced_inTheReadersWords() = onMain {
         val house = sharedRanking.list.copy(
             summary = sharedRanking.list.summary.copy(names = mapOf("uk" to "Усі фільми A24")),
             translations = ListTranslations(mapOf("uk" to mapOf("Hereditary" to "Спадковість", "S" to "Шедевр"))),

@@ -108,7 +108,6 @@ class SharedRankingScreenTest {
         composeRule.onNodeWithTag(SharedRankingTestTags.MORE).performClick()
         composeRule.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/shared_ranking_menu.png", roborazziOptions = OPTIONS)
-        composeRule.onNodeWithTag(SharedRankingTestTags.REPORT).performClick()
         composeRule.onNodeWithText("Report this ranking").assertIsDisplayed()
     }
 
@@ -119,6 +118,12 @@ class SharedRankingScreenTest {
         composeRule.onAllNodesWithTag(SharedRankingTestTags.MORE).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
         composeRule.onNodeWithText("Edit").performClick()
         composeRule.runOnIdle { assertEquals(listOf("rank a24"), went) }
+    }
+
+    @Test
+    fun aListWithoutAnAuthor_namesOnlyWhoPlacedIt() {
+        show(SharedRankingUiState.Shown(sharedRanking.copy(author = null)))
+        composeRule.onNodeWithText("ranked by a visitor").assertIsDisplayed()
     }
 
     @Test

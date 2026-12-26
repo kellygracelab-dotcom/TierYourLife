@@ -60,8 +60,7 @@ class SiteSharedRankingsTest {
         val ranking = opened()
         assertEquals(listOf("/api/rank/abc"), asked)
         assertEquals("Pizza", ranking.list.summary.title)
-        assertEquals("Ann", ranking.list.summary.authorName)
-        assertFalse(ranking.list.summary.editorial)
+        assertEquals("Ann", ranking.author)
         assertEquals(listOf(listOf(1, 0), emptyList()), ranking.rows)
         assertEquals("one the answer leaves out is still shown", listOf(3, 2), ranking.pool)
         assertTrue(ranking.listAvailable)
@@ -73,7 +72,7 @@ class SiteSharedRankingsTest {
         body = answer(""","ownCards":1""").replace(""""authorName":"Ann"""", """"editorial":true""")
         val ranking = opened()
         assertTrue(ranking.hasOwnCards)
-        assertTrue(ranking.list.summary.editorial)
+        assertNull(ranking.author)
     }
 
     @Test

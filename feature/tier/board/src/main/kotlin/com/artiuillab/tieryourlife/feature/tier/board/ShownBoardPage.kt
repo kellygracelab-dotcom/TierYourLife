@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -181,10 +182,12 @@ private fun ShownBoardLayout(list: TierList, frame: ShownBoardFrame, shape: Show
             )
         }
         CenteredContent(max = ContentWidth.Board, modifier = Modifier.weight(1f)) {
-            ShownRows(list, frame.footer, underBoard = foot != null, Modifier.then(if (shape == ShownShape.Tall) Modifier.nestedScroll(folding.nestedScrollConnection) else Modifier))
+            ShownRows(list, frame.footer, underBoard = foot != null, if (shape == ShownShape.Tall) Modifier.nestedScroll(folding.nestedScrollConnection) else Modifier)
         }
         if (foot != null) {
-            Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) { foot(Modifier.fillMaxWidth()) }
+            Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                foot(Modifier.fillMaxWidth().heightIn(min = 48.dp))
+            }
         }
     }
 }

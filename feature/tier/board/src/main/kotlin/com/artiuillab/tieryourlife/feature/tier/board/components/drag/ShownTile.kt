@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.onPress
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.spokenName
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem

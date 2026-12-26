@@ -1,18 +1,14 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.link
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -137,9 +133,8 @@ private fun ShownRanking(state: SharedRankingUiState.Shown, ways: SharedRankingW
 @Composable
 private fun byline(ranking: SharedRanking): String {
     val placedBy = stringResource(if (ranking.mine) R.string.shared_ranking_by_you else R.string.shared_ranking_by_visitor)
-    if (ranking.list.summary.editorial) return placedBy
-    val author = stringResource(R.string.community_by_author, shownName(ranking.list.summary.authorName))
-    return stringResource(BoardR.string.board_header_counts, author, placedBy)
+    val author = ranking.author ?: return placedBy
+    return stringResource(BoardR.string.board_header_counts, stringResource(R.string.community_by_author, shownName(author)), placedBy)
 }
 
 /** A visitor's way to a placing of their own, or whoever placed it back to theirs. */
@@ -152,7 +147,7 @@ private fun pageAction(state: SharedRankingUiState.Shown, ways: SharedRankingWay
             null
         } else {
             { modifier ->
-                Button(onClick = { ways.onOpenList(listId, true) }, modifier = modifier.heightIn(min = 48.dp).testTag(SharedRankingTestTags.RANK_THIS)) {
+                Button(onClick = { ways.onOpenList(listId, true) }, modifier = modifier.testTag(SharedRankingTestTags.RANK_THIS)) {
                     Text(stringResource(R.string.shared_ranking_rank_this))
                 }
             }
@@ -162,7 +157,7 @@ private fun pageAction(state: SharedRankingUiState.Shown, ways: SharedRankingWay
 
 @Composable
 private fun EditButton(modifier: Modifier, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).testTag(SharedRankingTestTags.EDIT)) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.testTag(SharedRankingTestTags.EDIT)) {
         Text(stringResource(R.string.shared_ranking_edit))
     }
 }

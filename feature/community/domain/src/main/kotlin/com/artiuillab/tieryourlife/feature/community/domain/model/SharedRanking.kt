@@ -5,6 +5,8 @@ data class SharedRanking(
     val code: String,
     /** The list as it was placed: the cards it had then, and after them any of the person's own. */
     val list: PublishedList,
+    /** Whose list it is; null for one that stands without an author. The link never names the account. */
+    val author: String?,
     /** Whether that list can still be opened. */
     val listAvailable: Boolean,
     /** Each tier's cards left to right, by position among the list's items. */
