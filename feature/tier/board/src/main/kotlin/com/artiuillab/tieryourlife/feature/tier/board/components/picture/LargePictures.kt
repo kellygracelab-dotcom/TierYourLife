@@ -54,6 +54,8 @@ internal fun largeRequest(context: Context, address: String, width: Int, height:
         .data(largeAddress(address, width))
         .size(width, height)
         .scale(Scale.FIT)
+        // Under a key of its own: a small copy that came later took the large one's place in memory.
+        .memoryCacheKeyExtra("copy", "large")
         // Never enlarged on decoding, so its own size tells how far it may be stretched.
         .precision(Precision.INEXACT)
 
