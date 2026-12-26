@@ -106,8 +106,11 @@ internal class SiteRankingLinks @Inject constructor(
     }
 
     /** Those of the cards the link has that are on this board, each once. */
-    private fun KeptOwnCards.over(linked: LinkedBoard): KeptOwnCards? =
-        copy(cards = cards.filter { nameOf(it) in linked.ownCards }.distinctBy { nameOf(it) }).takeIf { it.cards.isNotEmpty() }
+    private fun KeptOwnCards.over(linked: LinkedBoard): KeptOwnCards? {
+        // Another device's `card17` is a card of its own, not the one here.
+        val now = if (elsewhere) this else copy(names = names + cards.mapNotNull { card -> linked.nowCalled(nameOf(card))?.let { card.key to it } })
+        return now.copy(cards = cards.filter { now.nameOf(it) in linked.ownCards }.distinctBy { now.nameOf(it) }).takeIf { it.cards.isNotEmpty() }
+    }
 
     /**
      * What a change made without a press sends: one's own cards as they were kept, and never kept anew. Shared from
