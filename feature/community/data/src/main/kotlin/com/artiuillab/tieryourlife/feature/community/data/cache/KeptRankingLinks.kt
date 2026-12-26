@@ -33,7 +33,7 @@ data class KeptRankingLink(
 
 /**
  * [names] are those cards' names on the board they were saved to since, by their keys in the link. [elsewhere]: another
- * device kept them, so of these cards only the keys are known here and the next press keeps them anew.
+ * device kept them, so of all it kept only the keys are known here and the next press keeps this board's anew.
  */
 @Serializable
 data class KeptOwnCards(

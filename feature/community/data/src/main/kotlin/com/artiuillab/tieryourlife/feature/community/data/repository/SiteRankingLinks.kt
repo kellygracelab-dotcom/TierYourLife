@@ -30,6 +30,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import retrofit2.HttpException
 import timber.log.Timber
 import javax.inject.Inject
@@ -100,24 +102,19 @@ internal class SiteRankingLinks @Inject constructor(
         if (known(listId, person) == null) return@answering
         val linked = linked(board, listId)
         val link = ownLink(listId, person) ?: return@answering
-        repeated(link, linked, link.own?.over(linked), person)
+        repeated(link, linked, person)
     }
 
-    /** Those of the cards sent with a press that are still on the board. */
+    /** Those of the cards the link has that are on this board, each once. */
     private fun KeptOwnCards.over(linked: LinkedBoard): KeptOwnCards? =
-        copy(cards = cards.filter { nameOf(it) in linked.ownCards }).takeIf { it.cards.isNotEmpty() }
-
-    /** Of the cards another device kept since, those on this board under the names they have here. */
-    private fun OwnCardsDto.over(linked: LinkedBoard, names: Map<String, String>): KeptOwnCards? {
-        val here = keys.filter { (names[it] ?: it) in linked.ownCards }.distinctBy { names[it] ?: it }
-        return KeptOwnCards(revision, here.map { SharedCardDto(it) }, names, elsewhere = true).takeIf { here.isNotEmpty() }
-    }
+        copy(cards = cards.filter { nameOf(it) in linked.ownCards }.distinctBy { nameOf(it) }).takeIf { it.cards.isNotEmpty() }
 
     /**
-     * What a change made without a press sends: [own] as it was kept then, and never kept anew. Shared from another
-     * device in between, they go once more under that keeping (Coordinator, 26.12), and after that without them.
+     * What a change made without a press sends: one's own cards as they were kept, and never kept anew. Shared from
+     * another device in between, those of them on this board go once more under that keeping.
      */
-    private suspend fun repeated(link: KeptRankingLink, linked: LinkedBoard, own: KeptOwnCards?, person: Person, again: Boolean = false) {
+    private suspend fun repeated(link: KeptRankingLink, linked: LinkedBoard, person: Person, again: Boolean = false) {
+        val own = link.own?.over(linked)
         val cards = own?.cards.orEmpty()
         val body = linked.withOnly(cards.map { own?.nameOf(it).orEmpty() })
         // What is placed may be new cards alone: the link keeps what it showed last.
@@ -125,15 +122,19 @@ internal class SiteRankingLinks @Inject constructor(
             kept.keep(link.copy(unsent = false))
             return
         }
+        val whole = (if (own == null) body else body.naming(own)).copy(knownRevision = link.own?.let { JsonPrimitive(it.revision) } ?: JsonNull)
         try {
-            onceMoreWhenBusy { links.change(link.code, if (own == null) body else body.naming(own), person.expected) }
-            kept.keep(link.copy(said = saidBy(body, cards), own = own, unsent = false))
+            onceMoreWhenBusy { links.change(link.code, whole, person.expected) }
+            kept.keep(link.copy(said = saidBy(body, cards), own = if (own?.elsewhere == true) link.own else own, unsent = false))
         } catch (refused: HttpException) {
             when {
                 refused.isNoLinkOfTheirs() -> kept.forget(link)
-                own != null && refused.proxyCode() == OWN_CARDS_GONE -> {
-                    val now = if (again) null else refused.proxyOwnCards()?.over(linked, own.names)
-                    repeated(link, linked, now, person, again = true)
+                refused.proxyCode() == OWN_CARDS_GONE -> {
+                    // What it says now is the other device's.
+                    val now = link.copy(own = refused.proxyOwnCards()?.kept(link.own?.names.orEmpty()), said = null, unsent = true)
+                    kept.keep(now)
+                    if (again) throw refused
+                    repeated(now, linked, person, again = true)
                 }
                 else -> throw refused
             }
@@ -234,6 +235,9 @@ internal class SiteRankingLinks @Inject constructor(
 }
 
 private fun KeptOwnCards.nameOf(card: SharedCardDto): String = names[card.key] ?: card.key
+
+/** As another device kept them, by the [names] they have here. */
+private fun OwnCardsDto.kept(names: Map<String, String>) = KeptOwnCards(revision, keys.map { SharedCardDto(it) }, names, elsewhere = true)
 
 private fun LinkBodyDto.naming(own: KeptOwnCards) = copy(ownCards = OwnCardsDto(own.revision, own.cards.map { it.key }))
 

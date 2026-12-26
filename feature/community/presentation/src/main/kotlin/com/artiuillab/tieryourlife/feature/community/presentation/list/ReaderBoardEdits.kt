@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import java.util.UUID
 
 typealias ReaderCardPicker = @Composable (
     board: TierList,
@@ -73,7 +74,12 @@ private fun TierList.withAdded(drafts: List<PoolItemDraft>): List<Tier> {
     val cards = tiers.flatMap { it.items }
     val firstId = minOf(-1L, cards.minOfOrNull { it.id } ?: 0L) - 1
     val new = drafts.take((TierList.MAX_CARDS - cards.size).coerceAtLeast(0)).mapIndexed { index, item ->
-        TierItem(firstId - index, item.title, item.galleryUri ?: item.imageUrl, credit = item.credit, attribution = item.attribution, keepWebCopyOnSave = item.keepCopy)
+        TierItem(
+            firstId - index, item.title, item.galleryUri ?: item.imageUrl,
+            // The link to this placing calls the card by it before the placing is saved, and other devices after.
+            uid = UUID.randomUUID().toString(),
+            credit = item.credit, attribution = item.attribution, keepWebCopyOnSave = item.keepCopy,
+        )
     }
     return tiers.map { if (it.isPool) it.copy(items = new + it.items) else it }
 }
