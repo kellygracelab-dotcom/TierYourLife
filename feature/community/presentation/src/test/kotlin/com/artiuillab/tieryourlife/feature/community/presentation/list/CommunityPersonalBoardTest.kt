@@ -56,9 +56,10 @@ class CommunityPersonalBoardTest {
         reader.personalBoard.edit(ReaderBoardEdit.Catalogue(listOf(PoolItemDraft("X", null), PoolItemDraft("Y", null))))
         assertEquals(listOf("X", "Y"), reader.loaded().shown.tiers.single { it.isPool }.items.map { it.title })
         reader.game.turn()
-        assertEquals(colored, reader.loaded())
+        // An Undo counts as a change too: the link to this placing follows it.
+        assertEquals(colored.copy(changes = 3), reader.loaded())
         reader.game.turn()
-        assertEquals(opened, reader.loaded())
+        assertEquals(opened.copy(changes = 4), reader.loaded())
         assertNull(copies.saved)
         assertTrue(community.shownRankings.isEmpty())
     }
@@ -74,7 +75,7 @@ class CommunityPersonalBoardTest {
         assertEquals(row.items, reader.loaded().mine.tiers.single { it.isPool }.items)
         assertNull(copies.saved)
         reader.game.turn()
-        assertEquals(opened, reader.loaded())
+        assertEquals(opened.copy(changes = 2), reader.loaded())
         reader.personalBoard.edit(ReaderBoardEdit.RemoveTier(row))
         reader.saveToMyLists("en")
         reader.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }

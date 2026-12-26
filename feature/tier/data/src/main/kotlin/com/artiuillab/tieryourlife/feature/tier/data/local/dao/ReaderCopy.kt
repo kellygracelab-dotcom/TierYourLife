@@ -72,6 +72,7 @@ private suspend fun TierDao.putCard(old: TierItem?, card: TierItem, tierId: Long
     insertTierItem(
         TierItemEntity(
             tierId = tierId, position = position, title = card.title, imageUrl = card.imageUrl, source = card.source.name,
+            uid = freeUid(card.uid.takeIf { card.sourceIndex == null }.orEmpty()),
             credit = card.credit, attribution = card.attribution, sourceIndex = card.sourceIndex,
             focusX = card.focus?.x, focusY = card.focus?.y, focusZoom = card.focus?.zoom,
         ),

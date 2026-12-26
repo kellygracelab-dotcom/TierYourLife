@@ -137,10 +137,10 @@ class RoomTierRepository internal constructor(
             tiers = board.tiers.filterNot { it.isPool }.map { tier ->
                 NewTemplateTier(
                     tier.label, tier.caption, tier.colorLight, tier.colorDark,
-                    tier.items.map { NewPoolItem(it.title, it.imageUrl, it.credit, it.sourceIndex, it.attribution, it.focus) },
+                    tier.items.map { it.asNew() },
                 )
             },
-            items = board.tiers.filter { it.isPool }.flatMap { it.items }.map { NewPoolItem(it.title, it.imageUrl, it.credit, it.sourceIndex, it.attribution, it.focus) },
+            items = board.tiers.filter { it.isPool }.flatMap { it.items }.map { it.asNew() },
         )
     }
 
@@ -496,3 +496,7 @@ class RoomTierRepository internal constructor(
 
 /** As many card pictures as a small cover shows. */
 private const val TRASH_PICTURES = 4
+
+/** Its lasting name goes along only when it is the reader's own card. */
+private fun TierItem.asNew() =
+    NewPoolItem(title, imageUrl, credit, sourceIndex, attribution, focus, uid.takeIf { sourceIndex == null }.orEmpty())

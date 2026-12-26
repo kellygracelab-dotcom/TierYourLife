@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote
 
 import com.artiuillab.tieryourlife.core.network.networkJson
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.OwnCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedListDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -18,6 +19,7 @@ private data class CodedRefusalDto(
     @SerialName("revision") val revision: Long? = null,
     @SerialName("outcome") val outcome: String? = null,
     @SerialName("published") val published: PublishedListDto? = null,
+    @SerialName("ownCards") val ownCards: OwnCardsDto? = null,
 )
 
 /**
@@ -47,6 +49,9 @@ internal fun Throwable.proxyOutcome(): String? = codedRefusal()?.outcome
 
 /** The list as its author sees it now, which an Update's `409 LIST_CHANGED` carries since 14.12.2026. */
 internal fun Throwable.proxyPublished(): PublishedListDto? = codedRefusal()?.published
+
+/** One's own cards as another device kept them since, which a `409 OWN_CARDS_GONE` names while they are there. */
+internal fun Throwable.proxyOwnCards(): OwnCardsDto? = codedRefusal()?.ownCards
 
 /** The refusal in words, which is all that tells one `413 TOO_LARGE` limit from another. */
 internal fun Throwable.proxyError(): String? = codedRefusal()?.error

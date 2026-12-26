@@ -351,7 +351,6 @@
     <string name="reader_open_copy">保存したコピーを開く</string>
     <string name="reader_update_copy">保存したコピーを更新</string>
     <string name="reader_original_link_hint">受け取った人には元のリストが開きます。</string>
-    <string name="reader_original_link">元のボードへのリンク</string>
     <string name="reader_my_image">自分の順位表の画像</string>
     <string name="reader_current_image">この順位表の画像</string>
     <string name="reader_public_visibility">あなたの順位表とプロフィール名は、このボードのランキングを開いた全員に表示されます。</string>

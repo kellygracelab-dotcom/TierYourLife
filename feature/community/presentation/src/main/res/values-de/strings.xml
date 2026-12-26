@@ -358,7 +358,6 @@
     <string name="reader_open_copy">Kopie öffnen</string>
     <string name="reader_update_copy">Kopie aktualisieren</string>
     <string name="reader_original_link_hint">Der Empfänger öffnet die ursprüngliche Liste.</string>
-    <string name="reader_original_link">Link zum Original</string>
     <string name="reader_my_image">Bild meiner Rangliste</string>
     <string name="reader_current_image">Bild dieser Rangliste</string>
     <string name="reader_public_visibility">Deine Platzierung und deinen Profilnamen sieht jeder, der die Ranglisten dieses Boards öffnet.</string>

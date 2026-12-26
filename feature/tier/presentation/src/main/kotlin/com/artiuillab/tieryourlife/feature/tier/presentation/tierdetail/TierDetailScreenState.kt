@@ -22,6 +22,8 @@ data class TierDetailScreenState(
     /** Made by New list with nothing done on it yet: Back leaves nothing behind. */
     val untouchedDraft: Boolean = false,
     val addedPoolCard: Long? = null,
+    /** How many times the person changed the board on this screen, by hand or by a game. */
+    val changes: Int = 0,
 )
 
 data class PublishState(

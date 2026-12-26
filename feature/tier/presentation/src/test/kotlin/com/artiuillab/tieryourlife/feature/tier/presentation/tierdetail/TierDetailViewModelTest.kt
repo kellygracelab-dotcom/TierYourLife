@@ -96,8 +96,10 @@ class TierDetailViewModelTest {
         val repository = FakeTierRepository(rankedList())
         val viewModel = testTierDetailViewModel(repository, FakeCommunityRepositoryForDetail(), FakeAccountRepository(), savedStateHandle())
         viewModel.board.firstWithin { it is TierDetailUiState.Success }
+        assertEquals("reading a board changes nothing on it", 0, viewModel.screen.value.changes)
 
         viewModel.reorderTiers(listOf(20L, 10L))
+        assertEquals(1, viewModel.screen.value.changes)
 
         val optimistic = viewModel.screen.value.board as TierDetailUiState.Success
         assertEquals(listOf(20L, 10L, 30L), optimistic.list.tiers.map { it.id })
