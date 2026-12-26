@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.StartedSync
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.BoardOwner
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.SyncReport
@@ -16,6 +17,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -59,8 +61,17 @@ class FirstListsAfterSignInTest {
 
     private val sync = Answering()
 
+    /** Asked for last in every load: the load is over, and a sign-in after it starts one run rather than two. */
+    private class Loads : StartedSync by StartedSync.None {
+        val done = MutableStateFlow(0)
+
+        override fun request() = done.update { it + 1 }
+    }
+
+    private val loads = Loads()
+
     private fun viewModel(preferences: FakeAppPreferences = FakeAppPreferences()) =
-        testTierListsViewModel(repository, FakeCommunityRepository(), preferences, accounts, sync, NoPictureRestore, owner)
+        testTierListsViewModel(repository, FakeCommunityRepository(), preferences, accounts, sync, NoPictureRestore, owner, startedSync = loads)
 
     private suspend fun TierListsViewModel.shows(what: (TierListsUiState.Success) -> Boolean) =
         withTimeout(WAIT_MS) { state.first { it is TierListsUiState.Success && what(it) } } as TierListsUiState.Success
@@ -74,7 +85,7 @@ class FirstListsAfterSignInTest {
     private suspend fun signedInAndWaiting(preferences: FakeAppPreferences = FakeAppPreferences()): TierListsViewModel {
         val viewModel = viewModel(preferences)
         viewModel.loadTierLists()
-        viewModel.shows { !it.listsOnTheirWay }
+        withTimeout(WAIT_MS) { loads.done.first { it > 0 } }
         signIn()
         viewModel.shows { it.listsOnTheirWay }
         sync.started(1)
