@@ -14,6 +14,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeOpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedCard
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
@@ -61,6 +62,7 @@ private val ghibli = PublishedList(
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ru-w411dp-h891dp")
 class HouseListInTheReadersLanguageTest {
+    private val ownLink = OwnLinkViewModel(RankingLinks.None)
 
     @get:Rule
     val compose = createComposeRule()
@@ -84,7 +86,7 @@ class HouseListInTheReadersLanguageTest {
             afterSignIn = FollowAfterSignIn(FakeAccountRepository()),
         )
         compose.setContent {
-            TierYourLifeTheme { CommunityListScreen(onBack = {}, onOpenSaved = {}, onAuthorClick = { _, _, _ -> }, viewModel = viewModel) }
+            TierYourLifeTheme { CommunityListScreen(onBack = {}, onOpenSaved = {}, onAuthorClick = { _, _, _ -> }, viewModel = viewModel, ownLinks = ownLink) }
         }
         compose.waitUntil(5_000) { compose.onAllNodesWithTag(CommunityListTestTags.SAVE).fetchSemanticsNodes().isNotEmpty() }
     }

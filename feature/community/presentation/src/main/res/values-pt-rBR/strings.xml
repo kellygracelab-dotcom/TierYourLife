@@ -365,7 +365,6 @@
     <string name="reader_open_copy">Abrir cópia salva</string>
     <string name="reader_update_copy">Atualizar cópia salva</string>
     <string name="reader_original_link_hint">Quem receber o link abrirá a lista original.</string>
-    <string name="reader_original_link">Link do quadro original</string>
     <string name="reader_my_image">Imagem da minha classificação</string>
     <string name="reader_current_image">Imagem desta classificação</string>
     <string name="reader_public_visibility">Sua classificação e seu nome de perfil serão vistos por quem abrir as classificações deste quadro.</string>

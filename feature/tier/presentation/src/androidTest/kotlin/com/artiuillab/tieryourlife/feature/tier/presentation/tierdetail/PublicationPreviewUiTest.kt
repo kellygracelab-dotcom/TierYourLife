@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StarterCards
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushAsks
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushSettings
@@ -39,6 +40,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PublicationPreviewUiTest {
+    private val ownLink = OwnLinkViewModel(RankingLinks.None)
+
     @get:Rule val compose = createComposeRule()
     private lateinit var vm: TierDetailViewModel
     private val posted = mutableListOf<TierList>()
@@ -100,7 +103,7 @@ class PublicationPreviewUiTest {
         }
         val starters = StarterCardsViewModel(boards, none, FakeAppPreferences(), Usage.None)
         compose.setContent {
-            TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, pushAsks = asks, starterCards = starters) }
+            TierYourLifeTheme { TierDetailScreen(onBack = {}, viewModel = vm, originalLinks = links, pushAsks = asks, starterCards = starters, ownLink = ownLink) }
         }
         compose.waitUntil(5_000) { vm.screen.value.board is TierDetailUiState.Success }
         return boards

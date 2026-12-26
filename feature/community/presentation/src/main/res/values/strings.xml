@@ -361,7 +361,6 @@
     <string name="reader_open_copy">Open saved copy</string>
     <string name="reader_update_copy">Update saved copy</string>
     <string name="reader_original_link_hint">The recipient will open the original list.</string>
-    <string name="reader_original_link">Link to original board</string>
     <string name="reader_my_image">Image of my ranking</string>
     <string name="reader_current_image">Image of this ranking</string>
     <string name="reader_public_visibility">Your ranking and profile name will be seen by anyone who opens this board’s rankings.</string>

@@ -286,4 +286,17 @@
     <string name="picture_count">%1$d / %2$d</string>
     <string name="picture_previous">前の画像</string>
     <string name="picture_next">次の画像</string>
+    <string name="ranking_link">マイランキングへのリンク</string>
+    <string name="ranking_link_sub">あなたのカードの並べ方を表示します</string>
+    <string name="ranking_link_making">リンクを作成中…</string>
+    <string name="ranking_link_own_cards">あなたが追加したカードとその写真は、リンクを知っている人なら誰でも見られます</string>
+    <string name="ranking_link_sign_in">自分で追加したカードを含むリンクを共有するには、ログインしてください</string>
+    <string name="ranking_link_off">マイランキングへのリンクを無効にする</string>
+    <string name="ranking_link_off_sub">誰も開けなくなります</string>
+    <string name="ranking_link_turned_off">リンクを無効にしました</string>
+    <string name="ranking_link_limit">現在、新しいリンクを作成できません。後でもう一度試すか、画像を送ってください。</string>
+    <string name="ranking_link_list_changed">作者がこのリストを変更したため、あなたの版をリンクで表示できません。代わりに画像を送ってください。</string>
+    <string name="ranking_link_failed">リンクを作成できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="original_link_sub">あなたのランキングなしでリストを開きます</string>
+    <string name="original_link">リストへのリンク</string>
 </resources>

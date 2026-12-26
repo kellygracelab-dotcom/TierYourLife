@@ -302,4 +302,17 @@
     <string name="picture_count">%1$d of %2$d</string>
     <string name="picture_previous">Previous picture</string>
     <string name="picture_next">Next picture</string>
+    <string name="ranking_link">Link to my ranking</string>
+    <string name="ranking_link_sub">Shows how you placed the cards</string>
+    <string name="ranking_link_making">Making the link…</string>
+    <string name="ranking_link_own_cards">Anyone with the link will see your own cards and the photos on them</string>
+    <string name="ranking_link_sign_in">Sign in to share a link with your own cards</string>
+    <string name="ranking_link_off">Turn off the link to my ranking</string>
+    <string name="ranking_link_off_sub">It will stop working for everyone</string>
+    <string name="ranking_link_turned_off">The link is off</string>
+    <string name="ranking_link_limit">No new links can be made right now. Try again later or send the picture.</string>
+    <string name="ranking_link_list_changed">The author changed this list, so a link can’t show your version. Send the picture instead.</string>
+    <string name="ranking_link_failed">Could not make the link. Check the connection and try again.</string>
+    <string name="original_link_sub">Opens the list without your ranking</string>
+    <string name="original_link">Link to the list</string>
 </resources>

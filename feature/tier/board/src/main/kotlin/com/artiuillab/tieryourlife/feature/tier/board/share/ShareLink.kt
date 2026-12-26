@@ -1,7 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.share
 
 import android.content.ClipData
-import android.content.Intent
 import android.content.res.Resources
 import android.os.Build
 import android.widget.Toast
@@ -17,7 +16,6 @@ import com.artiuillab.tieryourlife.core.usage.shared
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /** What a shared link says above itself: the top tier's label, or none, and up to three named cards. */
 internal data class ShareHook(val tier: String?, val names: List<String>)
@@ -64,17 +62,12 @@ fun rememberShareLink(originalBoard: Boolean = false): (TierList) -> Unit {
     val usage = LocalUsage.current
     return share@{ list ->
         val id = list.publishedId ?: return@share
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            val url = publishedListLink(id)
-            putExtra(Intent.EXTRA_TEXT, if (originalBoard) "${list.title}\n$url" else shareLinkText(resources, list, url))
+        val url = publishedListLink(id)
+        if (sendText(context, if (originalBoard) "${list.title}\n$url" else shareLinkText(resources, list, url))) {
+            usage.shared(UsageFeature.ShareLink)
+        } else {
+            Toast.makeText(context, resources.getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
         }
-        runCatching { context.startActivity(Intent.createChooser(send, null)) }
-            .onSuccess { usage.shared(UsageFeature.ShareLink) }
-            .onFailure {
-                Timber.w(it, "Nothing to share the link with")
-                Toast.makeText(context, resources.getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
-            }
     }
 }
 

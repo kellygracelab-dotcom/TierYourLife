@@ -328,4 +328,17 @@
     <string name="picture_count">%1$d z %2$d</string>
     <string name="picture_previous">Poprzedni obraz</string>
     <string name="picture_next">Następny obraz</string>
+    <string name="ranking_link">Link do mojego rankingu</string>
+    <string name="ranking_link_sub">Pokazuje, jak ułożono karty</string>
+    <string name="ranking_link_making">Tworzenie linku…</string>
+    <string name="ranking_link_own_cards">Każdy, kto ma link, zobaczy Twoje własne karty i zdjęcia na nich</string>
+    <string name="ranking_link_sign_in">Zaloguj się, aby udostępnić link z własnymi kartami</string>
+    <string name="ranking_link_off">Wyłącz link do mojego rankingu</string>
+    <string name="ranking_link_off_sub">Przestanie działać dla wszystkich</string>
+    <string name="ranking_link_turned_off">Link jest wyłączony</string>
+    <string name="ranking_link_limit">Teraz nie można utworzyć nowych linków. Spróbuj później albo wyślij obraz.</string>
+    <string name="ranking_link_list_changed">Ta lista została zmieniona, więc link nie może pokazać Twojej wersji. Wyślij obraz.</string>
+    <string name="ranking_link_failed">Nie udało się utworzyć linku. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="original_link_sub">Otwiera listę bez Twojego rankingu</string>
+    <string name="original_link">Link do listy</string>
 </resources>

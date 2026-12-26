@@ -314,4 +314,17 @@
     <string name="picture_count">%1$d de %2$d</string>
     <string name="picture_previous">Imagen anterior</string>
     <string name="picture_next">Imagen siguiente</string>
+    <string name="ranking_link">Enlace a mi clasificación</string>
+    <string name="ranking_link_sub">Muestra cómo colocaste las tarjetas</string>
+    <string name="ranking_link_making">Creando el enlace…</string>
+    <string name="ranking_link_own_cards">Cualquiera que tenga el enlace verá tus propias tarjetas y sus fotos</string>
+    <string name="ranking_link_sign_in">Inicia sesión para compartir un enlace con tus propias tarjetas</string>
+    <string name="ranking_link_off">Desactivar el enlace a mi clasificación</string>
+    <string name="ranking_link_off_sub">Dejará de funcionar para todos</string>
+    <string name="ranking_link_turned_off">El enlace está desactivado</string>
+    <string name="ranking_link_limit">Ahora no se pueden crear enlaces nuevos. Inténtalo más tarde o envía la imagen.</string>
+    <string name="ranking_link_list_changed">La lista original ha cambiado, así que un enlace no puede mostrar tu versión. Envía la imagen.</string>
+    <string name="ranking_link_failed">No se pudo crear el enlace. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="original_link_sub">Abre la lista sin tu clasificación</string>
+    <string name="original_link">Enlace a la lista</string>
 </resources>

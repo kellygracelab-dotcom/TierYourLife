@@ -150,7 +150,7 @@ class PublishButtonTest {
     fun aCopyAlreadyInTheRankings_keepsItsShare_andAChangedOneItsUpdate() {
         show(copy.copy(rankingOf = "source"))
         composeRule.onNodeWithTag(TierDetailTestTags.SHARE_LINK).performClick()
-        composeRule.onNodeWithTag(ShareTestTags.COPY_LINK).assertExists()
+        composeRule.onNodeWithTag(ShareTestTags.ORIGINAL_LINK).assertExists()
         composeRule.onNodeWithTag(ShareTestTags.SHOW_IN_RANKINGS).assertDoesNotExist()
     }
 

@@ -365,7 +365,6 @@
     <string name="reader_open_copy">Ouvrir la copie</string>
     <string name="reader_update_copy">Mettre à jour la copie</string>
     <string name="reader_original_link_hint">Le destinataire ouvrira la liste d’origine.</string>
-    <string name="reader_original_link">Lien vers le tableau original</string>
     <string name="reader_my_image">Image de mon classement</string>
     <string name="reader_current_image">Image de ce classement</string>
     <string name="reader_public_visibility">Votre classement et votre nom de profil seront visibles par toute personne qui ouvre les classements de ce tableau.</string>

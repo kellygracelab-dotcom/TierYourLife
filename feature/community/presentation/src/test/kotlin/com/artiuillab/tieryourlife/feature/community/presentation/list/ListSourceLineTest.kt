@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeOpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListSource
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -51,6 +52,7 @@ private fun fruit(authorUid: String, anonymous: Boolean) = PublishedList(
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "en-w411dp-h891dp")
 class ListSourceLineTest {
+    private val ownLink = OwnLinkViewModel(RankingLinks.None)
 
     @get:Rule
     val compose = createComposeRule()
@@ -77,7 +79,7 @@ class ListSourceLineTest {
         compose.setContent {
             TierYourLifeTheme {
                 CompositionLocalProvider(LocalUriHandler provides links) {
-                    CommunityListScreen(onBack = {}, onOpenSaved = {}, onAuthorClick = { _, _, _ -> }, viewModel = viewModel)
+                    CommunityListScreen(onBack = {}, onOpenSaved = {}, onAuthorClick = { _, _, _ -> }, viewModel = viewModel, ownLinks = ownLink)
                 }
             }
         }

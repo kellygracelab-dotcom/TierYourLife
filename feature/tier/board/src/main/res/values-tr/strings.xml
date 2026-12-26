@@ -300,4 +300,17 @@
     <string name="picture_count">%1$d / %2$d</string>
     <string name="picture_previous">Önceki görsel</string>
     <string name="picture_next">Sonraki görsel</string>
+    <string name="ranking_link">Sıralamamın bağlantısı</string>
+    <string name="ranking_link_sub">Kartları nasıl yerleştirdiğinizi gösterir</string>
+    <string name="ranking_link_making">Bağlantı oluşturuluyor…</string>
+    <string name="ranking_link_own_cards">Bağlantıya sahip olan herkes kendi kartlarınızı ve üzerlerindeki fotoğrafları görür</string>
+    <string name="ranking_link_sign_in">Kendi kartlarınızı içeren bir bağlantı paylaşmak için oturum açın</string>
+    <string name="ranking_link_off">Sıralamamın bağlantısını kapat</string>
+    <string name="ranking_link_off_sub">Artık kimse için çalışmaz</string>
+    <string name="ranking_link_turned_off">Bağlantı kapalı</string>
+    <string name="ranking_link_limit">Şu anda yeni bağlantı oluşturulamıyor. Daha sonra yeniden deneyin veya görseli gönderin.</string>
+    <string name="ranking_link_list_changed">Bu liste değiştirildi, bu yüzden bağlantı sizin sürümünüzü gösteremiyor. Bunun yerine görseli gönderin.</string>
+    <string name="ranking_link_failed">Bağlantı oluşturulamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="original_link_sub">Listeyi sıralamanız olmadan açar</string>
+    <string name="original_link">Listenin bağlantısı</string>
 </resources>

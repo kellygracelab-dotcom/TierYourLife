@@ -66,6 +66,7 @@ fun TierDetailScreen(
     originalLinks: OriginalLinkViewModel = hiltViewModel(),
     pushAsks: PushAskViewModel = hiltViewModel(),
     starterCards: StarterCardsViewModel = hiltViewModel(),
+    ownLink: OwnLinkViewModel = hiltViewModel(),
 ) {
     val pushAsk = rememberPushAsk(pushAsks.card)
     val screen by viewModel.screen.collectAsStateWithLifecycle()
@@ -131,6 +132,7 @@ fun TierDetailScreen(
                 onUpdatePublished = viewModel::updatePublished,
                 onSeeInCommunity = onSeeInCommunity,
                 onOpenOriginal = loadedList?.original()?.let { id -> { onOpenPublishedList(id) } },
+                ownLink = ownLinkOf(loadedList, ownLink.link, screen.signedIn, onSignInAtOnce),
                 onSetCategory = viewModel::setCategory,
                 onCategoryNotChosen = viewModel::categoryNotChosen,
                 onProposeSection = onProposeSection?.let { propose -> { fileUnder -> propose(fileUnder, null) } },

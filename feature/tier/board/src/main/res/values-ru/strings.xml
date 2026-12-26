@@ -328,4 +328,17 @@
     <string name="picture_count">%1$d из %2$d</string>
     <string name="picture_previous">Предыдущая картинка</string>
     <string name="picture_next">Следующая картинка</string>
+    <string name="ranking_link">Ссылка на мой рейтинг</string>
+    <string name="ranking_link_sub">Покажет, как вы расставили карточки</string>
+    <string name="ranking_link_making">Создаём ссылку…</string>
+    <string name="ranking_link_own_cards">Ваши собственные карточки и фото на них увидит каждый, у кого есть ссылка</string>
+    <string name="ranking_link_sign_in">Войдите, чтобы поделиться ссылкой со своими карточками</string>
+    <string name="ranking_link_off">Отключить ссылку на мой рейтинг</string>
+    <string name="ranking_link_off_sub">Она перестанет работать для всех</string>
+    <string name="ranking_link_turned_off">Ссылка отключена</string>
+    <string name="ranking_link_limit">Сейчас новые ссылки создать нельзя. Попробуйте позже или отправьте картинку.</string>
+    <string name="ranking_link_list_changed">Автор изменил этот список, поэтому ссылка не может показать вашу версию. Отправьте картинку.</string>
+    <string name="ranking_link_failed">Не удалось создать ссылку. Проверьте соединение и попробуйте ещё раз.</string>
+    <string name="original_link_sub">Откроет список без вашего рейтинга</string>
+    <string name="original_link">Ссылка на список</string>
 </resources>

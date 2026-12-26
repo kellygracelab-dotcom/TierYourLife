@@ -4,7 +4,6 @@ import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
-import com.artiuillab.tieryourlife.feature.community.domain.model.ShownRanking
 import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
@@ -200,9 +199,10 @@ internal class PrivateRankingProgress(
 
     private fun CommunityListUiState.Success.unarranged() = !arranged && !arriving
 
-    suspend fun withPublicBoard(send: suspend (TierList) -> ShownRanking): Result<ShownRanking> = runSuspendCatching {
+    suspend fun <T> withPublicBoard(send: suspend (TierList) -> T): Result<T> = runSuspendCatching {
         val current = checkNotNull(state.value as? CommunityListUiState.Success)
-        val board = keeping(current.mine, requireNotNull(source), current, "")
+        val original = requireNotNull(source)
+        val board = keeping(current.mine, original, current, "").copy(originVersion = original.summary.updatedAtMillis)
         tiers.withReaderPictures(board, keepWebCopies = false, action = send)
     }
 
