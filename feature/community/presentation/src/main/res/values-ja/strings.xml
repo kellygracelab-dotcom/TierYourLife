@@ -351,7 +351,6 @@
     <string name="reader_open_copy">保存したコピーを開く</string>
     <string name="reader_update_copy">保存したコピーを更新</string>
     <string name="reader_original_link_hint">受け取った人には元のリストが開きます。</string>
-    <string name="reader_original_link">元のボードへのリンク</string>
     <string name="reader_my_image">自分の順位表の画像</string>
     <string name="reader_current_image">この順位表の画像</string>
     <string name="reader_public_visibility">あなたの順位表とプロフィール名は、このボードのランキングを開いた全員に表示されます。</string>
@@ -573,4 +572,16 @@
     <string name="community_rankings_first_body">このリストのランキングはまだ誰も表示していません。カードを配置して、あなたのランキングを表示しましょう。</string>
     <string name="community_rankings_first_body_mine">このリストのランキングはまだ誰も表示していません。あなたのランキングを最初に表示できます。</string>
     <string name="community_rankings_show_mine">自分のを表示</string>
+    <string name="shared_ranking_by_visitor">訪問者による</string>
+    <string name="shared_ranking_by_you">あなたによる</string>
+    <string name="shared_ranking_edit">編集</string>
+    <string name="shared_ranking_rank_this">このリストをランク付け</string>
+    <string name="shared_ranking_list_gone">このランキングの元になったリストは利用できなくなりました。</string>
+    <string name="shared_ranking_unavailable_title">このランキングは利用できません</string>
+    <string name="shared_ranking_unavailable_body">このアドレスには何もありません。リンクが正しくコピーされていないかもしれません。</string>
+    <string name="shared_ranking_failed">このランキングを開けませんでした</string>
+    <string name="link_off_title">このリンクは無効になっています</string>
+    <string name="link_off_body">ここではランキングを開けなくなりました。リストを開いて、自分でランク付けすることはできます。</string>
+    <string name="link_off_open_list">元のリストを開く</string>
+    <string name="link_off_body_gone">ここではランキングを開けなくなりました。元のリストも利用できません。コミュニティにはほかのリストがあります。</string>
 </resources>

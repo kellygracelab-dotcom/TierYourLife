@@ -415,6 +415,7 @@ class RetrofitCommunityRepository @Inject constructor(
             val target = when (subject) {
                 is ReportSubject.RankingOf -> ReportTargetDto(kind = "ranking", uid = subject.uid, listId = subject.listId)
                 is ReportSubject.Author -> ReportTargetDto(kind = "author", uid = subject.uid)
+                is ReportSubject.Link -> ReportTargetDto(kind = "link", code = subject.code)
             }
             api.reportSubject(SubjectReportRequestDto(target, reason.id, note?.takeIf { it.isNotBlank() }))
         }

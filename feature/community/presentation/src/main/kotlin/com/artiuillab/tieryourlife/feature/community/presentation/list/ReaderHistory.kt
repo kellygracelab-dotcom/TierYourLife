@@ -21,7 +21,10 @@ internal class ReaderHistory(private val state: MutableStateFlow<CommunityListUi
             if (board.tiers == baseline.tiers) return null
             // What Rankings has, when this is the first change to it seen here.
             val rankingAt = current.rankingAt ?: current.mine.takeIf { current.rankingShown && !current.unsaved }
-            val next = current.copy(mine = board, arranged = true, showing = Showing.Mine, unsaved = true, pickedUp = false, gameStep = game, rankingAt = rankingAt)
+            val next = current.copy(
+                mine = board, arranged = true, showing = Showing.Mine, unsaved = true, pickedUp = false, gameStep = game,
+                rankingAt = rankingAt, changes = current.changes + 1,
+            )
             if (state.compareAndSet(current, next)) return remember(current)
         }
     }
@@ -33,6 +36,7 @@ internal class ReaderHistory(private val state: MutableStateFlow<CommunityListUi
             if (!current.pickedUp || current.arriving || current.saving) return null
             val next = current.copy(
                 mine = untouched.mine, showing = untouched.showing, arranged = untouched.arranged, unsaved = false, pickedUp = false, gameStep = null,
+                changes = current.changes + 1,
             )
             if (state.compareAndSet(current, next)) return remember(current)
         }
@@ -51,6 +55,7 @@ internal class ReaderHistory(private val state: MutableStateFlow<CommunityListUi
             if (current.arriving || current.saving) return false
             val next = current.copy(
                 mine = step.board, showing = step.showing, arranged = step.arranged, unsaved = step.unsaved, pickedUp = step.pickedUp, gameStep = null,
+                changes = current.changes + 1,
             )
             if (state.compareAndSet(current, next)) {
                 undo.removeLast()

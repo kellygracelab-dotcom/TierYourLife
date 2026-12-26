@@ -72,6 +72,7 @@
                 <data android:host="tieryourlife.com" />
                 <data android:host="tieryourlife.web.app" />
                 <data android:pathPrefix="/l/" />
+                <data android:pathPrefix="/r/" />
             </intent-filter>
         </activity>
 

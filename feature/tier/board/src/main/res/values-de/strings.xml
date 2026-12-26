@@ -300,4 +300,17 @@
     <string name="picture_count">%1$d von %2$d</string>
     <string name="picture_previous">Vorheriges Bild</string>
     <string name="picture_next">Nächstes Bild</string>
+    <string name="ranking_link">Link zu meiner Rangliste</string>
+    <string name="ranking_link_sub">Öffnet deine Rangliste, auch mit späteren Änderungen. Hier abschaltbar</string>
+    <string name="ranking_link_making">Link wird erstellt…</string>
+    <string name="ranking_link_own_cards">Alle mit dem Link sehen deine eigenen Karten, die Fotos und spätere Umstellungen</string>
+    <string name="ranking_link_sign_in">Melde dich an, um einen Link mit deinen eigenen Karten zu teilen</string>
+    <string name="ranking_link_off">Link zu meiner Rangliste abschalten</string>
+    <string name="ranking_link_off_sub">Er funktioniert dann für niemanden mehr</string>
+    <string name="ranking_link_turned_off">Der Link ist abgeschaltet</string>
+    <string name="ranking_link_limit">Gerade können keine neuen Links erstellt werden. Versuche es später noch einmal oder sende das Bild.</string>
+    <string name="ranking_link_list_changed">Diese Liste wurde inzwischen geändert, daher kann ein Link deine Version nicht zeigen. Sende stattdessen das Bild.</string>
+    <string name="ranking_link_failed">Der Link konnte nicht erstellt werden. Prüfe die Verbindung und versuche es noch einmal.</string>
+    <string name="original_link_sub">Öffnet die Liste ohne deine Einordnung</string>
+    <string name="original_link">Link zur Liste</string>
 </resources>

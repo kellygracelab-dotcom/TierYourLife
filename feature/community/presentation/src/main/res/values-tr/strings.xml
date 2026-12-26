@@ -358,7 +358,6 @@
     <string name="reader_open_copy">Kayıtlı kopyayı aç</string>
     <string name="reader_update_copy">Kayıtlı kopyayı güncelle</string>
     <string name="reader_original_link_hint">Alıcı özgün listeyi açar.</string>
-    <string name="reader_original_link">Orijinal panonun bağlantısı</string>
     <string name="reader_my_image">Sıralamamın görseli</string>
     <string name="reader_current_image">Bu sıralamanın görseli</string>
     <string name="reader_public_visibility">Sıralamanızı ve profil adınızı bu panonun sıralamalarını açan herkes görecek.</string>
@@ -584,4 +583,16 @@
     <string name="community_rankings_first_body">Bu listenin sıralamasını henüz kimse göstermedi. Kartları yerleştirin, sonra sizinkini gösterin.</string>
     <string name="community_rankings_first_body_mine">Bu listenin sıralamasını henüz kimse göstermedi. İlki sizinki olabilir.</string>
     <string name="community_rankings_show_mine">Benimkini göster</string>
+    <string name="shared_ranking_by_visitor">bir ziyaretçi sıraladı</string>
+    <string name="shared_ranking_by_you">siz sıraladınız</string>
+    <string name="shared_ranking_edit">Düzenle</string>
+    <string name="shared_ranking_rank_this">Bu listeyi sırala</string>
+    <string name="shared_ranking_list_gone">Bu sıralamanın yapıldığı liste artık kullanılamıyor.</string>
+    <string name="shared_ranking_unavailable_title">Bu sıralama kullanılamıyor</string>
+    <string name="shared_ranking_unavailable_body">Bu adreste bir şey yok. Bağlantı yanlış kopyalanmış olabilir.</string>
+    <string name="shared_ranking_failed">Bu sıralama açılamadı</string>
+    <string name="link_off_title">Bu bağlantı kapalı</string>
+    <string name="link_off_body">Sıralama artık burada açılmıyor. Yine de listeyi açıp kendiniz sıralayabilirsiniz.</string>
+    <string name="link_off_open_list">Asıl listeyi aç</string>
+    <string name="link_off_body_gone">Sıralama artık burada açılmıyor, asıl liste de artık kullanılamıyor. Toplulukta başka listeler var.</string>
 </resources>

@@ -101,6 +101,10 @@ sealed interface CommunityRoute {
         }
     }
 
+    /** What a link to somebody's placing, `/r/{code}`, opens. */
+    @Serializable
+    data class SharedRanking(val code: String) : CommunityRoute
+
     /** Name and face travel so the header is right before the lists arrive. */
     @Serializable
     data class Author(
@@ -192,6 +196,10 @@ internal fun SavedStateHandle.communityListRoute() = CommunityRoute.CommunityLis
     rankFirst = get<Boolean>(CommunityRoute.CommunityList::rankFirst.name) ?: false,
     previewImages = get<String>(CommunityRoute.CommunityList::previewImages.name),
     openedFrom = get<String>(CommunityRoute.CommunityList::openedFrom.name),
+)
+
+internal fun SavedStateHandle.sharedRankingRoute() = CommunityRoute.SharedRanking(
+    code = required(CommunityRoute.SharedRanking::code.name),
 )
 
 internal fun SavedStateHandle.authorRoute() = CommunityRoute.Author(

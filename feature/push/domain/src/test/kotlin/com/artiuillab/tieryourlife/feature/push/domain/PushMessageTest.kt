@@ -75,7 +75,7 @@ class PushMessageTest {
 
     @Test
     fun whereToGo_survivesTheTripThroughAnIntent() {
-        listOf(PushOpen.Home, PushOpen.Community, PushOpen.PublishedList("L9"), PushOpen.Admin("reports"), PushOpen.Admin()).forEach { open ->
+        listOf(PushOpen.Home, PushOpen.Community, PushOpen.PublishedList("L9"), PushOpen.SharedRanking("k7mnp2xq"), PushOpen.Admin("reports"), PushOpen.Admin()).forEach { open ->
             val extras = open.toExtras()
             assertEquals(open, PushOpen.fromExtras { extras[it] })
         }

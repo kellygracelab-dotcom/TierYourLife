@@ -18,6 +18,7 @@ private data class CodedRefusalDto(
     @SerialName("revision") val revision: Long? = null,
     @SerialName("outcome") val outcome: String? = null,
     @SerialName("published") val published: PublishedListDto? = null,
+    @SerialName("listId") val listId: String? = null,
 )
 
 /**
@@ -47,6 +48,9 @@ internal fun Throwable.proxyOutcome(): String? = codedRefusal()?.outcome
 
 /** The list as its author sees it now, which an Update's `409 LIST_CHANGED` carries since 14.12.2026. */
 internal fun Throwable.proxyPublished(): PublishedListDto? = codedRefusal()?.published
+
+/** The list a `410 LINK_OFF` link was of, while everybody may open it. */
+internal fun Throwable.proxyListId(): String? = codedRefusal()?.listId
 
 /** The refusal in words, which is all that tells one `413 TOO_LARGE` limit from another. */
 internal fun Throwable.proxyError(): String? = codedRefusal()?.error

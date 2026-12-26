@@ -518,6 +518,7 @@ private fun CommunityListUiState.Success.keepingWhatTheReaderDid(before: Communi
     gameStep = before.gameStep,
     rankingShown = before.rankingShown,
     rankingAt = before.rankingAt,
+    changes = before.changes,
 )
 
 /** The one tier a published list does not carry: where its unplaced cards wait. */

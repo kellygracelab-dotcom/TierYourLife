@@ -361,7 +361,6 @@
     <string name="reader_open_copy">Open saved copy</string>
     <string name="reader_update_copy">Update saved copy</string>
     <string name="reader_original_link_hint">The recipient will open the original list.</string>
-    <string name="reader_original_link">Link to original board</string>
     <string name="reader_my_image">Image of my ranking</string>
     <string name="reader_current_image">Image of this ranking</string>
     <string name="reader_public_visibility">Your ranking and profile name will be seen by anyone who opens this board’s rankings.</string>
@@ -584,4 +583,16 @@
     <string name="search_no_lists_yet">No lists for “%1$s” yet</string>
     <string name="search_be_first">Be the first: make it in a minute.</string>
     <string name="search_popular_now">Popular now</string>
+    <string name="shared_ranking_by_visitor">ranked by a visitor</string>
+    <string name="shared_ranking_by_you">ranked by you</string>
+    <string name="shared_ranking_edit">Edit</string>
+    <string name="shared_ranking_rank_this">Rank this list</string>
+    <string name="shared_ranking_list_gone">The list this ranking was made from isn’t available anymore.</string>
+    <string name="shared_ranking_unavailable_title">This ranking isn’t available</string>
+    <string name="shared_ranking_unavailable_body">There is nothing at this address. The link may have been copied wrong.</string>
+    <string name="shared_ranking_failed">Could not open this ranking</string>
+    <string name="link_off_title">This link is turned off</string>
+    <string name="link_off_body">The ranking no longer opens here. You can still open the list and rank it yourself.</string>
+    <string name="link_off_open_list">Open the original list</string>
+    <string name="link_off_body_gone">The ranking no longer opens here, and the original list isn’t available anymore. There are other lists in Community.</string>
 </resources>

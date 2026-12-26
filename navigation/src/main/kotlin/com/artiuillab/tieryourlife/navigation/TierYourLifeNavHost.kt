@@ -42,6 +42,7 @@ import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.aiSt
 import com.artiuillab.tieryourlife.feature.aistudio.presentation.navigation.navigateToAiStudio
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.CommunityHomeScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.PrepareCommunityPictures
+import com.artiuillab.tieryourlife.feature.community.presentation.link.SharedRankingWays
 import com.artiuillab.tieryourlife.feature.community.presentation.moderation.ProvideAdminWaiting
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.CommunityRoute
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.allSectionsScreen
@@ -56,10 +57,12 @@ import com.artiuillab.tieryourlife.feature.community.presentation.navigation.nav
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.navigateToModeration
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.navigateToProposeSection
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.navigateToSection
+import com.artiuillab.tieryourlife.feature.community.presentation.navigation.navigateToSharedRanking
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.navigateToTopic
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.proposeSectionScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.rememberListOpener
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.sectionScreen
+import com.artiuillab.tieryourlife.feature.community.presentation.navigation.sharedRankingScreen
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.topicScreen
 import com.artiuillab.tieryourlife.feature.play.presentation.PlayOverBoards
 import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
@@ -140,6 +143,7 @@ private fun PushDelivery(navController: NavHostController, opening: PushOpen?, o
             PushOpen.Home -> navController.navigateToHome(community = false)
             PushOpen.Community -> navController.navigateToHome(community = true)
             is PushOpen.PublishedList -> navController.navigateToCommunityList(target.id)
+            is PushOpen.SharedRanking -> navController.navigateToSharedRanking(target.code)
             is PushOpen.Admin -> navController.navigateToModeration(target.pane)
         }
         onDone()
@@ -470,6 +474,14 @@ private fun NavContent(
             onSignIn = { navController.navigateToAccount() },
             onOpenTopic = { route -> navController.navigateToTopic(route) },
             onOpenSection = { route -> navController.navigateToSection(route) },
+        )
+        sharedRankingScreen(
+            SharedRankingWays(
+                onBack = { navController.popBackStack() },
+                onOpenList = { id, toRank -> navController.navigateToCommunityList(CommunityRoute.CommunityList(id, rankFirst = toRank)) },
+                onOpenBoard = { id -> navController.navigateToTierDetail(id) },
+                onOpenCommunity = { navController.navigateToHome(community = true) },
+            ),
         )
         communityListScreen(
             cardPicker = { board, dismiss, items, signIn ->

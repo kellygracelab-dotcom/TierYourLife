@@ -51,10 +51,13 @@ class WordedTierRepository internal constructor(
     /** Asked by the list's own page, which has just been read: its words are at hand. */
     override suspend fun getCopiesOf(publishedId: String): List<TierList> {
         val copies = boards.getCopiesOf(publishedId).ifEmpty { return emptyList() }
-        originals.lastSeen(publishedId)?.let { list ->
-            copies.filter { it.isPrivateCopy }.forEach { words.keep(it.uid, locale(), list.wordsFor(it, languageTag())) }
-        }
+        keepLastSeen(publishedId, copies)
         return copies.map { worded(it) }
+    }
+
+    private suspend fun keepLastSeen(publishedId: String, copies: List<TierList>) {
+        val list = originals.lastSeen(publishedId) ?: return
+        copies.filter { it.isPrivateCopy }.forEach { words.keep(it.uid, locale(), list.wordsFor(it, languageTag())) }
     }
 
     override suspend fun getTierListSummaries(): List<TierListSummary> = boards.getTierListSummaries().map { board ->
@@ -76,6 +79,22 @@ class WordedTierRepository internal constructor(
 
     override suspend fun editTier(id: Long, label: String, caption: String?, colorLight: String, colorDark: String) =
         boards.editTier(id, shown.savedLabel(id, label), shown.savedCaption(id, caption), colorLight, colorDark)
+
+    /** Undo knows the tier as it was shown, and gives it a new row, whose words are found again. */
+    override suspend fun restoreTier(
+        tierListId: Long,
+        label: String,
+        caption: String?,
+        colorLight: String,
+        colorDark: String,
+        position: Int,
+        itemIds: List<Long>,
+    ) {
+        val there = boards.getTierListById(tierListId)?.tiers.orEmpty().mapTo(mutableSetOf()) { it.id }
+        val saved = shown.savedRow(tierListId, there, label, caption)
+        boards.restoreTier(tierListId, saved.first, saved.second, colorLight, colorDark, position, itemIds)
+        if (saved != label to caption) boards.getTierListById(tierListId)?.let { board -> board.takenFrom?.let { keepLastSeen(it, listOf(board)) } }
+    }
 
     override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
         if (previous == null) return boards.saveReaderVersion(null, board, source, version, choice)

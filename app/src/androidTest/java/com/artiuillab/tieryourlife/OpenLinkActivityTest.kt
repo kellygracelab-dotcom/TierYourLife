@@ -29,17 +29,19 @@ class OpenLinkActivityTest {
         context.packageManager.resolveActivity(link(url), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.name
 
     @Test
-    fun onlyAListsLink_comesToTheApp() {
+    fun onlyTheLinkOfAListOrAPlacing_comesToTheApp() {
         val here = OpenLinkActivity::class.java.name
         assertEquals(here, opens("https://tieryourlife.com/l/abc"))
         assertEquals(here, opens("https://tieryourlife.com/l/abc?utm_source=telegram&from=share"))
         assertEquals(here, opens("https://tieryourlife.web.app/l/abc"))
+        assertEquals(here, opens("https://tieryourlife.com/r/abc"))
+        assertEquals(here, opens("https://tieryourlife.web.app/r/abc"))
         listOf(
             "https://tieryourlife.com/",
-            "https://tieryourlife.com/r/abc",
             "https://tieryourlife.com/lists/abc",
             "https://tieryourlife.com/privacy.html",
             "https://www.tieryourlife.com/l/abc",
+            "https://www.tieryourlife.com/r/abc",
         ).forEach { assertEquals(it, null, opens(it)) }
     }
 

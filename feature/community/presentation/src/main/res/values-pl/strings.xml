@@ -372,7 +372,6 @@
     <string name="reader_open_copy">Otwórz kopię</string>
     <string name="reader_update_copy">Zaktualizuj kopię</string>
     <string name="reader_original_link_hint">Odbiorca otworzy oryginalną listę.</string>
-    <string name="reader_original_link">Link do oryginalnej tablicy</string>
     <string name="reader_my_image">Obraz mojego rankingu</string>
     <string name="reader_current_image">Obraz tego rankingu</string>
     <string name="reader_public_visibility">Twój układ i nazwę profilu zobaczy każdy, kto otworzy rankingi tej tablicy.</string>
@@ -606,4 +605,16 @@
     <string name="community_rankings_first_body">Nikt jeszcze nie pokazał swojego rankingu tej listy. Ułóż karty, a potem pokaż swój.</string>
     <string name="community_rankings_first_body_mine">Nikt jeszcze nie pokazał swojego rankingu tej listy. Twój może być pierwszy.</string>
     <string name="community_rankings_show_mine">Pokaż mój</string>
+    <string name="shared_ranking_by_visitor">ocenione przez odwiedzającego</string>
+    <string name="shared_ranking_by_you">ocenione przez ciebie</string>
+    <string name="shared_ranking_edit">Edytuj</string>
+    <string name="shared_ranking_rank_this">Ułóż tę listę</string>
+    <string name="shared_ranking_list_gone">Lista, z której powstał ten ranking, nie jest już dostępna.</string>
+    <string name="shared_ranking_unavailable_title">Ten ranking jest niedostępny</string>
+    <string name="shared_ranking_unavailable_body">Pod tym adresem nic nie ma. Link mógł zostać źle skopiowany.</string>
+    <string name="shared_ranking_failed">Nie udało się otworzyć tego rankingu</string>
+    <string name="link_off_title">Ten link jest wyłączony</string>
+    <string name="link_off_body">Ranking już się tu nie otwiera, ale możesz otworzyć listę i ocenić po swojemu.</string>
+    <string name="link_off_open_list">Otwórz pierwotną listę</string>
+    <string name="link_off_body_gone">Ranking już się tu nie otwiera, a pierwotna lista też nie jest dostępna. Inne listy znajdziesz w społeczności.</string>
 </resources>

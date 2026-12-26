@@ -1,9 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.board.share
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -17,7 +15,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -25,8 +22,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
+import com.artiuillab.tieryourlife.core.theme.ui.FormatListNumberedIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
-import com.artiuillab.tieryourlife.core.theme.ui.LinkIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.core.usage.LocalUsage
 import com.artiuillab.tieryourlife.core.usage.UsageFeature
@@ -35,11 +32,17 @@ import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 /**
- * Share on a saved copy of someone else's list (UX review 23.12, item 1): the picture of one's own rows first,
- * then the link to the list itself, then the Rankings beside it. With nothing ranked there is only the link.
+ * Share on a saved copy of someone else's list: the link to one's own rows first, then the link to the list
+ * itself, the picture of the rows and the Rankings beside the list. With nothing ranked there is only the list's link.
  */
 @Composable
-internal fun ShareRankingSheet(list: TierList, onCopyLink: (publishedId: String) -> Unit, onShowInRankings: () -> Unit, onDone: () -> Unit) {
+internal fun ShareRankingSheet(
+    list: TierList,
+    ownLink: OwnLinkActions?,
+    onShareOriginal: (publishedId: String) -> Unit,
+    onShowInRankings: () -> Unit,
+    onDone: () -> Unit,
+) {
     val ranked = list.tiers.any { !it.isPool && it.items.isNotEmpty() }
     AdaptiveSheet(onDismiss = onDone, maxHeight = 760.dp, modifier = Modifier.testTag(ShareTestTags.SHEET)) {
         Column(
@@ -55,20 +58,26 @@ internal fun ShareRankingSheet(list: TierList, onCopyLink: (publishedId: String)
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            if (ranked) PictureToSend(list, onDone)
+            if (ranked && ownLink != null) OwnLinkRow(list, ownLink, onDone)
             list.takenFrom?.let { original ->
-                ShareRow({ LinkIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }, R.string.list_live_copy, R.string.share_link_sub, ShareTestTags.COPY_LINK) {
-                    onCopyLink(original)
+                ShareRow(
+                    { FormatListNumberedIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+                    stringResource(R.string.original_link), stringResource(if (ranked) R.string.original_link_sub else R.string.share_link_sub),
+                    ShareTestTags.ORIGINAL_LINK,
+                ) {
+                    onShareOriginal(original)
                     onDone()
                 }
             }
+            if (ranked) PictureToSend(list, onDone)
             if (ranked && list.rankingOf == null) {
                 val icon = @Composable { LeaderboardIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }
-                ShareRow(icon, R.string.board_publish_ranking, R.string.share_rankings_sub, ShareTestTags.SHOW_IN_RANKINGS) {
+                ShareRow(icon, stringResource(R.string.board_publish_ranking), stringResource(R.string.share_rankings_sub), ShareTestTags.SHOW_IN_RANKINGS) {
                     onDone()
                     onShowInRankings()
                 }
             }
+            if (ranked && ownLink != null) TurnOffLinkRow(ownLink)
         }
     }
 }
@@ -80,7 +89,7 @@ private fun PictureToSend(list: TierList, onDone: () -> Unit) {
     val usage = LocalUsage.current
     val state = rememberDrawing(list, ownName = null)
     val ready = state.ready
-    Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)) {
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
         DrawnPicture(state, list.title, maxHeight = 300.dp)
         Spacer(Modifier.size(12.dp))
         if (ready == null && !state.failed) DrawingProgress(state, onDone)
@@ -104,24 +113,6 @@ private fun PictureToSend(list: TierList, onDone: () -> Unit) {
         if (state.failed) {
             Spacer(Modifier.size(8.dp))
             Text(stringResource(R.string.share_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
-    }
-}
-
-@Composable
-private fun ShareRow(icon: @Composable () -> Unit, title: Int, subtitle: Int, tag: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag(tag)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        icon()
-        Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            Text(stringResource(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

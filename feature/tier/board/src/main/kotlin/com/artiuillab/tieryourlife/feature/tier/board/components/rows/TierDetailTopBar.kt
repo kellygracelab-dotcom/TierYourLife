@@ -644,9 +644,12 @@ fun OwnBoardTopBar(
     readerActions: ReaderHeaderActions? = null,
     readerAuthor: (@Composable () -> Unit)? = null,
     expandedContentMaxHeight: Dp = Dp.Infinity,
+    /** In place of [counts]. */
+    countsLine: (@Composable () -> Unit)? = null,
+    /** In the overflow button's place, which may be nothing. */
+    overflow: (@Composable () -> Unit)? = null,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
-    val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
     val folded = state.collapsedFraction
     val reader = readerActions != null
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -691,17 +694,7 @@ fun OwnBoardTopBar(
             if (readerActions == null) {
                 BarActions(publish, share, play, playWorded = playKeepsItsWord(publish, barWidth, share != null), iconsOnly = titleUp)
             }
-            if (startRename != null) {
-                OwnBoardMenu(moreDescription, onRename = startRename, onSettings = onMoreClick)
-            } else {
-                IconButton(
-                    onClick = onMoreClick,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics { contentDescription = moreDescription }
-                        .then(if (moreTag != null) Modifier.testTag(moreTag) else Modifier),
-                ) { MoreIcon() }
-            }
+            if (overflow != null) overflow() else BarOverflow(startRename, onMoreClick, moreTag)
         }
         }
         FoldingStorey(state) {
@@ -736,24 +729,45 @@ fun OwnBoardTopBar(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                if (countsLink == null) {
-                    Text(
-                        text = counts,
-                        modifier = Modifier.padding(top = 2.dp).testTag(TierDetailTestTags.OWN_BAR_COUNTS),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    CountsAndLink(counts, countsLink)
-                }
+                if (countsLine != null) countsLine() else Counts(counts, countsLink)
                 readerAuthor?.invoke()
                 if (readerActions != null) {
                     ReaderPlayAndCopy(play, readerActions)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BarOverflow(onRename: (() -> Unit)?, onMoreClick: () -> Unit, moreTag: String?) {
+    val description = stringResource(ThemeR.string.tier_detail_content_description_more)
+    if (onRename != null) {
+        OwnBoardMenu(description, onRename = onRename, onSettings = onMoreClick)
+    } else {
+        IconButton(
+            onClick = onMoreClick,
+            modifier = Modifier
+                .size(48.dp)
+                .semantics { contentDescription = description }
+                .then(if (moreTag != null) Modifier.testTag(moreTag) else Modifier),
+        ) { MoreIcon() }
+    }
+}
+
+@Composable
+private fun Counts(counts: String, link: SubtitleLink?) {
+    if (link == null) {
+        Text(
+            text = counts,
+            modifier = Modifier.padding(top = 2.dp).testTag(TierDetailTestTags.OWN_BAR_COUNTS),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    } else {
+        CountsAndLink(counts, link)
     }
 }
 
