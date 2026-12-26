@@ -206,6 +206,15 @@ internal class PrivateRankingProgress(
         tiers.withReaderPictures(board, keepWebCopies = false, action = send)
     }
 
+    /** The page's Mine as a link takes it, or null while it is not this reader's to send. */
+    fun placing(mine: TierList): TierList? {
+        val list = source ?: return null
+        val current = (state.value as? CommunityListUiState.Success)?.takeIf { it.isReadersOwnWork(list) } ?: return null
+        // Neither kept nor changed here: what Mine shows then is the author's.
+        val theirs = current.arranged || current.changes > 0
+        return if (theirs && ready && isCurrentOwner) keeping(mine, list, current, "").copy(originVersion = current.version) else null
+    }
+
     suspend fun publicVisibility(shown: Boolean) {
         state.update { if (it is CommunityListUiState.Success) it.copy(rankingShown = shown) else it }
         choice = RankingChoice.Ranking

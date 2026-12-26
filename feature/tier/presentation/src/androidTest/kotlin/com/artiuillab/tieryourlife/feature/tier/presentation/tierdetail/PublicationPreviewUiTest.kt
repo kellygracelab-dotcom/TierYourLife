@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StarterCards
 import com.artiuillab.tieryourlife.feature.push.domain.FakePushAsks
@@ -40,7 +41,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PublicationPreviewUiTest {
-    private val ownLink = OwnLinkViewModel(RankingLinks.None)
+    private val ownLink = OwnLinkViewModel(RankingLinks.None, RankingLinkUpkeep.None)
 
     @get:Rule val compose = createComposeRule()
     private lateinit var vm: TierDetailViewModel

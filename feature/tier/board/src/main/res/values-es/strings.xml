@@ -315,9 +315,9 @@
     <string name="picture_previous">Imagen anterior</string>
     <string name="picture_next">Imagen siguiente</string>
     <string name="ranking_link">Enlace a mi clasificación</string>
-    <string name="ranking_link_sub">Muestra cómo colocaste las tarjetas</string>
+    <string name="ranking_link_sub">Abre tu clasificación con los cambios posteriores. Se desactiva aquí</string>
     <string name="ranking_link_making">Creando el enlace…</string>
-    <string name="ranking_link_own_cards">Cualquiera que tenga el enlace verá tus propias tarjetas y sus fotos</string>
+    <string name="ranking_link_own_cards">Quien tenga el enlace verá tus propias tarjetas, sus fotos y cómo las muevas después</string>
     <string name="ranking_link_sign_in">Inicia sesión para compartir un enlace con tus propias tarjetas</string>
     <string name="ranking_link_off">Desactivar el enlace a mi clasificación</string>
     <string name="ranking_link_off_sub">Dejará de funcionar para todos</string>

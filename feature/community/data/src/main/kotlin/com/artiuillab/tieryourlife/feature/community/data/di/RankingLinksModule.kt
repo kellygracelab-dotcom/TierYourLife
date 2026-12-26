@@ -4,7 +4,9 @@ import com.artiuillab.tieryourlife.core.network.ProxyRetrofit
 import com.artiuillab.tieryourlife.core.network.SiteRetrofit
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.RankingLinksApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.SharedCardsApi
+import com.artiuillab.tieryourlife.feature.community.data.repository.DelayedLinkUpkeep
 import com.artiuillab.tieryourlife.feature.community.data.repository.SiteRankingLinks
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import dagger.Binds
 import dagger.Module
@@ -21,6 +23,10 @@ internal abstract class RankingLinksModule {
     @Binds
     @Singleton
     abstract fun bindRankingLinks(implementation: SiteRankingLinks): RankingLinks
+
+    @Binds
+    @Singleton
+    abstract fun bindRankingLinkUpkeep(implementation: DelayedLinkUpkeep): RankingLinkUpkeep
 
     companion object {
         @Provides

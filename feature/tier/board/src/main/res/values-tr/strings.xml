@@ -301,9 +301,9 @@
     <string name="picture_previous">Önceki görsel</string>
     <string name="picture_next">Sonraki görsel</string>
     <string name="ranking_link">Sıralamamın bağlantısı</string>
-    <string name="ranking_link_sub">Kartları nasıl yerleştirdiğinizi gösterir</string>
+    <string name="ranking_link_sub">Sıralamanızı sonraki değişikliklerle açar. Buradan kapatabilirsiniz</string>
     <string name="ranking_link_making">Bağlantı oluşturuluyor…</string>
-    <string name="ranking_link_own_cards">Bağlantıya sahip olan herkes kendi kartlarınızı ve üzerlerindeki fotoğrafları görür</string>
+    <string name="ranking_link_own_cards">Bağlantıyı açan herkes eklediğiniz kartları, fotoğraflarını ve sonraki taşımaları görür</string>
     <string name="ranking_link_sign_in">Kendi kartlarınızı içeren bir bağlantı paylaşmak için oturum açın</string>
     <string name="ranking_link_off">Sıralamamın bağlantısını kapat</string>
     <string name="ranking_link_off_sub">Artık kimse için çalışmaz</string>

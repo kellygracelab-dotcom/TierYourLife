@@ -21,6 +21,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.components.CommunityTestTags
@@ -42,7 +43,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RankingChoiceUiJourneyTest {
-    private val ownLink = OwnLinkViewModel(RankingLinks.None)
+    private val ownLink = OwnLinkViewModel(RankingLinks.None, RankingLinkUpkeep.None)
 
     @get:Rule val compose = createComposeRule()
     private lateinit var vm: CommunityListViewModel

@@ -329,9 +329,9 @@
     <string name="picture_previous">Poprzedni obraz</string>
     <string name="picture_next">Następny obraz</string>
     <string name="ranking_link">Link do mojego rankingu</string>
-    <string name="ranking_link_sub">Pokazuje, jak ułożono karty</string>
+    <string name="ranking_link_sub">Otwiera Twój ranking z późniejszymi zmianami. Link wyłączysz tutaj</string>
     <string name="ranking_link_making">Tworzenie linku…</string>
-    <string name="ranking_link_own_cards">Każdy, kto ma link, zobaczy Twoje własne karty i zdjęcia na nich</string>
+    <string name="ranking_link_own_cards">Każdy, kto ma link, zobaczy Twoje własne karty, ich zdjęcia i późniejsze przesunięcia</string>
     <string name="ranking_link_sign_in">Zaloguj się, aby udostępnić link z własnymi kartami</string>
     <string name="ranking_link_off">Wyłącz link do mojego rankingu</string>
     <string name="ranking_link_off_sub">Przestanie działać dla wszystkich</string>

@@ -206,6 +206,7 @@ class TierDetailViewModel @Inject constructor(
 
     /** A game's result, or its undo, went through the repository: the board reads itself again. */
     fun arrangedByGame() {
+        changedHere()
         viewModelScope.launch { reloadTierList(byGame = true) }
     }
 
@@ -351,8 +352,16 @@ class TierDetailViewModel @Inject constructor(
     }
 
     /** Gone for good; what it was is kept until the snackbar's Undo is used or let go. */
-    fun deleteItem(itemId: Long) = removedCards.delete(itemId)
-    fun restoreItem(itemId: Long) = removedCards.restore(itemId)
+    fun deleteItem(itemId: Long) {
+        changedHere()
+        removedCards.delete(itemId)
+    }
+
+    fun restoreItem(itemId: Long) {
+        changedHere()
+        removedCards.restore(itemId)
+    }
+
     fun forgetDeletedItem(itemId: Long) = removedCards.forget(itemId)
 
     fun addTier(label: String, caption: String?, colorLight: String, colorDark: String) {
@@ -394,10 +403,13 @@ class TierDetailViewModel @Inject constructor(
         }
     }
 
+    private fun changedHere() = _screen.update { it.copy(changes = it.changes + 1) }
+
     private var changesInFlight = 0
 
     /** Read back once the last of a burst lands: a read between two moves would put the second card back for a frame. */
     private fun mutate(operation: String, block: suspend () -> Unit) {
+        changedHere()
         changesInFlight++
         viewModelScope.launch {
             try {

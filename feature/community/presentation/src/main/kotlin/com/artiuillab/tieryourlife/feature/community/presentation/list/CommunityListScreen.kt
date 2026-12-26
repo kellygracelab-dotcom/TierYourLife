@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +50,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
+import com.artiuillab.tieryourlife.feature.tier.board.share.KeepLinkCurrent
 import com.artiuillab.tieryourlife.feature.tier.board.share.OwnLinkActions
 import com.artiuillab.tieryourlife.feature.tier.board.share.ShowRankingSheet
 import kotlinx.coroutines.flow.Flow
@@ -92,6 +94,11 @@ fun CommunityListScreen(
             resumed = true
             playOpen = true
         }
+    }
+
+    val own = (written as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }
+    key(own?.reader) {
+        KeepLinkCurrent(ownLinks.upkeep, viewModel.publishedId, own?.mine, own?.changes ?: 0, viewModel.progress::placing)
     }
 
     CommunityListScreenContent(

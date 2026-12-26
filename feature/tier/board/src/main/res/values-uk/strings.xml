@@ -329,9 +329,9 @@
     <string name="picture_previous">Попередня картинка</string>
     <string name="picture_next">Наступна картинка</string>
     <string name="ranking_link">Посилання на мій рейтинг</string>
-    <string name="ranking_link_sub">Покаже, як ви розставили картки</string>
+    <string name="ranking_link_sub">Відкриє ваш рейтинг із подальшими змінами. Вимкнути можна тут</string>
     <string name="ranking_link_making">Створюємо посилання…</string>
-    <string name="ranking_link_own_cards">Ваші власні картки та фото на них побачить кожен, хто має посилання</string>
+    <string name="ranking_link_own_cards">Усі, хто має посилання, побачать ваші власні картки з фото й подальші перестановки</string>
     <string name="ranking_link_sign_in">Увійдіть, щоб поділитися посиланням зі своїми картками</string>
     <string name="ranking_link_off">Вимкнути посилання на мій рейтинг</string>
     <string name="ranking_link_off_sub">Воно перестане працювати для всіх</string>

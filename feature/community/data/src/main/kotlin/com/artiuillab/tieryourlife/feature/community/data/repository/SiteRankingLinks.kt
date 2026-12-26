@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.settings.AppLinks
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.community.data.cache.KeptOwnCards
 import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLink
 import com.artiuillab.tieryourlife.feature.community.data.cache.KeptRankingLinks
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
@@ -27,6 +28,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import timber.log.Timber
 import javax.inject.Inject
@@ -46,6 +48,7 @@ internal class SiteRankingLinks @Inject constructor(
 ) : RankingLinks {
 
     private val oneAtATime = Mutex()
+    private val json = Json { encodeDefaults = false }
 
     private class Person(account: Account) {
         private val signedIn = account as? Account.SignedIn
@@ -64,46 +67,92 @@ internal class SiteRankingLinks @Inject constructor(
 
     override suspend fun share(board: TierList, listId: String): Result<String> = answering("Sharing a ranking's link") {
         val person = Person(accounts.current())
-        val source = lists.open(listId)
-        if (board.originVersion != null && board.originVersion != source.updatedAt) throw RankingLinkRefused(RankingLinkRefusal.ListChanged)
-        val linked = board.linkedTo(source)
-        val code = try {
-            save(listId, linked.withCardsKept(listId, person), person)
-        } catch (refused: HttpException) {
-            // Another phone kept its own set in between: once more with ours.
-            if (refused.proxyCode() != "OWN_CARDS_GONE") throw refused
-            save(listId, linked.withCardsKept(listId, person), person)
-        }
-        "${AppLinks.SITE}/r/$code"
-    }
-
-    private suspend fun LinkedBoard.withCardsKept(listId: String, person: Person): LinkBodyDto =
-        if (ownCards.isEmpty()) body else body.copy(ownCards = keepCards(listId, ownCards, person))
-
-    private suspend fun keepCards(listId: String, cards: Map<String, TierItem>, person: Person): OwnCardsDto {
-        if (person.isGuest) throw RankingLinkRefused(RankingLinkRefusal.SignInForOwnCards)
-        if (cards.size > MAX_ADDED_CARDS) throw PublishRefused(PublishError.TooLarge)
-        val sent = cards.values.toList().sent(pictures).zip(cards.keys) { card, key ->
+        val linked = linked(board, listId)
+        if (person.isGuest && linked.ownCards.isNotEmpty()) throw RankingLinkRefused(RankingLinkRefusal.SignInForOwnCards)
+        if (linked.ownCards.size > MAX_ADDED_CARDS) throw PublishRefused(PublishError.TooLarge)
+        val cards = linked.ownCards.values.toList().sent(pictures).zip(linked.ownCards.keys) { card, key ->
             SharedCardDto(key, card.title.ifBlank { null }, card.imageUrl, card.pictureId, card.attribution, card.credit)
         }
-        return OwnCardsDto(sharedCards.keep(listId, SharedCardsDto(sent), person.expected).revision, sent.map { it.key })
+        val link = ownLink(listId, person)
+        "${AppLinks.SITE}/r/${say(listId, linked.body, cards, link, person, emptyMap()) ?: make(listId, linked.body, cards, person)}"
     }
 
-    private suspend fun save(listId: String, body: LinkBodyDto, person: Person): String {
-        val link = known(listId, person)?.let { if (it.owner == person.key) it else claimed(it, person) }
-        if (link != null && changed(link, body, person)) return link.code
-        val made = onceMoreWhenBusy { links.make(body.copy(listId = listId), person.expected) }
-        kept.keep(KeptRankingLink(listId, person.key, made.code, made.claimToken.takeIf { person.isGuest }))
+    override suspend fun refresh(board: TierList, listId: String): Result<Unit> = answering("Bringing a ranking's link up to date") {
+        val person = Person(accounts.current())
+        if (known(listId, person) == null) return@answering
+        val linked = linked(board, listId)
+        val link = ownLink(listId, person) ?: return@answering
+        val names = link.own?.names.orEmpty()
+        val cards = link.own?.cards.orEmpty().filter { (names[it.key] ?: it.key) in linked.ownCards }
+        val body = linked.withOnly(cards.map { names[it.key] ?: it.key })
+        // What is placed may be new cards alone: the link keeps what it showed last.
+        if (body.rows.all { it.isEmpty() } || link.said == saidBy(body, cards)) {
+            kept.keep(link.copy(unsent = false))
+        } else if (say(listId, body, cards, link, person, names) == null) {
+            kept.forget(link)
+        }
+    }
+
+    /** Read for its cards alone: nobody opens the list by it. */
+    private suspend fun linked(board: TierList, listId: String): LinkedBoard {
+        val source = lists.starter(listId)
+        if (board.originVersion != null && board.originVersion != source.updatedAt) throw RankingLinkRefused(RankingLinkRefusal.ListChanged)
+        return board.linkedTo(source)
+    }
+
+    private fun saidBy(body: LinkBodyDto, cards: List<SharedCardDto>): String = json.encodeToString(body) + json.encodeToString(cards)
+
+    private suspend fun ownLink(listId: String, person: Person): KeptRankingLink? =
+        known(listId, person)?.let { if (it.owner == person.key) it else claimed(it, person) }
+
+    /** The link says it, and keeps its address; null when it is not there to change any more, or not this person's. */
+    private suspend fun say(
+        listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, link: KeptRankingLink?, person: Person, names: Map<String, String>,
+    ): String? {
+        if (link == null) return null
+        val there = link.own?.takeIf { it.cards == cards }
+        return try {
+            val own = withCards(listId, body, cards, there, person) { links.change(link.code, it, person.expected) }.first
+            kept.keep(link.copy(said = saidBy(body, cards), own = own?.copy(names = names), unsent = false))
+            link.code
+        } catch (refused: HttpException) {
+            if (!refused.isNoLinkOfTheirs()) throw refused
+            null
+        }
+    }
+
+    private suspend fun make(listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, person: Person): String {
+        val (own, made) = withCards(listId, body.copy(listId = listId), cards, null, person) { links.make(it, person.expected) }
+        kept.keep(KeptRankingLink(listId, person.key, made.code, made.claimToken.takeIf { person.isGuest }, saidBy(body, cards), own))
         return made.code
     }
 
-    /** False when that link is not there to change any more, or not this person's: a new one is made then. */
-    private suspend fun changed(link: KeptRankingLink, body: LinkBodyDto, person: Person): Boolean = try {
-        onceMoreWhenBusy { links.change(link.code, body, person.expected) }
-        true
-    } catch (refused: HttpException) {
-        if (!refused.isNoLinkOfTheirs()) throw refused
-        false
+    /** One's own cards first, as [there] when the link shows these already, then what names them. */
+    private suspend fun <T> withCards(
+        listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, there: KeptOwnCards?, person: Person, send: suspend (LinkBodyDto) -> T,
+    ): Pair<KeptOwnCards?, T> {
+        if (cards.isEmpty()) return null to onceMoreWhenBusy { send(body) }
+        suspend fun keep() = KeptOwnCards(sharedCards.keep(listId, SharedCardsDto(cards), person.expected).revision, cards)
+        suspend fun name(own: KeptOwnCards) = own to onceMoreWhenBusy { send(body.copy(ownCards = OwnCardsDto(own.revision, cards.map { it.key }))) }
+        return try {
+            name(there ?: keep())
+        } catch (refused: HttpException) {
+            // Another phone kept its own set in between: once more with ours.
+            if (refused.proxyCode() != "OWN_CARDS_GONE") throw refused
+            name(keep())
+        }
+    }
+
+    override suspend fun noteUnsent(listId: String) = oneAtATime.withLock {
+        known(listId, Person(accounts.current()))?.takeUnless { it.unsent }?.let { kept.keep(it.copy(unsent = true)) } ?: Unit
+    }
+
+    override suspend fun hasUnsent(listId: String): Boolean = known(listId, Person(accounts.current()))?.unsent == true
+
+    override suspend fun renamed(listId: String, before: TierItem, now: TierItem) = oneAtATime.withLock {
+        val link = known(listId, Person(accounts.current())) ?: return@withLock
+        val own = link.own?.takeIf { sent -> sent.cards.any { it.key == before.linkKey } } ?: return@withLock
+        kept.keep(link.copy(own = own.copy(names = own.names + (before.linkKey to now.linkKey))))
     }
 
     /** The guest's link as the account's; null when it can't be had, and the account makes its own. */

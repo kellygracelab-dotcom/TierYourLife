@@ -253,4 +253,104 @@ class SiteRankingLinksTest {
         assertFalse(links.has("list"))
         assertEquals("code1", KeptRankingLinks(folder.root.resolve("links.json")).read("list", "ann")!!.code)
     }
+
+    private fun TierList.returned() = copy(
+        tiers = tiers.map { tier -> tier.copy(items = if (tier.isPool) tiers.flatMap { it.items } else emptyList()) },
+    )
+
+    private fun TierList.allLoved() = copy(
+        tiers = tiers.map { tier -> tier.copy(items = if (tier.isPool) emptyList() else tiers.flatMap { it.items }) },
+    )
+
+    @Test
+    fun aLaterChange_goesToTheLinkThereIs_andNoneIsMadeForIt() = runTest {
+        links.refresh(board, "list").getOrThrow()
+        assertTrue("no link, nothing to say", calls.isEmpty())
+
+        shared()
+        links.refresh(board.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("POST api/rank", "PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last())
+    }
+
+    @Test
+    fun whatTheLinkSaysAlready_isNotSentAgain_andIsNoLongerUnsent() = runTest {
+        shared()
+        links.noteUnsent("list")
+        assertTrue(links.hasUnsent("list"))
+        links.refresh(board, "list").getOrThrow()
+        assertEquals(listOf("POST api/rank"), calls)
+        assertFalse(links.hasUnsent("list"))
+    }
+
+    @Test
+    fun anEmptiedBoard_leavesTheLinkAsItWas() = runTest {
+        shared()
+        links.refresh(board.returned(), "list").getOrThrow()
+        assertEquals(listOf("POST api/rank"), calls)
+        assertTrue(links.has("list"))
+    }
+
+    @Test
+    fun aChangeThatDidNotGo_staysUnsent_andTheLinkKnown() = runTest {
+        shared()
+        links.noteUnsent("list")
+        refuse("PUT api/rank/code1", 503, "UNAVAILABLE")
+        assertTrue(links.refresh(board.allLoved(), "list").isFailure)
+        assertTrue(links.hasUnsent("list"))
+        assertTrue(links.has("list"))
+    }
+
+    @Test
+    fun aLinkThatIsGone_isForgotten_andNoNewOneIsMade() = runTest {
+        shared()
+        refuse("PUT api/rank/code1", 410, "LINK_OFF")
+        links.refresh(board.allLoved(), "list").getOrThrow()
+        assertFalse(links.has("list"))
+        assertEquals(1, calls.count { it.startsWith("POST") })
+    }
+
+    @Test
+    fun aNewCardOfOnesOwn_waitsForAPress() = runTest {
+        accounts.accounts.value = ann
+        shared()
+        links.refresh(withPhoto, "list").getOrThrow()
+        assertEquals("the photograph was not agreed to", listOf("POST api/rank"), calls)
+
+        shared(withPhoto)
+        assertTrue("PUT lists/list/shared-cards/mine" in calls)
+    }
+
+    @Test
+    fun aCardAlreadySent_movesAndLeavesByItself_withNoNewKeepingOfAMove() = runTest {
+        accounts.accounts.value = ann
+        shared(withPhoto)
+        calls.clear()
+
+        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"revision":1,"keys":["mine"]""" in bodies.last())
+
+        links.refresh(board, "list").getOrThrow()
+        assertEquals("PUT api/rank/code1", calls.last())
+        assertFalse(bodies.last(), "mine" in bodies.last())
+    }
+
+    @Test
+    fun aCardNamedAnewBySaving_isTheSameCardToTheLink() = runTest {
+        accounts.accounts.value = ann
+        fun named(uid: String) = withPhoto.copy(
+            tiers = withPhoto.tiers.map { tier -> tier.copy(items = tier.items.map { if (it.sourceIndex == null) it.copy(uid = uid) else it }) },
+        )
+        fun TierList.own() = tiers.flatMap { it.items }.single { it.sourceIndex == null }
+        val page = named("")
+        val saved = named("saved")
+        shared(page)
+        links.renamed("list", page.own(), saved.own())
+        calls.clear()
+
+        links.refresh(saved.allLoved(), "list").getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1"), calls)
+        assertTrue(bodies.last(), """"keys":["card3"]""" in bodies.last())
+    }
 }

@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.data.cache
 
 import android.content.Context
 import android.util.AtomicFile
+import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardDto
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -17,7 +18,22 @@ import javax.inject.Singleton
 
 /** A link made here: whose ([owner] is null for a guest) and to which list. A guest's [claimToken] is all that proves it theirs. */
 @Serializable
-data class KeptRankingLink(val listId: String, val owner: String?, val code: String, val claimToken: String? = null)
+data class KeptRankingLink(
+    val listId: String,
+    val owner: String?,
+    val code: String,
+    val claimToken: String? = null,
+    /** What the link says, whole: the same again needs no request. */
+    val said: String? = null,
+    /** One's own cards as they went with the last press, and which keeping of them the link shows. */
+    val own: KeptOwnCards? = null,
+    /** Changed here since, and that has not reached the link yet. */
+    val unsent: Boolean = false,
+)
+
+/** [names] are those cards' names on the board they were saved to since, by their keys in the link. */
+@Serializable
+data class KeptOwnCards(val revision: Long, val cards: List<SharedCardDto>, val names: Map<String, String> = emptyMap())
 
 /** The links this device made, so that sharing again changes the same one. */
 @Singleton

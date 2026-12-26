@@ -301,9 +301,9 @@
     <string name="picture_previous">Vorheriges Bild</string>
     <string name="picture_next">Nächstes Bild</string>
     <string name="ranking_link">Link zu meiner Rangliste</string>
-    <string name="ranking_link_sub">Zeigt, wie du die Karten eingeordnet hast</string>
+    <string name="ranking_link_sub">Öffnet deine Rangliste, auch mit späteren Änderungen. Hier abschaltbar</string>
     <string name="ranking_link_making">Link wird erstellt…</string>
-    <string name="ranking_link_own_cards">Alle, die den Link haben, sehen deine eigenen Karten und die Fotos darauf</string>
+    <string name="ranking_link_own_cards">Alle mit dem Link sehen deine eigenen Karten, die Fotos und spätere Umstellungen</string>
     <string name="ranking_link_sign_in">Melde dich an, um einen Link mit deinen eigenen Karten zu teilen</string>
     <string name="ranking_link_off">Link zu meiner Rangliste abschalten</string>
     <string name="ranking_link_off_sub">Er funktioniert dann für niemanden mehr</string>

@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 /**
@@ -16,11 +17,29 @@ interface RankingLinks {
 
     suspend fun turnOff(listId: String): Result<Unit>
 
+    /**
+     * A link already there says [board]'s placing, with no press: none is made, and no card of one's own goes that
+     * did not go with a press, since the person was told of those alone. Nothing placed changes nothing.
+     */
+    suspend fun refresh(board: TierList, listId: String): Result<Unit>
+
+    /** Changed here and not said by the link yet; nothing where there is no link. */
+    suspend fun noteUnsent(listId: String)
+
+    suspend fun hasUnsent(listId: String): Boolean
+
+    /** The card of one's own that went as [before] is called [now], saved to a board since. */
+    suspend fun renamed(listId: String, before: TierItem, now: TierItem)
+
     /** Screens drawn where nothing is shared. */
     data object None : RankingLinks {
         override suspend fun has(listId: String): Boolean = false
         override suspend fun share(board: TierList, listId: String): Result<String> = Result.failure(RankingLinkRefused(RankingLinkRefusal.Failed))
         override suspend fun turnOff(listId: String): Result<Unit> = Result.success(Unit)
+        override suspend fun refresh(board: TierList, listId: String): Result<Unit> = Result.success(Unit)
+        override suspend fun noteUnsent(listId: String) = Unit
+        override suspend fun hasUnsent(listId: String): Boolean = false
+        override suspend fun renamed(listId: String, before: TierItem, now: TierItem) = Unit
     }
 }
 
