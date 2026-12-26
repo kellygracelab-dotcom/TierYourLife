@@ -11,7 +11,7 @@ import java.net.HttpURLConnection.HTTP_FORBIDDEN
 private const val TARGET_IS_MODERATOR = "TARGET_IS_MODERATOR"
 
 @Serializable
-private data class CodedRefusalDto(
+internal data class CodedRefusalDto(
     @SerialName("code") val code: String? = null,
     @SerialName("detail") val detail: String? = null,
     @SerialName("error") val error: String? = null,
@@ -51,16 +51,10 @@ internal fun Throwable.proxyOutcome(): String? = codedRefusal()?.outcome
 /** The list as its author sees it now, which an Update's `409 LIST_CHANGED` carries since 14.12.2026. */
 internal fun Throwable.proxyPublished(): PublishedListDto? = codedRefusal()?.published
 
-/** The list a `410 LINK_OFF` link was of, while everybody may open it. */
-internal fun Throwable.proxyListId(): String? = codedRefusal()?.listId
-
-/** One's own cards as another device kept them since, which a `409 OWN_CARDS_GONE` names while they are there. */
-internal fun Throwable.proxyOwnCards(): OwnCardsDto? = codedRefusal()?.ownCards
-
 /** The refusal in words, which is all that tells one `413 TOO_LARGE` limit from another. */
 internal fun Throwable.proxyError(): String? = codedRefusal()?.error
 
-private fun Throwable.codedRefusal(): CodedRefusalDto? =
+internal fun Throwable.codedRefusal(): CodedRefusalDto? =
     runCatching { networkJson.decodeFromString<CodedRefusalDto>(errorText()) }.getOrNull()
 
 /**
