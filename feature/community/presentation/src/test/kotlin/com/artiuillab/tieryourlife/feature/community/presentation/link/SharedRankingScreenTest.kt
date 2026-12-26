@@ -3,8 +3,15 @@ package com.artiuillab.tieryourlife.feature.community.presentation.link
 import android.app.Application
 import android.content.Intent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -155,6 +162,61 @@ class SharedRankingScreenTest {
 
     @Test
     fun loading() = capture("shared_ranking_loading", SharedRankingUiState.Loading)
+
+    @Test
+    @Config(qualifiers = "en-w1280dp-h800dp-land-mdpi")
+    fun loading_onATablet() = capture("shared_ranking_loading_tablet", SharedRankingUiState.Loading)
+
+    @Test
+    fun theBoard_arrivesWhereItsRowsWaited() = arrivesInPlace()
+
+    @Test
+    @Config(qualifiers = "en-w891dp-h411dp-land-mdpi")
+    fun heldSideways_theBoardArrivesInPlaceToo() = arrivesInPlace()
+
+    @Test
+    @Config(qualifiers = "en-w1280dp-h800dp-land-mdpi")
+    fun onATablet_theBoardArrivesInPlaceToo() = arrivesInPlace()
+
+    private fun arrivesInPlace() {
+        var state by mutableStateOf<SharedRankingUiState>(SharedRankingUiState.Loading)
+        composeRule.setContent {
+            TierYourLifeTheme { TestPictures.Provide { SharedRankingContent(state, ways) } }
+        }
+        val waited = composeRule.onAllNodesWithTag(SharedRankingTestTags.WAITING_ROW)[0].fetchSemanticsNode().boundsInRoot
+        composeRule.runOnIdle { state = shown }
+        val row = composeRule.onNodeWithTag(TierDetailTestTags.tierRow(0)).fetchSemanticsNode().boundsInRoot
+        assertEquals(waited.top, row.top, 1f)
+        assertEquals(waited.left, row.left, 1f)
+    }
+
+    @Test
+    fun nothingOnTheBoard_offersToMoveOrRemove() {
+        show(withOwnCards)
+        val nodes = composeRule.onAllNodes(hasAnyAncestor(hasTestTag(TierDetailTestTags.TIER_LIST)), useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue(nodes.isNotEmpty())
+        nodes.forEach { node ->
+            assertTrue(SemanticsActions.CustomActions !in node.config)
+            assertTrue(SemanticsActions.OnLongClick !in node.config)
+            node.config.getOrNull(SemanticsActions.OnClick)?.let { assertEquals("View picture", it.label) }
+        }
+    }
+
+    private val long = SharedRankingUiState.Shown(
+        sharedRanking.copy(
+            author = "Maximiliane Alexandra von Hohenstein-Wittgenstein",
+            list = sharedRanking.list.copy(summary = sharedRanking.list.summary.copy(title = "Every film A24 has released in cinemas since 2013")),
+            hasOwnCards = true,
+        ),
+    )
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h640dp-mdpi")
+    fun aLongName_onTheSmallestPhone() = capture("shared_ranking_long_320_de", long)
+
+    @Test
+    @Config(qualifiers = "en-w640dp-h360dp-land-mdpi")
+    fun aLongName_heldSideways() = capture("shared_ranking_long_sideways", long)
 
     @Test
     @Config(qualifiers = "de-w320dp-h640dp-mdpi")

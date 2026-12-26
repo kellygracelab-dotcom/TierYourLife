@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.link
 
+import android.text.BidiFormatter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -42,12 +44,12 @@ import com.artiuillab.tieryourlife.feature.community.presentation.components.sho
 import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderShareAction
 import com.artiuillab.tieryourlife.feature.tier.board.ShownBoardFrame
 import com.artiuillab.tieryourlife.feature.tier.board.ShownBoardPage
+import com.artiuillab.tieryourlife.feature.tier.board.ShownByline
 import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberSharePlacingLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
-import com.artiuillab.tieryourlife.feature.tier.board.R as BoardR
 
 /** Where the page leads. */
 class SharedRankingWays(
@@ -131,10 +133,12 @@ private fun ShownRanking(state: SharedRankingUiState.Shown, ways: SharedRankingW
 
 /** Whose list it is, unless it stands without an author, and who placed it. */
 @Composable
-private fun byline(ranking: SharedRanking): String {
+private fun byline(ranking: SharedRanking): ShownByline {
     val placedBy = stringResource(if (ranking.mine) R.string.shared_ranking_by_you else R.string.shared_ranking_by_visitor)
-    val author = ranking.author ?: return placedBy
-    return stringResource(BoardR.string.board_header_counts, stringResource(R.string.community_by_author, shownName(author)), placedBy)
+    // A name in Latin keeps its full stop on its own side of an Arabic line.
+    val direction = BidiFormatter.getInstance(LocalConfiguration.current.locales[0])
+    val author = ranking.author?.let { stringResource(R.string.community_by_author, direction.unicodeWrap(shownName(it))) }
+    return ShownByline(author, placedBy)
 }
 
 /** A visitor's way to a placing of their own, or whoever placed it back to theirs. */
@@ -226,5 +230,6 @@ object SharedRankingTestTags {
     const val MORE = "shared_ranking_more"
     const val REPORT = "shared_ranking_report"
     const val LOADING = "shared_ranking_loading"
+    const val WAITING_ROW = "shared_ranking_waiting_row"
     const val TROUBLE = "shared_ranking_trouble"
 }

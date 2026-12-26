@@ -38,7 +38,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.CenteredContent
@@ -77,8 +77,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
 /** What stands around a board that is only looked at. */
 class ShownBoardFrame(
-    /** Under the title: whose list it is and who placed it. */
-    val byline: String,
+    /** Under the title; null until it is known. */
+    val byline: ShownByline?,
     val onBack: () -> Unit,
     /** With its word, or the icon alone where there is no room for one. */
     val share: @Composable (worded: Boolean) -> Unit,
@@ -115,7 +115,9 @@ fun ShownBoardPage(list: TierList, frame: ShownBoardFrame, modifier: Modifier = 
             LocalPictureTap provides { viewing = it },
             LocalLargePictures provides largePictures,
         ) {
-            ProvideTextCardFitters { ShownBoardLayout(list, frame, shape) }
+            ProvideTextCardFitters {
+                ShownBoardLayout(list.title, frame, shape) { underBoard, scroll -> ShownRows(list, frame.footer, underBoard, scroll) }
+            }
             viewing?.let { PictureViewer(list, it, onClose = { viewing = null }) }
         }
     }
@@ -141,17 +143,37 @@ private enum class ShownShape {
     }
 }
 
+/** The page while nothing is known of it but its address: the same bar, so that the board arrives in its place. */
+@Composable
+fun ShownBoardArriving(frame: ShownBoardFrame, modifier: Modifier = Modifier, rows: @Composable (TierRowDensity) -> Unit) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val shape = ShownShape.of(maxWidth > maxHeight, short = WindowShape.isShort(maxHeight), wide = maxWidth >= WindowShape.MediumFrom)
+        val rowDensity = TierRowDensity.of(short = shape == ShownShape.Short, poolBeside = false, width = maxWidth)
+        ShownBoardLayout("", frame, shape) { _, _ ->
+            Column(
+                Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(rowDensity.rowGap),
+            ) { rows(rowDensity) }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ShownBoardLayout(list: TierList, frame: ShownBoardFrame, shape: ShownShape) {
+private fun ShownBoardLayout(
+    title: String,
+    frame: ShownBoardFrame,
+    shape: ShownShape,
+    board: @Composable (underBoard: Boolean, scroll: Modifier) -> Unit,
+) {
     val bar = rememberTopAppBarState()
     val folding = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = bar)
     val foot = frame.action?.takeIf { shape == ShownShape.Tall }
     Column(Modifier.fillMaxSize()) {
         when (shape) {
             ShownShape.Tall -> OwnBoardTopBar(
-                title = list.title,
-                counts = frame.byline,
+                title = title,
+                counts = "",
                 state = bar,
                 onBack = frame.onBack,
                 onMoreClick = {},
@@ -159,21 +181,21 @@ private fun ShownBoardLayout(list: TierList, frame: ShownBoardFrame, shape: Show
                 play = null,
                 publish = null,
                 readerActions = ReaderHeaderActions(share = frame.share, copy = {}),
-                countsLines = BYLINE_LINES,
+                countsLine = { Byline(frame.byline, MaterialTheme.typography.bodyMedium, twoLines = true, Modifier.padding(top = 2.dp)) },
                 overflow = { frame.overflow?.invoke() },
             )
             ShownShape.Short -> TierScreenTopBar(
-                title = list.title,
+                title = title,
                 onBack = frame.onBack,
                 readOnly = true,
                 compact = true,
                 trailing = { ShortBarEnd(frame) },
                 spanWindow = true,
-                subline = { Byline(frame.byline, lines = 1) },
+                subline = { Byline(frame.byline, MaterialTheme.typography.bodySmall, twoLines = false) },
             )
             ShownShape.Wide -> ReaderWideBar(
-                title = list.title,
-                header = WideReaderHeader(subline = { Byline(frame.byline, BYLINE_LINES) }),
+                title = title,
+                header = WideReaderHeader(subline = { Byline(frame.byline, MaterialTheme.typography.bodySmall, twoLines = false) }),
                 actions = ReaderHeaderActions(share = frame.share, copy = { frame.action?.invoke(Modifier) }),
                 play = null,
                 onBack = frame.onBack,
@@ -182,7 +204,7 @@ private fun ShownBoardLayout(list: TierList, frame: ShownBoardFrame, shape: Show
             )
         }
         CenteredContent(max = ContentWidth.Board, modifier = Modifier.weight(1f)) {
-            ShownRows(list, frame.footer, underBoard = foot != null, if (shape == ShownShape.Tall) Modifier.nestedScroll(folding.nestedScrollConnection) else Modifier)
+            board(foot != null, if (shape == ShownShape.Tall) Modifier.nestedScroll(folding.nestedScrollConnection) else Modifier)
         }
         if (foot != null) {
             Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -200,14 +222,8 @@ private fun RowScope.ShortBarEnd(frame: ShownBoardFrame) {
 }
 
 @Composable
-private fun Byline(text: String, lines: Int) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = lines,
-        overflow = TextOverflow.Ellipsis,
-    )
+private fun Byline(line: ShownByline?, style: TextStyle, twoLines: Boolean, modifier: Modifier = Modifier) {
+    if (line == null) BylineGhost(style, modifier) else BylineText(line, style, twoLines, modifier)
 }
 
 @Composable
@@ -293,6 +309,5 @@ private fun LeftCards(left: Tier, still: TierDragController, rows: LazyListState
     }
 }
 
-private const val BYLINE_LINES = 2
 private const val LEFT_TITLE = "left-title"
 private const val LEFT_CARDS = "left-cards"
