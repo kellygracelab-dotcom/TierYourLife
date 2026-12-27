@@ -318,6 +318,7 @@
     <string name="ranking_link_sub">Abre tu clasificación con los cambios posteriores. Se desactiva aquí</string>
     <string name="ranking_link_making">Creando el enlace…</string>
     <string name="ranking_link_own_cards">Quien tenga el enlace verá tus propias tarjetas, sus fotos y cómo las muevas después</string>
+    <string name="ranking_link_shows_another">Tu enlace muestra ahora otra versión de tu clasificación. Compártelo desde aquí y mostrará esta.</string>
     <string name="ranking_link_sign_in">Inicia sesión para compartir un enlace con tus propias tarjetas</string>
     <string name="ranking_link_off">Desactivar el enlace a mi clasificación</string>
     <string name="ranking_link_off_sub">Dejará de funcionar para todos</string>

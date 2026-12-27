@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.flow.Flow
@@ -11,13 +12,16 @@ import kotlinx.coroutines.flow.emptyFlow
  * the next opening. The website does the same (useLinkUpkeep.ts).
  */
 interface RankingLinkUpkeep {
-    /** The person changed [board], their placing of [listId]. It goes once they pause. */
-    fun changed(board: TierList, listId: String)
+    /** The person changed [board], the version [from] of their placing of [listId]. It goes once they pause. */
+    fun changed(board: TierList, listId: String, from: PlacingVersion)
+
+    /** [draft] was saved as the copy [uid], which is [board] now and says it from now on. */
+    fun saved(board: TierList, listId: String, draft: PlacingVersion.Draft, uid: String)
 
     /** The screen is left: whatever waits goes now. */
     fun left(listId: String)
 
-    suspend fun hasUnsent(listId: String): Boolean
+    suspend fun hasUnsent(listId: String, from: PlacingVersion): Boolean
 
     fun renamed(listId: String, before: TierItem, now: TierItem)
 
@@ -25,9 +29,10 @@ interface RankingLinkUpkeep {
     val said: Flow<String> get() = emptyFlow()
 
     data object None : RankingLinkUpkeep {
-        override fun changed(board: TierList, listId: String) = Unit
+        override fun changed(board: TierList, listId: String, from: PlacingVersion) = Unit
+        override fun saved(board: TierList, listId: String, draft: PlacingVersion.Draft, uid: String) = Unit
         override fun left(listId: String) = Unit
-        override suspend fun hasUnsent(listId: String): Boolean = false
+        override suspend fun hasUnsent(listId: String, from: PlacingVersion): Boolean = false
         override fun renamed(listId: String, before: TierItem, now: TierItem) = Unit
     }
 }

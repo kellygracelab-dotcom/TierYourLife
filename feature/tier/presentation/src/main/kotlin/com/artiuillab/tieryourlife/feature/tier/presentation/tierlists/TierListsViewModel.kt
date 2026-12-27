@@ -88,6 +88,7 @@ class TierListsViewModel @Inject constructor(
     private var offerAnswered: Boolean = false
     private var syncJob: Job? = null
     private var syncAgain = false
+    private var wording: Job? = null
     private val firstLists: FirstLists = FirstLists(viewModelScope) { account -> showWhatTheRunLeft(answeredFor = account) }
 
     private var restoringPictures: PictureRestore.Progress = PictureRestore.Progress.Idle
@@ -186,6 +187,22 @@ class TierListsViewModel @Inject constructor(
         if (waitOver) firstLists.over()
         lastLoadedLists = now
         emitSuccess()
+        wordCopies()
+    }
+
+    /** A copy saved in another language says its list's name in the reader's without being opened (Danylo's phone, 27.12). */
+    private fun wordCopies() {
+        if (wording?.isActive == true) return
+        wording = viewModelScope.launch {
+            runSuspendCatching {
+                val asked = mutableSetOf<Long>()
+                do {
+                    // One left without words all the same waits for the next load: each asking goes to the network.
+                    val copies = repository.copiesWithoutWords().filter(asked::add)
+                    copies.forEach { if (repository.refreshWords(it)) showWhatTheRunLeft() }
+                } while (copies.isNotEmpty())
+            }.onFailure { Timber.w(it, "Finding the copies' words failed") }
+        }
     }
 
     private fun signedInKey(): String? = (accounts.current() as? Account.SignedIn)?.recordKey
@@ -247,6 +264,7 @@ class TierListsViewModel @Inject constructor(
             loaded = true
             emitSuccess().join()
             keepBoards()
+            wordCopies()
             startedSync.request()
         }.onFailure { e ->
             Timber.w(e, "Loading tier lists failed")

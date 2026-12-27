@@ -88,8 +88,7 @@ fun OwnLinkRow(list: TierList, actions: OwnLinkActions, onDone: () -> Unit) {
             state.making -> stringResource(R.string.ranking_link_making)
             refusal != null -> refusal.words()
             signInFirst -> stringResource(R.string.ranking_link_sign_in)
-            list.hasOwnCards -> stringResource(R.string.ranking_link_own_cards)
-            else -> stringResource(R.string.ranking_link_sub)
+            else -> whatTheLinkShows(list, state)
         },
         tag = ShareTestTags.OWN_LINK,
         enabled = !state.busy && !hopeless,
@@ -97,6 +96,14 @@ fun OwnLinkRow(list: TierList, actions: OwnLinkActions, onDone: () -> Unit) {
         subtitleColor = if (refusal != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         onClick = if (signInFirst) actions.onSignIn else actions.onShare,
     )
+}
+
+/** That own cards go out is said whatever else is: the link's other version is said after it. */
+@Composable
+private fun whatTheLinkShows(list: TierList, state: OwnLinkState): String {
+    val ownCards = if (list.hasOwnCards) stringResource(R.string.ranking_link_own_cards) else null
+    val another = if (state.showsAnother) stringResource(R.string.ranking_link_shows_another) else null
+    return listOfNotNull(ownCards, another).joinToString("\n").ifEmpty { stringResource(R.string.ranking_link_sub) }
 }
 
 /** Taking the link away from everyone who has it; there only while there is one. */

@@ -52,6 +52,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
 import com.artiuillab.tieryourlife.feature.tier.board.share.KeepLinkCurrent
 import com.artiuillab.tieryourlife.feature.tier.board.share.OwnLinkActions
+import com.artiuillab.tieryourlife.feature.tier.board.share.PlacingOnScreen
 import com.artiuillab.tieryourlife.feature.tier.board.share.ShowRankingSheet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -98,7 +99,8 @@ fun CommunityListScreen(
 
     val own = (written as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }
     key(own?.reader) {
-        KeepLinkCurrent(ownLinks.upkeep, viewModel.publishedId, own?.mine, own?.changes ?: 0, viewModel.progress::placing)
+        val placed = own?.let { PlacingOnScreen(it.mine, viewModel.progress.versionOf(it), it.changes, it.savedDraft) }
+        KeepLinkCurrent(ownLinks.upkeep, viewModel.publishedId, placed, viewModel.progress::placing)
     }
 
     CommunityListScreenContent(

@@ -98,8 +98,9 @@ class TapOnTheirsTest {
         assertEquals("the rest starts from the author's", listOf("Avatar", "Titanic"), titlesIn(now.mine, 1))
         assertEquals("the author's own is as it was", films, now.theirs)
 
+        val draft = now.draftId
         assertTrue(history.undo())
-        assertEquals(theirs.copy(changes = 2), now)
+        assertEquals(theirs.copy(changes = 2, draftId = draft), now)
     }
 
     @Test

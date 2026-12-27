@@ -9,12 +9,14 @@ import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.LinkTurnedOff
 import com.artiuillab.tieryourlife.feature.community.domain.model.NoSuchLink
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.model.SharedRanking
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SharedRankings
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
@@ -39,15 +41,27 @@ class PlacingsHere @Inject constructor(
     private val boards: TierRepository,
     private val drafts: RankingDrafts,
     private val unsaved: UnsavedRankings,
+    private val links: RankingLinks,
 ) {
-    /** [owner]'s placing of the list behind [ranking]; an account's saved ones are all here. */
+    /**
+     * [owner]'s placing of the list behind [ranking], in the version the link follows; an account's saved ones are all
+     * here. The list's page shows a draft over the copy, and changes made there would not reach a link to the copy.
+     */
     internal suspend fun of(ranking: SharedRanking, owner: String?): OwnPlacing? {
         val listId = ranking.list.summary.id
-        val copy = boards.getCopiesOf(listId).maxByOrNull { it.editedAt ?: 0 }
-        if (!ranking.listAvailable) return copy?.let { OwnPlacing.OnBoard(it.id) }
-        val begun = copy != null || unsaved.read(listId, owner) != null || (drafts.read(listId, owner)?.placed ?: 0) > 0
+        val copies = boards.getCopiesOf(listId).sortedByDescending { it.editedAt ?: 0 }
+        val copy = when (val from = links.sharedFrom(listId)) {
+            is PlacingVersion.Copy -> copies.firstOrNull { it.uid == from.uid }
+            is PlacingVersion.Draft -> null
+            null -> copies.firstOrNull()
+        } ?: copies.firstOrNull().takeIf { !ranking.listAvailable }
+        if (copy != null) return OwnPlacing.OnBoard(copy.id, copy.uid)
+        if (!ranking.listAvailable) return null
+        val begun = copies.isNotEmpty() || unsaved.read(listId, owner) != null || (drafts.read(listId, owner)?.placed ?: 0) > 0
         return OwnPlacing.OnTheList.takeIf { begun }
     }
+
+    internal suspend fun adopt(ranking: SharedRanking, copy: OwnPlacing.OnBoard) = links.adopt(ranking.list.summary.id, ranking.code, copy.uid)
 }
 
 @HiltViewModel
@@ -85,6 +99,13 @@ class SharedRankingViewModel @Inject constructor(
     /** Back from changing one's own placing: the link may say another one now. */
     fun returned() {
         if (mine() != null) read()
+    }
+
+    /** The copy is about to be changed: a link made on another device is kept up from this one too. */
+    fun editing() {
+        val shown = _state.value as? SharedRankingUiState.Shown ?: return
+        val copy = shown.own as? OwnPlacing.OnBoard ?: return
+        viewModelScope.launch { placings.adopt(shown.ranking, copy) }
     }
 
     private fun mine(): SharedRanking? = (_state.value as? SharedRankingUiState.Shown)?.ranking?.takeIf { it.mine }

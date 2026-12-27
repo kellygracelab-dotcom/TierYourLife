@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityAp
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.RankingLinksApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.SharedCardsApi
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardDto
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
@@ -110,8 +111,12 @@ class SiteRankingLinksTest {
         tiers = board.tiers.map { if (it.isPool) it else it.copy(items = it.items + TierItem(3, "", "file:///me/photo", uid = "mine")) },
     )
 
-    private suspend fun shared(what: TierList = board) = links.share(what, "list").getOrThrow()
-    private suspend fun refusalOf(what: TierList = board) = (links.share(what, "list").exceptionOrNull() as RankingLinkRefused).reason
+    private val draft = PlacingVersion.Draft()
+    private val draftBesideCopy = PlacingVersion.Draft(besideCopy = true)
+    private val copy = PlacingVersion.Copy("copy")
+
+    private suspend fun shared(what: TierList = board, from: PlacingVersion = draft) = links.share(what, "list", from).getOrThrow()
+    private suspend fun refusalOf(what: TierList = board) = (links.share(what, "list", draft).exceptionOrNull() as RankingLinkRefused).reason
 
     @Test
     fun sharingAgain_changesTheSameLink() = runTest {
@@ -318,11 +323,11 @@ class SiteRankingLinksTest {
 
     @Test
     fun aLaterChange_goesToTheLinkThereIs_andNoneIsMadeForIt() = runTest {
-        links.refresh(board, "list").getOrThrow()
+        links.refresh(board, "list", draft).getOrThrow()
         assertTrue("no link, nothing to say", calls.isEmpty())
 
         shared()
-        links.refresh(board.allLoved(), "list").getOrThrow()
+        links.refresh(board.allLoved(), "list", draft).getOrThrow()
         assertEquals(listOf("POST api/rank", "PUT api/rank/code1"), calls)
         assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last())
     }
@@ -330,17 +335,17 @@ class SiteRankingLinksTest {
     @Test
     fun whatTheLinkSaysAlready_isNotSentAgain_andIsNoLongerUnsent() = runTest {
         shared()
-        links.noteUnsent("list")
-        assertTrue(links.hasUnsent("list"))
-        links.refresh(board, "list").getOrThrow()
+        links.noteUnsent("list", draft)
+        assertTrue(links.hasUnsent("list", draft))
+        links.refresh(board, "list", draft).getOrThrow()
         assertEquals(listOf("POST api/rank"), calls)
-        assertFalse(links.hasUnsent("list"))
+        assertFalse(links.hasUnsent("list", draft))
     }
 
     @Test
     fun anEmptiedBoard_leavesTheLinkAsItWas() = runTest {
         shared()
-        links.refresh(board.returned(), "list").getOrThrow()
+        links.refresh(board.returned(), "list", draft).getOrThrow()
         assertEquals(listOf("POST api/rank"), calls)
         assertTrue(links.has("list"))
     }
@@ -348,10 +353,10 @@ class SiteRankingLinksTest {
     @Test
     fun aChangeThatDidNotGo_staysUnsent_andTheLinkKnown() = runTest {
         shared()
-        links.noteUnsent("list")
+        links.noteUnsent("list", draft)
         refuse("PUT api/rank/code1", 503, "UNAVAILABLE")
-        assertTrue(links.refresh(board.allLoved(), "list").isFailure)
-        assertTrue(links.hasUnsent("list"))
+        assertTrue(links.refresh(board.allLoved(), "list", draft).isFailure)
+        assertTrue(links.hasUnsent("list", draft))
         assertTrue(links.has("list"))
     }
 
@@ -359,7 +364,7 @@ class SiteRankingLinksTest {
     fun aLinkThatIsGone_isForgotten_andNoNewOneIsMade() = runTest {
         shared()
         refuse("PUT api/rank/code1", 410, "LINK_OFF")
-        links.refresh(board.allLoved(), "list").getOrThrow()
+        links.refresh(board.allLoved(), "list", draft).getOrThrow()
         assertFalse(links.has("list"))
         assertEquals(1, calls.count { it.startsWith("POST") })
     }
@@ -368,7 +373,7 @@ class SiteRankingLinksTest {
     fun aNewCardOfOnesOwn_waitsForAPress() = runTest {
         accounts.accounts.value = ann
         shared()
-        links.refresh(withPhoto, "list").getOrThrow()
+        links.refresh(withPhoto, "list", draft).getOrThrow()
         assertEquals("the photograph was not agreed to", listOf("POST api/rank"), calls)
 
         shared(withPhoto)
@@ -381,11 +386,11 @@ class SiteRankingLinksTest {
         shared(withPhoto)
         calls.clear()
 
-        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.allLoved(), "list", draft).getOrThrow()
         assertEquals(listOf("PUT api/rank/code1"), calls)
         assertTrue(bodies.last(), """"revision":1,"keys":["mine"]""" in bodies.last())
 
-        links.refresh(board, "list").getOrThrow()
+        links.refresh(board, "list", draft).getOrThrow()
         assertEquals("PUT api/rank/code1", calls.last())
         assertFalse(bodies.last(), "mine" in bodies.last())
     }
@@ -400,9 +405,9 @@ class SiteRankingLinksTest {
         shared(withPhoto.withSecondPhoto())
         calls.clear()
 
-        links.refresh(withPhoto, "list").getOrThrow()
+        links.refresh(withPhoto, "list", draft).getOrThrow()
         assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["mine"]}""" in bodies.last())
-        links.refresh(withPhoto.withSecondPhoto(), "list").getOrThrow()
+        links.refresh(withPhoto.withSecondPhoto(), "list", draft).getOrThrow()
         assertEquals("without a press no card is kept anew", listOf("PUT api/rank/code1"), calls)
     }
 
@@ -413,11 +418,11 @@ class SiteRankingLinksTest {
         calls.clear()
         refuse("PUT api/rank/code1", 409, "OWN_CARDS_GONE")
 
-        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.allLoved(), "list", draft).getOrThrow()
         assertEquals(listOf("PUT api/rank/code1", "PUT api/rank/code1"), calls)
         assertTrue(bodies.last(), """"rows":[[0,1]]""" in bodies.last() && "ownCards" !in bodies.last())
         assertTrue(bodies.last(), """"knownRevision":null""" in bodies.last())
-        assertFalse(links.hasUnsent("list"))
+        assertFalse(links.hasUnsent("list", draft))
     }
 
     private fun keptElsewhere(revision: Int, vararg keys: String) =
@@ -431,14 +436,14 @@ class SiteRankingLinksTest {
         calls.clear()
         keptElsewhere(9, "unknown here", "second")
 
-        links.refresh(withPhoto.withSecondPhoto().allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.withSecondPhoto().allLoved(), "list", draft).getOrThrow()
         assertEquals(listOf("PUT api/rank/code1", "PUT api/rank/code1"), calls)
         assertTrue(bodies[bodies.lastIndex - 1], """"knownRevision":1""" in bodies[bodies.lastIndex - 1])
         assertTrue(bodies.last(), """"rows":[[0,2,1]]""" in bodies.last() && """"knownRevision":9""" in bodies.last())
         assertTrue(bodies.last(), """"ownCards":{"revision":9,"keys":["second"]}""" in bodies.last())
 
         calls.clear()
-        links.refresh(withPhoto.withSecondPhoto().allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.withSecondPhoto().allLoved(), "list", draft).getOrThrow()
         assertTrue("it says so already", calls.isEmpty())
         shared(withPhoto.withSecondPhoto())
         assertEquals(listOf("PUT lists/list/shared-cards/mine", "PUT api/rank/code1"), calls)
@@ -449,7 +454,7 @@ class SiteRankingLinksTest {
         accounts.accounts.value = ann
         shared()
         keptElsewhere(4, "mine")
-        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.allLoved(), "list", draft).getOrThrow()
         assertTrue(bodies[bodies.lastIndex - 1], """"knownRevision":null""" in bodies[bodies.lastIndex - 1])
         assertTrue(bodies.last(), """"ownCards":{"revision":4,"keys":["mine"]}""" in bodies.last() && """"knownRevision":4""" in bodies.last())
     }
@@ -461,13 +466,13 @@ class SiteRankingLinksTest {
         calls.clear()
         keptElsewhere(9, "mine")
         keptElsewhere(10, "mine")
-        assertTrue(links.refresh(withPhoto.allLoved(), "list").isFailure)
+        assertTrue(links.refresh(withPhoto.allLoved(), "list", draft).isFailure)
         assertEquals(List(2) { "PUT api/rank/code1" }, calls)
-        assertTrue(links.hasUnsent("list"))
+        assertTrue(links.hasUnsent("list", draft))
 
-        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.allLoved(), "list", draft).getOrThrow()
         assertTrue(bodies.last(), """"ownCards":{"revision":10,"keys":["mine"]}""" in bodies.last() && """"knownRevision":10""" in bodies.last())
-        assertFalse(links.hasUnsent("list"))
+        assertFalse(links.hasUnsent("list", draft))
     }
 
     @Test
@@ -476,7 +481,7 @@ class SiteRankingLinksTest {
         shared(withPhoto)
         calls.clear()
         keptElsewhere(11, "of another board")
-        links.refresh(withPhoto.allLoved(), "list").getOrThrow()
+        links.refresh(withPhoto.allLoved(), "list", draft).getOrThrow()
         assertEquals(List(2) { "PUT api/rank/code1" }, calls)
         assertTrue(bodies.last(), "ownCards" !in bodies.last() && """"knownRevision":11""" in bodies.last())
     }
@@ -494,7 +499,7 @@ class SiteRankingLinksTest {
         links.renamed("list", page.own(), saved.own())
         calls.clear()
 
-        links.refresh(saved.allLoved(), "list").getOrThrow()
+        links.refresh(saved.allLoved(), "list", draft).getOrThrow()
         assertEquals(listOf("PUT api/rank/code1"), calls)
         assertTrue(bodies.last(), """"keys":["card3"]""" in bodies.last())
     }
@@ -523,7 +528,7 @@ class SiteRankingLinksTest {
         sharedUnderTheFormerName()
         repeat(2) { time ->
             val placed = withFound("tmdb:603").let { if (time == 0) it else it.allLoved() }
-            links.refresh(placed, "list").getOrThrow()
+            links.refresh(placed, "list", draft).getOrThrow()
             assertTrue(bodies.last(), """"ownCards":{"revision":5,"keys":["card3"]}""" in bodies.last() && """"rows":[[0,""" in bodies.last())
         }
         assertEquals(List(2) { "PUT api/rank/code1" }, calls)
@@ -538,7 +543,7 @@ class SiteRankingLinksTest {
     fun aCardSentUnderItsFormerName_isFoundByItsUid_onceTheWebsiteKeptIt() = runTest {
         sharedUnderTheFormerName()
         keptElsewhere(6, "tmdb:603")
-        links.refresh(withFound("tmdb:603"), "list").getOrThrow()
+        links.refresh(withFound("tmdb:603"), "list", draft).getOrThrow()
         assertTrue(bodies.last(), """"ownCards":{"revision":6,"keys":["tmdb:603"]}""" in bodies.last() && """"knownRevision":6""" in bodies.last())
     }
 
@@ -547,7 +552,7 @@ class SiteRankingLinksTest {
         sharedUnderTheFormerName()
         keptElsewhere(6, "card3")
         kept.keep(kept.read("list", "ann")!!.copy(own = KeptOwnCards(5, emptyList())))
-        links.refresh(withFound("tmdb:603"), "list").getOrThrow()
+        links.refresh(withFound("tmdb:603"), "list", draft).getOrThrow()
         assertTrue(bodies.last(), "ownCards" !in bodies.last())
     }
 
@@ -557,7 +562,7 @@ class SiteRankingLinksTest {
     fun aCardSentUnderItsFormerName_andNamedAnewBySaving_staysInTheLink() = runTest {
         sharedUnderTheFormerName()
         links.renamed("list", found("tmdb:603"), found("saved"))
-        links.refresh(withFound("saved"), "list").getOrThrow()
+        links.refresh(withFound("saved"), "list", draft).getOrThrow()
         assertTrue(bodies.last(), """"ownCards":{"revision":5,"keys":["card3"]}""" in bodies.last())
     }
 
@@ -567,7 +572,93 @@ class SiteRankingLinksTest {
         shared(withFound("first"))
         links.renamed("list", found("first"), found("second"))
         links.renamed("list", found("second"), found("third"))
-        links.refresh(withFound("third").allLoved(), "list").getOrThrow()
+        links.refresh(withFound("third").allLoved(), "list", draft).getOrThrow()
         assertTrue(bodies.last(), """"ownCards":{"revision":1,"keys":["first"]}""" in bodies.last())
+    }
+
+    @Test
+    fun madeFromTheCopy_itIsNotChangedByAnOldDraft_untilThatIsShared() = runTest {
+        shared(from = copy)
+        links.noteUnsent("list", draftBesideCopy)
+        links.refresh(board.allLoved(), "list", draftBesideCopy).getOrThrow()
+        assertEquals(listOf("POST api/rank"), calls)
+        assertFalse(links.hasUnsent("list", copy))
+
+        shared(board.allLoved(), from = draftBesideCopy)
+        assertEquals(PlacingVersion.Draft(), links.sharedFrom("list"))
+        calls.clear()
+        links.refresh(board, "list", copy).getOrThrow()
+        assertTrue("and now the copy is the one that waits for a press", calls.isEmpty())
+    }
+
+    @Test
+    fun whatTheCopyDidNotSend_isNotSentByTheDraft_norByAnotherCopy() = runTest {
+        shared(from = copy)
+        links.noteUnsent("list", copy)
+        listOf(draftBesideCopy, PlacingVersion.Copy("another")).forEach { assertFalse("$it", links.hasUnsent("list", it)) }
+        assertTrue(links.hasUnsent("list", copy))
+    }
+
+    @Test
+    fun aDraftThatWasSaved_isFollowedAsTheCopy_withWhatItHadNotSent() = runTest {
+        shared()
+        links.noteUnsent("list", draft)
+        links.saved("list", draft, "copy")
+        assertEquals(copy, links.sharedFrom("list"))
+        assertTrue(links.hasUnsent("list", copy))
+        links.refresh(board.allLoved(), "list", copy).getOrThrow()
+        assertEquals("PUT api/rank/code1", calls.last())
+
+        links.saved("list", draft, "another")
+        assertEquals("a link to one copy is not moved by saving another", copy, links.sharedFrom("list"))
+    }
+
+    @Test
+    fun aPressThatWasRefused_leavesTheVersionAsItWas() = runTest {
+        shared(from = copy)
+        refuse("PUT api/rank/code1", 503, "UNAVAILABLE")
+        assertTrue(links.share(board.allLoved(), "list", draftBesideCopy).isFailure)
+        assertEquals(copy, links.sharedFrom("list"))
+    }
+
+    @Test
+    fun aLinkFromBeforeVersionsWereKept_isTheCopys_andTheDraftsOnlyWithNoCopy() = runTest {
+        accounts.accounts.value = ann
+        val former = KeptRankingLink("list", "ann", "code1")
+        kept.keep(former)
+        assertNull(links.sharedFrom("list"))
+        links.refresh(board.allLoved(), "list", draftBesideCopy).getOrThrow()
+        assertTrue(calls.isEmpty())
+        links.refresh(board.allLoved(), "list", copy).getOrThrow()
+        assertEquals(listOf("PUT api/rank/code1"), calls)
+        assertEquals(copy, links.sharedFrom("list"))
+
+        kept.keep(former)
+        links.refresh(board, "list", draft).getOrThrow()
+        assertEquals(PlacingVersion.Draft(), links.sharedFrom("list"))
+    }
+
+    @Test
+    fun aDraftBegunAnew_isNotTheOneThatWasShared() = runTest {
+        val first = PlacingVersion.Draft("first")
+        val second = PlacingVersion.Draft("second")
+        shared(from = first)
+        links.refresh(board.allLoved(), "list", second).getOrThrow()
+        assertEquals(listOf("POST api/rank"), calls)
+        links.saved("list", second, "copy")
+        assertEquals(first, links.sharedFrom("list"))
+        assertTrue(links.follows("list", first) && !links.follows("list", second))
+    }
+
+    @Test
+    fun aLinkFromAnotherDevice_isKeptUpFromTheCopyOpenedHere_andOneKnownHereIsLeft() = runTest {
+        links.adopt("list", "site", "copy")
+        assertFalse("a guest has none elsewhere", links.has("list"))
+        accounts.accounts.value = ann
+        links.adopt("list", "site", "copy")
+        links.adopt("list", "other", "another")
+        links.refresh(board, "list", copy).getOrThrow()
+        assertEquals(listOf("PUT api/rank/site"), calls)
+        assertTrue(bodies.last(), """"knownRevision":null""" in bodies.last())
     }
 }

@@ -14,7 +14,12 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TrashEntry
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.minutes
+
+/** A list that is gone, or a phone with no network, is not asked about at every look at one's lists. */
+private val ASKED_AGAIN_AFTER = 10.minutes
 
 /**
  * The boards as the reader's language says them: a copy of somebody's list in that list's words, everywhere a board is
@@ -26,6 +31,7 @@ class WordedTierRepository internal constructor(
     private val words: FileCopyWords,
     private val originals: OriginalLists,
     private val languageTag: () -> String,
+    private val now: () -> Long = System::currentTimeMillis,
 ) : TierRepository by boards {
 
     @Inject
@@ -34,13 +40,27 @@ class WordedTierRepository internal constructor(
 
     private val shown = ShownWords()
 
+    /** When a copy's words were last looked for in vain, by its uid and the language. */
+    private val notFoundAt = ConcurrentHashMap<Pair<String, String>, Long>()
+
     override suspend fun refreshWords(id: Long): Boolean {
         val board = boards.getTierListById(id)?.takeIf { it.isPrivateCopy } ?: return false
         val source = requireNotNull(board.takenFrom)
         val known = words.of(board.uid, locale()) != null
-        val list = originals.now(source) ?: originals.lastSeen(source)?.takeUnless { known } ?: return false
+        val list = originals.now(source) ?: originals.lastSeen(source)?.takeUnless { known }
+        if (list == null) {
+            notFoundAt[board.uid to locale()] = now()
+            return false
+        }
         return words.keep(board.uid, locale(), withContext(Dispatchers.Default) { list.wordsFor(board, languageTag()) })
     }
+
+    override suspend fun copiesWithoutWords(): List<Long> = boards.getTierListSummaries()
+        .filter { it.takenFrom != null && it.publishedId == null && words.of(it.uid, locale()) == null && !askedLately(it.uid) }
+        .map { it.id }
+
+    private fun askedLately(uid: String): Boolean =
+        notFoundAt[uid to locale()]?.let { now() - it < ASKED_AGAIN_AFTER.inWholeMilliseconds } == true
 
     override suspend fun getTierListById(id: Long): TierList? = boards.getTierListById(id)?.let { worded(it) }
 

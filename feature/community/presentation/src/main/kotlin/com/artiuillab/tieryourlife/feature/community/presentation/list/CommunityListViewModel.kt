@@ -37,6 +37,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.follow.GuestFo
 import com.artiuillab.tieryourlife.feature.community.presentation.list.components.PrivateRankingProgress
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.communityListRoute
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
+import com.artiuillab.tieryourlife.feature.tier.board.share.SavedDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
@@ -406,7 +407,7 @@ class CommunityListViewModel @Inject constructor(
             }
             if (progress.ownerKey != owner || !progress.isCurrentOwner) return@launch
             if ((_state.value as? CommunityListUiState.Success)?.version == current.version) {
-                finishSaving(newId, saved)
+                finishSaving(newId, saved, which)
                 if (saved) history.clear()
             }
             if (saved && current.savedId == null) {
@@ -419,11 +420,16 @@ class CommunityListViewModel @Inject constructor(
         }
     }
 
-    private fun finishSaving(id: Long?, saved: Boolean) {
+    private fun finishSaving(id: Long?, saved: Boolean, which: Showing) {
         _state.update { now ->
             when {
                 now !is CommunityListUiState.Success -> now
-                saved -> now.copy(saving = false, savedId = id, unsaved = false, pickedUp = false, gameStep = null)
+                saved -> now.copy(
+                    saving = false, savedId = id, unsaved = false, pickedUp = false, gameStep = null,
+                    // The author's placing kept as one's own is not what a link here was made from.
+                    savedDraft = if (which == Showing.Mine) SavedDraft(now.draftId, (now.savedDraft?.time ?: 0) + 1) else now.savedDraft,
+                    draftId = "",
+                )
                 else -> now.copy(saving = false)
             }
         }
@@ -519,6 +525,8 @@ private fun CommunityListUiState.Success.keepingWhatTheReaderDid(before: Communi
     rankingShown = before.rankingShown,
     rankingAt = before.rankingAt,
     changes = before.changes,
+    draftId = before.draftId,
+    savedDraft = before.savedDraft,
 )
 
 /** The one tier a published list does not carry: where its unplaced cards wait. */

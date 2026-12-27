@@ -103,6 +103,7 @@ internal fun SummaryRows.toSummaries(): List<TierListSummary> {
             editedAt = board.editedAt,
             favouritedAt = board.favouritedAt,
             uid = board.uid,
+            takenFrom = board.takenFrom,
         )
     }
 }

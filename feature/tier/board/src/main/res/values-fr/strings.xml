@@ -318,6 +318,7 @@
     <string name="ranking_link_sub">Ouvre votre classement, avec vos changements futurs. Désactivable ici</string>
     <string name="ranking_link_making">Création du lien…</string>
     <string name="ranking_link_own_cards">Avec ce lien, chacun verra vos propres cartes, leurs photos et vos déplacements futurs</string>
+    <string name="ranking_link_shows_another">Votre lien montre pour l’instant une autre version de votre classement. Partagez-le d’ici et il montrera celle-ci.</string>
     <string name="ranking_link_sign_in">Connectez-vous pour partager un lien avec vos propres cartes</string>
     <string name="ranking_link_off">Désactiver le lien vers mon classement</string>
     <string name="ranking_link_off_sub">Il ne fonctionnera plus pour personne</string>

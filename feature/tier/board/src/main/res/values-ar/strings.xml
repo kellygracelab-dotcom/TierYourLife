@@ -360,6 +360,7 @@
     <string name="ranking_link_sub">يفتح ترتيبك مع تغييراتك اللاحقة. يمكنك إيقافه هنا</string>
     <string name="ranking_link_making">جارٍ إنشاء الرابط…</string>
     <string name="ranking_link_own_cards">سيرى كل من لديه الرابط بطاقاتك الخاصة وصورها وكيف تنقلها لاحقًا</string>
+    <string name="ranking_link_shows_another">يعرض رابطك الآن نسخة أخرى من ترتيبك. شاركه من هنا وسيعرض هذه النسخة.</string>
     <string name="ranking_link_sign_in">سجّل الدخول لمشاركة رابط يتضمّن بطاقاتك الخاصة</string>
     <string name="ranking_link_off">إيقاف رابط ترتيبي</string>
     <string name="ranking_link_off_sub">سيتوقف عن العمل لدى الجميع</string>

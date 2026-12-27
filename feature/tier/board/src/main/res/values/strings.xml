@@ -306,6 +306,7 @@
     <string name="ranking_link_sub">Opens your ranking, with later changes. You can turn it off here</string>
     <string name="ranking_link_making">Making the link…</string>
     <string name="ranking_link_own_cards">Anyone with the link will see your own cards, their photos and how you move them later</string>
+    <string name="ranking_link_shows_another">Your link shows another version of your ranking now. Share it from here, and it will show this one.</string>
     <string name="ranking_link_sign_in">Sign in to share a link with your own cards</string>
     <string name="ranking_link_off">Turn off the link to my ranking</string>
     <string name="ranking_link_off_sub">It will stop working for everyone</string>

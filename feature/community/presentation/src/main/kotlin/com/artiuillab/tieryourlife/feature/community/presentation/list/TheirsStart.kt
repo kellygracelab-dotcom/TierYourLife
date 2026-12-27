@@ -75,7 +75,7 @@ internal class TheirsStart(
         notice: (name: String?, undoId: Long) -> ListNotice,
         newMine: (CommunityListUiState.Success) -> TierList,
     ) {
-        told(history.apply(newMine(current)) ?: return) { id -> notice(current.theirsName, id) }
+        told(history.apply(newMine(current), anew = true) ?: return) { id -> notice(current.theirsName, id) }
     }
 
     private fun told(id: Long, notice: (Long) -> ListNotice) {

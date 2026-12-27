@@ -31,8 +31,8 @@ sealed interface SharedRankingUiState {
 sealed interface OwnPlacing {
     data object OnTheList : OwnPlacing
 
-    /** The list is gone, and the copy of it stays. */
-    data class OnBoard(val id: Long) : OwnPlacing
+    /** The saved copy: what the link follows, or all there is once the list is gone. */
+    data class OnBoard(val id: Long, val uid: String = "") : OwnPlacing
 }
 
 /** The cards where the link has them, in the words of a reader in [languageTag]. */

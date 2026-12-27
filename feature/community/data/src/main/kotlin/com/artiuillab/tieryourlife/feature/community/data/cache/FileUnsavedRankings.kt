@@ -152,14 +152,15 @@ class FileUnsavedRankings internal constructor(
 }
 
 @Serializable
-private data class UnsavedRecord(val version: Long, val cards: List<CardRecord>, val tiers: List<TierRecord>) {
-    fun toDomain() = UnsavedRanking(version, cards.map { it.toDomain() }, tiers.map { it.toDomain() })
+private data class UnsavedRecord(val version: Long, val cards: List<CardRecord>, val tiers: List<TierRecord>, val draftId: String = "") {
+    fun toDomain() = UnsavedRanking(version, cards.map { it.toDomain() }, tiers.map { it.toDomain() }, draftId)
 
     companion object {
         fun of(ranking: UnsavedRanking, picture: (String) -> String?) = UnsavedRecord(
             ranking.version,
             ranking.cards.map { CardRecord.of(it, picture) },
             ranking.tiers.map { TierRecord.of(it, picture) },
+            ranking.draftId,
         )
     }
 }

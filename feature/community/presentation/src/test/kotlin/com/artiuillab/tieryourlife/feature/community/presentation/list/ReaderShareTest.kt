@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.tier.board.share.OwnLinkActions
 import com.artiuillab.tieryourlife.feature.tier.board.share.OwnRankingLink
@@ -48,7 +49,7 @@ class ReaderShareTest {
     private val sent = mutableListOf<Pair<String, TierList>>()
     private val links = object : RankingLinks by RankingLinks.None {
         override suspend fun has(listId: String) = false
-        override suspend fun share(board: TierList, listId: String): Result<String> {
+        override suspend fun share(board: TierList, listId: String, from: PlacingVersion): Result<String> {
             sent += listId to board
             return Result.success("https://tieryourlife.com/r/abc")
         }
@@ -63,8 +64,8 @@ class ReaderShareTest {
                 val link = remember { OwnRankingLink(links, scope) }
                 val ownLink = OwnLinkActions(
                     link, signedIn = state.signedIn,
-                    onOpened = { link.opened(state.listId) },
-                    onShare = { link.share(state.listId) { send -> send(state.mine) } },
+                    onOpened = { link.opened(state.listId, PlacingVersion.Draft()) },
+                    onShare = { link.share(state.listId, PlacingVersion.Draft()) { send -> send(state.mine) } },
                     onTurnOff = {}, onSignIn = { signIns++ },
                 )
                 CommunityListScreenContent(state = state, onBack = {}, onMoveItem = { _, _, _ -> }, onSave = {}, onRetry = {}, ownLink = ownLink)

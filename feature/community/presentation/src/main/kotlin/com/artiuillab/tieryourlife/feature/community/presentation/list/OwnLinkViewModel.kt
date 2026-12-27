@@ -18,8 +18,8 @@ class OwnLinkViewModel @Inject constructor(links: RankingLinks, val upkeep: Rank
 internal fun CommunityListViewModel.ownLink(link: OwnRankingLink, signedIn: Boolean, onSignIn: () -> Unit) = OwnLinkActions(
     link = link,
     signedIn = signedIn,
-    onOpened = { link.opened(publishedId) },
-    onShare = { link.share(publishedId) { send -> progress.withPublicBoard(send).fold(onSuccess = { it }, onFailure = { Result.failure(it) }) } },
+    onOpened = { link.opened(publishedId, progress.version) },
+    onShare = { link.share(publishedId, progress.version) { send -> progress.withPublicBoard(send).fold(onSuccess = { it }, onFailure = { Result.failure(it) }) } },
     onTurnOff = { link.turnOff(publishedId) },
     onSignIn = {
         progress.keepTrialForRankingSignIn()
