@@ -30,6 +30,8 @@ data class TierListSummary(
     /** On its way out from this phone: published, or an Update, still going. */
     val updating: Boolean = false,
     val uid: String = "",
+    /** The published list this board is a copy of. */
+    val takenFrom: String? = null,
 ) {
     val isPublic: Boolean get() = publishedId != null || rankingOf != null
 
@@ -73,6 +75,7 @@ fun TierList.summary(): TierListSummary = TierListSummary(
     favouritedAt = favouritedAt,
     hasTwin = hasTwin,
     uid = uid,
+    takenFrom = takenFrom,
 )
 
 /** Each card picture somebody moved, by its address, as a collage cell looks it up. */

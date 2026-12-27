@@ -10,12 +10,16 @@ import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.FakeOpenedLists
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRanking
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
 import com.artiuillab.tieryourlife.feature.tier.domain.RecordingTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
+import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
@@ -184,6 +188,61 @@ class UnsavedRankingPageTest {
         assertFalse(page.loaded().pickedUp)
     }
 
+    /** Which version a link shared here would follow: a move over the saved copy is not the copy's until it is saved. */
+    @Test
+    fun mineIsTheCopy_untilItIsMovedOverIt_andAgainOnceSaved() = onMain {
+        var copy: TierList? = null
+        val boards = object : TierRepository by RecordingTierRepository() {
+            override suspend fun getCopiesOf(publishedId: String) = listOfNotNull(copy)
+            override suspend fun getTierListById(id: Long) = copy
+            override suspend fun saveReaderVersion(previous: TierList?, board: TierList, source: String, version: Long, choice: RankingChoice?): Long {
+                copy = board.copy(id = 9, uid = "copy", takenFrom = source, originVersion = version)
+                return 9
+            }
+        }
+        val page = open(boards = boards)
+        page.moveItem(HEREDITARY, S, 0)
+        val first = page.progress.version as PlacingVersion.Draft
+        assertFalse(first.besideCopy)
+        page.saveToMyLists()
+        page.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null && !it.saving }
+        assertEquals(PlacingVersion.Copy("copy"), page.progress.version)
+        val saved = page.loaded().savedDraft
+        assertEquals(first.id, saved?.id)
+
+        page.moveItem(MOONLIGHT, S, 0)
+        val second = page.progress.version as PlacingVersion.Draft
+        assertTrue(second.besideCopy && second.id != first.id)
+        settled { size == 1 }
+        val again = open(boards = boards)
+        assertEquals("the same one, found again", second, again.progress.version)
+        again.theirsStart.startOver()
+        assertEquals(PlacingVersion.Copy("copy"), again.progress.version)
+        assertNull("thrown away is not saved", again.loaded().savedDraft)
+    }
+
+    /** What was shared from a draft is not overwritten by the next one's first move, and Undo goes back to the same. */
+    @Test
+    fun aDraftBegunAnew_isAnother_untilThatIsUndone() = onMain {
+        val page = open()
+        page.moveItem(HEREDITARY, S, 0)
+        val first = page.loaded().draftId
+        page.moveItem(MOONLIGHT, S, 0)
+        assertEquals(first, page.loaded().draftId)
+
+        page.theirsStart.startFromScratch()
+        page.moveItem(MOONLIGHT, A, 0)
+        val second = page.loaded().draftId
+        assertTrue(second.isNotEmpty() && second != first)
+        page.game.turn()
+        page.game.turn()
+        assertEquals(first, page.loaded().draftId)
+        repeat(2) { page.game.turn() }
+        assertFalse(page.loaded().unsaved)
+        page.moveItem(HEREDITARY, S, 0)
+        assertEquals("all undone and moved again: still the one shared", first, page.loaded().draftId)
+    }
+
     /** The page hands its work over a moment after showing it. */
     private suspend fun settled(condition: Map<Pair<String, String?>, UnsavedRanking>.() -> Boolean) = withTimeout(5_000) {
         while (!unsaved.kept.condition()) delay(5)
@@ -193,8 +252,8 @@ class UnsavedRankingPageTest {
 
     private fun CommunityListViewModel.cardsIn(tier: Long) = loaded().mine.tiers.first { it.id == tier }.items.map { it.id }
 
-    private suspend fun open(accounts: FakeAccountRepository = guest): CommunityListViewModel = testCommunityListViewModel(
-        community = community, tiers = RecordingTierRepository(), preferences = FakeAppPreferences(),
+    private suspend fun open(accounts: FakeAccountRepository = guest, boards: TierRepository = RecordingTierRepository()): CommunityListViewModel = testCommunityListViewModel(
+        community = community, tiers = boards, preferences = FakeAppPreferences(),
         savedStateHandle = SavedStateHandle(mapOf("publishedId" to "abc")), accounts = accounts, openedLists = FakeOpenedLists(),
         afterSignIn = FollowAfterSignIn(accounts), unsaved = unsaved,
     ).also { page ->

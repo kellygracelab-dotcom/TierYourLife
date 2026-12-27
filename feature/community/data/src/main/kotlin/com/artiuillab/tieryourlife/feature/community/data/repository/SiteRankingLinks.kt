@@ -18,6 +18,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardD
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyCode
 import com.artiuillab.tieryourlife.feature.community.data.remote.proxyOwnCards
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
@@ -72,7 +73,9 @@ internal class SiteRankingLinks @Inject constructor(
     private suspend fun known(listId: String, person: Person): KeptRankingLink? =
         kept.read(listId, person.key) ?: kept.read(listId, null)?.takeIf { it.claimToken != null }
 
-    override suspend fun share(board: TierList, listId: String): Result<String> = answering("Sharing a ranking's link") {
+    override suspend fun sharedFrom(listId: String): PlacingVersion? = known(listId, Person(accounts.current()))?.version
+
+    override suspend fun share(board: TierList, listId: String, from: PlacingVersion): Result<String> = answering("Sharing a ranking's link") {
         val person = Person(accounts.current())
         val linked = linked(board, listId)
         if (person.isGuest && linked.ownCards.isNotEmpty()) throw RankingLinkRefused(RankingLinkRefusal.SignInForOwnCards)
@@ -81,9 +84,9 @@ internal class SiteRankingLinks @Inject constructor(
             SharedCardDto(key, card.title.ifBlank { null }, card.imageUrl, card.pictureId, card.attribution, card.credit)
         }
         val link = ownLink(listId, person)
-        val code = say(listId, linked.body, cards, link, person)
-            ?: say(listId, linked.body, cards, madeElsewhere(listId, person, link?.code), person)
-            ?: make(listId, linked.body, cards, person)
+        val code = say(listId, linked.body, cards, link?.sharedFrom(from), person)
+            ?: say(listId, linked.body, cards, madeElsewhere(listId, person, link?.code)?.sharedFrom(from), person)
+            ?: make(listId, linked.body, cards, person).also { kept.keep(it.sharedFrom(from)) }.code
         "${AppLinks.SITE}/r/$code"
     }
 
@@ -97,12 +100,12 @@ internal class SiteRankingLinks @Inject constructor(
         return made?.let { KeptRankingLink(listId, person.key, it.code) }
     }
 
-    override suspend fun refresh(board: TierList, listId: String): Result<Unit> = answering("Bringing a ranking's link up to date") {
+    override suspend fun refresh(board: TierList, listId: String, from: PlacingVersion): Result<Unit> = answering("Bringing a ranking's link up to date") {
         val person = Person(accounts.current())
-        if (known(listId, person) == null) return@answering
+        if (known(listId, person)?.follows(from) != true) return@answering
         val linked = linked(board, listId)
         val link = ownLink(listId, person) ?: return@answering
-        repeated(link, linked, person)
+        repeated(link.sharedFrom(from), linked, person)
     }
 
     /** Those of the cards the link has that are on this board, each once. */
@@ -170,10 +173,9 @@ internal class SiteRankingLinks @Inject constructor(
         }
     }
 
-    private suspend fun make(listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, person: Person): String {
+    private suspend fun make(listId: String, body: LinkBodyDto, cards: List<SharedCardDto>, person: Person): KeptRankingLink {
         val (own, made) = withCards(listId, body.copy(listId = listId), cards, null, person) { links.make(it, person.expected) }
-        kept.keep(KeptRankingLink(listId, person.key, made.code, made.claimToken.takeIf { person.isGuest }, saidBy(body, cards), own))
-        return made.code
+        return KeptRankingLink(listId, person.key, made.code, made.claimToken.takeIf { person.isGuest }, saidBy(body, cards), own)
     }
 
     /** One's own cards first, as [there] when the link shows these already, then what names them. */
@@ -192,11 +194,25 @@ internal class SiteRankingLinks @Inject constructor(
         }
     }
 
-    override suspend fun noteUnsent(listId: String) = oneAtATime.withLock {
-        known(listId, Person(accounts.current()))?.takeUnless { it.unsent }?.let { kept.keep(it.copy(unsent = true)) } ?: Unit
+    override suspend fun noteUnsent(listId: String, from: PlacingVersion) = oneAtATime.withLock {
+        known(listId, Person(accounts.current()))?.takeIf { !it.unsent && it.follows(from) }?.let { kept.keep(it.copy(unsent = true)) } ?: Unit
     }
 
-    override suspend fun hasUnsent(listId: String): Boolean = known(listId, Person(accounts.current()))?.unsent == true
+    override suspend fun hasUnsent(listId: String, from: PlacingVersion): Boolean =
+        known(listId, Person(accounts.current()))?.let { it.unsent && it.follows(from) } == true
+
+    override suspend fun follows(listId: String, version: PlacingVersion): Boolean = known(listId, Person(accounts.current()))?.follows(version) == true
+
+    override suspend fun saved(listId: String, draft: PlacingVersion.Draft, uid: String) = oneAtATime.withLock {
+        val link = known(listId, Person(accounts.current()))?.takeIf { it.follows(draft) } ?: return@withLock
+        kept.keep(link.sharedFrom(PlacingVersion.Copy(uid)))
+    }
+
+    override suspend fun adopt(listId: String, code: String, uid: String) = oneAtATime.withLock {
+        val person = Person(accounts.current())
+        if (person.isGuest || known(listId, person) != null) return@withLock
+        kept.keep(KeptRankingLink(listId, person.key, code).sharedFrom(PlacingVersion.Copy(uid)))
+    }
 
     override suspend fun renamed(listId: String, before: TierItem, now: TierItem) = oneAtATime.withLock {
         val link = known(listId, Person(accounts.current())) ?: return@withLock

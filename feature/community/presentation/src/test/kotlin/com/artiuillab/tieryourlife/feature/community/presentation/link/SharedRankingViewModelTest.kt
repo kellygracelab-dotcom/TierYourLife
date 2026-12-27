@@ -10,12 +10,14 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityReposit
 import com.artiuillab.tieryourlife.feature.community.domain.model.LinkTurnedOff
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.NoSuchLink
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.model.SharedRanking
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
+import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.domain.repository.SharedRankings
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRanking
 import com.artiuillab.tieryourlife.feature.community.presentation.list.FakeUnsavedRankings
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -68,8 +71,18 @@ class SharedRankingViewModelTest {
         override suspend fun getCopiesOf(publishedId: String) = boards.filter { it.takenFrom == publishedId }
     }
 
+    private var sharedFrom: PlacingVersion? = null
+    private val adopted = mutableListOf<String>()
+    private val madeHere = object : RankingLinks by RankingLinks.None {
+        override suspend fun sharedFrom(listId: String) = this@SharedRankingViewModelTest.sharedFrom
+
+        override suspend fun adopt(listId: String, code: String, uid: String) {
+            adopted += "$listId $code $uid"
+        }
+    }
+
     private fun model() = SharedRankingViewModel(
-        links, community, PlacingsHere(tiers, keptDrafts, unsaved), accounts, upkeep, SavedStateHandle(mapOf("code" to "k7mnp2xq")),
+        links, community, PlacingsHere(tiers, keptDrafts, unsaved, madeHere), accounts, upkeep, SavedStateHandle(mapOf("code" to "k7mnp2xq")),
     )
 
     private fun mine(available: Boolean = true) {
@@ -122,7 +135,35 @@ class SharedRankingViewModelTest {
 
         unsaved.kept.clear()
         boards = listOf(TierList(7, "Mine", emptyList(), takenFrom = "a24"))
+        assertEquals(OwnPlacing.OnBoard(7), ownAfterOpening())
+    }
+
+    @Test
+    fun withADraftBesideTheCopy_theOneTheLinkFollowsIsChanged() = onMain {
+        mine()
+        unsaved.kept["a24" to null] = UnsavedRanking(1, emptyList(), emptyList())
+        boards = listOf(7L to 1L, 8L to 2L).map { (id, edited) -> TierList(id, "Mine", emptyList(), takenFrom = "a24", uid = "copy$id", editedAt = edited) }
+
+        sharedFrom = PlacingVersion.Copy("copy7")
+        assertEquals("not the one changed last", OwnPlacing.OnBoard(7, "copy7"), ownAfterOpening())
+        sharedFrom = PlacingVersion.Draft()
         assertEquals(OwnPlacing.OnTheList, ownAfterOpening())
+        sharedFrom = null
+        assertEquals("made before versions were kept", OwnPlacing.OnBoard(8, "copy8"), ownAfterOpening())
+        sharedFrom = PlacingVersion.Copy("deleted since")
+        assertEquals("no other copy stands in for it", OwnPlacing.OnTheList, ownAfterOpening())
+    }
+
+    @Test
+    fun editing_theCopyKeepsUpTheLinkItOpened() = onMain {
+        mine()
+        boards = listOf(TierList(7, "Mine", emptyList(), takenFrom = "a24", uid = "copy7"))
+        val model = model()
+        model.shown()
+        assertTrue("looking is not changing", adopted.isEmpty())
+        model.editing()
+        settle()
+        assertEquals(listOf("a24 k7mnp2xq copy7"), adopted)
     }
 
     @Test

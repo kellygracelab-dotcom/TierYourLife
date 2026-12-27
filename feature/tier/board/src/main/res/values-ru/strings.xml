@@ -332,6 +332,7 @@
     <string name="ranking_link_sub">Откроет ваш рейтинг с дальнейшими изменениями. Отключить можно здесь</string>
     <string name="ranking_link_making">Создаём ссылку…</string>
     <string name="ranking_link_own_cards">Все, у кого есть ссылка, увидят ваши собственные карточки с фото и новые перестановки</string>
+    <string name="ranking_link_shows_another">Сейчас ваша ссылка показывает другую версию рейтинга. Поделитесь ею отсюда, и она покажет эту.</string>
     <string name="ranking_link_sign_in">Войдите, чтобы поделиться ссылкой со своими карточками</string>
     <string name="ranking_link_off">Отключить ссылку на мой рейтинг</string>
     <string name="ranking_link_off_sub">Она перестанет работать для всех</string>

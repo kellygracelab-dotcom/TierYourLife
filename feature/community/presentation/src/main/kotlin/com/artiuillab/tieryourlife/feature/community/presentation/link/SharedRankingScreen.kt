@@ -64,7 +64,13 @@ class SharedRankingWays(
 fun SharedRankingScreen(ways: SharedRankingWays, viewModel: SharedRankingViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     OnResumeEffect(viewModel::returned)
-    SharedRankingContent(state, ways, onRetry = viewModel::retry, onReport = viewModel::report, userMessages = viewModel.userMessages)
+    val editing = remember(ways, viewModel) {
+        SharedRankingWays(ways.onBack, ways.onOpenList, onOpenBoard = { id ->
+            viewModel.editing()
+            ways.onOpenBoard(id)
+        }, ways.onOpenCommunity)
+    }
+    SharedRankingContent(state, editing, onRetry = viewModel::retry, onReport = viewModel::report, userMessages = viewModel.userMessages)
 }
 
 @Composable

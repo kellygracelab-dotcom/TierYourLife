@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ListSource
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
+import com.artiuillab.tieryourlife.feature.tier.board.share.SavedDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 
@@ -112,6 +113,10 @@ sealed interface CommunityListUiState {
         val rankingAt: TierList? = null,
         /** How many times the reader changed Mine on this page, an Undo included. */
         val changes: Int = 0,
+        /** Which draft of theirs Mine is while unsaved; empty until one is begun, and for one from another device. */
+        val draftId: String = "",
+        /** The draft that last became the saved copy on this page. */
+        val savedDraft: SavedDraft? = null,
     ) : CommunityListUiState {
         /** What the board area is drawing right now. */
         val shown: TierList get() = if (showing == Showing.Theirs) theirs else mine
@@ -137,6 +142,9 @@ sealed interface CommunityListUiState {
 
         /** Two halves to choose from: the author's placing, or a reader's chosen into its place, and the reader's own. */
         val twoHalves: Boolean get() = !own && (knowsTheirs || chosenRanking != null)
+
+        /** Mine is a placing that is no copy yet, begun here or on another device. */
+        val hasDraft: Boolean get() = unsaved || (arranged && savedId == null)
 
         /**
          * Their placing looked at over a version of the reader's own: only to

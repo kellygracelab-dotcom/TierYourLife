@@ -28,6 +28,9 @@ interface TierRepository {
      */
     suspend fun refreshWords(id: Long): Boolean = false
 
+    /** Copies whose words in the reader's language were never found, for [refreshWords]; one that failed lately is left out. */
+    suspend fun copiesWithoutWords(): List<Long> = emptyList()
+
     /**
      * This account's boards taken from the published list [publishedId]:
      * what [getAllTierLists] holds of it, read without every other board.

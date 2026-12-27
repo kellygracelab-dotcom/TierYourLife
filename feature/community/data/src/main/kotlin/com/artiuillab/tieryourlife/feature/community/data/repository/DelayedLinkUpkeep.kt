@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.community.data.repository
 
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -34,35 +35,49 @@ internal class DelayedLinkUpkeep(
         var pause: Job? = null
     }
 
-    private val waiting = mutableMapOf<String, Waiting>()
+    /** Each version of a placing apart: what one waits to say is not another's. */
+    private data class Placing(val listId: String, val from: PlacingVersion)
+
+    private val waiting = mutableMapOf<Placing, Waiting>()
 
     override val said = MutableSharedFlow<String>()
 
-    override fun changed(board: TierList, listId: String) {
+    override fun changed(board: TierList, listId: String, from: PlacingVersion) {
+        val placing = Placing(listId, from)
         val latest = Waiting(board, owner())
         synchronized(waiting) {
-            waiting.put(listId, latest)?.pause?.cancel()
+            waiting.put(placing, latest)?.pause?.cancel()
             latest.pause = scope.launch {
-                links.noteUnsent(listId)
+                links.noteUnsent(listId, from)
                 delay(PAUSE_MS)
                 // In a job of its own: the next change ends this pause, never what is on its way.
-                left(listId)
+                send(placing)
             }
         }
     }
 
-    override fun left(listId: String) {
-        val latest = synchronized(waiting) { waiting.remove(listId) } ?: return
+    override fun saved(board: TierList, listId: String, draft: PlacingVersion.Draft, uid: String) {
+        synchronized(waiting) { waiting.keys.filter { it.listId == listId && it.from is PlacingVersion.Draft }.forEach { waiting.remove(it)?.pause?.cancel() } }
+        scope.launch {
+            links.saved(listId, draft, uid)
+            changed(board, listId, PlacingVersion.Copy(uid))
+        }
+    }
+
+    override fun left(listId: String) = synchronized(waiting) { waiting.keys.filter { it.listId == listId } }.forEach(::send)
+
+    private fun send(placing: Placing) {
+        val latest = synchronized(waiting) { waiting.remove(placing) } ?: return
         latest.pause?.cancel()
         // Somebody else signed in meanwhile: it is not their placing.
         if (latest.owner != owner() && latest.owner != null) return
         scope.launch {
-            links.noteUnsent(listId)
-            links.refresh(latest.board, listId).onSuccess { said.emit(listId) }
+            links.noteUnsent(placing.listId, placing.from)
+            links.refresh(latest.board, placing.listId, placing.from).onSuccess { said.emit(placing.listId) }
         }
     }
 
-    override suspend fun hasUnsent(listId: String): Boolean = links.hasUnsent(listId)
+    override suspend fun hasUnsent(listId: String, from: PlacingVersion): Boolean = links.hasUnsent(listId, from)
 
     override fun renamed(listId: String, before: TierItem, now: TierItem) {
         scope.launch { links.renamed(listId, before, now) }

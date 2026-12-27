@@ -59,7 +59,9 @@ class CommunityPersonalBoardTest {
         // An Undo counts as a change too: the link to this placing follows it.
         assertEquals(colored.copy(changes = 3), reader.loaded())
         reader.game.turn()
-        assertEquals(opened.copy(changes = 4), reader.loaded())
+        // Nor is it another draft for being undone whole.
+        assertTrue(colored.draftId.isNotEmpty())
+        assertEquals(opened.copy(changes = 4, draftId = colored.draftId), reader.loaded())
         assertNull(copies.saved)
         assertTrue(community.shownRankings.isEmpty())
     }
@@ -74,8 +76,9 @@ class CommunityPersonalBoardTest {
         reader.personalBoard.edit(ReaderBoardEdit.RemoveTier(row))
         assertEquals(row.items, reader.loaded().mine.tiers.single { it.isPool }.items)
         assertNull(copies.saved)
+        val draft = reader.loaded().draftId
         reader.game.turn()
-        assertEquals(opened.copy(changes = 2), reader.loaded())
+        assertEquals(opened.copy(changes = 2, draftId = draft), reader.loaded())
         reader.personalBoard.edit(ReaderBoardEdit.RemoveTier(row))
         reader.saveToMyLists("en")
         reader.state.firstWithin { it is CommunityListUiState.Success && it.savedId != null }

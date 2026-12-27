@@ -5,8 +5,11 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.pictureKey
 
-/** Someone else's list as this reader left it without saving: their tiers whole, and the list's cards as they were then. */
-data class UnsavedRanking(val version: Long, val cards: List<TierItem>, val tiers: List<Tier>)
+/**
+ * Someone else's list as this reader left it without saving: their tiers whole, and the list's cards as they were
+ * then. [draftId] tells it from one thrown away before it.
+ */
+data class UnsavedRanking(val version: Long, val cards: List<TierItem>, val tiers: List<Tier>, val draftId: String = "")
 
 /**
  * What a reader did with someone else's list and has not saved. It stays on this device, each account's

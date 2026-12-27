@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.share
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
@@ -20,6 +21,8 @@ data class OwnLinkState(
     val turningOff: Boolean = false,
     /** Made before and still open to whoever has it. */
     val exists: Boolean = false,
+    /** It shows another of this person's placings of the list, until this one is shared. */
+    val showsAnother: Boolean = false,
     val turnedOff: Boolean = false,
     val refusal: RankingLinkRefusal? = null,
 ) {
@@ -39,12 +42,13 @@ class OwnRankingLink(private val links: RankingLinks, private val scope: Corouti
     /** Share is open: nobody who closed it is met by a share sheet later. */
     private var wanted = false
 
-    fun opened(listId: String) {
+    fun opened(listId: String, version: PlacingVersion) {
         wanted = true
         _state.update { OwnLinkState(making = it.making, turningOff = it.turningOff) }
         scope.launch {
             val exists = links.has(listId)
-            _state.update { it.copy(exists = exists) }
+            val another = exists && !links.follows(listId, version)
+            _state.update { it.copy(exists = exists, showsAnother = another) }
         }
     }
 
@@ -54,8 +58,12 @@ class OwnRankingLink(private val links: RankingLinks, private val scope: Corouti
     }
 
     /** [withBoard] lends the placing for as long as it is being sent. */
-    fun share(listId: String, withBoard: suspend (suspend (TierList) -> Result<String>) -> Result<String>) = whenFree(OwnLinkState(making = true)) {
-        withBoard { board -> links.share(board, listId) }.fold(
+    fun share(
+        listId: String,
+        from: PlacingVersion,
+        withBoard: suspend (suspend (TierList) -> Result<String>) -> Result<String>,
+    ) = whenFree(OwnLinkState(making = true)) {
+        withBoard { board -> links.share(board, listId, from) }.fold(
             onSuccess = { address ->
                 _state.value = OwnLinkState(exists = true)
                 if (wanted) ready.send(address)
@@ -70,12 +78,12 @@ class OwnRankingLink(private val links: RankingLinks, private val scope: Corouti
 
     private fun whenFree(busy: OwnLinkState, action: suspend () -> Unit) {
         if (_state.value.busy) return
-        _state.update { busy.copy(exists = it.exists) }
+        _state.update { busy.copy(exists = it.exists, showsAnother = it.showsAnother) }
         scope.launch { action() }
     }
 
     private fun refused(error: Throwable) =
-        _state.update { OwnLinkState(exists = it.exists, refusal = (error as? RankingLinkRefused)?.reason ?: RankingLinkRefusal.Failed) }
+        _state.update { OwnLinkState(exists = it.exists, showsAnother = it.showsAnother, refusal = (error as? RankingLinkRefused)?.reason ?: RankingLinkRefusal.Failed) }
 }
 
 /** [link] as one screen's Share uses it. */

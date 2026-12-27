@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.presentation.list.componen
 import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.readIn
 import com.artiuillab.tieryourlife.feature.community.domain.model.says
@@ -48,6 +49,15 @@ internal class PrivateRankingProgress(
     val isCurrentOwner: Boolean get() = owner == currentOwner()
     val ownerKey: String? get() = owner
 
+    val version: PlacingVersion get() = versionOf(state.value as? CommunityListUiState.Success)
+
+    /** Mine on the page with nothing unsaved is the copy itself; what is moved over it is a draft until it is saved. */
+    fun versionOf(page: CommunityListUiState.Success?): PlacingVersion {
+        val copy = savedCopy
+        val shown = page != null && copy != null && page.savedId == copy.id && !page.unsaved
+        return if (shown) PlacingVersion.Copy(requireNotNull(copy).uid) else PlacingVersion.Draft(page?.draftId.orEmpty(), besideCopy = copy != null)
+    }
+
     /** The page as it opens with nothing unsaved. */
     val untouched: CommunityListUiState.Success? get() = unsaved.untouched
 
@@ -79,7 +89,7 @@ internal class PrivateRankingProgress(
     /** What is on the page and unsaved, which the author's newer version finds there; the store may be a move behind. */
     private fun unsavedHere(before: PublishedList?, account: String?): UnsavedRanking? {
         val page = (state.value as? CommunityListUiState.Success)?.takeIf { it.unsaved && it.reader == account } ?: return null
-        return before?.takeIf { page.version == it.summary.updatedAtMillis }?.let { UnsavedRanking(page.version, it.items, page.mine.tiers) }
+        return before?.takeIf { page.version == it.summary.updatedAtMillis }?.let { UnsavedRanking(page.version, it.items, page.mine.tiers, page.draftId) }
     }
 
     /** Called with each page shown, on the main thread, where the account and the page change together. */
@@ -161,6 +171,7 @@ internal class PrivateRankingProgress(
                 arranged = mine != null,
                 unsaved = false,
                 pickedUp = false,
+                draftId = "",
                 gameStep = null,
                 arriving = false,
                 saving = false,
@@ -172,7 +183,7 @@ internal class PrivateRankingProgress(
                 rankingShown = copy?.rankingOf == listId,
             )
             val page = unsaved.opened(plain, waiting.takeIf { guestProgress == null }, answer, owner)
-            if (guestProgress == null) page else plain.copy(mine = guestProgress, arranged = true, unsaved = true, pickedUp = now.pickedUp)
+            if (guestProgress == null) page else plain.copy(mine = guestProgress, arranged = true, unsaved = true, pickedUp = now.pickedUp, draftId = now.draftId)
         }
     }
 

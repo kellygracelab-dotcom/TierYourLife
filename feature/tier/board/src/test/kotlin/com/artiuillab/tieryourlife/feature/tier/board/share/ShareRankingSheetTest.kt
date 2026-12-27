@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
@@ -188,6 +189,26 @@ class ShareRankingSheetTest {
     }
 
     @Test
+    fun aLinkToAnotherVersion_isSaidBeforeItIsMovedHere() {
+        links.exists = true
+        links.followed = false
+        show(pizzas)
+        composeRule.onNodeWithText("Your link shows another version of your ranking now. Share it from here, and it will show this one.").assertExists()
+        capture("share_ranking_another_version")
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w320dp-h640dp-mdpi")
+    fun aLinkToAnotherVersion_leavesTheWordAboutOwnCards() {
+        links.exists = true
+        links.followed = false
+        show(withOwnCard)
+        composeRule.onNodeWithText("Bağlantıyı açan herkes", substring = true).assertExists()
+        composeRule.onNodeWithText("başka bir sürümünü gösteriyor", substring = true).assertExists()
+        capture("share_ranking_another_version_own_cards_320_tr")
+    }
+
+    @Test
     fun aGuestWithOwnCards_isTakenToSignIn() {
         show(withOwnCard, signedIn = false)
         composeRule.onNodeWithText("Sign in to share a link with your own cards").performClick()
@@ -221,9 +242,11 @@ class ShareRankingSheetTest {
     private val links = object : RankingLinks by RankingLinks.None {
         val answer = CompletableDeferred<Result<String>>()
         var exists = false
+        var followed = true
         var shared = 0
         override suspend fun has(listId: String) = exists
-        override suspend fun share(board: TierList, listId: String): Result<String> {
+        override suspend fun follows(listId: String, version: PlacingVersion) = followed
+        override suspend fun share(board: TierList, listId: String, from: PlacingVersion): Result<String> {
             shared++
             return answer.await()
         }
@@ -252,8 +275,8 @@ class ShareRankingSheetTest {
                 val link = remember { OwnRankingLink(links, scope) }
                 val ownLink = OwnLinkActions(
                     link, signedIn,
-                    onOpened = { link.opened("source") },
-                    onShare = { link.share("source") { send -> send(list) } },
+                    onOpened = { link.opened("source", PlacingVersion.Copy("copy")) },
+                    onShare = { link.share("source", PlacingVersion.Copy("copy")) { send -> send(list) } },
                     onTurnOff = { link.turnOff("source") },
                     onSignIn = { told += "sign in" },
                 )

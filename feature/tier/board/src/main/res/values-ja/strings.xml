@@ -290,6 +290,7 @@
     <string name="ranking_link_sub">あとからの変更も含めてランキングを開きます。ここで無効にできます</string>
     <string name="ranking_link_making">リンクを作成中…</string>
     <string name="ranking_link_own_cards">リンクを知っている人は誰でも、あなたが追加したカードと写真、今後の並べ替えを見られます</string>
+    <string name="ranking_link_shows_another">今のリンクは、あなたのランキングの別のバージョンを表示しています。ここから共有すると、このバージョンが表示されます。</string>
     <string name="ranking_link_sign_in">自分で追加したカードを含むリンクを共有するには、ログインしてください</string>
     <string name="ranking_link_off">マイランキングへのリンクを無効にする</string>
     <string name="ranking_link_off_sub">誰も開けなくなります</string>

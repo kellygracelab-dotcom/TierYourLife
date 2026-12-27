@@ -39,6 +39,7 @@ class WordedTierRepositoryTest {
     private lateinit var boards: WordedTierRepository
     private val originals = Originals()
     private var language = "uk-UA"
+    private var now = NOW
 
     @Before fun setUp() {
         database = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, TierDatabase::class.java).build()
@@ -50,8 +51,8 @@ class WordedTierRepositoryTest {
 
     /** As the app starts: what was shown before is forgotten, what the phone keeps is not. */
     private fun started() = WordedTierRepository(
-        saved, FileCopyWords(File(folder.root, "words.json"), database.guestBoardsDao()::everyBoardUid), originals,
-    ) { language }
+        saved, FileCopyWords(File(folder.root, "words.json"), database.guestBoardsDao()::everyBoardUid), originals, { language }, { now },
+    )
 
     private suspend fun russianCopy(): Long = saved.createRankingCopy(
         TierList(
@@ -84,6 +85,26 @@ class WordedTierRepositoryTest {
         assertEquals(board, boards.getTierListByUid(board.uid))
         assertEquals("what sync sends is what was saved, edited when it was", before, kept(id))
         assertFalse("found again, nothing reads differently", boards.refreshWords(id))
+    }
+
+    /** Danylo's phone, 27.12: the name in Your lists stayed Russian until the copy was opened. */
+    @Test fun aCopyNeverOpened_isNamedAsOneToLookUp_untilItsWordsAreFound() = runBlocking {
+        val id = russianCopy()
+        saved.createTierList("Own", emptyList())
+        assertEquals(listOf(id), boards.copiesWithoutWords())
+        assertTrue(boards.refreshWords(id))
+        assertEquals(emptyList<Long>(), boards.copiesWithoutWords())
+        language = "en"
+        assertEquals("in another language they are others", listOf(id), boards.copiesWithoutWords())
+    }
+
+    @Test fun aListThatDidNotAnswer_isNotAskedAtEveryLook() = runBlocking {
+        val id = russianCopy()
+        originals.reachable = false
+        assertFalse(boards.refreshWords(id))
+        assertEquals(emptyList<Long>(), boards.copiesWithoutWords())
+        now += 10 * 60 * 1000
+        assertEquals(listOf(id), boards.copiesWithoutWords())
     }
 
     @Test fun withNoNetwork_theWordsFoundEarlierStay_andAnotherLanguageShowsWhatIsSaved() = runBlocking {

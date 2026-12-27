@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.community.data.cache
 import android.content.Context
 import android.util.AtomicFile
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.SharedCardDto
+import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -29,7 +30,31 @@ data class KeptRankingLink(
     val own: KeptOwnCards? = null,
     /** Changed here since, and that has not reached the link yet. */
     val unsent: Boolean = false,
-)
+    /** What it was last shared from: a copy's uid, or a draft's after [DRAFT]. Null in a link made before this was kept. */
+    val from: String? = null,
+) {
+    val version: PlacingVersion? get() = when {
+        from == null -> null
+        from.startsWith(DRAFT) -> PlacingVersion.Draft(from.removePrefix(DRAFT))
+        else -> PlacingVersion.Copy(from)
+    }
+
+    /** One that does not know what it was shared from is the copy's, and the draft's only where there is no copy. */
+    fun follows(changed: PlacingVersion): Boolean = when {
+        from != null -> from == changed.kept()
+        changed is PlacingVersion.Draft -> !changed.besideCopy
+        else -> true
+    }
+
+    fun sharedFrom(now: PlacingVersion): KeptRankingLink = copy(from = now.kept())
+}
+
+private const val DRAFT = "draft:"
+
+private fun PlacingVersion.kept(): String = when (this) {
+    is PlacingVersion.Copy -> uid
+    is PlacingVersion.Draft -> DRAFT + id
+}
 
 /**
  * [names] are those cards' names on the board they were saved to since, by their keys in the link. [elsewhere]: another

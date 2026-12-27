@@ -85,6 +85,26 @@ class TierListsViewModelTest {
         assertEquals(0, repository.getByIdCalls)
     }
 
+    /** Danylo's phone, 27.12: the name in Your lists stayed Russian until the copy was opened. */
+    @Test
+    fun aCopySavedInAnotherLanguage_isNamedInTheReaders_withoutBeingOpened() = runBlocking {
+        val boards = FakeTierRepository(initial = listOf(fakeList(id = 1, title = "Фильмы"), fakeList(id = 2, title = "Пицца")))
+        val left = mutableListOf(1L, 2L)
+        val repository = object : TierRepository by boards {
+            override suspend fun copiesWithoutWords() = left.toList()
+            override suspend fun refreshWords(id: Long): Boolean {
+                left -= id
+                if (id == 1L) boards.renameTierList(1, "Films")
+                return id == 1L
+            }
+        }
+        val viewModel = testTierListsViewModel(repository, TestCommunity(), FakeAppPreferences(), FakeAccountRepository(), NoBoardSync, NoPictureRestore, NoOwnerChange)
+
+        viewModel.loadTierLists()
+        viewModel.state.firstWithin { state -> (state as? TierListsUiState.Success)?.lists?.map { it.title }?.toSet() == setOf("Films", "Пицца") }
+        assertEquals(emptyList<Long>(), left)
+    }
+
     /** Codex AD22: a starter files its board in its section before the board opens, as the site's does. */
     @Test
     fun suggestedBoardKeepsCategory() = runBlocking {
