@@ -22,6 +22,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRa
 import com.artiuillab.tieryourlife.feature.community.presentation.components.OnFiled
 import com.artiuillab.tieryourlife.feature.community.presentation.components.reportFailure
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.sharedRankingRoute
+import com.artiuillab.tieryourlife.feature.tier.domain.lists.mainCopy
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -49,12 +50,12 @@ class PlacingsHere @Inject constructor(
      */
     internal suspend fun of(ranking: SharedRanking, owner: String?): OwnPlacing? {
         val listId = ranking.list.summary.id
-        val copies = boards.getCopiesOf(listId).sortedByDescending { it.editedAt ?: 0 }
+        val copies = boards.getCopiesOf(listId)
         val copy = when (val from = links.sharedFrom(listId)) {
             is PlacingVersion.Copy -> copies.firstOrNull { it.uid == from.uid }
             is PlacingVersion.Draft -> null
-            null -> copies.firstOrNull()
-        } ?: copies.firstOrNull().takeIf { !ranking.listAvailable }
+            null -> copies.mainCopy()
+        } ?: copies.mainCopy().takeIf { !ranking.listAvailable }
         if (copy != null) return OwnPlacing.OnBoard(copy.id, copy.uid)
         if (!ranking.listAvailable) return null
         val begun = copies.isNotEmpty() || unsaved.read(listId, owner) != null || (drafts.read(listId, owner)?.placed ?: 0) > 0

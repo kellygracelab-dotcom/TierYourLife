@@ -46,14 +46,17 @@ class PushRegistrarTest {
         val app = PushFixture()
         app.api.uidNow = { app.accounts.current().uid }
         app.registrar.start()
-        waitUntil { app.prefs.ownerUid == PushFixture.OWNER }
+        // The last thing that comes of being the owner: the Admin channel is there by then.
+        waitUntil { app.api.registered.lastOrNull()?.channels?.admin == true }
         runBlocking { app.notifier.show(PushMessage.AdminSummary(1, 1, 0, 0, 0)) }
         assertEquals(1, app.shown.size)
         val before = app.api.registered.size
 
         app.signIn("someone-else")
 
-        waitUntil { app.api.registered.size > before && app.prefs.ownerUid == null }
+        // Told to the server only once all of the last owner's is gone from the phone.
+        waitUntil { app.api.registered.size > before }
+        assertNull(app.prefs.ownerUid)
         assertFalse(app.settings.state.value.owner)
         assertFalse(app.hasAdminChannel())
         assertTrue(app.shown.isEmpty())

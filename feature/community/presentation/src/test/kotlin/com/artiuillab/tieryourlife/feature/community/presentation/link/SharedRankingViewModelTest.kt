@@ -150,6 +150,8 @@ class SharedRankingViewModelTest {
         assertEquals(OwnPlacing.OnTheList, ownAfterOpening())
         sharedFrom = null
         assertEquals("made before versions were kept", OwnPlacing.OnBoard(8, "copy8"), ownAfterOpening())
+        boards = boards.map { if (it.id == 7L) it.copy(rankingOf = "a24") else it }
+        assertEquals("the main copy, whichever was changed last here", OwnPlacing.OnBoard(7, "copy7"), ownAfterOpening())
         sharedFrom = PlacingVersion.Copy("deleted since")
         assertEquals("no other copy stands in for it", OwnPlacing.OnTheList, ownAfterOpening())
     }

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -20,11 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,8 +34,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -65,12 +62,10 @@ internal fun NamingDialogContent(
     onDismiss: () -> Unit,
     onSave: (title: String) -> Unit,
 ) {
-    var fieldValue by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        val suggestedTitle = cardTitleFromPrompt(prompt)
-        mutableStateOf(TextFieldValue(text = suggestedTitle, selection = TextRange(suggestedTitle.length)))
-    }
+    // The field keeps its own text: with a value held here, a keyboard still opening as Clear was tapped brought the old name back.
+    val name = rememberTextFieldState(remember { cardTitleFromPrompt(prompt) })
     val focusRequester = remember { FocusRequester() }
-    val canSave = fieldValue.text.isNotBlank()
+    val canSave = name.text.isNotBlank()
     val clearNameDescription = stringResource(R.string.cd_clear_name)
 
     Column(
@@ -93,16 +88,15 @@ internal fun NamingDialogContent(
         )
         Spacer(Modifier.height(20.dp))
         OutlinedTextField(
-            value = fieldValue,
-            onValueChange = { fieldValue = it },
+            state = name,
             label = { Text(stringResource(R.string.ai_name_field)) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             shape = RoundedCornerShape(4.dp),
             trailingIcon = {
-                if (fieldValue.text.isNotEmpty()) {
+                if (name.text.isNotEmpty()) {
                     IconButton(
                         onClick = {
-                            fieldValue = TextFieldValue()
+                            name.clearText()
                             focusRequester.requestFocus()
                         },
                         modifier = Modifier
@@ -156,7 +150,7 @@ internal fun NamingDialogContent(
             }
             Spacer(Modifier.width(8.dp))
             TextButton(
-                onClick = { onSave(fieldValue.text.trim()) },
+                onClick = { onSave(name.text.trim().toString()) },
                 enabled = canSave,
                 modifier = Modifier.testTag(AiStudioTestTags.ADD),
             ) {

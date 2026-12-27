@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLi
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
@@ -36,6 +37,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.lang.reflect.Proxy
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -60,9 +62,15 @@ class SiteRankingLinksTest {
         val retrofit = SiteModule.siteRetrofit("https://site.test/", client)
         SiteRankingLinks(
             retrofit.create(RankingLinksApi::class.java), retrofit.create(SharedCardsApi::class.java), retrofit.create(CommunityApi::class.java),
-            Uploaded, kept, accounts,
+            Uploaded, kept, accounts, boards,
         )
     }
+
+    private var copies = emptyList<TierList>()
+    private val boards = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(TierRepository::class.java)) { _, method, _ ->
+        check(method.name == "getCopiesOf") { method.name }
+        copies
+    } as TierRepository
 
     private object Uploaded : OwnPictures {
         override fun pictureIdOf(imageUrl: String?) = imageUrl?.takeIf { it.startsWith("file:") }?.substringAfterLast('/')
@@ -632,6 +640,14 @@ class SiteRankingLinksTest {
         links.refresh(board.allLoved(), "list", copy).getOrThrow()
         assertEquals(listOf("PUT api/rank/code1"), calls)
         assertEquals(copy, links.sharedFrom("list"))
+
+        copies = listOf(TierList(1, "Films", emptyList(), uid = "copy", editedAt = 9), TierList(2, "Films", emptyList(), uid = "main", rankingOf = "list"))
+        kept.keep(former)
+        links.refresh(board, "list", copy).getOrThrow()
+        assertFalse(links.follows("list", copy))
+        assertEquals("of several copies it is the main one's", listOf("PUT api/rank/code1"), calls)
+        links.refresh(board, "list", PlacingVersion.Copy("main")).getOrThrow()
+        assertEquals(PlacingVersion.Copy("main"), links.sharedFrom("list"))
 
         kept.keep(former)
         links.refresh(board, "list", draft).getOrThrow()

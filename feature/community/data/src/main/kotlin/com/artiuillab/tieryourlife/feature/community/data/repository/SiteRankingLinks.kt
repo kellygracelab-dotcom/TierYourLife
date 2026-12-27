@@ -24,8 +24,10 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
+import com.artiuillab.tieryourlife.feature.tier.domain.lists.mainCopy
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -53,6 +55,7 @@ internal class SiteRankingLinks @Inject constructor(
     private val pictures: OwnPictures,
     private val kept: KeptRankingLinks,
     private val accounts: AccountRepository,
+    private val boards: TierRepository,
 ) : RankingLinks {
 
     private val oneAtATime = Mutex()
@@ -72,6 +75,10 @@ internal class SiteRankingLinks @Inject constructor(
     /** One's own link, or the one made here before signing in, which waits for its owner to claim it. */
     private suspend fun known(listId: String, person: Person): KeptRankingLink? =
         kept.read(listId, person.key) ?: kept.read(listId, null)?.takeIf { it.claimToken != null }
+
+    /** One made before versions were kept is, of several copies, the main one's. */
+    private suspend fun KeptRankingLink.goesWith(changed: PlacingVersion): Boolean =
+        follows(changed) && (version != null || changed !is PlacingVersion.Copy || boards.getCopiesOf(listId).mainCopy()?.let { it.uid == changed.uid } != false)
 
     override suspend fun sharedFrom(listId: String): PlacingVersion? = known(listId, Person(accounts.current()))?.version
 
@@ -102,7 +109,7 @@ internal class SiteRankingLinks @Inject constructor(
 
     override suspend fun refresh(board: TierList, listId: String, from: PlacingVersion): Result<Unit> = answering("Bringing a ranking's link up to date") {
         val person = Person(accounts.current())
-        if (known(listId, person)?.follows(from) != true) return@answering
+        if (known(listId, person)?.goesWith(from) != true) return@answering
         val linked = linked(board, listId)
         val link = ownLink(listId, person) ?: return@answering
         repeated(link.sharedFrom(from), linked, person)
@@ -195,13 +202,13 @@ internal class SiteRankingLinks @Inject constructor(
     }
 
     override suspend fun noteUnsent(listId: String, from: PlacingVersion) = oneAtATime.withLock {
-        known(listId, Person(accounts.current()))?.takeIf { !it.unsent && it.follows(from) }?.let { kept.keep(it.copy(unsent = true)) } ?: Unit
+        known(listId, Person(accounts.current()))?.takeIf { !it.unsent && it.goesWith(from) }?.let { kept.keep(it.copy(unsent = true)) } ?: Unit
     }
 
     override suspend fun hasUnsent(listId: String, from: PlacingVersion): Boolean =
-        known(listId, Person(accounts.current()))?.let { it.unsent && it.follows(from) } == true
+        known(listId, Person(accounts.current()))?.let { it.unsent && it.goesWith(from) } == true
 
-    override suspend fun follows(listId: String, version: PlacingVersion): Boolean = known(listId, Person(accounts.current()))?.follows(version) == true
+    override suspend fun follows(listId: String, version: PlacingVersion): Boolean = known(listId, Person(accounts.current()))?.goesWith(version) == true
 
     override suspend fun saved(listId: String, draft: PlacingVersion.Draft, uid: String) = oneAtATime.withLock {
         val link = known(listId, Person(accounts.current()))?.takeIf { it.follows(draft) } ?: return@withLock

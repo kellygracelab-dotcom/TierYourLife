@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.list.Community
 import com.artiuillab.tieryourlife.feature.community.presentation.list.Showing
 import com.artiuillab.tieryourlife.feature.community.presentation.list.draftOf
 import com.artiuillab.tieryourlife.feature.community.presentation.list.on
+import com.artiuillab.tieryourlife.feature.tier.domain.lists.mainCopy
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -295,12 +296,12 @@ internal class PrivateRankingProgress(
     /**
      * This reader's copy of [source], whichever version of it and however it
      * was saved, here or on another device: the one the draft names, else the
-     * last edited. A copy saved without a choice went unrecognised before, and
+     * main one. A copy saved without a choice went unrecognised before, and
      * the next Save made a second one (Danylo's Eurovision twice in My lists).
      */
     private suspend fun savedFor(uid: String?, source: PublishedList): TierList? {
         val copies = tiers.getCopiesOf(source.summary.id)
-        return copies.firstOrNull { it.uid == uid } ?: copies.maxByOrNull { it.editedAt ?: 0 }
+        return copies.firstOrNull { it.uid == uid } ?: copies.mainCopy() ?: copies.maxByOrNull { it.editedAt ?: 0 }
     }
 
     /**
