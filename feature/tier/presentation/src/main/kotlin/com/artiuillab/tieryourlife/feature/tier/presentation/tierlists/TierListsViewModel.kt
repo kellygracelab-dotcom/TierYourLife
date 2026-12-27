@@ -195,8 +195,10 @@ class TierListsViewModel @Inject constructor(
         if (wording?.isActive == true) return
         wording = viewModelScope.launch {
             runSuspendCatching {
+                val asked = mutableSetOf<Long>()
                 do {
-                    val copies = repository.copiesWithoutWords()
+                    // One left without words all the same waits for the next load: each asking goes to the network.
+                    val copies = repository.copiesWithoutWords().filter(asked::add)
                     copies.forEach { if (repository.refreshWords(it)) showWhatTheRunLeft() }
                 } while (copies.isNotEmpty())
             }.onFailure { Timber.w(it, "Finding the copies' words failed") }
