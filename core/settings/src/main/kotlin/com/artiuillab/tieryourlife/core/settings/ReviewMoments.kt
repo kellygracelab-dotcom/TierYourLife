@@ -6,22 +6,21 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * When to ask for Play's review card (Danylo 18.11, option B; the moment is Marketing's): a list finished
- * to the end, one's own or someone else's, from five cards, on the second day of use, or the third such
- * list, whichever comes first ([Features.REVIEW_MOMENT_PRODUCTION]); never in the first ten minutes after
+ * When to ask for Play's review card (Danylo 18.11, option B; the moment is Danylo's, 31.12): the first list
+ * finished to the end, one's own or someone else's, from five cards; never in the first three minutes after
  * installing, once per install, and only where the screen changes, never from a button. Since 12.12 also
  * one ask a session with the notifications card, and none after a failed save or publish (SessionAsks).
  */
 interface ReviewMoments {
     /** A list was just finished: its last card placed, or a game's result closed back to the board. */
     fun listFinished(cards: Int)
+
+    /** Whether [listFinished] would ask now: the notifications card gives way to it on the same list. */
+    fun wouldAsk(cards: Int): Boolean = false
 
     /** Each item is the moment to ask; the activity asks Play. */
     val asks: Flow<Unit>
@@ -45,8 +44,6 @@ class OnceReviewMoments internal constructor(
     private val now: () -> Long,
     private val offered: Boolean,
     private val session: SessionAsks = SessionAsks.None,
-    private val productionMoment: Boolean = false,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ReviewMoments {
 
     @Inject
@@ -56,7 +53,6 @@ class OnceReviewMoments internal constructor(
         now = System::currentTimeMillis,
         offered = Features.REVIEW_CARD_OFFERED,
         session = session,
-        productionMoment = Features.REVIEW_MOMENT_PRODUCTION,
     )
 
     private val pending = Channel<Unit>(Channel.CONFLATED)
@@ -64,30 +60,24 @@ class OnceReviewMoments internal constructor(
     override val asks: Flow<Unit> = pending.receiveAsFlow()
 
     override fun listFinished(cards: Int) {
-        if (!offered || cards < MIN_CARDS || preferences.reviewAsked()) return
-        if (productionMoment) preferences.countReviewList()
-        if (!momentCame()) return
+        if (!wouldAsk(cards)) return
         preferences.markReviewAsked()
         session.asked()
         pending.trySend(Unit)
     }
 
-    // Too soon is not "asked": the next finished list after the first ten minutes counts. Nor after
+    override fun wouldAsk(cards: Int): Boolean =
+        offered && cards >= MIN_CARDS && !preferences.reviewAsked() && momentCame()
+
+    // Too soon is not "asked": the next finished list after the first three minutes counts. Nor after
     // something went wrong, nor twice in one sitting: then the next finished list on another day.
     private fun momentCame(): Boolean = now() - installedAt() >= FIRST_MINUTES_MS &&
-        (!productionMoment || secondDayOrThirdList()) &&
         session.calm() &&
         session.mayAsk()
 
-    private fun secondDayOrThirdList(): Boolean =
-        dayOf(now()) > dayOf(installedAt()) || preferences.reviewListsFinished() >= PRODUCTION_LISTS
-
-    private fun dayOf(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(zone()).toLocalDate()
-
     companion object {
         const val MIN_CARDS = 5
-        const val FIRST_MINUTES_MS = 10 * 60 * 1000L
-        const val PRODUCTION_LISTS = 3
+        const val FIRST_MINUTES_MS = 3 * 60 * 1000L
 
         private fun installTime(context: Context): Long = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime

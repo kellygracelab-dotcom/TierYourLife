@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -20,8 +22,10 @@ class PlayReviewMomentTest {
 
     private val unranked = board(1L to emptyList(), 2L to emptyList(), POOL to (1L..6L).toList())
 
-    private class Recorded : ReviewMoments {
+    private class Recorded(private val from: Int = Int.MAX_VALUE) : ReviewMoments {
         val finished = mutableListOf<Int>()
+
+        override fun wouldAsk(cards: Int) = cards >= from
 
         override fun listFinished(cards: Int) {
             finished += cards
@@ -43,6 +47,34 @@ class PlayReviewMomentTest {
         viewModel.ready.dismiss()
 
         assertEquals(listOf(6), moments.finished)
+    }
+
+    @Test
+    fun theWindowSaysWhetherTheReviewComesNext() = runBlocking {
+        assertTrue(readyAfterAGame(Recorded(from = 6)).reviewNext)
+        assertFalse(readyAfterAGame(Recorded(from = 7)).reviewNext)
+    }
+
+    // Share opens a sheet of its own, and Play's card would cover it.
+    @Test
+    fun aWindowClosedByShare_asksForNoReview() = runBlocking {
+        val moments = Recorded()
+        val viewModel = viewModel(moments)
+        viewModel.playedToReady()
+
+        viewModel.ready.dismiss(toShare = true)
+
+        assertEquals(PlayStage.Closed, viewModel.state.value.stage)
+        assertEquals(emptyList<Int>(), moments.finished)
+    }
+
+    private suspend fun readyAfterAGame(moments: ReviewMoments) = viewModel(moments).playedToReady()
+
+    private suspend fun PlayViewModel.playedToReady(): ReadyState {
+        open()
+        picker.start()
+        playToTheEnd()
+        return (state.firstWithin { it.stage is PlayStage.Ready }.stage as PlayStage.Ready).ready
     }
 
     @Test

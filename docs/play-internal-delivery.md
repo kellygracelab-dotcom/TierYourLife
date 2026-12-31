@@ -164,13 +164,16 @@ hold or confirmation.
 
 ## The review card's moment
 
-Since 23.12.2026 every build asks for Google's review
-card at production's moment (Marketing, 12.12): a list of five cards or more
-finished to the end on the second day of use, or the third such list, whichever
-comes first. Still never in the first ten minutes after installing, once per
-install, one ask a session with the notifications card and none after a failed
-save or publish. The switch is `Features.REVIEW_MOMENT_PRODUCTION` in
-`core/settings/.../Features.kt`.
+Since 31.12.2026 every build asks for Google's review card after the first list
+of five cards or more finished to the end, one's own or someone else's, by hand
+or with a game (Danylo, 31.12). From 23.12 it was the second day of use or the
+third such list, which few people reached. Still never in the first three
+minutes after installing, once per install, one ask a session with the
+notifications card and none after a failed save or publish. When both could ask
+about the same list, the review card goes first and the notifications card waits
+for another day. A game's window closed by Share does not ask. The rules are in
+`core/settings/.../ReviewMoments.kt`; `Features.REVIEW_CARD_OFFERED` turns the
+card off.
 
 ## Validation
 

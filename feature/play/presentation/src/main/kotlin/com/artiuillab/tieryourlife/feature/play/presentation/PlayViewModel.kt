@@ -354,14 +354,15 @@ class PlayViewModel @Inject constructor(
 
     inner class ReadyControls {
         /** See my list, Back or a tap beside it: the result stays, and one's own board offers Undo where it always has. */
-        fun dismiss() {
+        fun dismiss(toShare: Boolean = false) {
             val shown = (stage as? PlayStage.Ready)?.ready ?: return
             close()
             // Edges that all held left nothing to undo.
             if (!shown.intoMine && arranged != null) viewModelScope.launch { say(PlayNotice.BoardArranged(shown.duels)) }
             // Back on the board after "Your ranking is ready": the moment for Play's review card.
             if (shown.board.allPlaced()) {
-                reviewMoments.listFinished(shown.board.cardCount())
+                // Share opens a sheet of its own: the card would cover it, so the next finished list asks.
+                if (!toShare) reviewMoments.listFinished(shown.board.cardCount())
                 usage.listFinished(shown.board.cardCount())
             }
         }
@@ -643,6 +644,7 @@ class PlayViewModel @Inject constructor(
             kind = shown.kind,
             playNext = if (shown.kind == GameKind.Quick) nextToOrder(shown, after) else null,
             left = after.leftAfter(game),
+            reviewNext = after.allPlaced() && reviewMoments.wouldAsk(after.cardCount()),
         )
 
     private suspend fun persist(current: Session): Shelved =
