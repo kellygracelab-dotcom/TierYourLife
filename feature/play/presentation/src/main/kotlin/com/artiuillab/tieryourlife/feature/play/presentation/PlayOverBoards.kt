@@ -167,14 +167,14 @@ internal fun PlayLayer(
             ReadySheet(
                 ready = stage.ready,
                 rankings = rankings.takeIf { stage.ready.intoMine },
-                onDismiss = viewModel.ready::dismiss,
+                onDismiss = { viewModel.ready.dismiss() },
                 onShare = {
-                    viewModel.ready.dismiss()
+                    viewModel.ready.dismiss(toShare = true)
                     share(stage.ready.board)
                 },
                 onAgain = viewModel.ready::again,
                 onPlayNext = viewModel.ready::playNext,
-                pushAsk = pushAsk,
+                pushAsk = pushAsk.takeUnless { stage.ready.reviewNext },
             )
         }
         DeletedItemSnackbarHost(

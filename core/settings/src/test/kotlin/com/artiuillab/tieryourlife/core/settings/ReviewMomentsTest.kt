@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.ZoneOffset
 
-/** Play's review card: a list finished from five cards on the second day or the third such list, once per install. */
+/** Play's review card: the first list finished from five cards, once per install. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
 class ReviewMomentsTest {
@@ -30,15 +30,12 @@ class ReviewMomentsTest {
         now: Long = later,
         offered: Boolean = true,
         session: SessionAsks = SessionAsks.None,
-        production: Boolean = false,
     ) = OnceReviewMoments(
         preferences,
         installedAt = { installed },
         now = { now },
         offered = offered,
         session = session,
-        productionMoment = production,
-        zone = { utc },
     )
 
     private fun dayOf(millis: Long) = Instant.ofEpochMilli(millis).atZone(utc).toLocalDate().toEpochDay()
@@ -74,7 +71,7 @@ class ReviewMomentsTest {
     }
 
     @Test
-    fun inTheFirstTenMinutes_nothingIsAsked_andTheChanceIsNotSpent() {
+    fun inTheFirstThreeMinutes_nothingIsAsked_andTheChanceIsNotSpent() {
         runBlocking {
             val preferences = FakeAppPreferences()
 
@@ -113,11 +110,27 @@ class ReviewMomentsTest {
         }
     }
 
-    // The coordinator, 23.12: the build for production offers the card, at production's moment.
     @Test
-    fun theBuildForProduction_offersTheCard_atItsOwnMoment() {
+    fun theCardIsOffered() {
         assertTrue(Features.REVIEW_CARD_OFFERED)
-        assertTrue(Features.REVIEW_MOMENT_PRODUCTION)
+    }
+
+    // Asking whether it would ask spends nothing: the result's window does so before it comes up.
+    @Test
+    fun wouldAsk_saysWhatAFinishedListWouldDo_andSpendsNothing() {
+        runBlocking {
+            val preferences = FakeAppPreferences()
+            val moments = moments(preferences)
+
+            assertFalse(moments.wouldAsk(4))
+            assertFalse(moments(preferences, now = later - 1).wouldAsk(5))
+            assertTrue(moments.wouldAsk(5))
+            assertFalse(moments.asked())
+            assertFalse(preferences.reviewAsked)
+
+            moments.listFinished(5)
+            assertFalse(moments.wouldAsk(5))
+        }
     }
 
     // Marketing 12.12, rule 2: the notifications card shown in this sitting was its one ask.
@@ -180,65 +193,6 @@ class ReviewMomentsTest {
             assertNull(preferences.lastAskDay)
 
             val calm = moments(preferences, session = DailySessionAsks(preferences) { today })
-            calm.listFinished(10)
-            assertTrue(calm.asked())
-        }
-    }
-
-    @Test
-    fun onTheFirstDay_theThirdFinishedListAsks_andNotTheOnesBeforeIt() {
-        runBlocking {
-            val preferences = FakeAppPreferences()
-            val firstDay = moments(preferences, production = true)
-
-            firstDay.listFinished(10)
-            assertFalse(firstDay.asked())
-            // Too small to be a list, so not the second of the three.
-            firstDay.listFinished(4)
-            // Counted across starts of the app.
-            val afterARestart = moments(preferences, production = true)
-            afterARestart.listFinished(10)
-            assertFalse(afterARestart.asked())
-            assertFalse(preferences.reviewAsked)
-
-            afterARestart.listFinished(10)
-            assertTrue(afterARestart.asked())
-            assertTrue(preferences.reviewAsked)
-        }
-    }
-
-    @Test
-    fun theSecondDay_beginsAtMidnight_andItsFirstFinishedListAsks() {
-        runBlocking {
-            val midnight = Instant.ofEpochMilli(installed).atZone(utc).toLocalDate().plusDays(1).atStartOfDay(utc).toInstant().toEpochMilli()
-
-            val lastMinute = moments(now = midnight - 1, production = true)
-            lastMinute.listFinished(10)
-            assertFalse(lastMinute.asked())
-
-            val secondDay = moments(now = midnight, production = true)
-            secondDay.listFinished(10)
-            assertTrue(secondDay.asked())
-        }
-    }
-
-    // Waiting out a sitting does not lose the moment: the next calm one asks.
-    @Test
-    fun atProductionsMoment_theOtherRulesStillHold() {
-        runBlocking {
-            val preferences = FakeAppPreferences().apply { reviewLists = 2 }
-            val today = dayOf(later)
-
-            val troubled = moments(preferences, session = DailySessionAsks(preferences) { today }.apply { troubled() }, production = true)
-            troubled.listFinished(10)
-            assertFalse(troubled.asked())
-
-            val spent = moments(preferences, session = DailySessionAsks(preferences) { today }.apply { asked() }, production = true)
-            spent.listFinished(10)
-            assertFalse(spent.asked())
-            assertFalse(preferences.reviewAsked)
-
-            val calm = moments(preferences, session = DailySessionAsks(preferences) { today + 1 }, production = true)
             calm.listFinished(10)
             assertTrue(calm.asked())
         }
