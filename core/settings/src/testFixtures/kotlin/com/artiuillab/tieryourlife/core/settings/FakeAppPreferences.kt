@@ -104,14 +104,6 @@ class FakeAppPreferences(
         lastAskDay = day
     }
 
-    var reviewLists = 0
-
-    override fun reviewListsFinished(): Int = reviewLists
-
-    override fun countReviewList() {
-        reviewLists++
-    }
-
     override fun signInOfferAnswered(): Boolean = offerAnswered
 
     override fun markSignInOfferAnswered() {

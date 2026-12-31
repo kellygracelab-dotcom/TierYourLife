@@ -8,7 +8,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
+import com.artiuillab.tieryourlife.core.theme.ui.PushAskTestTags
 import com.artiuillab.tieryourlife.feature.play.domain.FakeSavedGames
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
@@ -141,6 +144,39 @@ class ReadySheetTest {
 
         assertEquals(1, closed)
         assertTrue(viewModel.state.value.stage == PlayStage.Closed)
+    }
+
+    @Test
+    fun theNotificationsCard_givesWayToTheReview_onTheSameResult() {
+        assertEquals(0, offersBeside(reviewNext = true))
+        composeRule.onNodeWithTag(PushAskTestTags.CARD).assertDoesNotExist()
+    }
+
+    @Test
+    fun withNoReviewToCome_theNotificationsCardStands() {
+        assertEquals(1, offersBeside(reviewNext = false))
+        composeRule.onNodeWithTag(PushAskTestTags.CARD).assertExists()
+    }
+
+    /** How many times the notifications card was offered in the window of a game just played. */
+    private fun offersBeside(reviewNext: Boolean): Int {
+        val unranked = board(1L to emptyList(), 2L to emptyList(), POOL to (1L..6L).toList())
+        val moments = object : ReviewMoments by ReviewMoments.None {
+            override fun wouldAsk(cards: Int) = reviewNext
+        }
+        val viewModel = testPlayViewModel(FakeSavedGames(), MovingTierRepository(unranked), reviewMoments = moments)
+        var offers = 0
+        val ask = PushAsk(showing = true, grants = 0, onTurnOn = {}, onNotNow = {}, onOffer = { offers++ })
+        composeRule.setContent {
+            TierYourLifeTheme {
+                PlayLayer(PlayRequest.ownBoard(unranked), open = true, onArranged = { _, _ -> }, onClose = {}, viewModel = viewModel, pushAsk = ask)
+            }
+        }
+        composeRule.onNodeWithTag(PlayTestTags.START).performClick()
+        composeRule.runOnIdle { viewModel.playToTheEnd() }
+        composeRule.waitUntil(5_000) { tagged(PlayTestTags.READY) == 1 }
+        composeRule.waitForIdle()
+        return offers
     }
 
     private fun tagged(tag: String): Int =

@@ -79,6 +79,8 @@ data class ReadyState(
     val playNext: CardGroup? = null,
     /** What Cards left holds now, when only some tiers were chosen. */
     val left: Int = 0,
+    /** Closing the window asks for Play's review card, so the notifications card waits for another day. */
+    val reviewNext: Boolean = false,
 )
 
 /** Games holds every game and Start; Cards and OnList choose what a game is played over, OnList card by card on the board itself. */

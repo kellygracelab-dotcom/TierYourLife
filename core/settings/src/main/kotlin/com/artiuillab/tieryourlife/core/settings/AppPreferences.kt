@@ -94,11 +94,6 @@ interface AppPreferences {
 
     fun setLastAskDay(day: Long) = Unit
 
-    /** Lists of five cards or more finished to the end, for the production moment of the review card. */
-    fun reviewListsFinished(): Int = 0
-
-    fun countReviewList() = Unit
-
     /** "Not now" means never again: a card that comes back gets swatted unread. */
     fun signInOfferAnswered(): Boolean
 

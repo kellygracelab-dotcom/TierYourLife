@@ -19,11 +19,4 @@ object Features {
      * Google's own review card after a finished list (ReviewMoments). On since 12.12 (Danylo: «Да, включай»).
      */
     const val REVIEW_CARD_OFFERED = true
-
-    /**
-     * The review card's moment for production (Marketing, 12.12): a finished list on the second day of
-     * use, or the third finished list, whichever comes first. On since 23.12, for the production release;
-     * off, the first finished list after ten minutes asks, as the closed test did.
-     */
-    const val REVIEW_MOMENT_PRODUCTION = true
 }
