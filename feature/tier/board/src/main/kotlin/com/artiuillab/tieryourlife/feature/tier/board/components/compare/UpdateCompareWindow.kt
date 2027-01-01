@@ -62,6 +62,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
@@ -424,7 +425,7 @@ private fun Band(tier: TierComparison) {
         Modifier.size(BAND_WIDTH, CARD_HEIGHT).clip(RoundedCornerShape(8.dp)).background(colors.band),
         contentAlignment = Alignment.Center,
     ) {
-        Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip)
+        Text(tier.label, color = colors.onBand, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium.saying(tier.label), maxLines = 1, overflow = TextOverflow.Clip)
     }
 }
 
