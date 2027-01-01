@@ -1,10 +1,10 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.link
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
@@ -58,7 +58,7 @@ class SharedRankingReportTest {
         composeRule.onNodeWithTag(SharedRankingTestTags.MORE).performClick()
         composeRule.onNodeWithTag(SharedRankingTestTags.REPORT).performClick()
         composeRule.onNodeWithTag(CommunityTestTags.REPORT_DIALOG).assertIsDisplayed()
-        composeRule.onNodeWithTag(CommunityTestTags.reportReason(ReportReason.offered.first())).performScrollTo().performClick()
+        composeRule.onNodeWithTag(CommunityTestTags.reportReason(ReportReason.offered.first())).performClick().assertIsSelected()
         composeRule.onNodeWithTag(CommunityTestTags.REPORT_SEND).performClick()
         composeRule.runOnIdle { assertEquals(listOf(ReportReason.offered.first()), reported) }
     }
