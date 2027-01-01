@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchIcon
@@ -130,7 +130,7 @@ private fun PageLayout(head: PageHead, body: PageBody, layout: HomeLayout, onBac
                 HomeLayout.Cover -> CoverSection(head.title, body.feed, onBack, body.onOpenList, body.callbacks.onRetry, body.callbacks.onLoadMore)
                 HomeLayout.CompactHeight -> EnterAlwaysColumn(
                     // The inset stays with the screen while the bar leaves.
-                    modifier = Modifier.statusBarsPadding(),
+                    modifier = Modifier.statusBarRoom(),
                     header = { CompactBar(head, onBack) },
                     body = { PageFeed(head, body, layout, headerShown = false) },
                 )
@@ -247,7 +247,7 @@ private fun CollapsingBar(head: PageHead, grid: LazyGridState, onBack: () -> Uni
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface.copy(alpha = collapsed))
-            .statusBarsPadding(),
+            .statusBarRoom(),
         contentAlignment = Alignment.TopCenter,
     ) {
     Row(

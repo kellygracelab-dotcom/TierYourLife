@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -97,6 +96,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.tips.Tip
 import com.artiuillab.tieryourlife.core.theme.tips.tipAnchor
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
@@ -161,7 +161,7 @@ fun TierScreenTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (insetStatusBar) Modifier.statusBarsPadding() else Modifier)
+            .then(if (insetStatusBar) Modifier.statusBarRoom() else Modifier)
             .background(MaterialTheme.colorScheme.surface)
             .height(barHeight ?: if (compact) 48.dp else 56.dp)
             .padding(horizontal = 4.dp),
@@ -664,7 +664,7 @@ fun OwnBoardTopBar(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding()
+            .statusBarRoom()
             .testTag(TierDetailTestTags.OWN_BAR),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {

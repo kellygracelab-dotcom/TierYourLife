@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
@@ -49,6 +48,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.ScrollAwayHeader
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.tips.LocalTipShowing
 import com.artiuillab.tieryourlife.core.theme.tips.Tip
@@ -472,7 +472,7 @@ internal fun TierScreenBody(
         ) {
             if (short) {
                 // The inset stays with the screen; the bar slides under it and back.
-                ScrollAwayHeader(header = bar, modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+                ScrollAwayHeader(header = bar, modifier = Modifier.fillMaxSize().statusBarRoom()) {
                     board(Modifier.fillMaxSize())
                 }
             } else {

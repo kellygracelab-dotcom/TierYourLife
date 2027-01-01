@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.steadySafeDrawing
 import com.artiuillab.tieryourlife.feature.play.domain.QUICK_SKIPPED
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
@@ -105,7 +106,7 @@ private fun SideSort(sort: SortState, actions: SortActions) {
     Column(
         Modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
+            .windowInsetsPadding(WindowInsets.steadySafeDrawing.only(WindowInsetsSides.Vertical)),
     ) {
         GameProgress(sort.progress)
         Row(

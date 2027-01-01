@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchTopBar
 import com.artiuillab.tieryourlife.feature.community.domain.model.Section
@@ -54,7 +54,7 @@ internal fun PageSearchPane(search: PageSearch, layout: HomeLayout, cards: CardA
     Column(
         Modifier
             .fillMaxSize()
-            .statusBarsPadding()
+            .statusBarRoom()
             .testTag(SectionTestTags.SEARCH),
     ) {
         SearchTopBar(
