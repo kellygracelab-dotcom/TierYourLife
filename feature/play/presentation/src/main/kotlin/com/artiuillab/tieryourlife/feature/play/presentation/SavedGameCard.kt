@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import java.time.Instant
@@ -211,7 +212,7 @@ private fun SoFarTier(tier: ResultTier) {
                 .background(colors.band),
             contentAlignment = Alignment.Center,
         ) {
-            Text(tier.label, style = SAVED_FIRST, fontWeight = FontWeight.Bold, color = colors.onBand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tier.label, style = SAVED_FIRST.saying(tier.label), fontWeight = FontWeight.Bold, color = colors.onBand, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         tier.cards.take(CARDS_SHOWN).forEach { ResultTile(it.item, it.dashed, TILE_WIDTH, TILE_HEIGHT, MaterialTheme.colorScheme.surfaceContainerLow) }
     }

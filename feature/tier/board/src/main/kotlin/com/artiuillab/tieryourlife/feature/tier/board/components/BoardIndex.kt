@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.ColumnAlignedTopBar
 import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
@@ -124,7 +125,7 @@ private fun IndexRow(list: TierListSummary, selected: Boolean, onSelect: () -> U
                 Text(
                     text = list.title,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.saying(list.title),
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

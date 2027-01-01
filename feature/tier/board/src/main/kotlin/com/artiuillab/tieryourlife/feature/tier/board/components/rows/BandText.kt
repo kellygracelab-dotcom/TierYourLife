@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.sp
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import kotlin.math.max
 
 const val BAND_LABEL_MAX_LINES = 3
@@ -43,14 +44,16 @@ internal fun BandText(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val base = LocalTextStyle.current
+    val labelSaid = labelStyle.saying(label)
+    val captionSaid = captionStyle.saying(caption.orEmpty())
     val shownCaption = caption?.takeIf { density.fontScale < CAPTION_HIDDEN_FONT_SCALE }
-    val fitted = remember(label, shownCaption, labelStyle, captionStyle, base, width, padding, height, density) {
+    val fitted = remember(label, shownCaption, labelSaid, captionSaid, base, width, padding, height, density) {
         val widthPx = with(density) { width.roundToPx() - padding.roundToPx() * 2 }
         val captionPx = shownCaption?.let {
-            measurer.measure(it, base.merge(captionStyle), TextOverflow.Ellipsis, maxLines = CAPTION_MAX_LINES, constraints = Constraints(maxWidth = widthPx)).size.height
+            measurer.measure(it, base.merge(captionSaid), TextOverflow.Ellipsis, maxLines = CAPTION_MAX_LINES, constraints = Constraints(maxWidth = widthPx)).size.height
         } ?: 0
         val heightPx = height?.let { with(density) { it.toPx().toInt() } - captionPx }
-        fittedBandLabel(measurer, label, base.merge(labelStyle), widthPx, heightPx)
+        fittedBandLabel(measurer, label, base.merge(labelSaid), widthPx, heightPx)
     }
     Text(
         text = label,
@@ -66,7 +69,7 @@ internal fun BandText(
             maxLines = CAPTION_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            style = captionStyle,
+            style = captionSaid,
             color = color.copy(alpha = 0.7f),
         )
     }

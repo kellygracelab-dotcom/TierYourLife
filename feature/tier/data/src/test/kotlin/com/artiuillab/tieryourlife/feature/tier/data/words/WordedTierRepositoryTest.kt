@@ -39,6 +39,7 @@ class WordedTierRepositoryTest {
     private lateinit var boards: WordedTierRepository
     private val originals = Originals()
     private var language = "uk-UA"
+    private var unspoken: String? = null
     private var now = NOW
 
     @Before fun setUp() {
@@ -51,7 +52,7 @@ class WordedTierRepositoryTest {
 
     /** As the app starts: what was shown before is forgotten, what the phone keeps is not. */
     private fun started() = WordedTierRepository(
-        saved, FileCopyWords(File(folder.root, "words.json"), database.guestBoardsDao()::everyBoardUid), originals, { language }, { now },
+        saved, FileCopyWords(File(folder.root, "words.json"), database.guestBoardsDao()::everyBoardUid), originals, { language }, { unspoken }, { now },
     )
 
     private suspend fun russianCopy(): Long = saved.createRankingCopy(
@@ -228,15 +229,50 @@ class WordedTierRepositoryTest {
         assertFalse(uid in File(folder.root, "words.json").readText())
     }
 
+    /** A Persian reader's copy, saved in the English the app showed before. */
+    @Test fun aCopyOfAListInTheReadersOwnLanguage_speaksItsAuthorsWords() = runBlocking {
+        language = "en-US"
+        originals.list = films.copy(
+            summary = films.summary.copy(title = "فیلم‌ها", names = emptyMap()),
+            tiers = films.tiers.map { it.copy(label = "عالی", caption = null) },
+            translations = ListTranslations(mapOf("en" to mapOf("فیلم‌ها" to "Films", "عالی" to "Excellent"))),
+            language = "fa",
+        )
+        val id = saved.createRankingCopy(
+            TierList(
+                id = 0, title = "Films",
+                tiers = listOf(
+                    Tier(0, "Excellent", "#1", "#1", listOf(TierItem(0, "Heat", HEAT, sourceIndex = 1))),
+                    Tier(1, "Pool", "#2", "#2", listOf(TierItem(1, "Alien", ALIEN, sourceIndex = 0)), isPool = true),
+                ),
+            ),
+            "films", VERSION, RankingChoice.Private,
+        )
+        boards.refreshWords(id)
+        assertEquals("Films" to "Excellent", shown(id).title to shown(id).first.label)
+
+        unspoken = "fa"
+        assertEquals("the English found before is not theirs", listOf(id), boards.copiesWithoutWords())
+        assertTrue(boards.refreshWords(id))
+        assertEquals("فیلم‌ها" to "عالی", shown(id).title to shown(id).first.label)
+        assertEquals("فیلم‌ها", boards.getTierListSummaries().single().title)
+        assertEquals("Films", kept(id).title)
+
+        unspoken = null
+        boards.refreshWords(id)
+        assertEquals("English chosen in Settings", "Films" to "Excellent", shown(id).title to shown(id).first.label)
+    }
+
     private class Originals : OriginalLists {
         var reachable = true
         var asked = 0
+        var list = films
         override suspend fun now(id: String): PublishedList? {
             asked++
-            return films.takeIf { reachable && id == "films" }
+            return list.takeIf { reachable && id == "films" }
         }
 
-        override suspend fun lastSeen(id: String): PublishedList? = films.takeIf { reachable && id == "films" }
+        override suspend fun lastSeen(id: String): PublishedList? = list.takeIf { reachable && id == "films" }
     }
 
     private companion object {

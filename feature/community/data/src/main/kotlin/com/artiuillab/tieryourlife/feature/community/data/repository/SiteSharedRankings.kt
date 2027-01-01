@@ -52,6 +52,7 @@ internal fun SharedRankingDto.toDomain(code: String, mine: Boolean): SharedRanki
         items = snapshot.items,
         translations = snapshot.translations,
         names = snapshot.names,
+        language = snapshot.language,
     ).toDomain()
     val seen = mutableSetOf<Int>()
     fun once(places: List<Int>) = places.filter { it in list.items.indices && seen.add(it) }

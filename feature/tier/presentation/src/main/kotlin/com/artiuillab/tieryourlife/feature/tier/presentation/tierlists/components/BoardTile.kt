@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.GlobeIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.components.ListArt
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
@@ -114,7 +115,7 @@ internal fun BoardTile(
             Text(
                 text = list.title,
                 modifier = Modifier.padding(start = TILE_TEXT_MARGIN, end = TILE_TEXT_MARGIN, top = 10.dp),
-                style = tileTitleStyle(),
+                style = tileTitleStyle().saying(list.title),
                 color = MaterialTheme.colorScheme.onSurface,
                 minLines = titleLines,
                 maxLines = TILE_TITLE_LINES,

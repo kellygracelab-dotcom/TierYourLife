@@ -66,6 +66,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.PencilIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
 import com.artiuillab.tieryourlife.core.theme.ui.SouthIcon
 import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.forLetterOnButton
@@ -204,7 +205,7 @@ private fun DetailsHead(item: TierItem, onAbout: () -> Unit) {
             Text(
                 text = item.title,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.saying(item.title),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -278,7 +279,7 @@ private fun MoveSheetTierButton(tier: Tier, isCurrent: Boolean, style: TextStyle
             .padding(horizontal = BUTTON_PADDING),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = tier.label, style = style, color = colors.onBand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = tier.label, style = style.saying(tier.label), color = colors.onBand, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

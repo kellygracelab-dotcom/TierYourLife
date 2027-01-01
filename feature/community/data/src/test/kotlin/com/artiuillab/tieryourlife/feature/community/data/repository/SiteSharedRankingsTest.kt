@@ -68,6 +68,13 @@ class SiteSharedRankingsTest {
     }
 
     @Test
+    fun theLanguageOfTheList_isSaidWhenTheSiteKnowsIt() = runTest {
+        assertNull(opened().list.language)
+        body = answer().replace(""""title":"Pizza"""", """"title":"پیتزا","language":"fa"""")
+        assertEquals("fa", opened().list.language)
+    }
+
+    @Test
     fun cardsOfTheirOwn_andAListWithoutAnAuthor() = runTest {
         body = answer(""","ownCards":1""").replace(""""authorName":"Ann"""", """"editorial":true""")
         val ranking = opened()

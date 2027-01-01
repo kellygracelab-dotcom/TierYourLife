@@ -106,7 +106,7 @@ fun CoverHeader(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            style = CoverType.Header,
+            style = CoverType.Header.saying(title),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

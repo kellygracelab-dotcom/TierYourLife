@@ -69,6 +69,7 @@ import androidx.core.view.WindowCompat
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronRightIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.LargePicture
@@ -278,7 +279,7 @@ private fun NameAndTier(shown: ShownPicture, place: Place, modifier: Modifier = 
             Text(
                 text = shown.item.title,
                 modifier = Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.saying(shown.item.title),
                 color = Color.White,
                 textAlign = TextAlign.Center,
                 maxLines = 2,

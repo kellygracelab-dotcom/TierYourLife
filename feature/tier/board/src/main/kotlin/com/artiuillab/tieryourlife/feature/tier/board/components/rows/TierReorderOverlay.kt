@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
@@ -86,7 +87,7 @@ private fun CompactTier(tier: Tier, active: Boolean, index: Int, last: Int, modi
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(LocalTierRowDensity.current.bandWidth).fillMaxHeight().background(colors.band), contentAlignment = Alignment.Center) {
-            Text(tier.label, color = colors.onBand, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tier.label, color = colors.onBand, style = MaterialTheme.typography.titleLarge.saying(tier.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(pluralStringResource(R.plurals.tier_detail_collapsed_item_count, tier.items.size, tier.items.size), Modifier.padding(horizontal = 12.dp))
     }

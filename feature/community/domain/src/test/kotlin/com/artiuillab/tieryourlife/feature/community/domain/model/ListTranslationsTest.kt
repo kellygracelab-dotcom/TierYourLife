@@ -50,6 +50,28 @@ class ListTranslationsTest {
     }
 
     @Test
+    fun aLanguageTheAppLacks_isKnownByItsBase_andTheAppsOwnAreNot() {
+        assertEquals("fa", unspokenLanguage("fa-IR"))
+        assertEquals("fa", unspokenLanguage("fa"))
+        assertEquals("fil", unspokenLanguage("fil-PH"))
+        listOf("en-US", "ru-RU", "ar-EG", "pt-PT", "pt-BR").forEach { assertNull(it, unspokenLanguage(it)) }
+        assertNull("the phone's language is not asked where another was chosen", unspokenLanguage(null))
+        assertNull(unspokenLanguage(""))
+    }
+
+    @Test
+    fun aList_isReadInItsAuthorsWords_onlyByAReaderOfThatLanguage() {
+        val persian = ListTranslations(mapOf("en" to mapOf("عالی" to "Excellent"), "ru" to mapOf("عالی" to "Отлично")))
+        fun read(language: String?, app: String, unspoken: String?) = persian.t(wordsTag(language, app, unspoken), "عالی")
+        assertEquals("عالی", read("fa", "en-US", "fa"))
+        assertEquals("عالی", read("fa-IR", "ru-RU", "fa"))
+        assertEquals("Excellent", read("fa", "en-US", null))
+        assertEquals("Отлично", read("fa", "ru-RU", null))
+        assertEquals("another unspoken language", "Excellent", read("fa", "en-US", "it"))
+        assertEquals("nobody marked the list", "Excellent", read(null, "en-US", "fa"))
+    }
+
+    @Test
     fun t_isTheTranslation_orTheTextAsWritten() {
         assertEquals("Унесённые призраками", ghibli.t("ru-RU", "Spirited Away"))
         assertEquals("A Viagem de Chihiro", ghibli.t("pt-BR", "Spirited Away"))

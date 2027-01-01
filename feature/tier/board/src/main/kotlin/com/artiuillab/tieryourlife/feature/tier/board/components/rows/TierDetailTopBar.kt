@@ -108,6 +108,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PlayArrowIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PublishIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.play.PLAY_MIN_CARDS
@@ -253,7 +254,7 @@ private fun RowScope.ReadTitle(title: String, style: TextStyle, subline: (@Compo
     Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
         Text(
             text = title,
-            style = style,
+            style = style.saying(title),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface,
@@ -723,7 +724,7 @@ fun OwnBoardTopBar(
                     Text(
                         text = title,
                         modifier = Modifier.fillMaxWidth().testTag(TierDetailTestTags.HEADER_TITLE),
-                        style = titleStyle,
+                        style = titleStyle.saying(title),
                         maxLines = WRAPPED_TITLE_LINES,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -854,7 +855,7 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename:
         Text(
             text = title,
             modifier = Modifier.testTag(TierDetailTestTags.HEADER_TITLE),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold).saying(title),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -871,7 +872,7 @@ private fun TopRowTitle(title: String, reader: Boolean, folded: Float, onRename:
                 .wrapContentHeight()
                 .graphicsLayer { alpha = (folded - FOLDED_TITLE_FROM) / (1f - FOLDED_TITLE_FROM) }
                 .testTag(TierDetailTestTags.FOLDED_TITLE),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.saying(title),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = nameColor(unnamed),
@@ -1012,7 +1013,7 @@ private fun EditableListTitle(
                     if (focusState.isFocused) hasFocused = true else if (hasFocused) commit()
                 }
                 .testTag(TierDetailTestTags.HEADER_TITLE),
-            textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface),
+            textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).saying(fieldValue.text),
             singleLine = !wraps,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -1049,7 +1050,7 @@ private fun NameToTap(title: String, style: TextStyle, maxLines: Int, onTap: () 
             .saidAs(title.takeIf { unnamed })
             .clickable(onClickLabel = renameLabel) { onTap() }
             .testTag(TierDetailTestTags.HEADER_TITLE),
-        style = style,
+        style = style.saying(title),
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         color = nameColor(unnamed),

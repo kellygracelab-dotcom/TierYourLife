@@ -45,7 +45,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.list.ReaderSha
 import com.artiuillab.tieryourlife.feature.tier.board.ShownBoardFrame
 import com.artiuillab.tieryourlife.feature.tier.board.ShownBoardPage
 import com.artiuillab.tieryourlife.feature.tier.board.ShownByline
-import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
+import com.artiuillab.tieryourlife.feature.tier.board.common.currentWordsTag
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberSharePlacingLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -119,7 +119,7 @@ private fun TurnedOff(listId: String?, ways: SharedRankingWays) = LinkTrouble(
 @Composable
 private fun ShownRanking(state: SharedRankingUiState.Shown, ways: SharedRankingWays, onReport: (ReportReason, String?, OnFiled) -> Unit) {
     val ranking = state.ranking
-    val languageTag = currentLanguageTag()
+    val languageTag = currentWordsTag(ranking.list.language)
     val board = remember(ranking, languageTag) { ranking.boardIn(languageTag) }
     val sendLink = rememberSharePlacingLink()
     var reporting by remember { mutableStateOf(false) }

@@ -37,6 +37,7 @@ import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronIcon
 import com.artiuillab.tieryourlife.core.theme.ui.DragIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.components.ListArt
 import com.artiuillab.tieryourlife.feature.tier.board.components.TierRibbon
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
@@ -219,7 +220,7 @@ private fun ListName(list: TierListSummary) {
             Text(
                 list.title,
                 modifier = Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.saying(list.title),
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,

@@ -103,6 +103,8 @@ sealed interface CommunityListUiState {
         val arriving: Boolean = false,
         /** A house list's texts in the readers' languages; the boards above stay as written. */
         val translations: ListTranslations = ListTranslations(),
+        /** The language its author wrote it in, when known. */
+        val language: String? = null,
         /** A house list's cover and who made it, when the editor said so: the menu offers it. */
         val cover: CoverCredit? = null,
         /** A game's result on Mine, there to turn over until the next change. */
