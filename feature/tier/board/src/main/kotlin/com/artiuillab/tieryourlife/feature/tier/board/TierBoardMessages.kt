@@ -98,8 +98,7 @@ internal fun BoardMessages(list: TierList, actions: TierDetailActions, userMessa
 internal fun BoardListSettings(
     list: TierList,
     actions: TierDetailActions,
-    share: (TierList) -> Unit,
-    shareLink: (TierList) -> Unit,
+    onShare: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onClose: () -> Unit,
 ) {
@@ -132,8 +131,7 @@ internal fun BoardListSettings(
             onClose()
             actions.onAddClick?.invoke()
         },
-        onShare = { share(list) },
-        onShareLink = list.publishedId?.takeIf { actions.onPublish != null }?.let { { shareLink(list) } },
+        onShareLink = onShare.takeIf { list.publishedId != null && actions.onPublish != null },
         onReturnAllToPool = actions.onReturnAllToPool,
         onDeleteList = actions.onDeleteList,
         onSeeInCommunity = actions.onSeeInCommunity?.let { open -> list.publishedId?.let { id -> { open(id) } } },

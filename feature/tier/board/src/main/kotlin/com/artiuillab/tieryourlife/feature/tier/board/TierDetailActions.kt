@@ -103,6 +103,9 @@ data class TierDetailActions(
     val playSaved: Boolean = false,
     /** The bar's publish button, by what it offers; null where the board is not one's own to send out. */
     val onPublish: ((Publishing) -> Unit)? = null,
+    /** Share asked for from elsewhere, as at a game's end; [onShareShown] once its window opens. */
+    val shareAsked: Boolean = false,
+    val onShareShown: () -> Unit = {},
     /** A card picked up (true) or put down (false), for a screen that says something while one is in the air. */
     val onCardLifted: (Boolean) -> Unit = {},
     /**

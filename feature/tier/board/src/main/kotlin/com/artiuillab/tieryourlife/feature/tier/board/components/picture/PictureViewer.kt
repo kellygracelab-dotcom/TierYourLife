@@ -330,7 +330,7 @@ private fun About(item: TierItem, onAbout: () -> Unit) {
 }
 
 @Composable
-private fun CloseButton(onClose: () -> Unit) =
+internal fun CloseButton(onClose: () -> Unit) =
     RoundButton(stringResource(R.string.tier_detail_credits_close), TierDetailTestTags.PICTURE_CLOSE, onClick = onClose) { ClearIcon(24.dp, it) }
 
 @Composable
@@ -357,7 +357,7 @@ private fun RoundButton(description: String, tag: String, enabled: Boolean = tru
 
 /** The window's own part: light icons on the dark ground, and the ground under a camera cutout too. */
 @Composable
-private fun OnDarkToTheEdges() {
+internal fun OnDarkToTheEdges() {
     val view = LocalView.current
     val window = (view.parent as? DialogWindowProvider)?.window ?: return
     LaunchedEffect(window) {
@@ -377,7 +377,7 @@ private fun OnDarkToTheEdges() {
     }
 }
 
-private val Backdrop = Color(0xFF0C0D10)
+internal val Backdrop = Color(0xFF0C0D10)
 private val ButtonGround = Color(0xFF2B2D33)
 private val ButtonGroundOff = Color(0xFF17181C)
 private val IconOff = Color(0xFF5A5C63)
@@ -385,7 +385,7 @@ private val Quiet = Color(0xFFC7C8D0)
 
 /** The dark theme's accent, whatever the theme: the ground here is always dark. */
 private val Link = Color(0xFFBAC3FF)
-private val PULL_TO_CLOSE = 96.dp
-private const val FLING = 1_500f
+internal val PULL_TO_CLOSE = 96.dp
+internal const val FLING = 1_500f
 private val SIDE_ROOM = 72.dp
 private val FOOT_HEIGHT = 80.dp

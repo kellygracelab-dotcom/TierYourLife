@@ -87,6 +87,7 @@ fun TierDetailScreen(
     var addSheetVisible by rememberSaveable { mutableStateOf(false) }
     var playOpen by rememberSaveable { mutableStateOf(false) }
     var showRanking by rememberSaveable { mutableStateOf(false) }
+    var shareAsked by rememberSaveable { mutableStateOf(false) }
     val playRequest = (state as? TierDetailUiState.Success)?.list?.let { remember(it) { PlayRequest.ownBoard(it) } }
 
     // The picker is a screen of its own; the board reads its row again when it comes back changed.
@@ -183,6 +184,8 @@ fun TierDetailScreen(
                 trayAsk = TrayAsk.of(loadedList?.category),
                 playSaved = playRequest?.let { play.isSaved(it.key) } == true,
                 onPublish = barPublish(viewModel, screen.signedIn, onSignIn, onShowRanking = { showRanking = true }),
+                shareAsked = shareAsked,
+                onShareShown = { shareAsked = false },
             ),
         )
     }
@@ -216,6 +219,7 @@ fun TierDetailScreen(
             onArranged = { _, _ -> viewModel.arrangedByGame() },
             onClose = { playOpen = false },
             rankings = PlayRankings(screen.signedIn, onShow = { showRanking = true }).takeIf { loadedList?.canJoinRankings() == true },
+            onShare = { shareAsked = true },
         )
     }
 

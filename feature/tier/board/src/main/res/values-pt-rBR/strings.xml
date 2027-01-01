@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">Esta lista foi publicada por outra conta, e só o autor pode mudá-la. Ative Pública para publicar a sua como uma lista própria.</string>
     <string name="list_settings_public_too_many">Você já publicou o número máximo de listas. Retire uma para abrir espaço.</string>
     <string name="list_settings_public_unverified">O Google Play não confirmou esta instalação, então nada pode ser publicado a partir dela.</string>
-    <string name="list_settings_share">Compartilhar como imagem</string>
-    <string name="list_settings_share_sub">Uma imagem desta lista, com link para o app</string>
     <string name="list_settings_original">Abrir o original</string>
     <string name="list_settings_original_sub">A lista da Comunidade que você classificou</string>
     <string name="manual_dialog_cancel">Cancelar</string>
@@ -300,8 +298,12 @@
     <string name="update_check_failed">Não foi possível verificar a lista. Suas alterações estão seguras.</string>
     <string name="share_ranking_title">Compartilhe sua classificação</string>
     <string name="share_unranked_title">Compartilhe esta lista</string>
-    <string name="share_send_picture">Enviar imagem</string>
     <string name="share_link_sub">Abre a lista para outras pessoas classificarem</string>
+    <string name="share_whole_list">Completa</string>
+    <string name="share_short">Resumida</string>
+    <string name="share_publish">Publicar e obter link</string>
+    <string name="share_publish_sub">Todos poderão ver esta lista e o seu nome.</string>
+    <string name="share_link_sub_behind">Abre a lista publicada, sem as suas últimas alterações</string>
     <string name="share_rankings_sub">Seu nome e seus níveis, ao lado do original</string>
     <string name="share_picture_my_ranking">Minha classificação</string>
     <string name="ranking_offer_sheet_title">Mostre sua classificação</string>
@@ -314,7 +316,6 @@
     <string name="picture_count">%1$d de %2$d</string>
     <string name="picture_previous">Imagem anterior</string>
     <string name="picture_next">Próxima imagem</string>
-    <string name="ranking_link">Link da minha classificação</string>
     <string name="ranking_link_sub">Abre a sua classificação com as mudanças futuras. Dá para desativar aqui</string>
     <string name="ranking_link_making">Criando o link…</string>
     <string name="ranking_link_own_cards">Quem tiver o link verá os seus próprios cartões, as fotos e como você os mover depois</string>

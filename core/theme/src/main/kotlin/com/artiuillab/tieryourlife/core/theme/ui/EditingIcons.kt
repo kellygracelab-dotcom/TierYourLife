@@ -324,5 +324,18 @@ fun OpenInFullIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
     line(4f, 20f, 11f, 20f)
 }
 
+/** Four corners: what stands between them on the whole screen. */
+@Composable
+fun FullscreenIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    val stroke = 2f * scale
+    for (x in listOf(-1f, 1f)) {
+        for (y in listOf(-1f, 1f)) {
+            val corner = Offset((12f + 6f * x) * scale, (12f + 6f * y) * scale)
+            drawLine(color, corner, corner - Offset(4f * x * scale, 0f), stroke, StrokeCap.Square)
+            drawLine(color, corner, corner - Offset(0f, 4f * y * scale), stroke, StrokeCap.Square)
+        }
+    }
+}
+
 /** A five-pointed star drawn as eight alternate outer and inner points. */
 private const val STAR_POINTS = 8

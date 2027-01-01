@@ -28,6 +28,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.coil.compose)
+    // The real loader of pictures, to see what sharing a board asks the network for.
+    testImplementation(projects.feature.tier.data)
+    testImplementation(libs.coil.network.okhttp)
     testImplementation(testFixtures(projects.core.usage))
     testImplementation(testFixtures(projects.core.theme))
     testImplementation(platform(libs.androidx.compose.bom))

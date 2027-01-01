@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">Cette liste a été publiée depuis un autre compte, et seul son auteur peut la modifier. Activez Publique pour publier la vôtre comme une liste à vous.</string>
     <string name="list_settings_public_too_many">Vous avez publié le maximum de listes autorisé. Retirez-en une pour faire de la place.</string>
     <string name="list_settings_public_unverified">Google Play n’a pas pu confirmer cette installation, donc rien ne peut être publié depuis celle-ci.</string>
-    <string name="list_settings_share">Partager en image</string>
-    <string name="list_settings_share_sub">Une image de cette liste, avec un lien vers l’app</string>
     <string name="list_settings_original">Ouvrir l’original</string>
     <string name="list_settings_original_sub">La liste de la Communauté que vous avez classée</string>
     <string name="manual_dialog_cancel">Annuler</string>
@@ -300,8 +298,12 @@
     <string name="update_check_failed">Impossible de vérifier la liste. Vos modifications sont en sécurité.</string>
     <string name="share_ranking_title">Partager votre classement</string>
     <string name="share_unranked_title">Partager cette liste</string>
-    <string name="share_send_picture">Envoyer l’image</string>
     <string name="share_link_sub">Ouvre la liste pour que d’autres la classent</string>
+    <string name="share_whole_list">Complète</string>
+    <string name="share_short">Abrégée</string>
+    <string name="share_publish">Publier et obtenir un lien</string>
+    <string name="share_publish_sub">Tout le monde pourra voir cette liste et votre nom.</string>
+    <string name="share_link_sub_behind">Ouvre la liste publiée, sans vos dernières modifications</string>
     <string name="share_rankings_sub">Votre nom et vos rangs, à côté de l’original</string>
     <string name="share_picture_my_ranking">Mon classement</string>
     <string name="ranking_offer_sheet_title">Montrer votre classement</string>
@@ -314,7 +316,6 @@
     <string name="picture_count">%1$d sur %2$d</string>
     <string name="picture_previous">Image précédente</string>
     <string name="picture_next">Image suivante</string>
-    <string name="ranking_link">Lien vers mon classement</string>
     <string name="ranking_link_sub">Ouvre votre classement, avec vos changements futurs. Désactivable ici</string>
     <string name="ranking_link_making">Création du lien…</string>
     <string name="ranking_link_own_cards">Avec ce lien, chacun verra vos propres cartes, leurs photos et vos déplacements futurs</string>

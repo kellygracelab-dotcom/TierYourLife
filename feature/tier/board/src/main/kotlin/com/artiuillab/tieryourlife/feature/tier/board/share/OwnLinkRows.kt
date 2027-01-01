@@ -2,15 +2,11 @@ package com.artiuillab.tieryourlife.feature.tier.board.share
 
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -31,7 +26,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.artiuillab.tieryourlife.core.theme.ui.LinkIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LinkOffIcon
 import com.artiuillab.tieryourlife.core.usage.LocalUsage
 import com.artiuillab.tieryourlife.core.usage.UsageFeature
@@ -42,15 +36,21 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.publishE
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import timber.log.Timber
 
-/** Of a row there is no use in tapping. */
-private const val DIMMED = 0.38f
+/** The link as Share offers it: what its button does, and what is said of it in the line under the buttons. */
+internal class LinkOffer(
+    val note: String,
+    val onShare: () -> Unit,
+    val enabled: Boolean = true,
+    val making: Boolean = false,
+    val refused: Boolean = false,
+)
 
 /** Cards that are not the list's: whoever has the link sees them and the photographs on them. */
 private val TierList.hasOwnCards: Boolean get() = originVersion != null && tiers.any { tier -> tier.items.any { it.sourceIndex == null } }
 
-/** The link to [list] as this person placed it: the first thing Share offers once anything is placed. */
+/** The link to [list] as this person placed it, made at a tap and handed to the system's share sheet. */
 @Composable
-fun OwnLinkRow(list: TierList, actions: OwnLinkActions, onDone: () -> Unit) {
+internal fun rememberOwnLinkOffer(list: TierList, actions: OwnLinkActions, onDone: () -> Unit): LinkOffer {
     val state by actions.link.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -66,7 +66,7 @@ fun OwnLinkRow(list: TierList, actions: OwnLinkActions, onDone: () -> Unit) {
             if (sendText(context, shareLinkText(resources, shown, address))) {
                 usage.shared(UsageFeature.ShareLink)
             } else {
-                Toast.makeText(context, resources.getString(R.string.share_failed), Toast.LENGTH_SHORT).show()
+                sayFailed(context, resources)
             }
             done()
         }
@@ -75,26 +75,17 @@ fun OwnLinkRow(list: TierList, actions: OwnLinkActions, onDone: () -> Unit) {
     val refusal = state.refusal?.takeUnless { signInFirst }
     // This version of the list is gone: asking again would only say so again.
     val hopeless = refusal == RankingLinkRefusal.ListChanged
-    ShareRow(
-        icon = {
-            if (state.making) {
-                Box(Modifier.size(24.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
-            } else {
-                LinkIcon(24.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (hopeless) DIMMED else 1f))
-            }
-        },
-        title = stringResource(R.string.ranking_link),
-        subtitle = when {
+    return LinkOffer(
+        note = when {
             state.making -> stringResource(R.string.ranking_link_making)
             refusal != null -> refusal.words()
             signInFirst -> stringResource(R.string.ranking_link_sign_in)
             else -> whatTheLinkShows(list, state)
         },
-        tag = ShareTestTags.OWN_LINK,
+        onShare = if (signInFirst) actions.onSignIn else actions.onShare,
         enabled = !state.busy && !hopeless,
-        titleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (hopeless) DIMMED else 1f),
-        subtitleColor = if (refusal != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        onClick = if (signInFirst) actions.onSignIn else actions.onShare,
+        making = state.making,
+        refused = refusal != null,
     )
 }
 
@@ -108,7 +99,7 @@ private fun whatTheLinkShows(list: TierList, state: OwnLinkState): String {
 
 /** Taking the link away from everyone who has it; there only while there is one. */
 @Composable
-fun TurnOffLinkRow(actions: OwnLinkActions) {
+internal fun TurnOffLinkRow(actions: OwnLinkActions) {
     val state by actions.link.state.collectAsStateWithLifecycle()
     val icon = @Composable { LinkOffIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }
     when {
@@ -136,14 +127,12 @@ private fun RankingLinkRefusal.words(): String = when (this) {
 
 /** One way to share: what it is, and what whoever gets it will see. */
 @Composable
-fun ShareRow(
+internal fun ShareRow(
     icon: @Composable () -> Unit,
     title: String,
-    subtitle: String?,
+    subtitle: String,
     tag: String,
     enabled: Boolean = true,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
-    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onClick: () -> Unit,
 ) {
     Row(
@@ -156,8 +145,8 @@ fun ShareRow(
     ) {
         icon()
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = subtitleColor)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

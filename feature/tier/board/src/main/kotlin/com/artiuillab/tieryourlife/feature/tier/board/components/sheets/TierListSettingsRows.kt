@@ -30,7 +30,6 @@ import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.core.theme.ui.RestoreIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
-import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
@@ -144,17 +143,6 @@ private fun AdjustCoverRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun ShareRow(onClick: () -> Unit) {
-    SettingsActionRow(
-        icon = { ShareIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
-        title = stringResource(R.string.list_settings_share),
-        subtitle = stringResource(R.string.list_settings_share_sub),
-        onClick = onClick,
-        testTag = TierDetailTestTags.SHARE_ROW,
-    )
-}
-
-@Composable
 private fun OpenOriginalRow(onClick: () -> Unit) {
     SettingsActionRow(
         icon = { LeaderboardIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -197,7 +185,6 @@ internal fun PublicationGroup(
     onChooseTopic: () -> Unit,
     onChooseCover: () -> Unit,
     onAdjustCover: () -> Unit,
-    onShare: () -> Unit,
 ) {
     GroupLabel(stringResource(R.string.list_settings_publication))
     PublishSection(
@@ -227,8 +214,6 @@ internal fun PublicationGroup(
         onClick = { if (list.category == null) onChooseCategory() else onChooseTopic() },
     )
     CoverRows(list, onChooseCover = onChooseCover, onAdjustCover = onAdjustCover)
-    // Beside the cover: sharing is not publishing and needs no account.
-    ShareRow(onClick = onShare)
 }
 
 @Composable

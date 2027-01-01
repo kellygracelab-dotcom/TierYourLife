@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">Bu liste başka bir hesaptan yayımlandı ve yalnızca yazarı değiştirebilir. Kendi listeniz olarak yayımlamak için Herkese açık’ı açın.</string>
     <string name="list_settings_public_too_many">İzin verilen en fazla sayıda listeyi yayımladınız. Yer açmak için birini yayından kaldırın.</string>
     <string name="list_settings_public_unverified">Google Play bu kurulumu doğrulayamadı, bu yüzden buradan hiçbir şey yayınlanamaz.</string>
-    <string name="list_settings_share">Görsel olarak paylaş</string>
-    <string name="list_settings_share_sub">Bu listenin görseli ve uygulama bağlantısı</string>
     <string name="list_settings_original">Orijinali aç</string>
     <string name="list_settings_original_sub">Sıraladığınız Topluluk listesi</string>
     <string name="manual_dialog_cancel">İptal</string>
@@ -49,7 +47,7 @@
     <string name="share_rank_yourself">Kendiniz sıralayın · %1$s</string>
     <string name="share_by_author">%1$s tarafından</string>
     <string name="share_failed">Resim paylaşılamadı</string>
-    <string name="share_image">Resmi paylaş</string>
+    <string name="share_image">Görseli paylaş</string>
     <string name="share_drawing">Resim çiziliyor… %1$d / %2$d</string>
     <string name="share_nothing_yet">henüz boş</string>
     <plurals name="share_cards_ranked">
@@ -286,8 +284,12 @@
     <string name="update_check_failed">Liste kontrol edilemedi. Değişiklikleriniz güvende.</string>
     <string name="share_ranking_title">Sıralamanızı paylaşın</string>
     <string name="share_unranked_title">Bu listeyi paylaşın</string>
-    <string name="share_send_picture">Görseli gönder</string>
     <string name="share_link_sub">Başkalarının sıralaması için listeyi açar</string>
+    <string name="share_whole_list">Tüm liste</string>
+    <string name="share_short">Kısa</string>
+    <string name="share_publish">Yayımla ve bağlantı al</string>
+    <string name="share_publish_sub">Bu listeyi ve adınızı herkes görebilecek.</string>
+    <string name="share_link_sub_behind">Yayımlanan listeyi son değişiklikleriniz olmadan açar</string>
     <string name="share_rankings_sub">Adınız ve seviyeleriniz, özgün listenin yanında</string>
     <string name="share_picture_my_ranking">Sıralamam</string>
     <string name="ranking_offer_sheet_title">Sıralamanızı gösterin</string>
@@ -300,7 +302,6 @@
     <string name="picture_count">%1$d / %2$d</string>
     <string name="picture_previous">Önceki görsel</string>
     <string name="picture_next">Sonraki görsel</string>
-    <string name="ranking_link">Sıralamamın bağlantısı</string>
     <string name="ranking_link_sub">Sıralamanızı sonraki değişikliklerle açar. Buradan kapatabilirsiniz</string>
     <string name="ranking_link_making">Bağlantı oluşturuluyor…</string>
     <string name="ranking_link_own_cards">Bağlantıyı açan herkes eklediğiniz kartları, fotoğraflarını ve sonraki taşımaları görür</string>

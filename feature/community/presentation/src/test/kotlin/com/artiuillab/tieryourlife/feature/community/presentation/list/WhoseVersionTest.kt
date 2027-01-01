@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -60,9 +61,8 @@ class WhoseVersionTest {
     fun guestSharingAnEditedBoardGetsTheNeutralOriginalLinkAndNoPrivateCopy() {
         show(yours.copy(listId = "fixture", signedIn = false))
         composeRule.onNodeWithTag(CommunityListTestTags.SHARE_LINK).performClick()
-        composeRule.onNodeWithText("Image of my ranking").assertExists()
-        composeRule.onNodeWithText("The recipient will open the original list.").assertIsDisplayed()
-        composeRule.onNodeWithText("Link to the list").performClick()
+        composeRule.onNodeWithText("Share image").assertExists()
+        composeRule.onNodeWithText("Link to the list").performScrollTo().performClick()
         val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
         val chooser = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
 
@@ -78,7 +78,7 @@ class WhoseVersionTest {
         show(yours.copy(showing = Showing.Theirs))
         composeRule.onNodeWithTag(CommunityListTestTags.MORE).performClick()
         composeRule.onNodeWithTag("reader_menu_share").performClick()
-        composeRule.onNodeWithText("Image of this ranking").performClick()
+        composeRule.onNodeWithText("Share image").assertExists()
         composeRule.onNodeWithTag(com.artiuillab.tieryourlife.feature.tier.board.share.ShareTestTags.SHEET).assertExists()
         assertEquals(0, saves)
     }

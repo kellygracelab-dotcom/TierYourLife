@@ -2,23 +2,18 @@ package com.artiuillab.tieryourlife.feature.tier.board.share
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RadialGradient
-import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
-import android.graphics.Typeface
 import android.text.TextPaint
-import android.text.TextUtils
-import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.withClip
-import com.artiuillab.tieryourlife.core.settings.nextWholeCut
-import com.artiuillab.tieryourlife.core.settings.wholeCutAtOrBefore
-import com.artiuillab.tieryourlife.feature.tier.board.common.parseTierColor
-import com.artiuillab.tieryourlife.feature.tier.board.components.rows.wrapWords
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.BASELINE_DROP
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.BY_SIZE
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.FAINT
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.MUTED
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.ON_CELL
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.PILL_HEIGHT
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.TEXT
+import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.text
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -60,17 +55,14 @@ object BoardPicture {
     private const val SIDE = 60f
     private const val TOP = 64f
     private const val TITLE_SIZE = 58f
-    private const val TITLE_SMALLEST = 42f
     private const val TITLE_LINE = 1.08f
     private const val BY_GAP = 14f
-    private const val BY_SIZE = 30f
     private const val ROWS_GAP_ABOVE = 44f
     private const val ROW_GAP = 12f
     private const val ROW_RADIUS = 20f
     private const val BAND = 112f
     private const val LABEL_SIZE = 54f
     private const val THIN_LABEL_SIZE = 34f
-    private const val LABEL_SMALLEST = 22f
     private const val THIN = 64f
     private const val CELLS_PADDING = 14f
     private const val BIG_W = 144f
@@ -88,43 +80,9 @@ object BoardPicture {
     private const val SEE_SIZE = 26f
     private const val SEE_ROOM = 64f
     private const val FOOT_BOTTOM = 52f
-    private const val LOGO = 56f
-    private const val LOGO_GAP = 14f
-    private const val BRAND_SIZE = 32f
-    private const val PILL_TEXT = 28f
-    private const val PILL_SMALLEST = 20f
-    private const val PILL_PAD_X = 28f
-    private const val PILL_HEIGHT = 64f
     private const val TILE_TEXT_SIZE = 22f
     private const val NAME_TEXT_SIZE = 18f
-    private const val NAME_PADDING = 7f
-    private const val NAME_SHADE_RISE = 24f
-    private const val NAME_SHADE = 0xC7000000.toInt()
-    private const val BRAND = "TierYourLife"
-
-    /** How far below its middle a line's baseline sits, as a share of its size. */
-    private const val BASELINE_DROP = 0.36f
-    private const val LABEL_ROOM = BAND - 16f
-    private const val GLOW_X = WIDTH * 0.9f
-    private const val GLOW_Y = -HEIGHT * 0.05f
-    private const val GLOW_RADIUS = 700f
     private const val NAME_SCALE_MIN = 0.8f
-    private const val NAME_LINE = 1.15f
-    private const val TILE_TITLE_INSET = 12f
-    private const val TILE_TITLE_LINES = 3
-    private const val TILE_TITLE_LINE = 1.2f
-
-    private const val BACKGROUND = 0xFF12151C.toInt()
-    private const val GLOW = 0x26A9C7FF
-    private const val ROW_FILL = 0xFF1B2029.toInt()
-    private const val CELL_FILL = 0xFF2A3140.toInt()
-    private const val ON_BAND = 0xFF1B1B1F.toInt()
-    private const val TEXT = 0xFFEEF0F5.toInt()
-    private const val MUTED = 0xFFA3A9B8.toInt()
-    private const val FAINT = 0xFF6B7385.toInt()
-    private const val ON_CELL = 0xFFD6DBE6.toInt()
-    private const val PILL_FILL = 0xFFA9C7FF.toInt()
-    private const val ON_PILL = 0xFF0B2A55.toInt()
 
     /** One tier on the picture: a line (or, for a short list, lines) of covers, or a thin band. */
     sealed interface Row {
@@ -140,8 +98,10 @@ object BoardPicture {
     data class Plan(val rows: List<Row>, val left: Int, val ranked: Int)
 
     /** The covers the picture draws, in order: only these are worth fetching. */
-    fun drawnItems(list: TierList): List<TierItem> =
-        plan(list, titleLines(list.title, titlePaint()).size).rows.flatMap { (it as? Row.Covers)?.shown.orEmpty() }
+    internal fun drawnCovers(list: TierList): List<WantedCover> =
+        plan(list, titleLines(list.title, titlePaint()).size).rows.filterIsInstance<Row.Covers>().flatMap { row ->
+            row.shown.map { if (row.small) WantedCover(it, SMALL_W, SMALL_H) else WantedCover(it, BIG_W, BIG_H) }
+        }
 
     /** The layout for a title of [titleLineCount] lines. A list of up to [SMALL_LIST] cards whole, if it fits; else twelve covers. */
     fun plan(list: TierList, titleLineCount: Int): Plan {
@@ -177,30 +137,27 @@ object BoardPicture {
 
         val bitmap = createBitmap(WIDTH, HEIGHT)
         val canvas = Canvas(bitmap)
-        canvas.drawColor(BACKGROUND)
-        val glow = Paint().apply {
-            shader = RadialGradient(GLOW_X, GLOW_Y, GLOW_RADIUS, GLOW, 0, Shader.TileMode.CLAMP)
-        }
-        canvas.drawRect(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), glow)
+        val pen = PicturePen(canvas, WIDTH.toFloat(), SIDE)
+        pen.background(HEIGHT.toFloat())
 
         var baseline = TOP + title.textSize
         titleLines.forEachIndexed { index, line ->
             if (index > 0) baseline += title.textSize * TITLE_LINE
             canvas.drawText(line, SIDE, baseline, title)
         }
-        drawByLine(canvas, words, baseline + BY_GAP + BY_SIZE)
+        pen.byLine(words, baseline + BY_GAP + BY_SIZE)
 
         var y = rowsTop(titleLines.size)
         for (row in plan.rows) {
             val height = heightOf(row)
-            drawRow(canvas, row, y, height, words, pictures, names)
+            drawRow(canvas, pen, row, y, height, words, pictures, names)
             y += height + ROW_GAP
         }
         if (plan.left > 0) {
             val see = text(SEE_SIZE, MUTED, bold = true).apply { textAlign = Paint.Align.CENTER }
             canvas.drawText(words.seeAll(plan.ranked), WIDTH / 2f, y - ROW_GAP + SEE_GAP + SEE_SIZE, see)
         }
-        drawFooter(canvas, words)
+        pen.footer(words, middle = HEIGHT - FOOT_BOTTOM - PILL_HEIGHT / 2)
         return bitmap
     }
 
@@ -226,83 +183,26 @@ object BoardPicture {
         }
     }
 
-    private fun titlePaint() = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = TEXT
-        textSize = TITLE_SIZE
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-    }
+    private fun titlePaint() = text(TITLE_SIZE, TEXT, bold = true)
 
-    private fun text(size: Float, color: Int, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color
-        textSize = size
-        typeface = if (bold) Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) else Typeface.SANS_SERIF
-    }
+    private fun titleLines(title: String, paint: TextPaint) = PicturePen.titleLines(title, paint, WIDTH - 2 * SIDE)
 
-    /**
-     * The whole name in two lines at most, broken between words: a long one takes a smaller size first,
-     * and only what still does not fit ends in an ellipsis. Leaves [paint] at the size chosen.
-     */
-    private fun titleLines(title: String, paint: TextPaint): List<String> {
-        val width = WIDTH - 2 * SIDE
-        val words = title.split(' ', '\n', '\t').filter { it.isNotEmpty() }
-        fun wrap() = wrapWords(words, width.toInt()) { paint.measureText(it).toInt() }
-        var wrapped = wrap()
-        while (paint.textSize > TITLE_SMALLEST && (wrapped.size > 2 || wrapped.any { paint.measureText(it) > width })) {
-            paint.textSize -= 2f
-            wrapped = wrap()
-        }
-        return listOf(wrapped.firstOrNull().orEmpty()) + listOfNotNull(wrapped.drop(1).joinToString(" ").takeIf { it.isNotEmpty() })
-            .map { TextUtils.ellipsize(it, paint, width, TextUtils.TruncateAt.END).toString() }
-    }
-
-    /** "by Danylo · 176 cards ranked", the name bright and bold, the rest muted. */
-    private fun drawByLine(canvas: Canvas, words: PictureWords, baseline: Float) {
-        val muted = text(BY_SIZE, MUTED)
-        val line = TextUtils.ellipsize(words.byLine, muted, WIDTH - 2 * SIDE, TextUtils.TruncateAt.END).toString()
-        val author = words.author?.takeIf { it.isNotBlank() }
-        val at = author?.let { line.indexOf(it) } ?: -1
-        if (author == null || at < 0) {
-            canvas.drawText(line, SIDE, baseline, muted)
-            return
-        }
-        val bold = text(BY_SIZE, TEXT, bold = true)
-        var x = SIDE
-        val before = line.substring(0, at)
-        canvas.drawText(before, x, baseline, muted)
-        x += muted.measureText(before)
-        canvas.drawText(author, x, baseline, bold)
-        x += bold.measureText(author)
-        canvas.drawText(line.substring(at + author.length), x, baseline, muted)
-    }
-
-    private fun drawRow(canvas: Canvas, row: Row, top: Float, height: Float, words: PictureWords, pictures: Map<Long, Bitmap>, names: Boolean) {
-        val left = SIDE
-        val right = WIDTH - SIDE
-        val bottom = top + height
-        val shape = Path().apply { addRoundRect(RectF(left, top, right, bottom), ROW_RADIUS, ROW_RADIUS, Path.Direction.CW) }
-        canvas.withClip(shape) {
-            drawRect(left, top, right, bottom, Paint().apply { color = ROW_FILL })
-            // The picture is always dark, so the band takes the tier's dark colour.
-            val band = parseTierColor(row.tier.colorDark, fallback = androidx.compose.ui.graphics.Color(CELL_FILL))
-            drawRect(left, top, left + BAND, bottom, Paint().apply { color = band.toArgb() })
-        }
-        val label = text(if (row is Row.Thin) THIN_LABEL_SIZE else LABEL_SIZE, ON_BAND, bold = true).apply { textAlign = Paint.Align.CENTER }
-        while (label.textSize > LABEL_SMALLEST && label.measureText(row.tier.label) > LABEL_ROOM) label.textSize -= 2f
-        val labelText = TextUtils.ellipsize(row.tier.label, label, LABEL_ROOM, TextUtils.TruncateAt.END).toString()
-        canvas.drawText(labelText, left + BAND / 2, top + height / 2 + label.textSize * BASELINE_DROP, label)
+    private fun drawRow(canvas: Canvas, pen: PicturePen, row: Row, top: Float, height: Float, words: PictureWords, pictures: Map<Long, Bitmap>, names: Boolean) {
+        val labelSize = if (row is Row.Thin) THIN_LABEL_SIZE else LABEL_SIZE
+        pen.row(row.tier, RectF(SIDE, top, WIDTH - SIDE, top + height), ROW_RADIUS, BAND, labelSize)
 
         when (row) {
             is Row.Thin -> {
                 val count = row.tier.items.size
                 val paint = if (count == 0) text(EMPTY_SIZE, FAINT) else text(COUNT_SIZE, MUTED, bold = true)
                 val line = if (count == 0) words.nothingYet else words.cards(count)
-                canvas.drawText(line, left + BAND + TEXT_INSET, top + height / 2 + paint.textSize * BASELINE_DROP, paint)
+                canvas.drawText(line, SIDE + BAND + TEXT_INSET, top + height / 2 + paint.textSize * BASELINE_DROP, paint)
             }
-            is Row.Covers -> drawCovers(canvas, row, top, pictures, names, words.more)
+            is Row.Covers -> drawCovers(canvas, pen, row, top, pictures, names, words.more)
         }
     }
 
-    private fun drawCovers(canvas: Canvas, row: Row.Covers, top: Float, pictures: Map<Long, Bitmap>, names: Boolean, more: (Int) -> String) {
+    private fun drawCovers(canvas: Canvas, pen: PicturePen, row: Row.Covers, top: Float, pictures: Map<Long, Bitmap>, names: Boolean, more: (Int) -> String) {
         val (w, h, gap) = if (row.small) Triple(SMALL_W, SMALL_H, SMALL_GAP) else Triple(BIG_W, BIG_H, BIG_GAP)
         val perLine = cellsPerLine(w, gap)
         val startX = SIDE + BAND + CELLS_PADDING
@@ -312,120 +212,22 @@ object BoardPicture {
             val y = startY + (index / perLine) * (h + gap)
             return RectF(x, y, x + w, y + h)
         }
-        val cell = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CELL_FILL }
-        val tileText = text(TILE_TEXT_SIZE * (w / BIG_W), ON_CELL).apply { textAlign = Paint.Align.CENTER }
         row.shown.forEachIndexed { index, item ->
             val frame = frameAt(index)
             val picture = pictures[item.id]
             if (picture != null) {
-                val rounded = Path().apply { addRoundRect(frame, TILE_RADIUS, TILE_RADIUS, Path.Direction.CW) }
-                canvas.withClip(rounded) {
-                    drawBitmap(picture, cover(picture, frame), frame, Paint(Paint.FILTER_BITMAP_FLAG))
-                    if (names && item.title.isNotBlank()) drawNameStrip(this, item.title, frame)
-                }
+                pen.cover(picture, item.focus, frame, TILE_RADIUS)
+                if (names && item.title.isNotBlank()) pen.nameStrip(item.title, frame, TILE_RADIUS, NAME_TEXT_SIZE * (w / BIG_W).coerceAtLeast(NAME_SCALE_MIN))
             } else {
-                canvas.drawRoundRect(frame, TILE_RADIUS, TILE_RADIUS, cell)
-                drawTitle(canvas, item.title, frame, tileText)
+                pen.cell(frame, TILE_RADIUS)
+                pen.title(item.title, frame, TILE_TEXT_SIZE * (w / BIG_W))
             }
         }
         if (row.more > 0) {
             val frame = frameAt(row.shown.size)
-            canvas.drawRoundRect(frame, TILE_RADIUS, TILE_RADIUS, cell)
+            pen.cell(frame, TILE_RADIUS)
             val more = text(MORE_SIZE * (w / BIG_W), ON_CELL, bold = true).apply { textAlign = Paint.Align.CENTER }
             canvas.drawText(more(row.more), frame.centerX(), frame.centerY() + more.textSize * BASELINE_DROP, more)
         }
     }
-
-    /** The part of a picture that fills the frame edge to edge, centred. */
-    private fun cover(picture: Bitmap, frame: RectF): Rect {
-        val frameRatio = frame.width() / frame.height()
-        val pictureRatio = picture.width.toFloat() / picture.height
-        return if (pictureRatio > frameRatio) {
-            val w = (picture.height * frameRatio).toInt()
-            val x = (picture.width - w) / 2
-            Rect(x, 0, x + w, picture.height)
-        } else {
-            val h = (picture.width / frameRatio).toInt()
-            val y = (picture.height - h) / 2
-            Rect(0, y, picture.width, y + h)
-        }
-    }
-
-    /** As the board draws it: white, two lines at most, on a shade that darkens toward the foot. */
-    private fun drawNameStrip(canvas: Canvas, title: String, frame: RectF) {
-        val text = text(NAME_TEXT_SIZE * (frame.width() / BIG_W).coerceAtLeast(NAME_SCALE_MIN), android.graphics.Color.WHITE, bold = true).apply {
-            textAlign = Paint.Align.CENTER
-        }
-        val maxWidth = frame.width() - 2 * NAME_PADDING
-        val words = title.split(' ', '\n', '\t').filter { it.isNotEmpty() }
-        val wrapped = wrapWords(words, maxWidth.toInt()) { text.measureText(it).toInt() }
-        val lines = listOfNotNull(wrapped.firstOrNull(), wrapped.drop(1).joinToString(" ").takeIf { it.isNotEmpty() })
-            .map { TextUtils.ellipsize(it, text, maxWidth, TextUtils.TruncateAt.END).toString() }
-        val lineHeight = text.textSize * NAME_LINE
-        val stripTop = frame.bottom - lines.size * lineHeight - NAME_SHADE_RISE
-        val shade = Paint().apply {
-            shader = LinearGradient(0f, stripTop, 0f, frame.bottom, android.graphics.Color.TRANSPARENT, NAME_SHADE, Shader.TileMode.CLAMP)
-        }
-        canvas.drawRect(frame.left, stripTop, frame.right, frame.bottom, shade)
-        var y = frame.bottom - NAME_PADDING - (lines.size - 1) * lineHeight
-        for (line in lines) {
-            canvas.drawText(line, frame.centerX(), y, text)
-            y += lineHeight
-        }
-    }
-
-    private fun drawTitle(canvas: Canvas, title: String, frame: RectF, paint: TextPaint) {
-        val maxWidth = frame.width() - TILE_TITLE_INSET
-        val lines = mutableListOf<String>()
-        var rest = title.trim()
-        while (rest.isNotEmpty() && lines.size < TILE_TITLE_LINES) {
-            val cut = lineEnd(rest, paint.breakText(rest, true, maxWidth, null))
-            lines += rest.substring(0, cut).trim()
-            rest = rest.substring(cut).trim()
-        }
-        if (rest.isNotEmpty() && lines.isNotEmpty()) {
-            lines[lines.lastIndex] = TextUtils.ellipsize(lines.last() + " " + rest, paint, maxWidth, TextUtils.TruncateAt.END).toString()
-        }
-        val lineHeight = paint.textSize * TILE_TITLE_LINE
-        var y = frame.centerY() - (lines.size - 1) * lineHeight / 2 + paint.textSize * BASELINE_DROP
-        for (line in lines) {
-            canvas.drawText(line, frame.centerX(), y, paint)
-            y += lineHeight
-        }
-    }
-
-    /**
-     * The logo and name on the left; on the right the list's address whole,
-     * smaller if it must be. An address cut short leads nowhere, so one that
-     * still does not fit gives way to [PictureWords.shortFooter].
-     */
-    private fun drawFooter(canvas: Canvas, words: PictureWords) {
-        val middle = HEIGHT - FOOT_BOTTOM - PILL_HEIGHT / 2
-        ShareLogo.draw(canvas, RectF(SIDE, middle - LOGO / 2, SIDE + LOGO, middle + LOGO / 2))
-        val brand = text(BRAND_SIZE, TEXT, bold = true)
-        val brandLeft = SIDE + LOGO + LOGO_GAP
-        canvas.drawText(BRAND, brandLeft, middle + BRAND_SIZE * BASELINE_DROP, brand)
-
-        val pill = text(PILL_TEXT, ON_PILL, bold = true)
-        val room = WIDTH - SIDE - (brandLeft + brand.measureText(BRAND) + 2 * LOGO_GAP) - 2 * PILL_PAD_X
-        var footer = words.footer
-        while (pill.textSize > PILL_SMALLEST && pill.measureText(footer) > room) pill.textSize -= 1f
-        if (pill.measureText(footer) > room) {
-            footer = words.shortFooter
-            pill.textSize = PILL_TEXT
-            while (pill.textSize > PILL_SMALLEST && pill.measureText(footer) > room) pill.textSize -= 1f
-        }
-        val width = pill.measureText(footer) + 2 * PILL_PAD_X
-        val frame = RectF(WIDTH - SIDE - width, middle - PILL_HEIGHT / 2, WIDTH - SIDE, middle + PILL_HEIGHT / 2)
-        canvas.drawRoundRect(frame, PILL_HEIGHT / 2, PILL_HEIGHT / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PILL_FILL })
-        canvas.drawText(footer, frame.left + PILL_PAD_X, middle + pill.textSize * BASELINE_DROP, pill)
-    }
-}
-
-/** Where a line of [text] with room for [fits] chars ends: at a space if it can, never inside an emoji. */
-internal fun lineEnd(text: String, fits: Int): Int {
-    if (fits >= text.length) return text.length
-    val space = text.lastIndexOf(' ', fits)
-    if (space > 0) return space
-    return text.wholeCutAtOrBefore(fits).takeIf { it > 0 } ?: text.nextWholeCut(0)
 }

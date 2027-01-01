@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">Этот список опубликован с другого аккаунта, и менять его может только автор. Включите «Публичный», чтобы опубликовать свой как отдельный список.</string>
     <string name="list_settings_public_too_many">Опубликовано максимальное число списков. Снимите один с публикации, чтобы освободить место.</string>
     <string name="list_settings_public_unverified">Google Play не подтвердил эту установку, поэтому публиковать с неё нельзя.</string>
-    <string name="list_settings_share">Поделиться картинкой</string>
-    <string name="list_settings_share_sub">Картинка этого списка и ссылка на приложение</string>
     <string name="list_settings_original">Открыть оригинал</string>
     <string name="list_settings_original_sub">Список из Сообщества, который вы оценили</string>
     <string name="manual_dialog_cancel">Отмена</string>
@@ -314,8 +312,12 @@
     <string name="update_check_failed">Не удалось проверить список. Ваши изменения сохранены.</string>
     <string name="share_ranking_title">Поделиться своим рейтингом</string>
     <string name="share_unranked_title">Поделиться этим списком</string>
-    <string name="share_send_picture">Отправить картинку</string>
     <string name="share_link_sub">Откроет список, чтобы другие разложили его сами</string>
+    <string name="share_whole_list">Весь список</string>
+    <string name="share_short">Кратко</string>
+    <string name="share_publish">Опубликовать со ссылкой</string>
+    <string name="share_publish_sub">Этот список и ваше имя смогут увидеть все.</string>
+    <string name="share_link_sub_behind">Откроет опубликованный список без ваших последних изменений</string>
     <string name="share_rankings_sub">Ваше имя и уровни рядом с исходным списком</string>
     <string name="share_picture_my_ranking">Мой рейтинг</string>
     <string name="ranking_offer_sheet_title">Показать свой рейтинг</string>
@@ -328,7 +330,6 @@
     <string name="picture_count">%1$d из %2$d</string>
     <string name="picture_previous">Предыдущая картинка</string>
     <string name="picture_next">Следующая картинка</string>
-    <string name="ranking_link">Ссылка на мой рейтинг</string>
     <string name="ranking_link_sub">Откроет ваш рейтинг с дальнейшими изменениями. Отключить можно здесь</string>
     <string name="ranking_link_making">Создаём ссылку…</string>
     <string name="ranking_link_own_cards">Все, у кого есть ссылка, увидят ваши собственные карточки с фото и новые перестановки</string>

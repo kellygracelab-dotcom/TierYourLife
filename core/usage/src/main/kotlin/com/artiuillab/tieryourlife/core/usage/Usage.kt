@@ -69,6 +69,12 @@ value class UsageFeature private constructor(val wire: String) {
         val Session = UsageFeature("session")
         val ShareImage = UsageFeature("share.image")
         val ShareLink = UsageFeature("share.link")
+
+        /** Beside [ShareImage]: the picture was of one's own list that is not out. */
+        val ShareImageUnpublished = UsageFeature("share.image.unpublished")
+
+        /** "Publish and get a link" tapped in Share, whatever came of it. */
+        val SharePublish = UsageFeature("share.publish")
         val PictureOwn = UsageFeature("picture.own")
         val PictureLink = UsageFeature("picture.link")
         val BoardTier = UsageFeature("board.tier")
