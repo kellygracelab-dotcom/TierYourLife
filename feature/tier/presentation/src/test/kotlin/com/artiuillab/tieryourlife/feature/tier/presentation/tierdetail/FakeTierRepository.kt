@@ -56,6 +56,16 @@ internal class FakeTierRepository(
 
     override suspend fun publishedStanding(): PublishedStanding = PublishedStanding()
 
+    /** The board as published, and what holds each answer about it back; null: nothing is known of it. */
+    var comparedWith: TierList? = null
+    var beforeAnswer: suspend (TierList) -> Unit = {}
+
+    override suspend fun isKnownBehind(board: TierList): Boolean {
+        val published = comparedWith ?: return false
+        beforeAnswer(board)
+        return board.tiers != published.tiers
+    }
+
     override suspend fun boardPublishedAs(publishedId: String): TierList? = null
 
     override suspend fun setFavouritedAt(id: Long, at: Long?) = Unit

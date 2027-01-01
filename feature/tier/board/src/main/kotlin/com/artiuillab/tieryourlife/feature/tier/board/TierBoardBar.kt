@@ -114,7 +114,7 @@ internal fun BoardTopBar(
 /** Back, Play and the overflow, the bar's padding, and a few letters of the title. */
 private val BAR_BESIDE_PUBLISH = 48.dp * 3 + 16.dp + 56.dp
 
-private fun publishButton(list: TierList, actions: TierDetailActions, narrow: Boolean, room: Dp): PublishButton? {
+internal fun publishButton(list: TierList, actions: TierDetailActions, narrow: Boolean, room: Dp): PublishButton? {
     val onPublish = actions.onPublish ?: return null
     // Out and as sent: for a moment after an Update the button says how it went, then gives way to Share.
     val done = actions.updateDone?.takeIf { !actions.publishing && !actions.publishedIsBehind && list.isPublic }
@@ -123,7 +123,7 @@ private fun publishButton(list: TierList, actions: TierDetailActions, narrow: Bo
     if (kind == Publishing.ShareRanking && !actions.publishing) return null
     return PublishButton(
         kind = kind,
-        primary = everyCardPlaced(list),
+        primary = actions.updateFilled.takeIf { kind == Publishing.Update } ?: everyCardPlaced(list),
         narrow = narrow,
         room = room,
         busy = actions.publishing,

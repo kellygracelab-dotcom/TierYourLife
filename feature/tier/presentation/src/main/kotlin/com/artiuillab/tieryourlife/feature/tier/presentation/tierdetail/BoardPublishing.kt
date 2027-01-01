@@ -20,6 +20,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCa
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationController
@@ -223,7 +224,6 @@ internal class BoardPublishing(
     /** The board as just read, before it is shown. */
     fun read(list: TierList) {
         dropSettledError(list)
-        if (list.publishedId != null) refreshStanding(list)
         readStanding(list)
         list.topicId?.takeIf { list.topicName == null && list.newTopicName == null }?.let(::learnTopicName)
     }
@@ -251,6 +251,7 @@ internal class BoardPublishing(
 
     /** The board as just shown, for the controller's offers and the Update's base. */
     fun shown(list: TierList, owner: String?, byGame: Boolean) {
+        if (list.publishedId != null) refreshStanding(list)
         publication.loaded(list, byGame)
         moments.learnBase(list, owner, list.id in carrier.going.value)
     }
@@ -300,12 +301,17 @@ internal class BoardPublishing(
         }
     }
 
+    private var comparing: Job? = null
+
+    /** Until the answer comes the button stays as it was; an answer for a board moved on since is dropped, as that one is read and asked about too. */
     private fun refreshStanding(list: TierList) {
-        scope.launch {
+        comparing?.cancel()
+        comparing = scope.launch {
             val behind = runSuspendCatching { repository.isKnownBehind(list) }
                 .onFailure { Timber.w(it, "Comparing the published copy failed") }
-                .getOrNull() ?: return@launch
-            update { it.copy(publishedIsBehind = behind) }
+                .getOrNull()
+            if (shown()?.tiers != list.tiers) return@launch
+            update { it.copy(publishedIsBehind = behind ?: it.publishedIsBehind, updateFilled = everyCardPlaced(list)) }
         }
     }
 
@@ -322,6 +328,8 @@ internal class BoardPublishing(
 
     /** Out or down. Out, the carrier has written it onto the board already: this is what the screen shows of it. */
     private suspend fun recordPublished(list: TierList, published: Published?) {
+        // Asked of the copy this one replaces; the board is read again after.
+        comparing?.cancel()
         if (published == null) {
             // Taken down: a trip stopped for it ends with nothing to say.
             endingShown = true
@@ -342,6 +350,7 @@ internal class BoardPublishing(
                 updateReview = UpdateReview.Waiting.takeIf { published.updateUnderReview },
                 // As sent; the reading after says whether the board changed meanwhile.
                 publishedIsBehind = false,
+                updateFilled = everyCardPlaced(list),
             )
         }
         // Out on the screen: the switch may stop pending now, not after the board is read back.

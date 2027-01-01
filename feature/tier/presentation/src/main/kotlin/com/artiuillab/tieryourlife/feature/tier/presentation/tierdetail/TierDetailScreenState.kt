@@ -34,6 +34,11 @@ data class PublishState(
      * recorded reads as false, and the row offers to send it again anyway.
      */
     val publishedIsBehind: Boolean = false,
+    /**
+     * Whether every card of the board [publishedIsBehind] speaks of was placed. Kept with it: going by the board
+     * as shown, a card put back in its place lit Update up for a moment before Share (Danylo, 01.01.2027).
+     */
+    val updateFilled: Boolean? = null,
     /** What the switch reads while the request is in flight; waiting for the server read as a tap that missed. */
     val publicPending: Boolean? = null,
     /** Set when the switch was turned on and the list has no category yet. */
