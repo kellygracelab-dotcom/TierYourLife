@@ -89,6 +89,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -149,8 +150,10 @@ fun TierScreenTopBar(
     play: PlayButton? = null,
     /** Publish, Update or Share ranking, before Play; null leaves it out. */
     publish: PublishButton? = null,
-    /** In Publish's place: a published list's link while there is nothing to publish, or a copy of someone else's list. */
+    /** In Publish's place: a published list while there is nothing to publish, or a copy of someone else's list. */
     share: ShareButton? = null,
+    /** First in the overflow while neither the bar nor the tray has Share. */
+    onShareFromMenu: (() -> Unit)? = null,
 ) {
     val backDescription = stringResource(ThemeR.string.tier_detail_content_description_back)
     val moreDescription = stringResource(ThemeR.string.tier_detail_content_description_more)
@@ -213,7 +216,7 @@ fun TierScreenTopBar(
                         .testTag(TierDetailTestTags.MORE),
                 ) { MoreIcon() }
             } else if (renames) {
-                OwnBoardMenu(moreDescription, onRename = { editing = true }, onSettings = onMoreClick)
+                OwnBoardMenu(moreDescription, onShareFromMenu, onRename = { editing = true }, onSettings = onMoreClick)
             } else if (!readOnly) {
                 IconButton(
                     onClick = onMoreClick,
@@ -410,14 +413,14 @@ private fun BarActions(
     play?.let { PlayAction(it, worded = playWorded && !iconsOnly) }
 }
 
-/** The bar's Share: the link of a list that is out, or, [ranking], what the reader made of someone else's. */
+/** The bar's Share, of a list that is out or of what its reader made of someone else's. */
 @Immutable
-data class ShareButton(val ranking: Boolean, val primary: Boolean, val onClick: () -> Unit)
+data class ShareButton(val primary: Boolean, val onClick: () -> Unit)
 
-/** The share sheet: once a board is out, or is a ranking of someone else's list, this is what it is for. */
+/** The share window: once a board is out, or is a ranking of someone else's list, this is what it is for. */
 @Composable
 private fun ShareAction(share: ShareButton, worded: Boolean) {
-    val description = stringResource(if (share.ranking) R.string.share_button else R.string.share_link)
+    val description = stringResource(R.string.share_button)
     if (worded) {
         Button(
             onClick = share.onClick,
@@ -518,26 +521,24 @@ private fun PublishAction(publish: PublishButton) {
         .padding(horizontal = 4.dp)
         .semantics { contentDescription = label }
         .testTag(TierDetailTestTags.PUBLISH)
+    val padding = if (publish.narrow) PaddingValues(start = 10.dp, top = 4.dp, end = 12.dp, bottom = 4.dp) else PaddingValues(start = 12.dp, end = 16.dp)
     val content: @Composable RowScope.() -> Unit = {
         val gap = if (publish.narrow) 6.dp else 8.dp
         val style = if (publish.narrow) MaterialTheme.typography.labelLarge.copy(lineHeight = 16.sp) else MaterialTheme.typography.labelLarge
+        val marked = iconFits(if (publish.kind == Publishing.Update) UPDATE_WORDS else listOf(publish.label()), style, publish.room - padding.sides() - 18.dp - gap)
         // An Update keeps one width through Updating, Updated and Up to date: an icon's room and the longest word, in the reader's language.
         Box(Modifier.clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             if (publish.kind == Publishing.Update) {
                 Row(Modifier.graphicsLayer { alpha = 0f }) {
-                    Spacer(Modifier.width(16.dp + gap))
+                    if (marked) Spacer(Modifier.width(16.dp + gap))
                     Box { UPDATE_WORDS.forEach { words -> Text(stringResource(words), style = style, maxLines = 1) } }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                when {
-                    publish.busy && publish.waiting -> CloudOffIcon(16.dp, LocalContentColor.current)
-                    publish.busy -> CircularProgressIndicator(Modifier.size(16.dp).testTag(TierDetailTestTags.PUBLISH_PROGRESS), color = LocalContentColor.current, strokeWidth = 2.dp)
-                    publish.done == UpdateDone.Updated -> CheckIcon(16.dp, LocalContentColor.current)
-                    publish.done == UpdateDone.UpToDate -> Unit
-                    else -> PublishingIcon(publish.kind, LocalContentColor.current)
+                if (marked && publish.done != UpdateDone.UpToDate) {
+                    PublishMark(publish)
+                    Spacer(Modifier.width(gap))
                 }
-                if (publish.done != UpdateDone.UpToDate) Spacer(Modifier.width(gap))
                 Text(stringResource(publish.label()), style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -546,7 +547,6 @@ private fun PublishAction(publish: PublishButton) {
             ChangedDot()
         }
     }
-    val padding = if (publish.narrow) PaddingValues(start = 10.dp, top = 4.dp, end = 12.dp, bottom = 4.dp) else PaddingValues(start = 12.dp, end = 16.dp)
     val sized = modifier.heightIn(min = 36.dp).widthIn(max = publish.room)
     // Nothing to tap once it is out: the moment after says what happened, and then it gives way.
     val onClick = { if (publish.done == null) publish.onClick() }
@@ -568,6 +568,28 @@ private fun PublishAction(publish: PublishButton) {
         }
     }
 }
+
+@Composable
+private fun PublishMark(publish: PublishButton) {
+    val color = LocalContentColor.current
+    when {
+        publish.busy && publish.waiting -> CloudOffIcon(16.dp, color)
+        publish.busy -> CircularProgressIndicator(Modifier.size(16.dp).testTag(TierDetailTestTags.PUBLISH_PROGRESS), color = color, strokeWidth = 2.dp)
+        publish.done == UpdateDone.Updated -> CheckIcon(16.dp, color)
+        else -> PublishingIcon(publish.kind, color)
+    }
+}
+
+/** Whether an icon may stand before [labels]: in large type it would break a word in two, and then the word has the [room] alone. */
+@Composable
+private fun iconFits(labels: List<Int>, style: TextStyle, room: Dp): Boolean {
+    if (room == Dp.Unspecified) return true
+    val measurer = rememberTextMeasurer()
+    val widest = labels.flatMap { stringResource(it).split(' ') }.maxOf { measurer.measure(it, style, maxLines = 1).size.width }
+    return with(LocalDensity.current) { widest.toDp() } <= room
+}
+
+private fun PaddingValues.sides(): Dp = calculateLeftPadding(LayoutDirection.Ltr) + calculateRightPadding(LayoutDirection.Ltr)
 
 private val UPDATE_WORDS = listOf(R.string.board_publish_update, R.string.board_updating, R.string.update_btn_updated, R.string.update_btn_up_to_date)
 
@@ -640,8 +662,10 @@ fun OwnBoardTopBar(
     moreTag: String? = null,
     /** Tapped at the end of [counts]: someone else's list's rankings. */
     countsLink: SubtitleLink? = null,
-    /** In Publish's place: a published list's link while there is nothing to publish, or a copy of someone else's list. */
+    /** In Publish's place: a published list while there is nothing to publish, or a copy of someone else's list. */
     share: ShareButton? = null,
+    /** First in the overflow while neither the bar nor the tray has Share. */
+    onShareFromMenu: (() -> Unit)? = null,
     readerActions: ReaderHeaderActions? = null,
     readerAuthor: (@Composable () -> Unit)? = null,
     expandedContentMaxHeight: Dp = Dp.Infinity,
@@ -695,7 +719,7 @@ fun OwnBoardTopBar(
             if (readerActions == null) {
                 BarActions(publish, share, play, playWorded = playKeepsItsWord(publish, barWidth, share != null), iconsOnly = titleUp)
             }
-            if (overflow != null) overflow() else BarOverflow(startRename, onMoreClick, moreTag)
+            if (overflow != null) overflow() else BarOverflow(onShareFromMenu, startRename, onMoreClick, moreTag)
         }
         }
         FoldingStorey(state) {
@@ -741,10 +765,10 @@ fun OwnBoardTopBar(
 }
 
 @Composable
-private fun BarOverflow(onRename: (() -> Unit)?, onMoreClick: () -> Unit, moreTag: String?) {
+private fun BarOverflow(onShare: (() -> Unit)?, onRename: (() -> Unit)?, onMoreClick: () -> Unit, moreTag: String?) {
     val description = stringResource(ThemeR.string.tier_detail_content_description_more)
     if (onRename != null) {
-        OwnBoardMenu(description, onRename = onRename, onSettings = onMoreClick)
+        OwnBoardMenu(description, onShare, onRename = onRename, onSettings = onMoreClick)
     } else {
         IconButton(
             onClick = onMoreClick,
@@ -890,9 +914,9 @@ private fun Modifier.saidAs(name: String?): Modifier =
 
 internal const val FOLDED_TITLE_FROM = 0.5f
 
-/** One's own board's overflow: Rename first, then List settings (Designer, rename brief 11.12). */
+/** One's own board's overflow: Share where it stands nowhere else, Rename, then List settings (Designer, rename brief 11.12). */
 @Composable
-private fun OwnBoardMenu(description: String, onRename: () -> Unit, onSettings: () -> Unit) {
+private fun OwnBoardMenu(description: String, onShare: (() -> Unit)?, onRename: () -> Unit, onSettings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(
@@ -902,6 +926,16 @@ private fun OwnBoardMenu(description: String, onRename: () -> Unit, onSettings: 
                 .semantics { contentDescription = description },
         ) { MoreIcon() }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (onShare != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.share_button)) },
+                    onClick = {
+                        open = false
+                        onShare()
+                    },
+                    modifier = Modifier.testTag(TierDetailTestTags.MENU_SHARE),
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.board_menu_rename)) },
                 onClick = {

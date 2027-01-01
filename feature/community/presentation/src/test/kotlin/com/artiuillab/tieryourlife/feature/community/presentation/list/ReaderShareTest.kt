@@ -75,11 +75,7 @@ class ReaderShareTest {
         composeRule.onNodeWithTag("reader_menu_share").performClick()
     }
 
-    @Test
-    fun mine_isSharedByItsOwnLink_unsavedAndAsAGuest() {
-        open(mine)
-        composeRule.onNodeWithText("Opens the list without your ranking").assertExists()
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).performClick()
+    private fun sentText(): String? {
         val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
         var chooser: Intent? = null
         composeRule.waitUntil(5_000) {
@@ -88,29 +84,40 @@ class ReaderShareTest {
         }
 
         @Suppress("DEPRECATION")
-        val text = chooser!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.getStringExtra(Intent.EXTRA_TEXT)
-        assertEquals("My S tier: Moonlight. What’s yours?\nhttps://tieryourlife.com/r/abc", text)
+        return chooser!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.getStringExtra(Intent.EXTRA_TEXT)
+    }
+
+    @Test
+    fun mine_isSharedByItsOwnLink_unsavedAndAsAGuest() {
+        open(mine)
+        composeRule.onNodeWithText("Opens the list without your ranking").assertExists()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
+        assertEquals("My S tier: Moonlight. What’s yours?\nhttps://tieryourlife.com/r/abc", sentText())
         assertEquals(listOf("films" to mine.mine), sent)
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).assertDoesNotExist()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertDoesNotExist()
     }
 
     @Test
     fun theirsOnThePage_offersOnlyTheList() {
         open(mine.copy(showing = Showing.Theirs))
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).assertDoesNotExist()
-        composeRule.onNodeWithTag(ShareTestTags.ORIGINAL_LINK).assertExists()
+        composeRule.onNodeWithText("The recipient will open the original list.").assertExists()
+        composeRule.onNodeWithText("Share this list").assertExists()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
+        assertEquals("Films\nhttps://tieryourlife.com/l/films", sentText())
+        assertEquals(emptyList<Any>(), sent)
     }
 
     @Test
     fun nothingPlacedYet_hasNoLinkOfItsOwn() {
         open(mine.copy(mine = board()))
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).assertDoesNotExist()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertDoesNotExist()
+        composeRule.onNodeWithTag(ShareTestTags.ORIGINAL_LINK).assertExists()
     }
 
     @Test
     fun aGuestWithACardOfTheirOwn_signsInFirst() {
         open(mine.copy(mine = board(moonlight, TierItem(-2, "My film", null))))
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).performClick()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
         assertEquals(1, signIns)
         assertEquals(emptyList<Any>(), sent)
     }

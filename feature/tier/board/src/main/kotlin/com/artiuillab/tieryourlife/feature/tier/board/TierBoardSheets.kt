@@ -24,7 +24,7 @@ internal fun BoardLiveSheet(
     list: TierList,
     actions: TierDetailActions,
     awaitingApproval: Boolean,
-    share: (TierList) -> Unit,
+    onShare: () -> Unit,
     shareLink: (TierList) -> Unit,
     copyLink: (String) -> Unit,
     viewPublished: (() -> Unit)?,
@@ -39,7 +39,7 @@ internal fun BoardLiveSheet(
         calls = LiveSheetCalls(
             onShare = { shareLink(list) },
             onCopy = { publishedId?.let(copyLink) },
-            onImage = { share(list) },
+            onImage = onShare,
             onOpen = viewPublished?.let { open ->
                 {
                     onClose()

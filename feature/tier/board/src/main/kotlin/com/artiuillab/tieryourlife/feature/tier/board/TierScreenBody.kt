@@ -86,21 +86,17 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalRetur
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.LocalTierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.OneByOnePanel
+import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlayButton
-import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
-import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ShareButton
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.SubtitleLink
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TierRowDensity
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.WideReaderHeader
-import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.poolMoves
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberOneByOne
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.rememberTapPlacing
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.fixedInSettings
-import com.artiuillab.tieryourlife.feature.tier.board.share.ShareRankingSheet
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberCopyListLink
-import com.artiuillab.tieryourlife.feature.tier.board.share.rememberShareBoard
 import com.artiuillab.tieryourlife.feature.tier.board.share.rememberShareLink
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
@@ -168,19 +164,17 @@ internal fun TierScreenBody(
     // So does a refusal put right there: the Publication row says why.
     LaunchedEffect(actions.publishError) { if (actions.publishError?.fixedInSettings() == true) listSettingsVisible = true }
 
-    val share = rememberShareBoard(actions.ownName)
     val shareLink = rememberShareLink()
     val copyLink = rememberCopyListLink()
-    val shareOriginal = rememberShareLink(originalBoard = true)
-    var sharingRanking by rememberSaveable { mutableStateOf(false) }
-    if (sharingRanking) {
-        ShareRankingSheet(
-            list, actions.ownLink,
-            onShareOriginal = { shareOriginal(list.copy(publishedId = it)) },
-            onShowInRankings = { actions.onPublish?.invoke(Publishing.ShareRanking) },
-            onDone = { sharingRanking = false },
-        )
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    val onShare = { sharing = true }
+    LaunchedEffect(actions.shareAsked) {
+        if (actions.shareAsked) {
+            onShare()
+            actions.onShareShown()
+        }
     }
+    if (sharing) BoardShareWindow(list, actions, onDone = { sharing = false })
     // Right after a first publish: the moment a list is most worth sending.
     var liveSheet by rememberSaveable { mutableStateOf(false) }
     var liveAwaitingApproval by rememberSaveable { mutableStateOf(false) }
@@ -200,7 +194,7 @@ internal fun TierScreenBody(
         liveSheet = true
     }
     if (listSettingsVisible) {
-        BoardListSettings(list, actions, share, shareLink, snackbarHostState) { listSettingsVisible = false }
+        BoardListSettings(list, actions, onShare, snackbarHostState) { listSettingsVisible = false }
         return
     }
 
@@ -413,23 +407,17 @@ internal fun TierScreenBody(
         val playButton = actions.onPlay?.takeUnless { glanceable }?.let { onPlay ->
             PlayButton(cards = list.tiers.sumOf { it.items.size }, saved = actions.playSaved, onClick = onPlay)
         }
-        // Where Publish is while there is nothing to publish: a list that is out sends its link, a copy of someone else's what was made of it.
-        val ownShare = when {
-            actions.onPublish == null || glanceable || readOnly -> null
-            list.publishedId != null -> ShareButton(ranking = false, primary = false) { shareLink(list) }
-            list.takenFrom != null -> ShareButton(ranking = true, primary = everyCardPlaced(list)) { sharingRanking = true }
-            else -> null
-        }
+        val share = if (actions.onPublish == null || glanceable || readOnly) null else sharePlaces(list, actions, inTray = !docked && !poolBeside, onShare)
         val layout = BoardLayout(glanceable, short, poolBeside, docked, barMode, rowDensity, tierRoom, indexBeside)
         val bar: @Composable () -> Unit = {
             BoardTopBar(
                 ownTwoStorey, list, actions, layout, maxWidth, maxHeight, ownBarScroll.state, onMore = { listSettingsVisible = true },
-                readOnly, subtitle, subtitleLink, onReaderMoreClick, readerAuthor, readerActions, readerSubline, wideHeader, barExtras, playButton, ownShare,
+                readOnly, subtitle, subtitleLink, onReaderMoreClick, readerAuthor, readerActions, readerSubline, wideHeader, barExtras, playButton, share,
             )
         }
         val board: @Composable (Modifier) -> Unit = { boardModifier ->
             BoardRowsAndPool(
-                boardModifier, list, actions,
+                boardModifier, list, if (share?.tray == null) actions else actions.copy(placedTray = PlacedTray(onShare = share.tray, shareWorded = true)),
                 layout,
                 BoardCalls(
                     moveOnBoard, deleteAndAnnounce, deleteTierAndAnnounce,
@@ -455,7 +443,7 @@ internal fun TierScreenBody(
             LocalNetworkReturns provides rememberNetworkReturns(),
             // A short window's bar slides away as the rows scroll, so there the grip keeps its own label.
             LocalBoardScrollSpot provides scrollSpot.takeUnless { short },
-            LocalHeaderShareAway provides (readerBar && headerFolded),
+            LocalHeaderShareAway provides (share?.tray != null || readerBar && headerFolded),
             LocalTileReveal provides tileReveal,
             LocalTileShimmer provides tileShimmer,
             LocalAddedPoolCard provides added,
@@ -534,7 +522,7 @@ internal fun TierScreenBody(
     }
 
     if (liveSheet) {
-        BoardLiveSheet(list, actions, liveAwaitingApproval, share, shareLink, copyLink, viewPublished) { liveSheet = false }
+        BoardLiveSheet(list, actions, liveAwaitingApproval, onShare, shareLink, copyLink, viewPublished) { liveSheet = false }
     }
     CompositionLocalProvider(LocalLargePictures provides largePictures) {
         BoardItemSheets(list, actions, readOnly, readerBoard = onReaderMoreClick != null, chooser, renamingItem, editingTier, viewing, deleteAndAnnounce, deleteTierAndAnnounce)

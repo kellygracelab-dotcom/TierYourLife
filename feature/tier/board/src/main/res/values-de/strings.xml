@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">Diese Liste wurde von einem anderen Konto veröffentlicht, und nur ihr Autor kann sie ändern. Schalte Öffentlich ein, um deine als eigene Liste zu veröffentlichen.</string>
     <string name="list_settings_public_too_many">Du hast bereits so viele Listen veröffentlicht, wie erlaubt sind. Nimm eine zurück, um Platz zu schaffen.</string>
     <string name="list_settings_public_unverified">Google Play konnte diese Installation nicht bestätigen, daher lässt sich von hier nichts veröffentlichen.</string>
-    <string name="list_settings_share">Als Bild teilen</string>
-    <string name="list_settings_share_sub">Ein Bild dieser Liste, mit Link zur App</string>
     <string name="list_settings_original">Original öffnen</string>
     <string name="list_settings_original_sub">Die Community-Liste, die du eingestuft hast</string>
     <string name="manual_dialog_cancel">Abbrechen</string>
@@ -286,8 +284,12 @@
     <string name="update_check_failed">Die Liste konnte nicht geprüft werden. Deine Änderungen sind sicher.</string>
     <string name="share_ranking_title">Deine Rangliste teilen</string>
     <string name="share_unranked_title">Diese Liste teilen</string>
-    <string name="share_send_picture">Bild senden</string>
     <string name="share_link_sub">Öffnet die Liste, damit andere sie selbst einordnen</string>
+    <string name="share_whole_list">Ganze Liste</string>
+    <string name="share_short">Kurz</string>
+    <string name="share_publish">Mit Link veröffentlichen</string>
+    <string name="share_publish_sub">Alle können dann diese Liste und deinen Namen sehen.</string>
+    <string name="share_link_sub_behind">Öffnet die veröffentlichte Liste ohne deine letzten Änderungen</string>
     <string name="share_rankings_sub">Dein Name und deine Stufen neben dem Original</string>
     <string name="share_picture_my_ranking">Meine Rangliste</string>
     <string name="ranking_offer_sheet_title">Deine Rangliste zeigen</string>
@@ -300,7 +302,6 @@
     <string name="picture_count">%1$d von %2$d</string>
     <string name="picture_previous">Vorheriges Bild</string>
     <string name="picture_next">Nächstes Bild</string>
-    <string name="ranking_link">Link zu meiner Rangliste</string>
     <string name="ranking_link_sub">Öffnet deine Rangliste, auch mit späteren Änderungen. Hier abschaltbar</string>
     <string name="ranking_link_making">Link wird erstellt…</string>
     <string name="ranking_link_own_cards">Alle mit dem Link sehen deine eigenen Karten, die Fotos und spätere Umstellungen</string>

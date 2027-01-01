@@ -44,7 +44,7 @@ class ScrollSpotScreenshotTest {
                         onRenameList = {},
                         play = PlayButton(cards = 265, saved = false, onClick = {}),
                         publish = null,
-                        share = ShareButton(ranking = false, primary = false, onClick = {}),
+                        share = ShareButton(primary = false, onClick = {}),
                     )
                 }
             }

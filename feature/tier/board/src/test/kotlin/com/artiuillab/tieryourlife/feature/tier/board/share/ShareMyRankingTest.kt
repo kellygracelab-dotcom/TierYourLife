@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +24,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
+import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefusal
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkRefused
@@ -50,7 +53,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-mdpi")
-class ShareRankingSheetTest {
+class ShareMyRankingTest {
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -73,9 +76,9 @@ class ShareRankingSheetTest {
     fun forget() = SharedPictures.forget()
 
     @Test
-    fun theLinkToOnesOwnRows_comesFirst_thenTheListsOwn_thenThePicture_thenTheRankings() {
+    fun thePictureFirst_thenTheLinkToOnesOwnRows_thenTheListsOwn_thenTheRankings() {
         show(pizzas)
-        val top = listOf(ShareTestTags.OWN_LINK, ShareTestTags.ORIGINAL_LINK, ShareTestTags.PREVIEW, ShareTestTags.SHOW_IN_RANKINGS)
+        val top = listOf(ShareTestTags.PREVIEW, ShareTestTags.SHARE_LINK, ShareTestTags.ORIGINAL_LINK, ShareTestTags.SHOW_IN_RANKINGS)
             .map { composeRule.onNodeWithTag(it).fetchSemanticsNode().positionInRoot.y }
         assertEquals(top.sorted(), top)
         composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).assertIsEnabled()
@@ -84,14 +87,14 @@ class ShareRankingSheetTest {
         composeRule.onNodeWithTag(ShareTestTags.ORIGINAL_LINK).performScrollTo().performClick()
         composeRule.onNodeWithTag(ShareTestTags.SHOW_IN_RANKINGS).performScrollTo().performClick()
 
-        assertEquals(listOf("original source", "done", "done", "rankings"), told)
+        assertEquals(listOf("original", "done", "done", "rankings"), told)
     }
 
     @Test
     fun withNothingRanked_thereIsOnlyTheLink() {
         show(pizzas.copy(tiers = pizzas.tiers.map { row -> row.copy(items = if (row.isPool) pizzas.tiers.flatMap { it.items } else emptyList()) }))
 
-        listOf(ShareTestTags.OWN_LINK, ShareTestTags.PREVIEW, ShareTestTags.SHARE_IMAGE, ShareTestTags.SHOW_IN_RANKINGS).forEach {
+        listOf(ShareTestTags.SHARE_LINK, ShareTestTags.PREVIEW, ShareTestTags.SHARE_IMAGE, ShareTestTags.SHOW_IN_RANKINGS).forEach {
             assertTrue(it, composeRule.onAllNodes(hasTestTag(it)).fetchSemanticsNodes().isEmpty())
         }
         composeRule.onNodeWithText("Share this list").assertExists()
@@ -135,16 +138,16 @@ class ShareRankingSheetTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-mdpi")
     fun onATablet() {
-        show(pizzas)
+        show(pizzas, shape = WindowShape.Wide)
         capture("share_ranking_tablet")
     }
 
     @Test
     fun tapped_theLinkIsMade_andGoesToTheSystemsShareSheet() {
         show(pizzas)
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).performClick()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
         composeRule.onNodeWithText("Making the link…").assertExists()
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).assertIsNotEnabled()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertIsNotEnabled()
 
         links.answer.complete(Result.success("https://tieryourlife.com/r/abc"))
         composeRule.waitUntil(5_000) { told.isNotEmpty() }
@@ -157,9 +160,9 @@ class ShareRankingSheetTest {
     fun aListChangedMeanwhile_isSaid_andTheRowIsNotAskedAgain() {
         links.answer.complete(Result.failure(RankingLinkRefused(RankingLinkRefusal.ListChanged)))
         show(pizzas)
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).performClick()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
         composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText("The author changed this list", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).assertIsNotEnabled()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertIsNotEnabled()
         capture("share_ranking_link_refused")
         assertNull(shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity)
     }
@@ -169,7 +172,7 @@ class ShareRankingSheetTest {
         links.answer.complete(Result.failure(RankingLinkRefused(RankingLinkRefusal.Failed)))
         show(pizzas)
         repeat(2) {
-            composeRule.onNodeWithTag(ShareTestTags.OWN_LINK).assertIsEnabled().performClick()
+            composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertIsEnabled().performClick()
             composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText("Could not make the link", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         }
         assertEquals(2, links.shared)
@@ -211,7 +214,8 @@ class ShareRankingSheetTest {
     @Test
     fun aGuestWithOwnCards_isTakenToSignIn() {
         show(withOwnCard, signedIn = false)
-        composeRule.onNodeWithText("Sign in to share a link with your own cards").performClick()
+        composeRule.onNodeWithText("Sign in to share a link with your own cards").assertExists()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
         assertEquals(listOf("sign in"), told)
         assertEquals(0, links.shared)
     }
@@ -261,15 +265,16 @@ class ShareRankingSheetTest {
         val cache = LocalContext.current.cacheDir
         remember(list) {
             val file = File(cache, "drawn.png")
-            file.outputStream().use { BoardPicture.render(list, words, emptyMap(), names).compress(Bitmap.CompressFormat.PNG, 100, it) }
-            SharedPictures.keep(PictureKey(list, names, words.byLine, words.footer).digest(), KeptPicture(Uri.fromFile(file), file))
+            file.outputStream().use { WholePicture(list, words, names).bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            SharedPictures.keep(PictureKey(list, true, names, words.byLine, words.footer).digest(), KeptPicture(Uri.fromFile(file), file))
             file
         }
     }
 
-    private fun show(list: TierList, dark: Boolean = false, signedIn: Boolean = true) {
+    private fun show(list: TierList, dark: Boolean = false, signedIn: Boolean = true, shape: WindowShape = WindowShape.Narrow) {
         composeRule.setContent {
             TierYourLifeTheme(darkTheme = dark) {
+                CompositionLocalProvider(LocalWindowShape provides shape) {
                 AlreadyDrawn(list)
                 val scope = rememberCoroutineScope()
                 val link = remember { OwnRankingLink(links, scope) }
@@ -280,7 +285,12 @@ class ShareRankingSheetTest {
                     onTurnOff = { link.turnOff("source") },
                     onSignIn = { told += "sign in" },
                 )
-                ShareRankingSheet(list, ownLink, onShareOriginal = { told += "original $it" }, onShowInRankings = { told += "rankings" }, onDone = { told += "done" })
+                ShareWindow(
+                    list,
+                    ShareBeside.MyRanking(ownLink, onShareOriginal = { told += "original" }, onShowInRankings = { told += "rankings" }),
+                    onDone = { told += "done" },
+                )
+                }
             }
         }
         val drawn = list.tiers.any { !it.isPool && it.items.isNotEmpty() }

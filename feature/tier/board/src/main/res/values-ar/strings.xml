@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">نُشرت هذه القائمة من حساب آخر، ولا يغيّرها إلا صاحبها. فعّل «عامة» لتنشر قائمتك باسمك.</string>
     <string name="list_settings_public_too_many">لقد نشرت العدد الأقصى المسموح به من القوائم. ألغِ نشر إحداها لإفساح المجال.</string>
     <string name="list_settings_public_unverified">لم يتمكن Google Play من تأكيد هذا التثبيت، لذا لا يمكن النشر منه.</string>
-    <string name="list_settings_share">مشاركة كصورة</string>
-    <string name="list_settings_share_sub">صورة لهذه القائمة مع رابط للتطبيق</string>
     <string name="list_settings_original">فتح الأصل</string>
     <string name="list_settings_original_sub">قائمة المجتمع التي رتّبتها</string>
     <string name="manual_dialog_cancel">إلغاء</string>
@@ -342,8 +340,12 @@
     <string name="update_check_failed">تعذّر التحقق من القائمة. تغييراتك محفوظة.</string>
     <string name="share_ranking_title">شارك ترتيبك</string>
     <string name="share_unranked_title">شارك هذه القائمة</string>
-    <string name="share_send_picture">إرسال الصورة</string>
     <string name="share_link_sub">يفتح القائمة ليرتّبها الآخرون</string>
+    <string name="share_whole_list">كاملة</string>
+    <string name="share_short">مختصرة</string>
+    <string name="share_publish">نشر والحصول على رابط</string>
+    <string name="share_publish_sub">سيتمكن الجميع من رؤية هذه القائمة واسمك.</string>
+    <string name="share_link_sub_behind">يفتح القائمة المنشورة من دون آخر تغييراتك</string>
     <string name="share_rankings_sub">اسمك ومستوياتك بجانب القائمة الأصلية</string>
     <string name="share_picture_my_ranking">ترتيبي</string>
     <string name="ranking_offer_sheet_title">اعرض ترتيبك</string>
@@ -356,7 +358,6 @@
     <string name="picture_count">%1$d من %2$d</string>
     <string name="picture_previous">الصورة السابقة</string>
     <string name="picture_next">الصورة التالية</string>
-    <string name="ranking_link">رابط ترتيبي</string>
     <string name="ranking_link_sub">يفتح ترتيبك مع تغييراتك اللاحقة. يمكنك إيقافه هنا</string>
     <string name="ranking_link_making">جارٍ إنشاء الرابط…</string>
     <string name="ranking_link_own_cards">سيرى كل من لديه الرابط بطاقاتك الخاصة وصورها وكيف تنقلها لاحقًا</string>

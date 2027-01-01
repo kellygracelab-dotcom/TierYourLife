@@ -30,7 +30,6 @@ import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRequest
-import com.artiuillab.tieryourlife.feature.tier.board.share.rememberShareBoard
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.launch
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
@@ -52,9 +51,10 @@ object PlayOverBoards : BoardPlay {
         onArranged: (board: TierList, undone: Boolean) -> Unit,
         onClose: () -> Unit,
         rankings: PlayRankings?,
+        onShare: () -> Unit,
     ) {
         val asks: ResultAskViewModel = hiltViewModel()
-        PlayLayer(request, open, onArranged, onClose, hiltViewModel(), rankings, rememberPushAsk(asks.card))
+        PlayLayer(request, open, onArranged, onClose, hiltViewModel(), rankings, rememberPushAsk(asks.card), onShare)
     }
 }
 
@@ -67,6 +67,7 @@ internal fun PlayLayer(
     viewModel: PlayViewModel,
     rankings: PlayRankings? = null,
     pushAsk: PushAsk? = null,
+    onShare: () -> Unit = {},
 ) {
     LaunchedEffect(viewModel, request) { viewModel.offer(request) }
     LaunchedEffect(viewModel, open) { if (open) viewModel.open() }
@@ -161,8 +162,6 @@ internal fun PlayLayer(
                 ),
             )
         }
-        // Outside the Ready sheet: Share closes it, and the picture's own sheet stays.
-        val share = rememberShareBoard()
         if (stage is PlayStage.Ready) {
             ReadySheet(
                 ready = stage.ready,
@@ -170,7 +169,7 @@ internal fun PlayLayer(
                 onDismiss = { viewModel.ready.dismiss() },
                 onShare = {
                     viewModel.ready.dismiss(toShare = true)
-                    share(stage.ready.board)
+                    onShare()
                 },
                 onAgain = viewModel.ready::again,
                 onPlayNext = viewModel.ready::playNext,

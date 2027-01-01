@@ -38,8 +38,6 @@
     <string name="list_settings_public_not_yours">このリストは別のアカウントから公開されたもので、変更できるのは作成者だけです。自分のリストとして公開するには「公開」をオンにしてください。</string>
     <string name="list_settings_public_too_many">公開できるリストの上限に達しました。公開を1つ取り消すと空きができます。</string>
     <string name="list_settings_public_unverified">Google Play がこのインストールを確認できないため、ここからは公開できません。</string>
-    <string name="list_settings_share">画像として共有</string>
-    <string name="list_settings_share_sub">このリストの画像とアプリへのリンク</string>
     <string name="list_settings_original">元のリストを開く</string>
     <string name="list_settings_original_sub">ランキングしたコミュニティのリスト</string>
     <string name="manual_dialog_cancel">キャンセル</string>
@@ -272,8 +270,12 @@
     <string name="update_check_failed">リストを確認できませんでした。変更は残っています。</string>
     <string name="share_ranking_title">自分のランキングを共有</string>
     <string name="share_unranked_title">このリストを共有</string>
-    <string name="share_send_picture">画像を送る</string>
     <string name="share_link_sub">ほかの人がランク付けできるリストを開きます</string>
+    <string name="share_whole_list">リスト全体</string>
+    <string name="share_short">短縮版</string>
+    <string name="share_publish">公開してリンクを取得</string>
+    <string name="share_publish_sub">このリストとあなたの名前は誰でも見られるようになります。</string>
+    <string name="share_link_sub_behind">公開中のリストを開きます（最近の変更は含まれません）</string>
     <string name="share_rankings_sub">あなたの名前とティアを元のリストの隣に表示</string>
     <string name="share_picture_my_ranking">マイランキング</string>
     <string name="ranking_offer_sheet_title">自分のランキングを見せる</string>
@@ -286,7 +288,6 @@
     <string name="picture_count">%1$d / %2$d</string>
     <string name="picture_previous">前の画像</string>
     <string name="picture_next">次の画像</string>
-    <string name="ranking_link">マイランキングへのリンク</string>
     <string name="ranking_link_sub">あとからの変更も含めてランキングを開きます。ここで無効にできます</string>
     <string name="ranking_link_making">リンクを作成中…</string>
     <string name="ranking_link_own_cards">リンクを知っている人は誰でも、あなたが追加したカードと写真、今後の並べ替えを見られます</string>

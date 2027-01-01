@@ -99,8 +99,7 @@ fun TierListSettingsScreenContent(
     onAdjustCover: () -> Unit = {},
     onChooseTopic: () -> Unit = {},
     onAddCards: () -> Unit = {},
-    onShare: () -> Unit = {},
-    /** The published list's link to send, as the bar's share does; null while it is not out. */
+    /** The bar's Share, of the published list; null while it is not out. */
     onShareLink: (() -> Unit)? = null,
     /** The published list's own page, where readers' rankings and its link are; null while it is not out. */
     onSeeInCommunity: (() -> Unit)? = null,
@@ -157,7 +156,6 @@ fun TierListSettingsScreenContent(
                         onChooseTopic = onChooseTopic,
                         onChooseCover = onChooseCover,
                         onAdjustCover = onAdjustCover,
-                        onShare = onShare,
                     )
 
                     GroupLabel(stringResource(R.string.list_settings_group_list))

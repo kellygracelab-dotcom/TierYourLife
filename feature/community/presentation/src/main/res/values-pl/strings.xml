@@ -372,8 +372,6 @@
     <string name="reader_open_copy">Otwórz kopię</string>
     <string name="reader_update_copy">Zaktualizuj kopię</string>
     <string name="reader_original_link_hint">Odbiorca otworzy oryginalną listę.</string>
-    <string name="reader_my_image">Obraz mojego rankingu</string>
-    <string name="reader_current_image">Obraz tego rankingu</string>
     <string name="reader_public_visibility">Twój układ i nazwę profilu zobaczy każdy, kto otworzy rankingi tej tablicy.</string>
     <string name="reader_remove_public_only">Układ zniknie z rankingów tej tablicy.</string>
     <string name="reader_empty_rankings">Tutaj pojawią się rankingi uczestników.</string>

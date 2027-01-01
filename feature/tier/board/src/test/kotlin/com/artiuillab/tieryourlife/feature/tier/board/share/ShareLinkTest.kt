@@ -91,7 +91,9 @@ class ShareLinkTest {
     fun aPublishedBoard_sharesItsLinkFromTheBar() {
         show(placed.copy(publishedId = "pub-1"))
 
+        capture("board_share_link")
         composeRule.onNodeWithTag(TierDetailTestTags.SHARE_LINK).performClick()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
 
         val chooser = shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity
 
@@ -102,7 +104,6 @@ class ShareLinkTest {
             "My S tier: Interstellar, Arrival. What’s yours?\nhttps://tieryourlife.com/l/pub-1",
             send.getStringExtra(Intent.EXTRA_TEXT),
         )
-        capture("board_share_link")
     }
 
     // One place for both (walkthrough 26.11.2026): Update while there is one, the link after.

@@ -70,7 +70,8 @@ interface BoardPlay {
      * outlives it. [onArranged] gets the board an applied result left, or
      * the one its undo put back, and which of the two it was; [onClose] says
      * Play is done with the screen, its window at the end closed too.
-     * [rankings], on someone else's list, is offered in that window.
+     * [rankings], on someone else's list, is offered in that window; [onShare] is the screen's own Share, over the
+     * board the result is on.
      */
     @Composable
     fun Layer(
@@ -79,6 +80,7 @@ interface BoardPlay {
         onArranged: (board: TierList, undone: Boolean) -> Unit,
         onClose: () -> Unit,
         rankings: PlayRankings?,
+        onShare: () -> Unit,
     )
 }
 
@@ -94,5 +96,6 @@ object NoPlay : BoardPlay {
         onArranged: (board: TierList, undone: Boolean) -> Unit,
         onClose: () -> Unit,
         rankings: PlayRankings?,
+        onShare: () -> Unit,
     ) = Unit
 }

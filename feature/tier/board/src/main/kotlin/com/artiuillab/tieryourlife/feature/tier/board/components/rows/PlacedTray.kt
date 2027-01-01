@@ -2,14 +2,20 @@ package com.artiuillab.tieryourlife.feature.tier.board.components.rows
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,11 +23,15 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.tips.Tip
 import com.artiuillab.tieryourlife.core.theme.tips.tipAnchor
@@ -41,21 +51,25 @@ class PlacedTray(
     val line: (@Composable () -> Unit)? = null,
     /** Before the plus: a reader's Undo. */
     val end: (@Composable () -> Unit)? = null,
-    /** Offered only while the header's own Share is folded away, so there are never two. */
+    /** Offered only while the header's own Share is away, so there are never two. */
     val onShare: (() -> Unit)? = null,
+    /** Share says its word where the line has room for it. */
+    val shareWorded: Boolean = false,
 )
 
-/** True while the rows are scrolled and the header has folded its Share away. */
+/** True while the header has no Share: folded away as the rows scroll, or its place taken by Publish. */
 val LocalHeaderShareAway = compositionLocalOf { false }
 
 @Composable
 internal fun PlacedTrayLine(tray: PlacedTray?, onAddClick: () -> Unit) {
+    BoxWithConstraints {
+    val shareWorded = tray?.shareWorded == true && shareKeepsItsWord(maxWidth)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .padding(start = 16.dp, end = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(start = LINE_START, end = LINE_END),
+        horizontalArrangement = Arrangement.spacedBy(BETWEEN),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val line = tray?.line
@@ -70,10 +84,22 @@ internal fun PlacedTrayLine(tray: PlacedTray?, onAddClick: () -> Unit) {
                 }
             }
         }
-        if (LocalHeaderShareAway.current) tray?.onShare?.let { TrayShare(it) }
+        if (LocalHeaderShareAway.current) tray?.onShare?.let { TrayShare(shareWorded, it) }
         tray?.end?.invoke()
         TrayPlus(onAddClick)
     }
+    }
+}
+
+/** Whether Share fits with its word beside «All placed» on one line and the plus. */
+@Composable
+private fun shareKeepsItsWord(width: Dp): Boolean {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    fun wide(text: String, style: TextStyle): Dp = with(density) { measurer.measure(text, style, maxLines = 1).size.width.toDp() }
+    val line = PLACED_MARK + 8.dp + wide(stringResource(R.string.tray_all_placed), MaterialTheme.typography.titleSmall)
+    val share = SHARE_START + 18.dp + 6.dp + wide(stringResource(R.string.share_button), MaterialTheme.typography.labelLarge) + SHARE_END
+    return LINE_START + line + BETWEEN + share + BETWEEN + 48.dp + LINE_END <= width
 }
 
 @Composable
@@ -89,8 +115,20 @@ private fun TrayTitle(text: String) {
 }
 
 @Composable
-private fun TrayShare(onClick: () -> Unit) {
+private fun TrayShare(worded: Boolean, onClick: () -> Unit) {
     val description = stringResource(R.string.share_button)
+    if (worded) {
+        FilledTonalButton(
+            onClick = onClick,
+            contentPadding = PaddingValues(start = SHARE_START, end = SHARE_END),
+            modifier = Modifier.testTag(TierDetailTestTags.TRAY_SHARE),
+        ) {
+            ShareIcon(18.dp, LocalContentColor.current)
+            Spacer(Modifier.width(6.dp))
+            Text(description, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+        return
+    }
     IconButton(
         onClick = onClick,
         modifier = Modifier
@@ -118,3 +156,8 @@ private fun TrayPlus(onClick: () -> Unit) {
 }
 
 private val PLACED_MARK = 18.dp
+private val LINE_START = 16.dp
+private val LINE_END = 12.dp
+private val BETWEEN = 4.dp
+private val SHARE_START = 12.dp
+private val SHARE_END = 16.dp

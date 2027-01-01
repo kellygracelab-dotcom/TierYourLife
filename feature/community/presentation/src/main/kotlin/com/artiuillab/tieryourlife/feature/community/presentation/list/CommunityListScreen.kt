@@ -81,6 +81,7 @@ fun CommunityListScreen(
     var playOpen by rememberSaveable { mutableStateOf(false) }
     var resumed by rememberSaveable { mutableStateOf(false) }
     var showRanking by rememberSaveable { mutableStateOf(false) }
+    var shareAsked by rememberSaveable { mutableStateOf(false) }
     val loaded = state as? CommunityListUiState.Success
     // Their own list is played on their own board, not here; blank cards are not played at all.
     val playRequest = (state as? CommunityListUiState.Success)?.takeUnless { it.own || it.arriving }?.let { loaded ->
@@ -155,6 +156,8 @@ fun CommunityListScreen(
         onTurnGame = viewModel.game::turn,
         onStartOver = viewModel.theirsStart::startOver,
         ownLink = viewModel.ownLink(ownLinks.link, signedIn = loaded?.signedIn == true, onSignIn = onSignInAtOnce),
+        shareAsked = shareAsked,
+        onShareShown = { shareAsked = false },
     )
     if (showRanking && loaded != null) {
         MyRankingSheet(loaded, viewModel, onSignInAtOnce) { showRanking = false }
@@ -166,6 +169,7 @@ fun CommunityListScreen(
             onArranged = viewModel::putInMine,
             onClose = { playOpen = false },
             rankings = PlayRankings(signedIn = loaded?.signedIn == true, onShow = { showRanking = true }),
+            onShare = { shareAsked = true },
         )
     }
 }
@@ -242,6 +246,9 @@ fun CommunityListScreenContent(
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
     onPersonalEdit: ((ReaderBoardEdit) -> Unit)? = null,
     ownLink: OwnLinkActions? = null,
+    /** Share asked for from outside, as at a game's end. */
+    shareAsked: Boolean = false,
+    onShareShown: () -> Unit = {},
 ) {
     var actionsVisible by remember { mutableStateOf(false) }
     // A card in the air on Theirs: the strip says what dropping it will do.
@@ -250,7 +257,7 @@ fun CommunityListScreenContent(
     val sheetSnackbars = remember { SnackbarHostState() }
     val loadedNow = state as? CommunityListUiState.Success
     val editor = readerEditActions(loadedNow, onPersonalEdit, cardPicker, onSignIn)
-    val shareOwn = rememberReaderShare(loadedNow, ownLink)
+    val shareOwn = rememberReaderShare(loadedNow, ownLink, shareAsked, onShareShown)
     val onOwnBoard: () -> Unit = {
         when (loadedNow?.ownBoardAction) {
             OwnBoardAction.Restore -> own.onRestore()
