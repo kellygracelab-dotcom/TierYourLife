@@ -181,6 +181,7 @@ fun TopicScreenContent(
         nowMillis = 0L,
         callbacks = FeedCallbacks(onRefresh = actions.onRetry, onRetry = actions.onRetry, onLoadMore = actions.onLoadMore, onRetryMore = actions.onRetryMore),
         onOpenList = open,
+        sectionId = state.section,
         items = { layout, alpha ->
             topicBody(feed, alpha, cards, FeedRetries(actions.onRetry, actions.onRetryMore, layout.feedColumns)) {
                 SortRow(sort = state.sort, onSort = actions.onSelectSort, count = topic?.listCount)

@@ -149,6 +149,7 @@ fun SectionScreenContent(
         nowMillis = state.nowMillis,
         callbacks = feed,
         onOpenList = onOpenList,
+        sectionId = state.sectionId,
         items = { layout, alpha -> sectionBody(state, alpha, FeedRetries(feed.onRetry, feed.onRetryMore, layout.feedColumns), calls, cards, topicCalls) },
     )
     ListsPage(head, body, onBack, snackbar, SectionTestTags.SCREEN, search, cards)

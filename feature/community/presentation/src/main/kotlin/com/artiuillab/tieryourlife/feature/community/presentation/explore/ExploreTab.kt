@@ -203,6 +203,7 @@ internal fun HomeFeedGrid(
                     HomeChip.Popular, HomeChip.New -> feedItems(pane, skeletonAlpha, feed.cards, retries, reasonFor = { null })
                     HomeChip.Following -> followingItems(following, skeletonAlpha, followingActions, feed.cards, retries)
                 }
+                igdbFoot(under = pane, above)
             }
             if (picking) {
                 PickBar(following.picked.size, following.followingPicked, followingActions.onFollowPicked, Modifier.align(Alignment.BottomCenter))

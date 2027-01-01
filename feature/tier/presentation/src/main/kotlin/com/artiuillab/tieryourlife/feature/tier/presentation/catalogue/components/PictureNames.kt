@@ -15,7 +15,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.artiuillab.tieryourlife.core.theme.ui.IgdbLine
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CatalogueItem
+import com.artiuillab.tieryourlife.feature.tier.domain.model.isIgdbGame
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchTestTags
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.CatalogueSearchUiState
@@ -47,28 +49,35 @@ private val SOURCE_NAMES = mapOf(
     "tmdb" to "TMDB",
     "anilist" to "AniList",
     "steam" to "Steam",
-    "igdb" to "IGDB.com",
     "openlibrary" to "Open Library",
     "wikidata" to "Wikidata",
     "inaturalist" to "iNaturalist",
 )
 
-/** "From TMDB, AniList": whose pictures these are, in the order they first come, as over the site's results. */
+/** "From TMDB, AniList": whose pictures these are, in the order they first come, as over the site's results. IGDB says it in a line of its own. */
 @Composable
 internal fun SourcesLine(items: List<CatalogueItem>) {
     val web = stringResource(R.string.item_search_web_source)
-    val names = items.mapNotNull { it.source }.distinct().mapNotNull { if (it == WEB) web else SOURCE_NAMES[it] }
-    if (names.isEmpty()) return
-    Text(
-        text = stringResource(R.string.item_search_from_sources, names.joinToString(", ")),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(top = 4.dp)
-            .testTag(CatalogueSearchTestTags.ITEM_SEARCH_SOURCES),
-    )
+    val names = items.filterNot { it.isIgdbGame }.mapNotNull { it.source }.distinct().mapNotNull { if (it == WEB) web else SOURCE_NAMES[it] }
+    if (names.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.item_search_from_sources, names.joinToString(", ")),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(top = 4.dp)
+                .testTag(CatalogueSearchTestTags.ITEM_SEARCH_SOURCES),
+        )
+    }
+    IgdbOverResults(items)
+}
+
+/** At the foot of the results the next page would keep pushing it away. */
+@Composable
+internal fun IgdbOverResults(items: List<CatalogueItem>) {
+    if (items.any { it.isIgdbGame }) IgdbLine(Modifier.padding(horizontal = 16.dp))
 }
 
 /** "Showing results for Interstellar": the words as typed found nothing, these are for the ones searched instead. */

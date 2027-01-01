@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.CoverHeader
 import com.artiuillab.tieryourlife.core.theme.ui.CoverIconButton
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
+import com.artiuillab.tieryourlife.core.theme.ui.IgdbLine
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.components.ListArt
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
@@ -79,6 +80,7 @@ fun CoverListsScreen(
                 CoverListRow(list = list, selected = list.id == lastOpenedId, onClick = { onOpen(list.id) })
             }
         }
+        if (lists.any { it.hasIgdbGames }) item(key = "igdb") { IgdbLine(Modifier.padding(horizontal = 16.dp), centred = true) }
     }
 }
 

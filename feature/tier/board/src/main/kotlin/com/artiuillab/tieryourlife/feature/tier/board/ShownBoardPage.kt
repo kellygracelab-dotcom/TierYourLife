@@ -116,7 +116,7 @@ fun ShownBoardPage(list: TierList, frame: ShownBoardFrame, modifier: Modifier = 
             LocalLargePictures provides largePictures,
         ) {
             ProvideTextCardFitters {
-                ShownBoardLayout(list.title, frame, shape) { underBoard, scroll -> ShownRows(list, frame.footer, underBoard, scroll) }
+                ShownBoardLayout(list.title, frame, shape) { underBoard, scroll -> ShownRows(list, footWithIgdb(list, frame.footer), underBoard, scroll) }
             }
             viewing?.let { PictureViewer(list, it, onClose = { viewing = null }) }
         }
