@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
+import com.artiuillab.tieryourlife.feature.tier.board.publishButton
 import com.artiuillab.tieryourlife.feature.tier.board.share.ShareTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -58,6 +59,19 @@ class PublishButtonTest {
         assertNull(publishingOf(unplaced.copy(tiers = unplaced.tiers.map { it.copy(items = emptyList()) }), publishedIsBehind = false))
         assertFalse(everyCardPlaced(unplaced))
         assertTrue(everyCardPlaced(placed))
+    }
+
+    /** The board is ahead of the answer about what is published: Update keeps the look that came with the last one. */
+    @Test
+    fun update_isFilledAsTheComparedBoardWas_publishAsTheBoardStands() {
+        fun filled(list: TierList, compared: Boolean?) =
+            publishButton(list, TierDetailActions(publishedIsBehind = true, updateFilled = compared, onPublish = {}), narrow = true, room = 200.dp)?.primary
+
+        val out = placed.copy(publishedId = "p")
+        assertEquals(false, filled(out, compared = false))
+        assertEquals(true, filled(unplaced.copy(publishedId = "p"), compared = true))
+        assertEquals("nothing compared yet", true, filled(out, compared = null))
+        assertEquals(true, filled(placed, compared = false))
     }
 
     // UX review 23.12: Publish comes with Play, from three cards.

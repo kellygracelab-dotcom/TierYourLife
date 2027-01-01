@@ -128,6 +128,7 @@ fun TierDetailScreen(
                 categoryWanted = publish.categoryWanted,
                 onSetPublic = viewModel::setPublic,
                 publishedIsBehind = publish.publishedIsBehind,
+                updateFilled = publish.updateFilled,
                 updateDone = publish.done,
                 changedElsewhere = publish.changedElsewhere,
                 awaitingApproval = publish.awaitingApproval,

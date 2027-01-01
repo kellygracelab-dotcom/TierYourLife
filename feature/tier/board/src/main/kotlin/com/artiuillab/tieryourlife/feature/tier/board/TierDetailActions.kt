@@ -27,6 +27,8 @@ data class TierDetailActions(
     val onSetPublic: (Boolean) -> Unit = {},
     /** True only where the published copy is known to differ from the board. */
     val publishedIsBehind: Boolean = false,
+    /** Whether Update is filled, as of the board [publishedIsBehind] speaks of; null goes by the board as it stands. */
+    val updateFilled: Boolean? = null,
     /** What the last Update came to, for a moment after it. */
     val updateDone: UpdateDone? = null,
     /** The list was changed somewhere else since this board's base: a dot on Update. */
