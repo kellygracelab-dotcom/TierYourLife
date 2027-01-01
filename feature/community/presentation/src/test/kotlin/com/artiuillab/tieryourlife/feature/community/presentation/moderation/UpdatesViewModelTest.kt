@@ -11,8 +11,10 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateDecision
 import com.artiuillab.tieryourlife.feature.community.presentation.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -99,7 +101,8 @@ class UpdatesViewModelTest {
         vm.state.firstWithin { it == UpdatesState.Failed }
 
         updates.failQueue = false
-        vm.load()
+        // Where the button calls it: from this thread it can come before the failed read has ended, and be skipped.
+        withContext(Dispatchers.Main) { vm.load() }
 
         vm.state.firstWithin { it is UpdatesState.Ready }
     }
