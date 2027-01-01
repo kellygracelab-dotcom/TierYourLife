@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.ColumnAlignedTopBar
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
@@ -58,7 +58,7 @@ fun BoardIndex(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Box {
-            Column(Modifier.statusBarsPadding()) {
+            Column(Modifier.statusBarRoom()) {
                 // Its own bar on its own pane: the board beside it has another.
                 ColumnAlignedTopBar(title = stringResource(ThemeR.string.tier_lists_title), compact = false)
                 Text(

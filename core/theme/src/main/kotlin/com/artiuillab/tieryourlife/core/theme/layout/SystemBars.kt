@@ -1,13 +1,19 @@
 package com.artiuillab.tieryourlife.core.theme.layout
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -19,6 +25,8 @@ import androidx.compose.ui.unit.dp
  *   A header that leaves with the content leaves its inset behind
  *   ([BarredScreen] pads the container, not the bar), or whatever is pinned
  *   under the header slides up beneath the clock.
+ *   Its room is [statusBarRoom], kept while the bar is hidden: Samsung's share
+ *   window hides it, and the page behind jumped up by its height.
  * - The navigation bar belongs to the end of what scrolls: a list, grid,
  *   board or column ends with [systemBarsContentPadding], so its last item can
  *   scroll clear of the bar and nothing sits under it at rest.
@@ -31,6 +39,15 @@ import androidx.compose.ui.unit.dp
  *
  * Where a bar is absent the inset is zero, so none of this leaves a gap.
  */
+
+/** Padding for the status bar, the same whether the bar is shown or some window over this one has hidden it. */
+@OptIn(ExperimentalLayoutApi::class)
+fun Modifier.statusBarRoom(): Modifier = composed { windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility) }
+
+/** [safeDrawing] with the status bar's room kept as [statusBarRoom] keeps it. */
+@OptIn(ExperimentalLayoutApi::class)
+val WindowInsets.Companion.steadySafeDrawing: WindowInsets
+    @Composable get() = safeDrawing.union(statusBarsIgnoringVisibility)
 
 /**
  * The padding a scrolling list needs at its end: [bottom] for whatever floats

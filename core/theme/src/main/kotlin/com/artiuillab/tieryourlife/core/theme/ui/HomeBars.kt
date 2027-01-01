@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +46,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.TopBarDefaults
 import com.artiuillab.tieryourlife.core.theme.layout.atMost
 import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.overhang
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 
 /**
  * The bar over a home half. It stands on the column of what is under it
@@ -67,7 +67,7 @@ fun HomeTopBar(
 ) {
     ColumnAlignedTopBar(
         title = title,
-        modifier = if (statusBarPadding) Modifier.statusBarsPadding() else Modifier,
+        modifier = if (statusBarPadding) Modifier.statusBarRoom() else Modifier,
         contentMax = contentMax,
         count = count,
         titleTestTag = HomeBarTestTags.TITLE,
@@ -114,7 +114,7 @@ fun SearchTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .let { if (statusBarPadding) it.statusBarsPadding() else it },
+            .let { if (statusBarPadding) it.statusBarRoom() else it },
         contentAlignment = Alignment.TopCenter,
     ) {
         Row(

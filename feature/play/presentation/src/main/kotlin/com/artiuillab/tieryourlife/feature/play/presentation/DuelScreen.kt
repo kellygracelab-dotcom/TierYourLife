@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,6 +83,8 @@ import coil3.request.ImageRequest
 import coil3.size.Scale
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
+import com.artiuillab.tieryourlife.core.theme.layout.steadySafeDrawing
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
 import com.artiuillab.tieryourlife.core.theme.ui.saying
@@ -163,7 +164,7 @@ private fun SideDuel(duel: DuelState, actions: DuelActions) {
     Column(
         Modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
+            .windowInsetsPadding(WindowInsets.steadySafeDrawing.only(WindowInsetsSides.Vertical)),
     ) {
         GameProgress(duel.progress)
         Row(
@@ -313,7 +314,7 @@ internal fun PlayHeader(title: String, line: String, onQuit: () -> Unit, trailin
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
+            .statusBarRoom()
             .heightIn(min = 64.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

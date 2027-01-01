@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.MAX_PENDING_SECTIONS
@@ -135,7 +135,7 @@ fun ProposeSectionContent(
     val leave = { if (state.edited && !state.sending) discarding = true else if (!state.sending) onClose() }
     BackHandler(onBack = leave)
     Surface(modifier.fillMaxSize().testTag(ProposeTestTags.SCREEN), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(Modifier.fillMaxSize().statusBarRoom()) {
             val form = state.signedIn == true && !state.tooManyWaiting && state.error != ProposalError.TooManyPending
             TopBar(onClose = leave, proposing = if (form) state else null, onPropose = calls.onPropose)
             when {

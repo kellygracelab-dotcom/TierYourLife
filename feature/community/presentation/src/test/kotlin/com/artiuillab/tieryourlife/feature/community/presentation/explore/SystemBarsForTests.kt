@@ -34,6 +34,7 @@ internal fun ComponentActivity.fakeSystemBars(statusDp: Int, navigationDp: Int) 
     val density = content.resources.displayMetrics.density
     val insets = WindowInsetsCompat.Builder()
         .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (statusDp * density).roundToInt(), 0, 0))
+        .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (statusDp * density).roundToInt(), 0, 0))
         .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, (navigationDp * density).roundToInt()))
         .build()
     ViewCompat.dispatchApplyWindowInsets(content, insets)

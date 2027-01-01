@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
@@ -141,7 +140,7 @@ fun BarredScreen(
     pinned: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val outer = modifier.fillMaxSize().statusBarsPadding()
+    val outer = modifier.fillMaxSize().statusBarRoom()
     if (compact) {
         ScrollAwayHeader(header = bar, modifier = outer, pinned = pinned, content = content)
     } else {
