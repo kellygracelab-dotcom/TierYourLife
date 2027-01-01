@@ -10,6 +10,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 object ShareTestTags {
     const val SHEET = "share_image_sheet"
     const val PREVIEW = "share_image_preview"
+    const val WHOLE_SCREEN = "share_image_whole_screen"
     const val PROGRESS = "share_image_progress"
     const val WHOLE_LIST = "share_image_whole"
     const val SHORT = "share_image_short"
@@ -25,7 +26,7 @@ object ShareTestTags {
     const val RANKING_NOT_NOW = "show_ranking_not_now"
 }
 
-/** The words the picture carries. The author is named only on a list published under their name. */
+/** The words the picture carries. [ownName] is whoever placed the rows, named only on a list published under that name. */
 internal fun pictureWords(resources: Resources, list: TierList, ownName: String?): PictureWords {
     val ranked = list.tiers.filterNot { it.isPool }.sumOf { it.items.size }
     val author = ownName?.takeIf { it.isNotBlank() && list.publishedId != null && !list.anonymous }
@@ -48,10 +49,15 @@ internal fun pictureWords(resources: Resources, list: TierList, ownName: String?
     )
 }
 
-/** As Share link says it, so the picture and the link speak alike; a list not out yet has the title and where to rank it. */
-internal fun captionFor(resources: Resources, list: TierList): String =
-    list.publishedId?.let { shareLinkText(resources, list, publishedListLink(it)) }
-        ?: resources.getString(R.string.share_caption, list.title, list.takenFrom?.let(::publishedListLink) ?: SHARE_LINK)
+/**
+ * As Share link says it, so the picture and the link speak alike; a list not out yet has the title and where to rank
+ * it. So has one whose rows are not [mine]: «My S tier» would be about somebody else's.
+ */
+internal fun captionFor(resources: Resources, list: TierList, mine: Boolean): String {
+    val id = list.publishedId
+    if (id != null && mine) return shareLinkText(resources, list, publishedListLink(id))
+    return resources.getString(R.string.share_caption, list.title, (id ?: list.takenFrom)?.let(::publishedListLink) ?: SHARE_LINK)
+}
 
 /** Saved from someone else's list and never published as one's own. */
 internal val TierList.isRankingOfAnothers: Boolean get() = takenFrom != null && publishedId == null

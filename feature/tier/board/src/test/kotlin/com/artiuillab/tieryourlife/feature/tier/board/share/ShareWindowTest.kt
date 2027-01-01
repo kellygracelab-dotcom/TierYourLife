@@ -1,6 +1,8 @@
 package com.artiuillab.tieryourlife.feature.tier.board.share
 
+import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -49,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -155,12 +160,56 @@ class ShareWindowTest {
     @Test
     fun thePicture_opensOnTheWholeScreen_andCloses() {
         show(published, theList)
-        composeRule.onNodeWithTag(ShareTestTags.PREVIEW).performClick()
-        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertIsDisplayed()
-        capture("share_window_full_screen")
-        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_CLOSE).performClick()
-        composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertDoesNotExist()
-        composeRule.onNodeWithTag(ShareTestTags.SHEET).assertIsDisplayed()
+        for (opens in listOf(ShareTestTags.PREVIEW, ShareTestTags.WHOLE_SCREEN)) {
+            composeRule.onNodeWithTag(opens).performClick()
+            composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertIsDisplayed()
+            if (opens == ShareTestTags.WHOLE_SCREEN) capture("share_window_full_screen")
+            composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_CLOSE).performClick()
+            composeRule.onNodeWithTag(TierDetailTestTags.PICTURE_VIEWER).assertDoesNotExist()
+            composeRule.onNodeWithTag(ShareTestTags.SHEET).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun somebodyElsesRows_areSentWithTheListsAddress_notAsMine() {
+        show(published, theList, mine = false)
+        composeRule.onNodeWithText("Share this list").assertIsDisplayed()
+        composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).performClick()
+
+        val chooser = shadowOf(context as Application).nextStartedActivity
+
+        @Suppress("DEPRECATION")
+        val sent = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.getStringExtra(Intent.EXTRA_TEXT)
+        assertEquals("Films and series I've seen — ranked in TierYourLife\nhttps://tieryourlife.com/l/pub-1", sent)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun on360_theLongestPicture_standsInTheMiddle() {
+        show(board(listOf(26, 36, 109, 73, 23)).copy(publishedId = "pub-1"), theList)
+        assertBeside()
+        capture("share_window_360_267")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun on360_aWidePicture_makesRoomForTheButton_whichStaysWhereItIs() {
+        show(published, theList)
+        assertBeside()
+        capture("share_window_360_107")
+        val before = bounds(ShareTestTags.WHOLE_SCREEN)
+        composeRule.onNodeWithTag(ShareTestTags.SHORT).performClick()
+        waitForThePicture()
+        assertBeside()
+        assertEquals(before, bounds(ShareTestTags.WHOLE_SCREEN))
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun on360_thirtyCards() {
+        show(board(listOf(4, 9, 8, 5, 4)).copy(publishedId = "pub-1"), theList)
+        assertBeside()
+        capture("share_window_360_30")
     }
 
     @Test
@@ -170,6 +219,7 @@ class ShareWindowTest {
         composeRule.waitUntil(WAIT_MS) { composeRule.onAllNodes(hasTestTag(ShareTestTags.PROGRESS)).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithText("Drawing the picture… 60 of 107").waitFor()
         composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).assertIsNotEnabled()
+        composeRule.onNodeWithTag(ShareTestTags.WHOLE_SCREEN).assertIsNotEnabled()
         composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertIsEnabled()
         // The preview follows the count by a moment.
         repeat(5) {
@@ -207,15 +257,17 @@ class ShareWindowTest {
         show(published, theList)
         composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).assertIsDisplayed()
         composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).assertIsDisplayed()
+        assertBeside()
         capture("share_window_320_ru_large")
     }
 
     @Test
-    @Config(qualifiers = "ar-ldrtl-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "ar-ldrtl-w320dp-h640dp-xhdpi")
     fun inArabic() {
         // The app's manifest says so; without it a window of its own stays left to right.
         context.applicationInfo.flags = context.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
         show(published, theList, direction = LayoutDirection.Rtl)
+        assertBeside(toTheLeft = true)
         capture("share_window_ar")
     }
 
@@ -237,6 +289,17 @@ class ShareWindowTest {
         composeRule.onNodeWithTag(ShareTestTags.SHARE_IMAGE).performScrollTo().assertIsDisplayed()
     }
 
+    /** The button's circle level with the picture's top, and eight at least between them. */
+    private fun assertBeside(toTheLeft: Boolean = false) {
+        val picture = bounds(ShareTestTags.PREVIEW)
+        val circle = bounds(ShareTestTags.WHOLE_SCREEN)
+        val between = if (toTheLeft) picture.left - circle.right else circle.left - picture.right
+        assertTrue("$picture $circle", between >= 8.dp - 1.dp)
+        assertEquals(picture.top.value, circle.top.value, 1f)
+    }
+
+    private fun bounds(tag: String) = composeRule.onNodeWithTag(tag).getBoundsInRoot()
+
     private fun heightOfSheet() = composeRule.onNodeWithTag(ShareTestTags.SHEET).fetchSemanticsNode().size.height
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.waitFor() =
@@ -257,11 +320,11 @@ class ShareWindowTest {
 
     private fun cover(at: Int) = Bitmap.createBitmap(132, 198, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.HSVToColor(floatArrayOf(at * 37f % 360, .5f, .7f))) }
 
-    private fun show(list: TierList, beside: ShareBeside, dark: Boolean = false, drawn: Boolean = true, direction: LayoutDirection = LayoutDirection.Ltr, shape: WindowShape = WindowShape.Narrow) {
+    private fun show(list: TierList, beside: ShareBeside, dark: Boolean = false, drawn: Boolean = true, direction: LayoutDirection = LayoutDirection.Ltr, shape: WindowShape = WindowShape.Narrow, mine: Boolean = true) {
         composeRule.setContent {
             TierYourLifeTheme(darkTheme = dark) {
                 if (drawn) AlreadyDrawn(list)
-                CompositionLocalProvider(LocalUsage provides usage, LocalLayoutDirection provides direction, LocalWindowShape provides shape) { ShareWindow(list, beside, onDone = { told += "done" }, ownName = "Mia") }
+                CompositionLocalProvider(LocalUsage provides usage, LocalLayoutDirection provides direction, LocalWindowShape provides shape) { ShareWindow(list, beside, onDone = { told += "done" }, ownName = "Mia", mine = mine) }
             }
         }
         if (drawn) waitForThePicture()

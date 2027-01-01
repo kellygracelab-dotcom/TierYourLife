@@ -107,7 +107,7 @@ class ShareMyRankingTest {
         val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
         assertEquals("My ranking · 6 cards", pictureWords(resources, pizzas, ownName = null).byLine)
-        assertTrue(captionFor(resources, pizzas).endsWith("/l/source"))
+        assertTrue(captionFor(resources, pizzas, mine = true).endsWith("/l/source"))
     }
 
     @Test

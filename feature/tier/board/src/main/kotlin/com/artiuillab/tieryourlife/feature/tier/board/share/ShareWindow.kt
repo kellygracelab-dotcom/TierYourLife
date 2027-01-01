@@ -61,7 +61,8 @@ sealed interface ShareBeside {
 
 /**
  * Share, the same window for every list (Designer, 01.01.2027): the picture at once, whole or short, and the link
- * beside it. Nobody has to publish to send the picture. [mine] is false for somebody else's rows.
+ * beside it. Nobody has to publish to send the picture. [mine] is false for somebody else's rows, and [ownName] is
+ * then their author's.
  */
 @Composable
 fun ShareWindow(list: TierList, beside: ShareBeside, onDone: () -> Unit, ownName: String? = null, mine: Boolean = true) {
@@ -115,13 +116,15 @@ private fun ColumnScope.PictureAndLink(list: TierList, ranked: Int, beside: Shar
     }
     val sendImage = {
         drawing.ready?.let { uri ->
-            if (sendPicture(context, uri, captionFor(resources, list))) usage.pictureShared(beside) else sayFailed(context, resources)
+            if (sendPicture(context, uri, captionFor(resources, list, mine))) usage.pictureShared(beside) else sayFailed(context, resources)
             onDone()
         }
         Unit
     }
 
+    val widest = remember(list, ranked) { widestOf(list, ranked) }
     PictureTakesWhatIsLeft(
+        widest,
         above = { Title(if (mine) R.string.share_ranking_title else R.string.share_unranked_title) },
         picture = { SharedPicture(drawing, list.title, onOpen = { onWholeScreen = true }, Modifier.padding(horizontal = SIDE)) },
     ) {
@@ -149,6 +152,14 @@ private fun ColumnScope.PictureAndLink(list: TierList, ranked: Int, beside: Shar
 
     val preview = drawing.preview
     if (onWholeScreen && preview != null) WholeScreenPicture(preview, list.title, onClose = { onWholeScreen = false })
+}
+
+/** Width to height of the wider of the pictures [list] has: both stand in the same room. */
+private fun widestOf(list: TierList, ranked: Int): Float {
+    val short = BoardPicture.WIDTH / BoardPicture.HEIGHT.toFloat()
+    if (ranked > WholeLayout.MOST_CARDS) return short
+    val whole = WholeLayout.WIDTH / WholePicture.heightOf(list).toFloat()
+    return if (ranked > WholeLayout.ONLY_WHOLE) maxOf(short, whole) else whole
 }
 
 /** What can be done with a ranking of someone else's list besides sending it. */

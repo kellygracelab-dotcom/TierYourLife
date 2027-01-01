@@ -116,10 +116,23 @@ class SharedPictureTest {
 
     @Test
     fun theCaption_isTheLinksOwn_onAPublishedList() {
-        val caption = captionFor(resources, games)
+        val caption = captionFor(resources, games, mine = true)
 
         assertTrue(caption.startsWith("My S tier: Card 1, Card 2, Card 3"))
         assertTrue(caption.endsWith("https://tieryourlife.com/l/jl4NPXiawyjQRbp1RT83"))
+    }
+
+    @Test
+    fun underTheTitle_atTheFoot_andInTheMessage_whoseRowsTheseAre() {
+        val address = "tieryourlife.com/l/jl4NPXiawyjQRbp1RT83"
+        val toTheList = "${games.title} — ranked in TierYourLife\nhttps://$address"
+        fun told(list: TierList, placedBy: String?, mine: Boolean) =
+            pictureWords(resources, list, placedBy).let { Triple(it.byLine, it.footer, captionFor(resources, list, mine)) }
+
+        assertEquals("the author's", Triple("by Viktoriia Boieva · 176 cards ranked", address, toTheList), told(games, "Viktoriia Boieva", mine = false))
+        assertEquals("a house list's or another reader's", Triple("176 cards ranked", address, toTheList), told(games, null, mine = false))
+        val ownRows = games.copy(takenFrom = games.publishedId, publishedId = null)
+        assertEquals("one's own", Triple("My ranking · 176 cards", "Rank it yourself · tieryourlife.com", toTheList), told(ownRows, null, mine = true))
     }
 
     @Test
