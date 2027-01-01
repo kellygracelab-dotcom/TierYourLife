@@ -65,6 +65,7 @@ internal fun LazyGridScope.emptySearchItems(query: String, browse: SearchBrowse,
     items(browse.lists, key = { "popular-" + it.id }) { summary ->
         FeedCard(summary = summary, onClick = { cards.onOpen(summary) }, onLongClick = { cards.onLongPress(summary) })
     }
+    igdbFoot()
 }
 
 @Composable

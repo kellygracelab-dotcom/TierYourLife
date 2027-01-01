@@ -104,6 +104,7 @@ internal fun SummaryRows.toSummaries(): List<TierListSummary> {
             favouritedAt = board.favouritedAt,
             uid = board.uid,
             takenFrom = board.takenFrom,
+            hasIgdbGames = board.id in withIgdb,
         )
     }
 }

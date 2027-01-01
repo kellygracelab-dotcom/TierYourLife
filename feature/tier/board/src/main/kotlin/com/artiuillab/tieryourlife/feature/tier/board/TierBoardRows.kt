@@ -102,7 +102,8 @@ internal fun BoardRowsAndPool(
     poolNote: (@Composable (BoardBar) -> Unit)?,
     oneByOnePanel: (@Composable (Boolean) -> Unit)?,
 ) {
-    val rows = BoardRows(list, actions, layout, calls, tierListState, dragController, bounds, autoscrollEdgePx, scrollReaderBar, readOnly, savedPoolEmpty, footer, poolAccessories, poolNote, oneByOnePanel)
+    val foot = footWithIgdb(list, footer, side = if (list.displayMode == TierListDisplayMode.FLAT_RANKED) 16.dp else 0.dp)
+    val rows = BoardRows(list, actions, layout, calls, tierListState, dragController, bounds, autoscrollEdgePx, scrollReaderBar, readOnly, savedPoolEmpty, foot, poolAccessories, poolNote, oneByOnePanel)
     Row(modifier) {
         CenteredContent(max = ContentWidth.Board, modifier = Modifier.weight(1f)) {
             if (list.displayMode == TierListDisplayMode.FLAT_RANKED) RankedBoard(rows) else TierRowsBoard(rows)

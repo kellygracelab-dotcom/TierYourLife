@@ -72,7 +72,9 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.WideCo
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.edgeToEdge
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.feedItems
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.homeLayoutFor
+import com.artiuillab.tieryourlife.feature.community.presentation.explore.igdbFoot
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.rememberSkeletonAlpha
+import com.artiuillab.tieryourlife.feature.tier.domain.model.ListCategory
 import kotlinx.coroutines.launch
 
 /**
@@ -95,8 +97,12 @@ internal class PageBody(
     val nowMillis: Long,
     val callbacks: FeedCallbacks,
     val onOpenList: (PublishedListSummary) -> Unit,
+    /** The section the lists are in: Games ends with IGDB's line. */
+    val sectionId: String? = null,
     val items: LazyGridScope.(layout: HomeLayout, skeletonAlpha: () -> Float) -> Unit,
-)
+) {
+    val saysIgdb = sectionId == ListCategory.Games.id && feed.phase == FeedPhase.Ready && feed.lists.isNotEmpty()
+}
 
 /**
  * A section's page (§3) and a topic's alike, drawn for the window it is in:
@@ -127,7 +133,7 @@ internal fun ListsPage(
 @Composable
 private fun PageLayout(head: PageHead, body: PageBody, layout: HomeLayout, onBack: () -> Unit) {
             when (layout) {
-                HomeLayout.Cover -> CoverSection(head.title, body.feed, onBack, body.onOpenList, body.callbacks.onRetry, body.callbacks.onLoadMore)
+                HomeLayout.Cover -> CoverSection(head.title, body.feed, onBack, body.onOpenList, body.callbacks.onRetry, body.callbacks.onLoadMore, body.saysIgdb)
                 HomeLayout.CompactHeight -> EnterAlwaysColumn(
                     // The inset stays with the screen while the bar leaves.
                     modifier = Modifier.statusBarRoom(),
@@ -170,6 +176,7 @@ private fun PageFeed(head: PageHead, body: PageBody, layout: HomeLayout, headerS
                             }
                         }
                         body.items(this, layout, alpha)
+                        if (body.saysIgdb) igdbFoot()
                     }
                 }
             }

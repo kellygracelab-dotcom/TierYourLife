@@ -32,6 +32,8 @@ data class TierListSummary(
     val uid: String = "",
     /** The published list this board is a copy of. */
     val takenFrom: String? = null,
+    /** Any of its cards is a game from IGDB. */
+    val hasIgdbGames: Boolean = false,
 ) {
     val isPublic: Boolean get() = publishedId != null || rankingOf != null
 
@@ -76,6 +78,7 @@ fun TierList.summary(): TierListSummary = TierListSummary(
     hasTwin = hasTwin,
     uid = uid,
     takenFrom = takenFrom,
+    hasIgdbGames = hasIgdbGames,
 )
 
 /** Each card picture somebody moved, by its address, as a collage cell looks it up. */

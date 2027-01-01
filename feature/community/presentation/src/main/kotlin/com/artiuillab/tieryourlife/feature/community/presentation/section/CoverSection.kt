@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.CoverHeader
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
+import com.artiuillab.tieryourlife.core.theme.ui.IgdbLine
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.presentation.R
 import com.artiuillab.tieryourlife.feature.community.presentation.components.shownTitle
@@ -59,6 +60,7 @@ internal fun CoverSection(
     onOpenList: (PublishedListSummary) -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
+    saysIgdb: Boolean = false,
 ) {
     val list = rememberLazyListState()
     val alpha = rememberSkeletonAlpha(running = feed.lists.isEmpty() && feed.phase != FeedPhase.Failed)
@@ -80,6 +82,7 @@ internal fun CoverSection(
             feed.phase == FeedPhase.Failed -> item(key = "failed") { CoverFailed(feed.unverified, feed.serverDown, onRetry) }
             else -> items(SKELETON_ROWS) { CoverSkeletonRow(alpha) }
         }
+        if (saysIgdb) item(key = "igdb") { IgdbLine(Modifier.padding(horizontal = 16.dp), centred = true) }
     }
 }
 

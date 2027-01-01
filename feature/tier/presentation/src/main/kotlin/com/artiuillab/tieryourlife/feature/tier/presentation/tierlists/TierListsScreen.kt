@@ -74,6 +74,7 @@ import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
 import com.artiuillab.tieryourlife.core.theme.ui.DeletedItemSnackbarHost
 import com.artiuillab.tieryourlife.core.theme.ui.HomeTopBar
+import com.artiuillab.tieryourlife.core.theme.ui.IgdbLine
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchOffIcon
 import com.artiuillab.tieryourlife.core.theme.ui.SearchTopBar
@@ -645,6 +646,7 @@ private fun HomeContent(
                 onToggleFavourite = onToggleFavourite,
             )
         }
+        igdbFoot(favourites + lists)
     }
 }
 
@@ -687,6 +689,11 @@ private val SIDE_MARGIN = 16.dp
 /** One item across the whole column: headings, notices, the controls. */
 private fun LazyGridScope.wide(key: String, content: @Composable () -> Unit) {
     item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
+}
+
+/** IGDB's line after the last board, while one of those shown has its games. */
+private fun LazyGridScope.igdbFoot(shown: List<TierListSummary>) {
+    if (shown.any { it.hasIgdbGames }) wide("igdb") { IgdbLine(centred = true) }
 }
 
 /** The same boards as pictures. Notices span the grid: one the width of a tile reads as being about that tile. */
@@ -762,6 +769,7 @@ private fun BoardTiles(
                 onToggleFavourite = { onToggleFavourite(list.id) },
             )
         }
+        igdbFoot(favourites + lists)
     }
 }
 
@@ -827,6 +835,7 @@ private fun SearchResults(
             items(lists, key = { it.id }) { list ->
                 SearchResultRow(list = list, onClick = { onTierListClick(list.id) })
             }
+            igdbFoot(lists)
         }
     }
 }

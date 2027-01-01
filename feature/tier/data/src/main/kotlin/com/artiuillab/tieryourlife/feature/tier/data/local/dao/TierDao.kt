@@ -330,15 +330,7 @@ interface TierDao {
         return createTierListWithDefaultTier(title, captions, owner, draft = true)
     }
 
-    @Query(
-        """
-        SELECT t.id, t.tierListId, t.position, t.colorLight, t.colorDark, t.isPool,
-            (SELECT COUNT(*) FROM tier_items i WHERE i.tierId = t.id AND i.deletedAt IS NULL) AS cards
-        FROM tiers t JOIN tier_lists l ON t.tierListId = l.id
-        WHERE l.deletedAt IS NULL AND l.ownerUid IS :owner
-        ORDER BY t.tierListId, t.position
-        """,
-    )
+    @Query(TIER_COUNTS)
     suspend fun getTierCounts(owner: String?): List<TierCountRow>
 
     @Query(
@@ -351,15 +343,11 @@ interface TierDao {
     )
     suspend fun getPreviewImages(tierListId: Long, limit: Int): List<String>
 
-    @Query(
-        """
-        SELECT t.tierListId AS tierListId, i.imageUrl AS imageUrl, i.focusX AS focusX, i.focusY AS focusY, i.focusZoom AS focusZoom
-        FROM tier_items i JOIN tiers t ON i.tierId = t.id JOIN tier_lists l ON t.tierListId = l.id
-        WHERE l.ownerUid IS :owner AND i.deletedAt IS NULL AND i.imageUrl IS NOT NULL
-            AND i.focusX IS NOT NULL AND i.focusY IS NOT NULL AND i.focusZoom IS NOT NULL
-        """,
-    )
+    @Query(FOCUSED_PICTURES)
     suspend fun getFocusedPictures(owner: String?): List<FocusedPictureRow>
+
+    @Query(BOARDS_WITH_IGDB)
+    suspend fun getBoardsWithIgdb(owner: String?): List<Long>
 
     /** A board under a collage draws the collage, so its cards' pictures are not looked for. */
     @Transaction
@@ -371,7 +359,7 @@ interface TierDao {
         val focuses = getFocusedPictures(owner)
             .groupBy { it.tierListId }
             .mapValues { (_, rows) -> rows.associate { it.imageUrl to CoverFocus(it.focusX, it.focusY, it.focusZoom).inRange() } }
-        return SummaryRows(boards = boards, tiers = getTierCounts(owner), previews = previews, focuses = focuses)
+        return SummaryRows(boards, getTierCounts(owner), previews, focuses, withIgdb = getBoardsWithIgdb(owner).toSet())
     }
 
     @Transaction

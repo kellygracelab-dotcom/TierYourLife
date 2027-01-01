@@ -478,6 +478,7 @@ private class RecordingTierDao : TierDao {
         if (it.imageUrl != lost) it else it.copy(imageUrl = imageUrl, credit = credit, attribution = attribution, focusX = x, focusY = y, focusZoom = zoom)
     }
     override suspend fun getFocusedPictures(owner: String?): List<FocusedPictureRow> = emptyList()
+    override suspend fun getBoardsWithIgdb(owner: String?): List<Long> = emptyList()
     override suspend fun setItemFocus(id: Long, x: Float?, y: Float?, zoom: Float?) =
         update(id) { if (it.imageUrl == null) it else it.copy(focusX = x, focusY = y, focusZoom = zoom) }
     override suspend fun getTierItemImageById(id: Long): String? = items.firstOrNull { it.id == id }?.imageUrl

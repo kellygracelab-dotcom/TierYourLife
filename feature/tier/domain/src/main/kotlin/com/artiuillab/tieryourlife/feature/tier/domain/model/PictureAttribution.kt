@@ -26,7 +26,9 @@ data class PictureAttribution(
 ) {
     companion object {
         const val TMDB = "tmdb"
+        const val IGDB = "igdb"
         private const val TMDB_IMAGE_HOST = "image.tmdb.org"
+        private const val IGDB_IMAGE_HOST = "images.igdb.com"
 
         /**
          * Whether TMDB's notice belongs with this picture: by its attribution,
@@ -34,6 +36,10 @@ data class PictureAttribution(
          */
         fun isTmdb(imageUrl: String?, attribution: PictureAttribution?): Boolean =
             if (attribution != null) attribution.source == TMDB else hostOf(imageUrl) == TMDB_IMAGE_HOST
+
+        /** The same for IGDB, whose line goes wherever its games are seen. */
+        fun isIgdb(imageUrl: String?, attribution: PictureAttribution?): Boolean =
+            if (attribution != null) attribution.source == IGDB else hostOf(imageUrl) == IGDB_IMAGE_HOST
 
         private fun hostOf(url: String?): String? =
             url?.substringAfter("https://", missingDelimiterValue = "")?.substringBefore('/')?.ifEmpty { null }

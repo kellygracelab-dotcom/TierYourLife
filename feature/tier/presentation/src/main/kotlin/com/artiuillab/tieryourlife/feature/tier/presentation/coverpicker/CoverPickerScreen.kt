@@ -74,6 +74,7 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.SelectedR
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.SelectedRowTintLight
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.CenteredMessage
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.HeldMessage
+import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.IgdbOverResults
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.ResultsList
 import com.artiuillab.tieryourlife.feature.tier.presentation.catalogue.components.SearchField
 import kotlinx.coroutines.flow.Flow
@@ -431,16 +432,19 @@ private fun SearchTab(
                     text = stringResource(R.string.item_search_empty_title, searchState.query),
                 )
 
-                is CatalogueSearchUiState.Success -> ResultsList(
-                    items = searchState.items,
-                    selectedIds = searchState.items.filter { it.imageUrl in chosen }.mapTo(mutableSetOf()) { it.id },
-                    selectedTint = if (isDark) SelectedRowTintDark else SelectedRowTintLight,
-                    onToggle = { item -> item.imageUrl?.let(onToggle) },
-                    loadingMore = searchState.loadingMore,
-                    onNearEnd = onLoadMore,
-                    moreHeld = searchState.moreHeld,
-                    onRetryMore = onRetryMore,
-                )
+                is CatalogueSearchUiState.Success -> Column {
+                    IgdbOverResults(searchState.items)
+                    ResultsList(
+                        items = searchState.items,
+                        selectedIds = searchState.items.filter { it.imageUrl in chosen }.mapTo(mutableSetOf()) { it.id },
+                        selectedTint = if (isDark) SelectedRowTintDark else SelectedRowTintLight,
+                        onToggle = { item -> item.imageUrl?.let(onToggle) },
+                        loadingMore = searchState.loadingMore,
+                        onNearEnd = onLoadMore,
+                        moreHeld = searchState.moreHeld,
+                        onRetryMore = onRetryMore,
+                    )
+                }
 
                 is CatalogueSearchUiState.Held -> HeldMessage(searchState, onRetry = onSearchClick)
 

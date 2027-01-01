@@ -52,7 +52,7 @@ class ProviderNoticesTest {
         composeRule.onNodeWithText("This product uses the TMDB API but is not endorsed or certified by TMDB.").performScrollTo().assertExists()
         val igdb = composeRule.onNodeWithTag(IGDB_NOTICE_TAG).performScrollTo().fetchSemanticsNode()
         val text = igdb.config.getOrNull(SemanticsProperties.Text)!!.single()
-        assertEquals("Game data and covers from IGDB.com", text.text)
+        assertEquals("Games metadata is powered by IGDB.com", text.text)
         val link = text.getLinkAnnotations(0, text.length).single()
         assertEquals("https://www.igdb.com", (link.item as LinkAnnotation.Url).url)
         assertEquals("IGDB.com", text.text.substring(link.start, link.end))

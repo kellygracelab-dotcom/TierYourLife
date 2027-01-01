@@ -659,6 +659,7 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.answerItems(
     }
     if (results.loadingMore) items(2) { SkeletonCard(alpha) }
     if (results.partFailed) item(key = "part-failed", span = full) { SearchPartFailed(onRetry) }
+    if (results.lists.isNotEmpty() || results.topics.isNotEmpty()) igdbFoot()
 }
 
 private const val SEARCH_NEAR_END = 4
@@ -718,6 +719,7 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.browseItems(
                 browse.topics.forEach { topic -> PopularTopicRow(topic) { onOpenTopic(topic) } }
             }
         }
+        igdbFoot()
     }
 }
 
