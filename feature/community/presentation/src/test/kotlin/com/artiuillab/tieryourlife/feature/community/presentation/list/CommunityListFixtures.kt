@@ -59,6 +59,7 @@ internal class TestCommunity(
     private val holdOpen: Boolean = false,
     private val reportRefusal: Throwable? = null,
     private val likeRefusal: LikeRefusal? = null,
+    private val cards: List<TierItem> = published.items,
 ) : FakeCommunityRepository() {
     val likes = mutableListOf<Pair<String, Boolean>>()
 
@@ -130,6 +131,7 @@ internal class TestCommunity(
             published.copy(
                 summary = summary(published.summary.copy(rankingCount = rankings.size)),
                 arrangement = arrangement,
+                items = cards,
             ),
         )
     }

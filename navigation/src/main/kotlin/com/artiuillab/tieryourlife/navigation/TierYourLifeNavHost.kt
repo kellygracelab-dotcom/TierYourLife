@@ -108,6 +108,7 @@ fun TierYourLifeNavHost(
     // A full-screen task, the duels or the AI studio, has the window to itself.
     val tasks = remember { FullScreenTasks() }
     val entry by navController.currentBackStackEntryAsState()
+    val listsLeft = remember { ListsLeftByBack() }
     ProvideAdminWaiting {
     Row(Modifier.fillMaxSize()) {
         if (currentWindowShape.hasRail && !tasks.any && !railHiddenOn(entry?.destination?.route)) {
@@ -126,10 +127,12 @@ fun TierYourLifeNavHost(
                 onThemeChoiceChange = onThemeChoiceChange,
                 languageTag = languageTag,
                 onLanguageTagChange = onLanguageTagChange,
+                whenLeftByBack = listsLeft::shown,
             )
         }
     }
     }
+    TellListsLeftByBack(navController, listsLeft)
     HandOffDelivery(navController, handOff, onHandOffDone)
     PushDelivery(navController, opening, onOpened)
     BoardReporter(navController, onBoardShown)
@@ -326,6 +329,7 @@ private fun NavContent(
     onThemeChoiceChange: (ThemeChoice) -> Unit,
     languageTag: String?,
     onLanguageTagChange: (String?) -> Unit,
+    whenLeftByBack: (NavBackStackEntry, () -> Unit) -> Unit,
 ) {
     // A card that knows the list is the reader's own goes to its board, with no page pushed in between.
     val openList = rememberListOpener(
@@ -381,6 +385,7 @@ private fun NavContent(
             },
             play = PlayOverBoards,
             onProposeSection = { fileUnder, name -> navController.navigateToProposeSection(fileUnder, name) },
+            whenLeftByBack = whenLeftByBack,
         )
         coverPickerScreen(
             onBack = { navController.popBackStack() },
@@ -501,6 +506,7 @@ private fun NavContent(
             play = PlayOverBoards,
             onSignIn = { navController.navigateToAccount() },
             onSignInAtOnce = { navController.navigateToAccount(atOnce = true) },
+            whenLeftByBack = whenLeftByBack,
         )
         // Not offered, not in the graph: no route reaches the screen, so the release does not carry it (Codex AD35).
         if (Features.GENERATION_OFFERED) {

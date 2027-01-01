@@ -12,17 +12,15 @@ import com.artiuillab.tieryourlife.core.theme.messages.guard
 import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.core.usage.UsageFeature
 import com.artiuillab.tieryourlife.core.usage.UsageStep
-import com.artiuillab.tieryourlife.core.usage.listFinished
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
+import com.artiuillab.tieryourlife.feature.tier.board.ListFinishing
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.BoardOrder
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
@@ -38,7 +36,6 @@ import com.artiuillab.tieryourlife.feature.tier.presentation.navigation.tierDeta
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.CopiedPictures
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,12 +54,12 @@ class TierDetailViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
     private val savedStateHandle: SavedStateHandle,
     private val boardSync: BoardSync,
-    private val reviewMoments: ReviewMoments,
+    reviewMoments: ReviewMoments,
     private val uploads: UploadAllowance,
     private val usage: Usage,
     private val preferences: AppPreferences,
     publishCarrier: PublishCarrier?,
-    private val pushAsks: PushAsks,
+    pushAsks: PushAsks,
 ) : ViewModel() {
 
     private val tierListId = savedStateHandle.tierDetailRoute().tierListId
@@ -76,7 +73,10 @@ class TierDetailViewModel @Inject constructor(
         get() = _screen.value.board
         set(value) {
             _screen.update { it.copy(board = value) }
-            (value as? TierDetailUiState.Success)?.list?.let(draft::shown)
+            (value as? TierDetailUiState.Success)?.list?.let {
+                draft.shown(it)
+                finishing.seen(it)
+            }
         }
     private var allLists: List<TierListSummary>
         get() = _screen.value.allLists
@@ -85,6 +85,7 @@ class TierDetailViewModel @Inject constructor(
     val userMessages: Flow<UserMessage> = messages.flow
 
     private val draft = NewListDraft(tierListId, repository, usage, viewModelScope, _screen, ::shownList)
+    internal val finishing = ListFinishing(reviewMoments, usage, viewModelScope, pushAsks::listFinished, ::shownList)
     private val removedCards = RemovedCards(repository, viewModelScope, messages) { reloadTierList() }
 
     private val publishing = BoardPublishing(
@@ -296,15 +297,8 @@ class TierDetailViewModel @Inject constructor(
         val current = board
         if (current is TierDetailUiState.Success) {
             val moved = current.list.withItemMoved(itemId, toTierId, toPosition)
+            finishing.moved(itemId, current.list, moved)
             board = current.copy(list = moved)
-            if (moved.finishedFrom(current.list)) {
-                viewModelScope.launch {
-                    delay(ReviewMoments.FINISHED_PAUSE_MS)
-                    reviewMoments.listFinished(moved.cardCount())
-                    usage.listFinished(moved.cardCount())
-                    pushAsks.listFinished()
-                }
-            }
         }
         mutate("Moving an item") {
             repository.moveItem(itemId, toTierId, toPosition)
@@ -324,7 +318,10 @@ class TierDetailViewModel @Inject constructor(
      */
     fun deleteList(onGone: () -> Unit) {
         if (board !is TierDetailUiState.Success) return
-        publishing.delete(onGone)
+        publishing.delete {
+            finishing.forget()
+            onGone()
+        }
     }
 
     fun reorderTiers(orderedTierIds: List<Long>) {

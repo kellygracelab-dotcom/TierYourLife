@@ -27,7 +27,7 @@ data class AskRecord(
  * on any day after the install day. The person's own «Notify me» is never held back.
  */
 interface PushAsks {
-    /** A game reached its result, or a board's last card was placed by hand. */
+    /** A game reached its result, or a list was finished by hand: once a visit, by the review card's rule. */
     fun listFinished()
 
     /** True when the card may stand at [moment] now; it then counts as today's card. */

@@ -72,6 +72,8 @@ fun CommunityListScreen(
     onSignInAtOnce: () -> Unit = onSignIn,
     cardPicker: ReaderCardPicker? = null,
     onOpenBoard: (ListNotice.OpenBoard) -> Unit = { onOpenSaved(it.boardId) },
+    /** Takes what to call once the person has gone back from this list. */
+    whenLeftByBack: (() -> Unit) -> Unit = {},
     viewModel: CommunityListViewModel = hiltViewModel(),
     ownLinks: OwnLinkViewModel = hiltViewModel(),
 ) {
@@ -89,6 +91,8 @@ fun CommunityListScreen(
             PlayRequest.someoneElses(viewModel.publishedId, loaded.version, shown = loaded.shown, mine = loaded.shown, owner = loaded.reader)
         }
     }
+
+    LaunchedEffect(viewModel) { whenLeftByBack(viewModel.finishing::leftByBack) }
 
     // Once, and only when the page can play: Play's picker then offers the game that was put down.
     LaunchedEffect(playRequest != null) {

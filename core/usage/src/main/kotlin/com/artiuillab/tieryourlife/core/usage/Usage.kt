@@ -80,6 +80,9 @@ value class UsageFeature private constructor(val wire: String) {
         val BoardTier = UsageFeature("board.tier")
         val BoardRanked = UsageFeature("board.ranked")
 
+        /** Play was asked for its review card; whether it showed one nobody learns. */
+        val ReviewAsked = UsageFeature("review.asked")
+
         fun pushAsk(moment: PushAskMoment, step: PushAskStep) = UsageFeature("push.ask.${moment.wire}.${step.wire}")
 
         fun game(mode: GameMode, done: Boolean) = UsageFeature("game.${mode.wire}.${if (done) "done" else "start"}")

@@ -11,7 +11,6 @@ import com.artiuillab.tieryourlife.core.theme.messages.guard
 import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.core.usage.UsageStep
 import com.artiuillab.tieryourlife.core.usage.boardMade
-import com.artiuillab.tieryourlife.core.usage.listFinished
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
@@ -37,9 +36,8 @@ import com.artiuillab.tieryourlife.feature.community.presentation.follow.GuestFo
 import com.artiuillab.tieryourlife.feature.community.presentation.list.components.PrivateRankingProgress
 import com.artiuillab.tieryourlife.feature.community.presentation.navigation.communityListRoute
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
+import com.artiuillab.tieryourlife.feature.tier.board.ListFinishing
 import com.artiuillab.tieryourlife.feature.tier.board.share.SavedDraft
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.cardCount
-import com.artiuillab.tieryourlife.feature.tier.domain.lists.finishedFrom
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -49,7 +47,6 @@ import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,9 +72,9 @@ class CommunityListViewModel @Inject constructor(
     private val drafts: RankingDrafts,
     unsavedRankings: UnsavedRankings,
     boardSync: BoardSync,
-    private val reviewMoments: ReviewMoments,
+    reviewMoments: ReviewMoments,
     private val usage: Usage,
-    private val pushAsks: PushAsks,
+    pushAsks: PushAsks,
 ) : ViewModel() {
 
     private val route = savedStateHandle.communityListRoute()
@@ -144,6 +141,10 @@ class CommunityListViewModel @Inject constructor(
     )
     internal val personalBoard = PersonalBoardEditor(_state, history, viewModelScope, messages)
 
+    internal val finishing = ListFinishing(reviewMoments, usage, viewModelScope, pushAsks::listFinished) {
+        (_state.value as? CommunityListUiState.Success)?.mine
+    }
+
     private val timing = OpenTiming()
 
     /** Taps on Follow so far: an answer asked for before the latest one does not get to undo it. */
@@ -157,6 +158,7 @@ class CommunityListViewModel @Inject constructor(
             open(quietly = false)
         }
         viewModelScope.launch { _state.collect(progress::keepUnsaved) }
+        viewModelScope.launch { _state.collect { (it as? CommunityListUiState.Success)?.mine?.let(finishing::seen) } }
         viewModelScope.launch { guest.signInRequests.collect { told.send(ListNotice.SignInToFollow) } }
         viewModelScope.launch { boardSync.finished.collect { progress.copyMayHaveArrived() } }
         guest.afterSignIn({ it == authorTarget() }) { setFollowing(FollowState(following = true)) }
@@ -368,17 +370,8 @@ class CommunityListViewModel @Inject constructor(
         if (current.own || current.arriving || current.saving) return
         if (current.showing == Showing.Theirs) return theirsStart.move(current, itemId, toTierId, toPosition)
         val moved = current.mine.withItemMoved(itemId, toTierId, toPosition)
-        if (history.apply(moved) == null) return
-        theirsStart.forget()
-        val mine = (_state.value as? CommunityListUiState.Success)?.mine
-        if (mine != null && mine.finishedFrom(current.mine)) {
-            viewModelScope.launch {
-                delay(ReviewMoments.FINISHED_PAUSE_MS)
-                reviewMoments.listFinished(mine.cardCount())
-                usage.listFinished(mine.cardCount())
-                pushAsks.listFinished()
-            }
-        }
+        finishing.moved(itemId, current.mine, moved)
+        if (history.apply(moved) != null) theirsStart.forget()
     }
 
     /** A game's result on someone else's list, or the game's own undo of it. */
@@ -447,10 +440,12 @@ class CommunityListViewModel @Inject constructor(
         val current = _state.value as? CommunityListUiState.Success ?: return
         if (current.own) return
         preferences.hideList(publishedId, current.list.title)
+        finishing.forget()
     }
 
     fun hideAuthor(authorUid: String, name: String) {
         preferences.hideAuthor(authorUid, name)
+        finishing.forget()
         rankings.dropAuthor(authorUid)
     }
 

@@ -63,6 +63,8 @@ fun TierDetailScreen(
     onSignIn: () -> Unit = {},
     /** Google's own sheet at once, and back here: the window asking has said what the account is for. */
     onSignInAtOnce: () -> Unit = onSignIn,
+    /** Takes what to call once the person has gone back from this board. */
+    whenLeftByBack: (() -> Unit) -> Unit = {},
     viewModel: TierDetailViewModel = hiltViewModel(),
     originalLinks: OriginalLinkViewModel = hiltViewModel(),
     pushAsks: PushAskViewModel = hiltViewModel(),
@@ -74,6 +76,7 @@ fun TierDetailScreen(
     val publication by viewModel.publicationState.collectAsStateWithLifecycle()
     val back = { viewModel.leave(onBack) }
     BackHandler(enabled = screen.untouchedDraft, onBack = back)
+    LaunchedEffect(viewModel) { whenLeftByBack(viewModel.finishing::leftByBack) }
     val languageTag = currentLanguageTag()
     LaunchedEffect(viewModel, languageTag) { viewModel.readIn(languageTag) }
     LifecycleResumeEffect(viewModel) {
