@@ -28,4 +28,5 @@ data class RankedSnapshotDto(
     val items: List<PublishedItemDto> = emptyList(),
     val translations: Map<String, Map<String, String>> = emptyMap(),
     val names: Map<String, String> = emptyMap(),
+    val language: String? = null,
 )

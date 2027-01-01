@@ -45,6 +45,15 @@ class TranslationsMappingTest {
     }
 
     @Test
+    fun `an opened list says the language it was written in, kept too`() {
+        val list = json.decodeFromString(PublishedListDto.serializer(), ghibli.replace(""""anonymous":true""", """"language":"fa"""")).toDomain()
+
+        assertEquals("fa", list.language)
+        assertEquals("fa", decodeOpened(encodeOpened(list, keptBy = null), me = null)?.language)
+        assertEquals(null, json.decodeFromString(PublishedListDto.serializer(), ghibli).toDomain().language)
+    }
+
+    @Test
     fun `a list without translations has none`() {
         val list = json.decodeFromString(PublishedListDto.serializer(), """{"id":"l","title":"Films","authorName":"Olena"}""").toDomain()
 

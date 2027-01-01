@@ -12,6 +12,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import java.text.BreakIterator
 
 private const val SMALLEST_SP = 10f
@@ -22,7 +23,7 @@ internal fun TierName(label: String, style: TextStyle, color: Color, modifier: M
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val width = constraints.maxWidth
-        val bold = style.copy(fontWeight = FontWeight.Bold)
+        val bold = style.copy(fontWeight = FontWeight.Bold).saying(label)
         val (text, fitted) = remember(label, bold, width, measurer) { fitted(measurer, label, bold, width) }
         Text(text = text, style = fitted, color = color, maxLines = 1, softWrap = false)
     }

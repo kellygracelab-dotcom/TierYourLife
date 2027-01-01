@@ -24,8 +24,11 @@ class FakeAppPreferences(
     override fun setColourSetting(setting: ColourSetting) {
         colour = setting
     }
-    override fun languageTag(): String? = null
-    override fun setLanguageTag(tag: String?) = Unit
+    private var languageTag: String? = null
+    override fun languageTag(): String? = languageTag
+    override fun setLanguageTag(tag: String?) {
+        languageTag = tag
+    }
     override fun lastKnownCredits(): Int? = null
     override fun setLastKnownCredits(credits: Int?) = Unit
 

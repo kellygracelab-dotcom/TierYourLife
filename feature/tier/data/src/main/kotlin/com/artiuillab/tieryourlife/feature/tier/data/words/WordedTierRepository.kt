@@ -1,10 +1,12 @@
 package com.artiuillab.tieryourlife.feature.tier.data.words
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.inWords
 import com.artiuillab.tieryourlife.feature.community.domain.model.isPrivateCopy
 import com.artiuillab.tieryourlife.feature.community.domain.model.shownBy
 import com.artiuillab.tieryourlife.feature.community.domain.model.translationLocale
 import com.artiuillab.tieryourlife.feature.community.domain.model.wordsFor
+import com.artiuillab.tieryourlife.feature.community.domain.model.wordsTag
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OriginalLists
 import com.artiuillab.tieryourlife.feature.tier.data.repository.RoomTierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
@@ -31,12 +33,13 @@ class WordedTierRepository internal constructor(
     private val words: FileCopyWords,
     private val originals: OriginalLists,
     private val languageTag: () -> String,
+    private val unspoken: () -> String? = { null },
     private val now: () -> Long = System::currentTimeMillis,
 ) : TierRepository by boards {
 
     @Inject
     constructor(boards: RoomTierRepository, words: FileCopyWords, originals: OriginalLists, language: ReaderLanguage) :
-        this(boards, words, originals, language::tag)
+        this(boards, words, originals, language::tag, language::unspoken)
 
     private val shown = ShownWords()
 
@@ -52,7 +55,7 @@ class WordedTierRepository internal constructor(
             notFoundAt[board.uid to locale()] = now()
             return false
         }
-        return words.keep(board.uid, locale(), withContext(Dispatchers.Default) { list.wordsFor(board, languageTag()) })
+        return words.keep(board.uid, locale(), withContext(Dispatchers.Default) { list.wordsFor(board, tagFor(list)) })
     }
 
     override suspend fun copiesWithoutWords(): List<Long> = boards.getTierListSummaries()
@@ -77,7 +80,7 @@ class WordedTierRepository internal constructor(
 
     private suspend fun keepLastSeen(publishedId: String, copies: List<TierList>) {
         val list = originals.lastSeen(publishedId) ?: return
-        copies.filter { it.isPrivateCopy }.forEach { words.keep(it.uid, locale(), list.wordsFor(it, languageTag())) }
+        copies.filter { it.isPrivateCopy }.forEach { words.keep(it.uid, locale(), list.wordsFor(it, tagFor(list))) }
     }
 
     override suspend fun getTierListSummaries(): List<TierListSummary> = boards.getTierListSummaries().map { board ->
@@ -151,6 +154,8 @@ class WordedTierRepository internal constructor(
         return title.shownBy(words.of(uid, locale())?.title).also { shown.title(id, title, it) }
     }
 
-    /** Empty where a list is read as written. */
-    private fun locale(): String = translationLocale(languageTag()).orEmpty()
+    private fun tagFor(list: PublishedList): String = wordsTag(list.language, languageTag(), unspoken())
+
+    /** What words are kept by: empty where a list is read as written; a reader of a language the app lacks has their own. */
+    private fun locale(): String = listOfNotNull(translationLocale(languageTag()).orEmpty(), unspoken()).joinToString("/")
 }

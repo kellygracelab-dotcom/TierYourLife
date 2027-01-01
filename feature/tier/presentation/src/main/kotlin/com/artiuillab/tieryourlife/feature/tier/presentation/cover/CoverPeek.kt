@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.CoverOpenIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -104,7 +105,7 @@ private fun PeekSheet(item: TierItem, tier: Tier, onOpenMain: (item: TierItem, t
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             CoverCard(item, onClick = null, width = 60.dp, height = 86.dp, corner = 8.dp, textStyle = CoverListType.PeekCardText)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(item.title, style = CoverListType.PeekTitle, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.title, style = CoverListType.PeekTitle.saying(item.title), color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(
                         Modifier
@@ -114,7 +115,7 @@ private fun PeekSheet(item: TierItem, tier: Tier, onOpenMain: (item: TierItem, t
                             .background(band.band)
                             .padding(horizontal = 5.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(tier.label, style = CoverListType.Chip, color = band.onBand, maxLines = 1) }
+                    ) { Text(tier.label, style = CoverListType.Chip.saying(tier.label), color = band.onBand, maxLines = 1) }
                     Text(position, style = CoverListType.PeekMeta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

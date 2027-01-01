@@ -70,6 +70,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CheckIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronDownIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedDuels
 import com.artiuillab.tieryourlife.feature.play.domain.estimatedMinutes
@@ -892,7 +893,7 @@ private fun GroupCell(group: CardGroup, checked: Boolean, onToggle: () -> Unit, 
                     .background(colors.band),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(group.label, style = SWATCH_LETTER, color = colors.onBand, maxLines = 1)
+                Text(group.label, style = SWATCH_LETTER.saying(group.label), color = colors.onBand, maxLines = 1)
             }
         }
         CellText(group.title(), group.count, enabled = true)

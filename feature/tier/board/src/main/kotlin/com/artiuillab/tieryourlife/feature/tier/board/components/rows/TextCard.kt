@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 
 /** What a picture-less card may borrow from where it sits: the gap beside it, and the size its row's names share. */
@@ -70,7 +71,7 @@ internal fun ProvideTextCardRoom(items: List<TierItem>, width: Dp, height: Dp, g
 @Composable
 internal fun TextCard(title: String, width: Dp, height: Dp, bordered: Boolean, ownBackground: Color = Color.Unspecified) {
     val room = LocalTextCardRoom.current
-    val fitter = rememberTextCardFitter(width, height, room.gap)
+    val fitter = rememberTextCardFitter(width, height, room.gap, LocalTextStyle.current.saying(title))
     val fitted = remember(fitter, title, room.titleSize) { fitter.fit(title, room.titleSize) }
     val boxWidth = fitter.tilePx + fitter.growth(fitted.extra)
     val textWidth = fitter.room.width + fitted.extra
@@ -111,8 +112,7 @@ private fun Modifier.exactly(widthPx: Int, heightPx: Int): Modifier = layout { m
 }
 
 @Composable
-private fun rememberTextCardFitter(width: Dp, height: Dp, gap: Dp): TextCardFitter {
-    val base = LocalTextStyle.current
+private fun rememberTextCardFitter(width: Dp, height: Dp, gap: Dp, base: TextStyle = LocalTextStyle.current): TextCardFitter {
     val density = LocalDensity.current
     val shared = LocalTextCardFitters.current
     if (shared != null) return remember(shared, base, density, width, height, gap) { shared.fitter(base, density, width, height, gap) }

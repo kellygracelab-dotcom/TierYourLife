@@ -86,6 +86,7 @@ import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.core.theme.ui.ClearIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import kotlinx.coroutines.delay
@@ -557,7 +558,7 @@ internal fun CardFace(card: TierItem, metrics: DuelMetrics, modifier: Modifier =
             Text(
                 text = card.title,
                 modifier = Modifier.padding(top = metrics.nameGap),
-                style = metrics.name,
+                style = metrics.name.saying(card.title),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = metrics.nameLines,
                 overflow = TextOverflow.Ellipsis,

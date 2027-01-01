@@ -45,7 +45,7 @@ import com.artiuillab.tieryourlife.feature.tier.board.BoardBar
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailActions
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailScreenContent
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
-import com.artiuillab.tieryourlife.feature.tier.board.common.currentLanguageTag
+import com.artiuillab.tieryourlife.feature.tier.board.common.currentWordsTag
 import com.artiuillab.tieryourlife.feature.tier.board.play.BoardPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.NoPlay
 import com.artiuillab.tieryourlife.feature.tier.board.play.PlayRankings
@@ -76,7 +76,7 @@ fun CommunityListScreen(
     ownLinks: OwnLinkViewModel = hiltViewModel(),
 ) {
     val written by viewModel.state.collectAsStateWithLifecycle()
-    val languageTag = currentLanguageTag()
+    val languageTag = currentWordsTag((written as? CommunityListUiState.Success)?.language)
     val state = remember(written, languageTag) { written.readIn(languageTag) }
     var playOpen by rememberSaveable { mutableStateOf(false) }
     var resumed by rememberSaveable { mutableStateOf(false) }

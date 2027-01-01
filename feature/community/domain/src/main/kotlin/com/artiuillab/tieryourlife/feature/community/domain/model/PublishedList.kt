@@ -84,6 +84,8 @@ data class PublishedList(
     val arrangement: List<Int?> = emptyList(),
     /** A house list's title, tiers and cards in the readers' languages. */
     val translations: ListTranslations = ListTranslations(),
+    /** The language its author wrote it in, "fa", when staff marked it; it may be none of the app's. */
+    val language: String? = null,
     /** Who made [PublishedListSummary.coverImageUrl], when the house editor said so. */
     val coverAttribution: PictureAttribution? = null,
     /** Where a house list's ranking came from, as its editor named it. */

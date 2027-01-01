@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.feature.account.presentation.erased.AccountErasedNoticeHost
 import com.artiuillab.tieryourlife.feature.community.presentation.section.ProvideSections
 import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
+import com.artiuillab.tieryourlife.feature.tier.board.common.ProvideReadersLanguage
 
 /**
  * A cover screen gets an app of its own rather than the app with most of its
@@ -33,6 +34,7 @@ fun TierYourLifeContent(
     var handOff by rememberSaveable(stateSaver = HandOffSaver) { mutableStateOf<HandOff?>(null) }
     var boardOnMain by rememberSaveable { mutableStateOf<Long?>(null) }
 
+    ProvideReadersLanguage(languageTag) {
     ProvideSections {
         CoverOrMain(
             glanceable = LocalWindowShape.current.isGlanceable,
@@ -62,6 +64,7 @@ fun TierYourLifeContent(
             )
         }
         AccountErasedNoticeHost()
+    }
     }
 }
 

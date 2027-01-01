@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ItemTile
@@ -125,7 +126,7 @@ private fun SmallRow(tier: Tier) = BoxWithConstraints(Modifier.fillMaxWidth()) {
             Text(
                 tier.label,
                 modifier = Modifier.padding(horizontal = 2.dp),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.saying(tier.label),
                 fontWeight = FontWeight.Bold,
                 color = colors.onBand,
                 maxLines = 1,

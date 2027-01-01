@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.layout.BoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.ui.ViewCarouselIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.forLetterOnButton
@@ -347,7 +348,7 @@ private fun StripPanel(list: TierList, ranked: List<Tier>, card: TierItem, left:
                 Text(
                     text = card.title,
                     modifier = Modifier.testTag(TierDetailTestTags.ONE_BY_ONE_NAME),
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp),
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp).saying(card.title),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -390,7 +391,7 @@ private fun ColumnPanel(list: TierList, ranked: List<Tier>, card: TierItem, stat
                     Text(
                         text = card.title,
                         modifier = Modifier.testTag(TierDetailTestTags.ONE_BY_ONE_NAME),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyLarge.saying(card.title),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = if (cardHeight < SMALL_CARD_HEIGHT) 2 else 4,
                         overflow = TextOverflow.Ellipsis,
@@ -479,7 +480,7 @@ private fun WideTierButton(tier: Tier, card: TierItem, modifier: Modifier, onCli
     ) {
         Text(
             text = tier.label,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp).saying(tier.label),
             color = colors.onBand,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -538,7 +539,7 @@ private fun TierButton(tier: Tier, onClick: () -> Unit) {
     ) {
         Text(
             text = tier.label,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.saying(tier.label),
             color = colors.onBand,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

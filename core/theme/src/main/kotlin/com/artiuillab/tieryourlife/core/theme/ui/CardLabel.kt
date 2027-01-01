@@ -34,21 +34,22 @@ fun CardLabel(
     modifier: Modifier = Modifier,
     smallest: TextUnit = 6.sp,
 ) {
+    val said = style.saying(text)
     BoxWithConstraints(modifier) {
         val measurer = rememberTextMeasurer()
         val width = constraints.maxWidth
-        val (shown, fitted) = remember(text, style, width) {
+        val (shown, fitted) = remember(text, said, width) {
             val words = text.split(' ').filter { it.isNotBlank() }
-            if (words.isEmpty() || !style.fontSize.isSp) return@remember text to style
-            fun at(size: Float): TextStyle = style.copy(
+            if (words.isEmpty() || !said.fontSize.isSp) return@remember text to said
+            fun at(size: Float): TextStyle = said.copy(
                 fontSize = size.sp,
-                lineHeight = if (style.lineHeight.isSp) (style.lineHeight.value * size / style.fontSize.value).sp else style.lineHeight,
+                lineHeight = if (said.lineHeight.isSp) (said.lineHeight.value * size / said.fontSize.value).sp else said.lineHeight,
             )
             fun fits(word: String, candidate: TextStyle): Boolean =
                 measurer.measure(word, candidate, softWrap = false, maxLines = 1).size.width <= width
             // Down in half-points until every word sits on one line: a ratio
             // alone landed a hair too wide and the breaker still cut the word.
-            var size = style.fontSize.value
+            var size = said.fontSize.value
             while (size > smallest.value && !words.all { fits(it, at(size)) }) size -= STEP
             val last = at(size.coerceAtLeast(smallest.value))
             val whole = words.all { fits(it, last) }

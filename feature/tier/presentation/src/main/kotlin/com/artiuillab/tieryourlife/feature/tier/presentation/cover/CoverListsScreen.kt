@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.ui.CoverHeader
 import com.artiuillab.tieryourlife.core.theme.ui.CoverIconButton
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.components.ListArt
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
 import com.artiuillab.tieryourlife.feature.tier.presentation.R
@@ -100,7 +101,7 @@ private fun CoverListRow(list: TierListSummary, selected: Boolean, onClick: () -
     ) {
         CoverThumbnail(list)
         Column(Modifier.weight(1f)) {
-            Text(list.title, style = CoverType.RowTitle, color = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(list.title, style = CoverType.RowTitle.saying(list.title), color = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listMeta(list), style = CoverType.RowMeta, color = meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

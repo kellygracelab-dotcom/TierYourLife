@@ -56,6 +56,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.CoverOpenIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CoverTarget
 import com.artiuillab.tieryourlife.core.theme.ui.CoverType
 import com.artiuillab.tieryourlife.core.theme.ui.ExpandLessIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
@@ -177,7 +178,7 @@ private fun CoverTierRow(tier: Tier, open: Boolean, onToggle: () -> Unit, onCard
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (open) Arrangement.Top else Arrangement.Center,
             ) {
-                Text(tier.label, style = CoverListType.BandLetter, color = colors.onBand, maxLines = 1)
+                Text(tier.label, style = CoverListType.BandLetter.saying(tier.label), color = colors.onBand, maxLines = 1)
                 if (open) ExpandLessIcon(16.dp, colors.onBand)
             }
         }
@@ -205,7 +206,7 @@ private fun EmptyTierRow(tier: Tier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(COVER_BAND_DP.dp).fillMaxHeight().background(colors.band), contentAlignment = Alignment.Center) {
-            Text(tier.label, style = CoverListType.BandLetterEmpty, color = colors.onBand, maxLines = 1)
+            Text(tier.label, style = CoverListType.BandLetterEmpty.saying(tier.label), color = colors.onBand, maxLines = 1)
         }
         Text(
             stringResource(R.string.cover_tier_empty),
@@ -299,7 +300,7 @@ private fun NextListCard(next: TierListSummary, onClick: () -> Unit) {
         CoverThumbnail(next)
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.cover_next_list), style = CoverType.RowMeta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            Text(next.title, style = CoverType.RowTitle, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(next.title, style = CoverType.RowTitle.saying(next.title), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(Modifier.size(CoverTarget), contentAlignment = Alignment.Center) {
             ArrowDownwardIcon(20.dp, MaterialTheme.colorScheme.onSurfaceVariant)

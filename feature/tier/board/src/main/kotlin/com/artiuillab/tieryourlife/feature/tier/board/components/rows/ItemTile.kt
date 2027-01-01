@@ -52,6 +52,7 @@ import coil3.decode.DataSource
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
@@ -245,7 +246,7 @@ internal fun TierItem.spokenName(): String = title.ifBlank { stringResource(R.st
 private fun BoxScope.NameStrip(title: String, width: Dp, small: Boolean) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val base = MaterialTheme.typography.labelSmall
+    val base = MaterialTheme.typography.labelSmall.saying(title)
     val largest = if (small) SMALL_NAME_SP else NAME_SP
     val name = remember(title, width, largest, density, base) {
         fun style(size: Float) = base.copy(fontSize = size.sp, lineHeight = (size * NAME_LINE_HEIGHT).sp)

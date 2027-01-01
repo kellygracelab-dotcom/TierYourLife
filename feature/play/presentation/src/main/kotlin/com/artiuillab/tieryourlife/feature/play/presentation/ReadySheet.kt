@@ -49,6 +49,7 @@ import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
 import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.core.theme.ui.PushAskSlot
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.play.domain.GameKind
 import com.artiuillab.tieryourlife.feature.tier.board.common.TierRowColors
 import com.artiuillab.tieryourlife.feature.tier.board.common.forSmallText
@@ -203,7 +204,7 @@ private fun WinnerPlate(winner: TierItem) {
             Text(stringResource(R.string.play_winner), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 text = winner.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.saying(winner.title),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -241,7 +242,7 @@ private fun TierLine(tier: Tier, colors: TierRowColors, maxWidth: Dp, dashed: Se
         ) {
             Text(
                 text = tier.label,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.saying(tier.label),
                 fontWeight = FontWeight.Bold,
                 color = colors.onBand,
                 maxLines = 1,

@@ -650,6 +650,7 @@ internal fun PublishedListDto.toDomain(me: String? = null) = PublishedList(
     // unknown", not "ranked nothing".
     arrangement = items.map { it.tierIndex },
     translations = ListTranslations(translations),
+    language = language,
     coverAttribution = coverAttribution?.takeIf { coverImageUrl.webPictureOrNull() != null }?.toDomain(),
     source = listSource?.toDomain(),
 )
@@ -722,4 +723,5 @@ internal fun PublishedList.toDto() = PublishedListDto(
     viewerFollowsAuthor = summary.viewerFollowsAuthor,
     names = summary.names,
     translations = translations.byLocale,
+    language = language,
 )

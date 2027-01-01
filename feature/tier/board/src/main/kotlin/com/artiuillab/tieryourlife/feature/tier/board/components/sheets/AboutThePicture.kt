@@ -34,6 +34,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.ui.TmdbNotice
+import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.components.FocusedImage
@@ -61,7 +62,7 @@ internal fun AboutThePicture(item: TierItem, onDismiss: () -> Unit) {
             ) {
                 FocusedImage(model = item.imageUrl, focus = item.focus, modifier = Modifier.fillMaxSize())
             }
-            Text(item.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(item.title, style = MaterialTheme.typography.titleLarge.saying(item.title), color = MaterialTheme.colorScheme.onSurface)
         }
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),

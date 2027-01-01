@@ -22,6 +22,26 @@ fun translationLocale(languageTag: String): String? {
     return language.takeIf { it in TRANSLATED_LOCALES }
 }
 
+private val BASE_LANGUAGE = Regex("^([a-z]{2,3})(?:[-_]|$)")
+
+/** "fa" of "fa-IR"; null for what is no such tag. */
+private fun baseLanguage(tag: String?): String? = tag?.let { BASE_LANGUAGE.find(it.trim().lowercase())?.groupValues?.get(1) }
+
+/** The base of the phone's first language, [phoneTag], when the app is not written in it. */
+fun unspokenLanguage(phoneTag: String?): String? =
+    baseLanguage(phoneTag)?.takeIf { base -> TRANSLATED_LOCALES.none { it.substringBefore('-') == base } }
+
+/** For a list read in no translation, each text as its author wrote it. */
+private const val AUTHORS_WORDS = ""
+
+/**
+ * The tag a list written in [language] is read in by an app drawn in [languageTag]: its author's words when that is the
+ * reader's own language, [unspoken] by the app. A Persian reader was shown a Persian list in English (Danylo,
+ * 01.01.2027). The same rule as the website's wordsLocale.
+ */
+fun wordsTag(language: String?, languageTag: String, unspoken: String?): String =
+    if (unspoken != null && baseLanguage(language) == unspoken) AUTHORS_WORDS else languageTag
+
 /**
  * A list's texts in the readers' languages: per locale, each text as written
  * mapped to how it reads there. Empty on a list staff have not translated.
