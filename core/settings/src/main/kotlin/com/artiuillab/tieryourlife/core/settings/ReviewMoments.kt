@@ -14,9 +14,10 @@ import javax.inject.Singleton
  * finished to the end, one's own or someone else's, from five cards; never in the first three minutes after
  * installing, once per install, and only where the screen changes, never from a button. Since 12.12 also
  * one ask a session with the notifications card, and none after a failed save or publish (SessionAsks).
+ * A list put together card by card is finished when the person goes back from it (ListFinishing, 01.01).
  */
 interface ReviewMoments {
-    /** A list was just finished: its last card placed, or a game's result closed back to the board. */
+    /** A list was just finished: by hand, as ListFinishing tells it, or a game's result closed back to the board. */
     fun listFinished(cards: Int)
 
     /** Whether [listFinished] would ask now: the notifications card gives way to it on the same list. */

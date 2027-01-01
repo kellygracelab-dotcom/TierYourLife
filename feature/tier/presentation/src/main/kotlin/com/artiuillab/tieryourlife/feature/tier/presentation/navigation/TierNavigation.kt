@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.navigation
 
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -39,6 +40,7 @@ fun NavGraphBuilder.tierDetailScreen(
     onProposeSection: ((fileUnder: String?, name: String?) -> Unit)? = null,
     onSignIn: () -> Unit = {},
     onSignInAtOnce: () -> Unit = onSignIn,
+    whenLeftByBack: (NavBackStackEntry, () -> Unit) -> Unit = { _, _ -> },
 ) {
     composable<Route.TierDetail> { backStackEntry ->
         val route = backStackEntry.toRoute<Route.TierDetail>()
@@ -77,6 +79,7 @@ fun NavGraphBuilder.tierDetailScreen(
             onProposeSection = onProposeSection,
             onSignIn = onSignIn,
             onSignInAtOnce = onSignInAtOnce,
+            whenLeftByBack = { told -> whenLeftByBack(backStackEntry, told) },
         )
     }
 }

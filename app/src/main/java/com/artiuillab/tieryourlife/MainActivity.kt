@@ -22,6 +22,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
+import com.artiuillab.tieryourlife.core.usage.UsageFeature
 import com.artiuillab.tieryourlife.feature.account.domain.repository.PublicRulesConsent
 import com.artiuillab.tieryourlife.feature.push.domain.PushOpen
 import com.artiuillab.tieryourlife.navigation.PublicRulesOverlay
@@ -118,6 +119,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Play decides whether its card shows; nothing waits for it, and nothing is said when it does not. */
     private fun askForReview() {
+        (application as TierYourLifeApplication).usage.count(UsageFeature.ReviewAsked)
         val manager = ReviewManagerFactory.create(this)
         manager.requestReviewFlow().addOnCompleteListener { request ->
             if (request.isSuccessful && !isFinishing) {

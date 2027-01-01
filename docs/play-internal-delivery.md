@@ -171,8 +171,19 @@ third such list, which few people reached. Still never in the first three
 minutes after installing, once per install, one ask a session with the
 notifications card and none after a failed save or publish. When both could ask
 about the same list, the review card goes first and the notifications card waits
-for another day. A game's window closed by Share does not ask. The rules are in
-`core/settings/.../ReviewMoments.kt`; `Features.REVIEW_CARD_OFFERED` turns the
+for another day. A game's window closed by Share does not ask.
+
+Since 01.01.2027 (Danylo) the card stays out of a list being put together card
+by card. Five cards or more placed since the pool was last empty ask at once, a
+second after the last one. With fewer, the moment is going back from the list,
+on the screen beneath it, if the list was finished in this visit and all its
+cards, five or more, are placed. Leaving the app over the list asks nothing and
+spends nothing. Placings of an earlier visit are not remembered, so a list
+continued with its last few cards asks on the way out too. The anonymous count
+`review.asked` is sent when Play is asked; Play does not say whether it showed.
+
+The rules are in `core/settings/.../ReviewMoments.kt` and
+`feature/tier/board/.../ListFinishing.kt`; `Features.REVIEW_CARD_OFFERED` turns the
 card off.
 
 ## Validation

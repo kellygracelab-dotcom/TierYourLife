@@ -5,6 +5,8 @@ import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.testing.MainDispatcherRule
 import com.artiuillab.tieryourlife.core.testing.firstWithin
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
+import com.artiuillab.tieryourlife.feature.push.domain.FakePushAsks
+import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -20,7 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** The last card placed by hand finishes the list, a moment later; moves after that do not finish it again. */
+/** Five cards placed one after another finish the board, a moment later; its last card alone does on the way out. */
 class TierDetailReviewMomentTest {
 
     @get:Rule
@@ -39,16 +41,9 @@ class TierDetailReviewMomentTest {
     @Test
     fun theLastCardPlaced_finishesTheList_onlyOnce() = runBlocking {
         val moments = Recorded()
-        val viewModel = testTierDetailViewModel(
-            FakeTierRepository(board()),
-            FakeCommunityRepositoryForDetail(),
-            FakeAccountRepository(),
-            SavedStateHandle(mapOf("tierListId" to 1L, "startInTitleEdit" to false)),
-            reviewMoments = moments,
-        )
-        viewModel.board.firstWithin { it is TierDetailUiState.Success }
+        val viewModel = opened(moments, placed = 0, pool = 5)
 
-        withContext(Dispatchers.Main) { viewModel.moveItem(103, toTierId = 10, toPosition = 0) }
+        withContext(Dispatchers.Main) { (100L..104L).forEach { viewModel.moveItem(it, toTierId = 10, toPosition = 0) } }
         assertEquals("not before the pause", emptyList<Int>(), moments.finished)
         withTimeoutOrNull(3_000) { while (moments.finished.isEmpty()) delay(20) }
         assertEquals(listOf(5), moments.finished)
@@ -59,7 +54,38 @@ class TierDetailReviewMomentTest {
         assertEquals(listOf(5), moments.finished)
     }
 
-    private fun board(): TierList = TierList(
+    @Test
+    fun theLastCardAlone_finishesTheList_onlyOnTheWayOut() = runBlocking {
+        val moments = Recorded()
+        val asks = FakePushAsks()
+        val viewModel = opened(moments, placed = 4, pool = 1, asks)
+
+        withContext(Dispatchers.Main) { viewModel.moveItem(104, toTierId = 10, toPosition = 0) }
+        delay(ReviewMoments.FINISHED_PAUSE_MS + 300)
+        assertEquals(emptyList<Int>(), moments.finished)
+        assertEquals(0, asks.record.finished)
+
+        withContext(Dispatchers.Main) { viewModel.finishing.leftByBack() }
+        assertEquals(listOf(5), moments.finished)
+        assertEquals(1, asks.record.finished)
+    }
+
+    private suspend fun opened(moments: ReviewMoments, placed: Int, pool: Int, asks: PushAsks = PushAsks.None): TierDetailViewModel {
+        val viewModel = testTierDetailViewModel(
+            FakeTierRepository(board(placed, pool)),
+            FakeCommunityRepositoryForDetail(),
+            FakeAccountRepository(),
+            SavedStateHandle(mapOf("tierListId" to 1L, "startInTitleEdit" to false)),
+            reviewMoments = moments,
+            pushAsks = asks,
+        )
+        viewModel.board.firstWithin { it is TierDetailUiState.Success }
+        return viewModel
+    }
+
+    private fun cards(from: Int, count: Int) = List(count) { TierItem(id = 100L + from + it, title = "Card", imageUrl = null) }
+
+    private fun board(placed: Int, pool: Int): TierList = TierList(
         id = 1,
         title = "Sci-fi films",
         tiers = listOf(
@@ -68,15 +94,14 @@ class TierDetailReviewMomentTest {
                 label = "S",
                 colorLight = "#000000",
                 colorDark = "#000000",
-                items = (100L..102L).map { TierItem(id = it, title = "Card $it", imageUrl = null) } +
-                    TierItem(id = 104, title = "Card 104", imageUrl = null),
+                items = cards(0, placed),
             ),
             Tier(
                 id = 30,
                 label = "Pool",
                 colorLight = "#000000",
                 colorDark = "#000000",
-                items = listOf(TierItem(id = 103, title = "Card 103", imageUrl = null)),
+                items = cards(placed, pool),
                 isPool = true,
             ),
         ),

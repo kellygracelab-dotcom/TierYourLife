@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.navigation
 
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -26,8 +27,9 @@ fun NavGraphBuilder.communityListScreen(
     /** A guest asked to follow or to like: the account screen, and back to the list after. */
     onSignIn: () -> Unit = {},
     onSignInAtOnce: () -> Unit = onSignIn,
+    whenLeftByBack: (NavBackStackEntry, () -> Unit) -> Unit = { _, _ -> },
 ) {
-    composable<CommunityRoute.CommunityList> {
+    composable<CommunityRoute.CommunityList> { entry ->
         CommunityListScreen(
             onBack = onBack,
             onOpenSaved = { onOpenBoard(ListNotice.OpenBoard(it)) },
@@ -38,6 +40,7 @@ fun NavGraphBuilder.communityListScreen(
             cardPicker = cardPicker,
             onSignIn = onSignIn,
             onSignInAtOnce = onSignInAtOnce,
+            whenLeftByBack = { told -> whenLeftByBack(entry, told) },
         )
     }
 }
