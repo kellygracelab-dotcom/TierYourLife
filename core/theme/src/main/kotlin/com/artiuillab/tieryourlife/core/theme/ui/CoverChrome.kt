@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.R
+import com.artiuillab.tieryourlife.core.theme.layout.steadySafeDrawing
 
 /** The cover screen's own sizes: a 352 x 339dp display reads at a smaller scale than a phone. */
 object CoverType {
@@ -63,7 +64,7 @@ fun CoverSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.()
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+            .windowInsetsPadding(WindowInsets.steadySafeDrawing.only(WindowInsetsSides.Top))
             .padding(bottom = max(WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding(), CoverBottomZone)),
         content = content,
     )

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.artiuillab.tieryourlife.core.theme.layout.steadySafeDrawing
 import com.artiuillab.tieryourlife.core.theme.ui.CardLabel
 import com.artiuillab.tieryourlife.core.theme.ui.LocalAdminWaiting
 import com.artiuillab.tieryourlife.core.theme.ui.WaitingBadge
@@ -80,7 +80,7 @@ internal fun HomeRail(
                     // side navigation bar pushes the icons rather than sitting
                     // on them; the content beside it keeps the other three.
                     .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Top),
+                        WindowInsets.steadySafeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Top),
                     )
                     .padding(vertical = 12.dp)
                     .selectableGroup(),

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -69,6 +68,7 @@ import coil3.size.Scale
 import com.artiuillab.tieryourlife.core.theme.layout.CenteredContent
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.layout.isShortWindow
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.layout.systemBarsContentPadding
 import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.ui.ActionFailedSnackbar
@@ -149,7 +149,7 @@ fun AdjustCoverContent(
 ) {
     Surface(Modifier.fillMaxSize().testTag(AdjustCoverTestTags.SCREEN), color = MaterialTheme.colorScheme.surface) {
         Box {
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Column(Modifier.fillMaxSize().statusBarRoom()) {
                 TopBar(if (state.card) R.string.cover_adjust_picture_title else R.string.cover_adjust_title, onClose)
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     // Side by side wherever height is the short side: a phone sideways, a Flip's cover, a tablet.

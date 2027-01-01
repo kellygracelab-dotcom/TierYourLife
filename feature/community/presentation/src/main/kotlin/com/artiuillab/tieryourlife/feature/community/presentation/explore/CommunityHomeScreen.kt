@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.artiuillab.tieryourlife.core.theme.layout.currentWindowShape
+import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.ui.HomeIconButton
 import com.artiuillab.tieryourlife.core.theme.ui.HomeTopBar
 import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
@@ -399,7 +399,7 @@ private fun HomeBody(
     val currentFeed = feeds[chip]
 
     if (searching) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(Modifier.fillMaxSize().statusBarRoom()) {
             SearchTopBar(
                 query = explore.query.orEmpty(),
                 onQueryChange = exploreCalls.onQueryChange,
@@ -429,7 +429,7 @@ private fun HomeBody(
         // The status bar's strip stays put; the header slides under it and back,
         // and the tabs pinned below it never reach the clock.
         EnterAlwaysColumn(
-            modifier = Modifier.statusBarsPadding(),
+            modifier = Modifier.statusBarRoom(),
             header = {
                 when (layout) {
                     HomeLayout.Portrait -> HomeTopBar(
