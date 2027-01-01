@@ -1,10 +1,10 @@
 package com.artiuillab.tieryourlife.feature.tier.board.share
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -24,12 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -39,20 +38,22 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -64,16 +65,18 @@ import com.artiuillab.tieryourlife.core.theme.ui.LinkIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PhotoLibraryIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PublishIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
+import kotlin.math.roundToInt
 
 /** What the link opens, or what publishing does; on a globe where it is everyone who will see. */
 internal class Line(val words: String, val toEveryone: Boolean)
 
 /**
  * The window from top to bottom. The picture has what the rest leaves it, within its measures, whichever of the
- * pictures it is; where even the least does not fit, all of it scrolls.
+ * pictures it is, and no more than where the [widest] of them leaves the button beside it its place; where even the
+ * least does not fit, all of it scrolls.
  */
 @Composable
-internal fun ColumnScope.PictureTakesWhatIsLeft(above: @Composable () -> Unit, picture: @Composable () -> Unit, below: @Composable ColumnScope.() -> Unit) {
+internal fun ColumnScope.PictureTakesWhatIsLeft(widest: Float, above: @Composable () -> Unit, picture: @Composable () -> Unit, below: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.weight(1f, fill = false)) {
         val room = maxHeight
         Layout(
@@ -84,7 +87,8 @@ internal fun ColumnScope.PictureTakesWhatIsLeft(above: @Composable () -> Unit, p
             val heading = top.map { it.measure(loose) }
             val rest = bottom.map { it.measure(loose) }
             val taken = heading.sumOf { it.height } + rest.sumOf { it.height }
-            val height = (room.roundToPx() - taken).coerceIn(LOWEST_PICTURE.roundToPx(), TALLEST_PICTURE.roundToPx())
+            val beside = ((constraints.maxWidth - (SIDE * 2 + BUTTON_CIRCLE + BESIDE_PICTURE).roundToPx()) / widest).toInt()
+            val height = (room.roundToPx() - taken).coerceIn(LOWEST_PICTURE.roundToPx(), TALLEST_PICTURE.roundToPx()).coerceAtMost(beside)
             val pictures = middle.map { it.measure(Constraints.fixed(constraints.maxWidth, height)) }
             layout(constraints.maxWidth, taken + height) {
                 var y = 0
@@ -97,32 +101,59 @@ internal fun ColumnScope.PictureTakesWhatIsLeft(above: @Composable () -> Unit, p
     }
 }
 
-/** The picture as it is so far; a tap anywhere on it opens it on the whole screen. */
+/**
+ * The picture as it is so far, and beside it the button that opens it on the whole screen: always at the end of the
+ * line, level with the picture's top. The picture is in the middle, or as near to it as the button lets it be.
+ */
 @Composable
 internal fun SharedPicture(drawing: Drawing, title: String, onOpen: () -> Unit, modifier: Modifier) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val preview = drawing.preview ?: return@Box
-        val shape = RoundedCornerShape(14.dp)
-        Box(
-            Modifier
-                .aspectRatio(preview.width / preview.height.toFloat(), matchHeightConstraintsFirst = true)
-                .clip(shape)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-                .clickable(onClickLabel = stringResource(R.string.view_picture), role = Role.Button, onClick = onOpen)
-                .testTag(ShareTestTags.PREVIEW),
-        ) {
-            Image(
-                preview.asImageBitmap(),
-                contentDescription = title,
-                filterQuality = FilterQuality.Medium,
-                modifier = Modifier.fillMaxSize(),
-            )
-            // On the right in Arabic too: the picture itself is not turned round, and its title is on the left.
-            Box(Modifier.align(AbsoluteAlignment.TopRight).size(48.dp), Alignment.Center) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(CORNER_GROUND), Alignment.Center) { FullscreenIcon(20.dp, Color.White) }
-            }
+    val preview = drawing.preview
+    val opens = preview != null && !drawing.going
+    Layout(
+        contents = listOf({ if (preview != null) Preview(preview, title, opens, onOpen) }, { OnWholeScreen(opens, onOpen) }),
+        modifier = modifier,
+    ) { (pictures, buttons), constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val most = width - (BUTTON_CIRCLE + BESIDE_PICTURE).roundToPx()
+        val shape = if (preview == null) 1f else preview.width / preview.height.toFloat()
+        val placed = pictures.map { it.measure(Constraints.fixed((height * shape).roundToInt().coerceAtMost(most), height)) }
+        val button = buttons.single().measure(Constraints())
+        // Its touch is wider than its circle, and the circle is what stands in line.
+        val around = (button.width - BUTTON_CIRCLE.roundToPx()) / 2
+        layout(width, height) {
+            placed.forEach { it.placeRelative(((width - it.width) / 2).coerceAtMost(most - it.width), 0) }
+            button.placeRelative(width - button.width + around, -around)
         }
     }
+}
+
+/** A tap anywhere on it opens it as well; said once, by the button. */
+@Composable
+private fun Preview(picture: Bitmap, title: String, opens: Boolean, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val open by rememberUpdatedState(onOpen)
+    Image(
+        picture.asImageBitmap(),
+        contentDescription = title,
+        filterQuality = FilterQuality.Medium,
+        modifier = Modifier
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .pointerInput(opens) { if (opens) detectTapGestures { open() } }
+            .testTag(ShareTestTags.PREVIEW),
+    )
+}
+
+@Composable
+private fun OnWholeScreen(enabled: Boolean, onClick: () -> Unit) {
+    val words = stringResource(R.string.view_picture)
+    FilledIconButton(
+        onClick,
+        Modifier.semantics { contentDescription = words }.testTag(ShareTestTags.WHOLE_SCREEN),
+        enabled,
+        colors = IconButtonDefaults.filledIconButtonColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant),
+    ) { FullscreenIcon(24.dp, LocalContentColor.current) }
 }
 
 @Composable
@@ -255,4 +286,5 @@ private val LOWEST_PICTURE: Dp = 200.dp
 private val BETWEEN_BUTTONS = 10.dp
 private val BETWEEN_STACKED = 8.dp
 private val BUTTON_PADDING = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-private val CORNER_GROUND = Color(0xCC12151C)
+private val BUTTON_CIRCLE = 40.dp
+private val BESIDE_PICTURE = 8.dp

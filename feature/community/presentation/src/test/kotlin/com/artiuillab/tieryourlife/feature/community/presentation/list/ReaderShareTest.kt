@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.community.domain.model.PlacingVersion
+import com.artiuillab.tieryourlife.feature.community.domain.model.Ranking
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.tier.board.share.OwnLinkActions
 import com.artiuillab.tieryourlife.feature.tier.board.share.OwnRankingLink
@@ -105,6 +106,20 @@ class ReaderShareTest {
         composeRule.onNodeWithTag(ShareTestTags.SHARE_LINK).performClick()
         assertEquals("Films\nhttps://tieryourlife.com/l/films", sentText())
         assertEquals(emptyList<Any>(), sent)
+    }
+
+    @Test
+    fun theirPicture_hasTheListsAddress_andTheNameOfWhoPlacedTheRows() {
+        val another = Ranking("ira", "Ira", null, listOf(0), listOf("S"), 0)
+        fun told(state: CommunityListUiState.Success) = with(state.sharedRows) { Triple(list.publishedId, placedBy, mine) }
+
+        assertEquals(Triple("films", "Olena", false), told(theirs))
+        assertEquals(Triple("films", null, false), told(theirs.copy(editorial = true)))
+        assertEquals(Triple("films", null, false), told(theirs.copy(anonymous = true)))
+        assertEquals(Triple("films", null, false), told(theirs.copy(chosenRanking = another)))
+        assertEquals(Triple("films", "Olena", true), told(theirs.copy(own = true)))
+        assertEquals(Triple(null, null, true), told(mine))
+        assertEquals("films", mine.sharedRows.list.takenFrom)
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.board.share
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RectF
+import android.text.TextPaint
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import com.artiuillab.tieryourlife.feature.tier.board.share.PicturePen.Companion.BASELINE_DROP
@@ -25,8 +26,8 @@ internal class WholePicture(list: TierList, words: PictureWords, names: Boolean)
 
     private val tiers = list.tiers.filterNot { it.isPool }
     private val title = text(WholeLayout.TITLE_SIZE, TEXT, bold = true)
-    private val titleLines = PicturePen.titleLines(list.title, title, WholeLayout.WIDTH - 2 * WholeLayout.SIDE)
-    private val layout = WholeLayout.of(tiers.map { it.items.size }, titleLines.size)
+    private val titleLines = titleLines(list, title)
+    private val layout = layoutOf(list, titleLines)
 
     val bitmap: Bitmap = createBitmap(WholeLayout.WIDTH, layout.height)
     private val canvas = Canvas(bitmap)
@@ -84,25 +85,33 @@ internal class WholePicture(list: TierList, words: PictureWords, names: Boolean)
         return RectF(left, top, left + layout.cardWidth, top + layout.cardHeight)
     }
 
-    private companion object {
+    companion object {
+        /** As tall as [list]'s picture will be, without drawing it. */
+        fun heightOf(list: TierList): Int = layoutOf(list, titleLines(list, text(WholeLayout.TITLE_SIZE, TEXT, bold = true))).height
+
+        private fun titleLines(list: TierList, paint: TextPaint) = PicturePen.titleLines(list.title, paint, WholeLayout.WIDTH - 2 * WholeLayout.SIDE)
+
+        private fun layoutOf(list: TierList, titleLines: List<String>) =
+            WholeLayout.of(list.tiers.filterNot { it.isPool }.map { it.items.size }, titleLines.size)
+
         /** Where a line's letters stand in its height, as a share of their size. */
-        const val FIRST_BASELINE = 0.82f
-        const val ROW_RADIUS = 16f
-        const val TILE_RADIUS = 6f
-        const val LABEL_SIZE = 42f
-        const val EMPTY_LABEL_SIZE = 32f
-        const val EMPTY_SIZE = 24f
-        const val EMPTY_INSET = 20f
+        private const val FIRST_BASELINE = 0.82f
+        private const val ROW_RADIUS = 16f
+        private const val TILE_RADIUS = 6f
+        private const val LABEL_SIZE = 42f
+        private const val EMPTY_LABEL_SIZE = 32f
+        private const val EMPTY_SIZE = 24f
+        private const val EMPTY_INSET = 20f
 
         /** Narrower than this a name on the card cannot be read. */
-        const val NAMED_FROM = 76f
+        private const val NAMED_FROM = 76f
 
         /** The size of a name on a card as wide as the short picture's, and in step with a narrower one. */
-        const val NAME_AT = 144f
-        const val NAME_SIZE = 18f
-        const val NAME_SMALLEST = 14f
-        const val TITLE_SIZE = 22f
-        const val TITLE_SMALLEST = 11f
-        const val TITLE_LINES = 4
+        private const val NAME_AT = 144f
+        private const val NAME_SIZE = 18f
+        private const val NAME_SMALLEST = 14f
+        private const val TITLE_SIZE = 22f
+        private const val TITLE_SMALLEST = 11f
+        private const val TITLE_LINES = 4
     }
 }
