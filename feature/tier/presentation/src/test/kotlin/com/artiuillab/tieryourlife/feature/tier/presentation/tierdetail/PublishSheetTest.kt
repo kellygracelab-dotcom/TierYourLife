@@ -2,6 +2,8 @@ package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -14,6 +16,8 @@ import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.model.TopicStatus
+import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -51,6 +55,7 @@ class PublishSheetTest {
         onPublish = { said += "publish" },
         onName = { said += "name $it" },
         onSignInAndPublish = { said += "sign in and publish" },
+        onShowThoughts = { said += "thoughts $it" },
     )
 
     @Test
@@ -153,6 +158,28 @@ class PublishSheetTest {
     }
 
     @Test
+    fun aListWithWords_asksWhoReadsThem_andTheyAreTheAuthorsAtFirst() {
+        show(written, PublishSheetState(topics = topics))
+        composeRule.onNodeWithText("3 cards have text. Only you see it.").assertExists()
+        capture("publish_sheet_thoughts_off")
+        composeRule.onNodeWithTag(TierDetailTestTags.SHOW_THOUGHTS).performScrollTo().assertIsOff().performClick()
+        assertEquals(listOf("thoughts true"), said)
+    }
+
+    @Test
+    fun turnedOn_itSaysHowManyGo() {
+        show(written, PublishSheetState(topics = topics, showThoughts = true), dark = true)
+        composeRule.onNodeWithTag(TierDetailTestTags.SHOW_THOUGHTS).performScrollTo().assertIsOn()
+        capture("publish_sheet_thoughts_on_dark")
+    }
+
+    @Test
+    fun withNoWords_orOverSomebodysList_thereIsNothingToAsk() {
+        show(written.copy(rankingOf = "theirs"), PublishSheetState(topics = topics))
+        composeRule.onNodeWithTag(TierDetailTestTags.SHOW_THOUGHTS).assertDoesNotExist()
+    }
+
+    @Test
     fun withNoWayToThePicker_thereIsNoCover() {
         show(board.copy(category = "film_tv"), PublishSheetState(topics = topics))
         assertEquals(0, composeRule.onAllNodesWithTag(PublishSheetTags.COVER).fetchSemanticsNodes().size)
@@ -210,6 +237,10 @@ class PublishSheetTest {
                 Tier(10, "S", "#E8A0A0", "#824848", List(24) { TierItem(it.toLong(), "Card $it", null) }),
                 Tier(11, "Unranked", "#DDDDDD", "#444444", emptyList(), isPool = true),
             ),
+        )
+        val written = board.copy(
+            category = "film_tv",
+            tiers = board.tiers.map { tier -> tier.copy(items = tier.items.map { if (it.id < 3) it.copy(note = CardNote("Words", 1, 1)) else it }) },
         )
     }
 }

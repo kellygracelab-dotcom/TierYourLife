@@ -55,3 +55,20 @@ fun FoldedCornerIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize, autoMirr
     drawPath(path(s, 13f to 4f, 5.5f to 4f, 5.5f to 20f, 18.5f to 20f, 18.5f to 9.5f).apply { close() }, color, style = line(s))
     drawPath(path(s, 13f to 4f, 13f to 9.5f, 18.5f to 9.5f), color, style = line(s))
 }
+
+/** A sheet of paper with words on it. */
+@Composable
+fun WrittenSheetIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize, autoMirror = true) { s ->
+    drawRoundRect(color, Offset(5f * s, 3.5f * s), Size(14f * s, 17f * s), CornerRadius(2f * s), line(s))
+    listOf(8f to 16f, 12f to 16f, 16f to 13f).forEach { (y, end) ->
+        drawLine(color, Offset(8f * s, y * s), Offset(end * s, y * s), LINE * s, StrokeCap.Round)
+    }
+}
+
+/** error: something did not work. */
+@Composable
+fun FailedIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { s ->
+    drawCircle(color, 8.5f * s, Offset(12f * s, 12f * s), style = line(s))
+    drawLine(color, Offset(12f * s, 7.5f * s), Offset(12f * s, 12.8f * s), LINE * s, StrokeCap.Round)
+    drawCircle(color, s, Offset(12f * s, 16f * s))
+}

@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.BasedOn
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinks
 import com.artiuillab.tieryourlife.feature.community.domain.repository.StarterCards
@@ -94,7 +95,7 @@ class PublicationPreviewUiTest {
         compose.runOnUiThread {
             vm = TierDetailViewModel(
             boards, service, accounts, SavedStateHandle(mapOf("tierListId" to 1L)),
-            BoardSync.None, ReviewMoments.None, UploadAllowance.None, Usage.None, FakeAppPreferences(), null, PushAsks.None, OwnCardWords(NoNotes, Usage.None),
+            BoardSync.None, ReviewMoments.None, UploadAllowance.None, Usage.None, FakeAppPreferences(), null, PushAsks.None, OwnCardWords(NoNotes, Usage.None), PublishedNotes.None,
         )
         }
         val links = OriginalLinkViewModel(FakeAppPreferences())

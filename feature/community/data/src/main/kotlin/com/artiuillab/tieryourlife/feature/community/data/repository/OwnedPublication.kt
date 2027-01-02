@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityAp
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.PublishedIdDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShowRankingRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ShownRankingDto
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.OwnPictures
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.PublishFingerprint
@@ -25,12 +26,13 @@ internal suspend fun ownedPublication(
     pictures: OwnPictures,
     api: CommunityApi,
     updateKey: String? = null,
+    notes: NotesToSend? = null,
 ): OwnedAnswer {
     requirePublicationOwner(expectedOwnerUid, currentOwner())
     val uploaded = list.uploadedPublicationRequest(pictures)
     requirePublicationOwner(expectedOwnerUid, currentOwner())
     val actor = ExpectedUser(expectedOwnerUid)
-    val request = uploaded.request.copy(updateKey = updateKey?.takeIf { list.publishedId != null })
+    val request = uploaded.request.copy(updateKey = updateKey?.takeIf { list.publishedId != null }, notes = notes?.toDto(list))
     val answer = sendOut(list.publishedId, request, { api.publishOwned(it, actor) }, { id, body -> api.republishOwned(id, body, actor) })
     return OwnedAnswer(answer, uploaded.everyPictureSent)
 }

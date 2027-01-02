@@ -7,6 +7,7 @@ import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
@@ -29,4 +30,5 @@ internal fun testCommunityListViewModel(
     reviewMoments: ReviewMoments = ReviewMoments.None,
     usage: Usage = Usage.None,
     pushAsks: PushAsks = PushAsks.None,
-) = CommunityListViewModel(community, tiers, preferences, savedStateHandle, accounts, openedLists, afterSignIn, drafts, unsaved, boardSync, reviewMoments, usage, pushAsks)
+    publishedNotes: PublishedNotes = PublishedNotes.None,
+) = CommunityListViewModel(community, tiers, preferences, savedStateHandle, accounts, openedLists, afterSignIn, drafts, unsaved, boardSync, reviewMoments, usage, pushAsks, publishedNotes)

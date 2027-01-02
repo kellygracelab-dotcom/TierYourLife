@@ -217,6 +217,7 @@ internal fun TierScreenBody(
     val chooser = cardScreens.details
     val viewing = cardScreens.picture
     val openPage: ((Long) -> Unit)? = actions.words?.let { words -> { id -> list.itemOf(id)?.let { cardScreens.openPage(it, words) } } }
+    val readCards = actions.readerThoughts?.cards
     val renamingItem = rememberSaveable { mutableStateOf<Long?>(null) }
     val onCardLifted by rememberUpdatedState(actions.onCardLifted)
     LaunchedEffect(dragController) {
@@ -378,8 +379,16 @@ internal fun TierScreenBody(
             }
         }
         // Nothing to place here, on someone's own order or a cover: a tap opens the picture.
-        val pictureTap: ((Long) -> Unit)? = if (arrangeable && !glanceable) null else ({ viewing.value = it })
-        val pickedCard = rememberPickedCard(list, if (tapOffered) tapPlacing.picked(list) else null, hasPage = openPage != null) { openPage?.invoke(it) ?: run { viewing.value = it } }
+        val pictureTap: ((Long) -> Unit)? = if (arrangeable && !glanceable) {
+            null
+        } else {
+            { if (readCards != null && it in readCards) cardScreens.page.value = it else viewing.value = it }
+        }
+        val onRead: ((Long) -> Unit)? = openPage ?: readCards?.let { cards -> { id -> if (id in cards) cardScreens.page.value = id else viewing.value = id } }
+        val picked = if (tapOffered) tapPlacing.picked(list) else null
+        val pickedCard = rememberPickedCard(list, picked, hasPage = openPage != null || readCards?.contains(picked) == true) {
+            onRead?.invoke(it) ?: run { viewing.value = it }
+        }
         // Back lets the picked card go before it leaves the board.
         BackHandler(enabled = tapOffered && tapPlacing.picked(list) != null) { tapPlacing.letGo() }
         val placing: ((Long) -> Unit)? = if (tapPicked != null) {
@@ -434,6 +443,7 @@ internal fun TierScreenBody(
                         val picture = list.pictureOf(itemId)?.also(largePictures::ask)
                         when {
                             pictureTap != null && picture != null -> pictureTap(itemId)
+                            readCards != null && itemId in readCards -> cardScreens.page.value = itemId
                             openPage != null && !glanceable -> openPage(itemId)
                             else -> chooser.value = itemId
                         }
@@ -448,7 +458,12 @@ internal fun TierScreenBody(
 
         val headerFolded by remember(headerState) { derivedStateOf { headerState.collapsedFraction > FOLDED_TITLE_FROM } }
         val scrollSpot = remember { mutableStateOf<BoardScrollSpot?>(null) }
-        val noteMarks = if (openPage == null) null else NoteMarks(folded = layoutMemory.cornerOnCards)
+        val noteMarks = when {
+            openPage != null -> NoteMarks(folded = layoutMemory.cornerOnCards)
+            // On another's list the corner is always there: the switch is about one's own.
+            readCards != null -> NoteMarks(folded = true, cards = readCards)
+            else -> null
+        }
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
             LocalCardDrawn provides cardDrawn,

@@ -582,4 +582,11 @@
     <string name="link_off_body">ここではランキングを開けなくなりました。リストを開いて、自分でランク付けすることはできます。</string>
     <string name="link_off_open_list">元のリストを開く</string>
     <string name="link_off_body_gone">ここではランキングを開けなくなりました。元のリストも利用できません。コミュニティにはほかのリストがあります。</string>
+    <string name="queue_texts_title">カードの文章 · %1$d</string>
+    <string name="queue_why_texts">カードの文章: 性的 %1$s</string>
+    <string name="queue_why_texts_unchecked">カードの文章は自動で確認されていません</string>
+    <string name="queue_text_before">変更前</string>
+    <string name="queue_text_after">変更後</string>
+    <string name="queue_whole_text">文章をすべて表示</string>
+    <string name="queue_show_more">さらに %1$d 件表示</string>
 </resources>

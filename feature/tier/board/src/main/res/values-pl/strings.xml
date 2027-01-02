@@ -354,4 +354,80 @@
     <string name="ranking_link_failed">Nie udało się utworzyć linku. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="original_link_sub">Otwiera listę bez Twojego rankingu</string>
     <string name="original_link">Link do listy</string>
+    <string name="thoughts_title">Pokaż moje myśli</string>
+    <plurals name="thoughts_off">
+        <item quantity="one">%1$d karta ma tekst. Widzisz go tylko Ty.</item>
+        <item quantity="few">%1$d karty mają tekst. Widzisz go tylko Ty.</item>
+        <item quantity="many">%1$d kart ma tekst. Widzisz go tylko Ty.</item>
+        <item quantity="other">%1$d karty ma tekst. Widzisz go tylko Ty.</item>
+    </plurals>
+    <plurals name="thoughts_first">
+        <item quantity="one">Wszyscy zobaczą tekst na %1$d karcie.</item>
+        <item quantity="few">Wszyscy zobaczą tekst na %1$d kartach.</item>
+        <item quantity="many">Wszyscy zobaczą tekst na %1$d kartach.</item>
+        <item quantity="other">Wszyscy zobaczą tekst na %1$d karty.</item>
+    </plurals>
+    <plurals name="thoughts_seen">
+        <item quantity="one">Wszyscy widzą tekst na %1$d karcie.</item>
+        <item quantity="few">Wszyscy widzą tekst na %1$d kartach.</item>
+        <item quantity="many">Wszyscy widzą tekst na %1$d kartach.</item>
+        <item quantity="other">Wszyscy widzą tekst na %1$d karty.</item>
+    </plurals>
+    <plurals name="thoughts_next">
+        <item quantity="one">Tekst na %1$d karcie pojawi się z następną aktualizacją.</item>
+        <item quantity="few">Tekst na %1$d kartach pojawi się z następną aktualizacją.</item>
+        <item quantity="many">Tekst na %1$d kartach pojawi się z następną aktualizacją.</item>
+        <item quantity="other">Tekst na %1$d karty pojawi się z następną aktualizacją.</item>
+    </plurals>
+    <plurals name="thoughts_check">
+        <item quantity="one">Tekst na %1$d karcie jest sprawdzany.</item>
+        <item quantity="few">Tekst na %1$d kartach jest sprawdzany.</item>
+        <item quantity="many">Tekst na %1$d kartach jest sprawdzany.</item>
+        <item quantity="other">Tekst na %1$d karty jest sprawdzany.</item>
+    </plurals>
+    <plurals name="thoughts_hidden_count">
+        <item quantity="one">Tekst na %1$d karcie jest ukryty.</item>
+        <item quantity="few">Tekst na %1$d kartach jest ukryty.</item>
+        <item quantity="many">Tekst na %1$d kartach jest ukryty.</item>
+        <item quantity="other">Tekst na %1$d karty jest ukryty.</item>
+    </plurals>
+    <string name="thoughts_off_failed">Nie udało się wyłączyć. Inni nadal widzą Twoje myśli. Spróbuj ponownie.</string>
+    <plurals name="thoughts_ask_title">
+        <item quantity="one">Wszyscy zobaczą %1$d nową myśl</item>
+        <item quantity="few">Wszyscy zobaczą %1$d nowe myśli</item>
+        <item quantity="many">Wszyscy zobaczą %1$d nowych myśli</item>
+        <item quantity="other">Wszyscy zobaczą %1$d nowej myśli</item>
+    </plurals>
+    <string name="thoughts_ask_more">i jeszcze %1$d</string>
+    <string name="thoughts_ask_keep_one">Albo zachowaj ją dla siebie: lista zaktualizuje się bez niej.</string>
+    <string name="thoughts_ask_keep_many">Albo zachowaj je dla siebie: lista zaktualizuje się bez nich.</string>
+    <string name="thoughts_first_title">Pokazać Twoje myśli na tej liście?</string>
+    <string name="thoughts_first_keep">Albo zachowaj je dla siebie: lista zaktualizuje się bez nich. Zmienisz to w Ustawieniach listy.</string>
+    <plurals name="thoughts_first_sends">
+        <item quantity="one">Lista się zaktualizuje i wszyscy zobaczą tekst na %1$d karcie.</item>
+        <item quantity="few">Lista się zaktualizuje i wszyscy zobaczą tekst na %1$d kartach.</item>
+        <item quantity="many">Lista się zaktualizuje i wszyscy zobaczą tekst na %1$d kartach.</item>
+        <item quantity="other">Lista się zaktualizuje i wszyscy zobaczą tekst na %1$d karty.</item>
+    </plurals>
+    <string name="thoughts_show_others">Pokaż innym</string>
+    <string name="thoughts_keep">Zachowaj dla siebie</string>
+    <string name="thoughts_everyone">Widzą to wszyscy</string>
+    <string name="thoughts_after_update">Wszyscy zobaczą to po aktualizacji</string>
+    <string name="thoughts_older">Wszyscy widzą poprzedni tekst. Ten pojawi się z następną aktualizacją</string>
+    <string name="thoughts_older_check">Wszyscy widzą poprzedni tekst. Ten pojawi się po sprawdzeniu</string>
+    <string name="thoughts_after_check">Wszyscy zobaczą to po sprawdzeniu</string>
+    <string name="thoughts_hidden">Ukryte przed innymi</string>
+    <string name="thoughts_hide_failed">Nie udało się ukryć. Wszyscy nadal to widzą</string>
+    <string name="thoughts_erased">Wszyscy nadal widzą poprzedni tekst. Zniknie z następną aktualizacją</string>
+    <string name="thoughts_not_saved">Nie udało się zapisać. Nic się nie zmieniło. Spróbuj ponownie.</string>
+    <string name="thoughts_changed">To ustawienie zmieniono na innym urządzeniu. Tak jest teraz.</string>
+    <string name="thoughts_too_much">Za dużo tekstu na jedną listę. Ukryj część myśli i zaktualizuj ponownie.</string>
+    <string name="thoughts_load_failed">Nie udało się wczytać tekstu</string>
+    <string name="thoughts_hide">Ukryj</string>
+    <string name="thoughts_show">Pokaż</string>
+    <string name="thoughts_again">Spróbuj ponownie</string>
+    <string name="thoughts_hide_name">Ukryj przed innymi swój tekst: %1$s</string>
+    <string name="thoughts_show_name">Pokaż innym swój tekst: %1$s</string>
+    <string name="thoughts_report">Zgłoś ten tekst</string>
+    <string name="thoughts_report_note">Tekst na karcie „%1$s”</string>
 </resources>

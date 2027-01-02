@@ -112,7 +112,9 @@ fun ModerationScreen(
     waiting: AdminCountsViewModel = hiltViewModel(),
     startPane: AdminPane? = null,
     ask: AdminAskViewModel = hiltViewModel(),
+    cardTexts: CardTextsViewModel = hiltViewModel(),
 ) {
+    val texts by cardTexts.state.collectAsStateWithLifecycle()
     val asking by ask.asking.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val turnOn = rememberTurnOnNotifications(onDone = ask::recheck)
@@ -144,7 +146,10 @@ fun ModerationScreen(
         onConfirmTakeDown = viewModel::confirmTakeDown,
         onDismiss = viewModel::dismiss,
         onMove = viewModel::move,
-        onRetry = viewModel::load,
+        onRetry = {
+            cardTexts.forget()
+            viewModel.load()
+        },
         onOpenList = onOpenList,
         topics = topics,
         approvals = approvals,
@@ -152,7 +157,11 @@ fun ModerationScreen(
         onApproveListOffHome = approvalQueue::approveOffHome,
         onRemoveList = approvalQueue::takeDown,
         onRetryApprovals = approvalQueue::load,
-        onRefreshApprovals = approvalQueue::refresh,
+        onRefreshApprovals = {
+            cardTexts.forget()
+            approvalQueue.refresh()
+        },
+        cardTexts = CardTextsQueue(texts, cardTexts::read),
         approvalNews = approvalQueue.news,
         updates = UpdatesQueue(
             state = updatesState,
@@ -213,6 +222,7 @@ fun ModerationScreenContent(
     onRefreshApprovals: () -> Unit = onRetryApprovals,
     approvalNews: Flow<Int> = emptyFlow(),
     updates: UpdatesQueue = UpdatesQueue.None,
+    cardTexts: CardTextsQueue = CardTextsQueue(),
     onApproveTopic: (String, String) -> Unit = { _, _ -> },
     onRenameTopic: (String, String) -> Unit = { _, _ -> },
     onMergeTopic: (String, String) -> Unit = { _, _ -> },
@@ -277,6 +287,7 @@ fun ModerationScreenContent(
         retryApprovals = onRetryApprovals,
         refreshApprovals = onRefreshApprovals,
         updates = updates,
+        cardTexts = cardTexts,
         topics = topics,
         moderators = moderators,
         coversShown = coversShown,
@@ -430,6 +441,7 @@ private data class Queues(
     val retryApprovals: () -> Unit,
     val refreshApprovals: () -> Unit,
     val updates: UpdatesQueue,
+    val cardTexts: CardTextsQueue,
     val topics: TopicQueueUiState,
     val moderators: ModeratorsUiState,
     val coversShown: Boolean,
@@ -467,9 +479,9 @@ private fun PaneBody(
 ) {
     Box(Modifier.fillMaxSize().testTag(ModerationTestTags.pane(pane))) {
         when (pane) {
-            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, ApprovalCalls(queues.approve, queues.approveOffHome, queues.remove, onOpenList, queues.retryApprovals, queues.refreshApprovals))
+            AdminPane.Approvals -> ListsAwaitingApproval(queues.approvals, ApprovalCalls(queues.approve, queues.approveOffHome, queues.remove, onOpenList, queues.retryApprovals, queues.refreshApprovals, queues.cardTexts))
             AdminPane.Updates -> UpdatesPane(queues.updates, onOpenList)
-            AdminPane.Reports -> Reports(queues.reports, reports, onOpenList, queues.coversShown)
+            AdminPane.Reports -> Reports(queues.reports, reports, onOpenList, queues.coversShown, queues.cardTexts)
             AdminPane.Proposals -> TopicQueue(
                 state = queues.topics,
                 onApprove = topics.onApprove,
@@ -496,6 +508,7 @@ private fun Reports(
     actions: ReportActions,
     onOpen: (String) -> Unit,
     coversShown: Boolean,
+    texts: CardTextsQueue,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -530,6 +543,7 @@ private fun Reports(
                         busy = state.settling != null || state.pendingTakeDown != null,
                         onOpen = { onOpen(report.listId) },
                         coversShown = coversShown,
+                        texts = texts,
                         onTakeDown = { actions.onTakeDown(report) },
                         onDismiss = { actions.onDismiss(report.listId) },
                         onMove = { actions.onMove(report.listId, it) },
@@ -642,6 +656,7 @@ private fun ReportCard(
     report: ModerationReport,
     busy: Boolean,
     coversShown: Boolean,
+    texts: CardTextsQueue,
     onOpen: () -> Unit,
     onTakeDown: () -> Unit,
     onDismiss: () -> Unit,
@@ -716,6 +731,7 @@ private fun ReportCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
+        ListCardTexts(report.listId, report.noteCards, texts, Modifier.padding(top = 12.dp))
         if (report.reviewed) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -741,7 +757,7 @@ private fun ReportCard(
             ) { Text(stringResource(R.string.moderation_action_move)) }
             TextButton(
                 onClick = onDismiss,
-                enabled = !busy,
+                enabled = !busy && texts.state[report.listId].mayApprove(report.noteCards),
                 modifier = Modifier.testTag(ModerationTestTags.dismiss(report.listId)),
             ) {
                 Text(

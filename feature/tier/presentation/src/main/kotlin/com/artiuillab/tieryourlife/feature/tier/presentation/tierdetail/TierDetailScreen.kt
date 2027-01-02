@@ -31,6 +31,8 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationDialogs
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheet
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheetCalls
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.behindOr
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.boardThoughts
 
 @Composable
 fun TierDetailScreen(
@@ -85,6 +87,7 @@ fun TierDetailScreen(
     }
     val state = screen.board
     val publish = screen.publish
+    val thoughts = boardThoughts(viewModel.thoughts)
     KeepCopysLink(ownLink.upkeep, screen)
     var incomingPoolCard by rememberSaveable(focusPoolCardId) { mutableStateOf(focusPoolCardId) }
     var addSheetVisible by rememberSaveable { mutableStateOf(false) }
@@ -131,7 +134,7 @@ fun TierDetailScreen(
                 publicPending = publish.publicPending,
                 categoryWanted = publish.categoryWanted,
                 onSetPublic = viewModel::setPublic,
-                publishedIsBehind = publish.publishedIsBehind,
+                publishedIsBehind = thoughts.behindOr(publish.publishedIsBehind),
                 updateFilled = publish.updateFilled,
                 updateDone = publish.done,
                 changedElsewhere = publish.changedElsewhere,
@@ -172,6 +175,7 @@ fun TierDetailScreen(
                 onSetDisplayMode = viewModel::setDisplayMode,
                 onRenameList = viewModel::renameTierList,
                 words = viewModel.words,
+                thoughts = thoughts,
                 onRenameItem = viewModel::renameItem,
                 onOpenAiStudio = onOpenAiStudio,
                 onConsumeAddedItem = {
@@ -295,6 +299,7 @@ private fun BoardPublishSheet(
                     propose(list.category, name)
                 }
             },
+            onShowThoughts = viewModel::showThoughtsFromSheet,
             onPublish = viewModel::publishFromSheet,
             onSignInAndPublish = {
                 viewModel.publishFromSheetAfterSignIn()

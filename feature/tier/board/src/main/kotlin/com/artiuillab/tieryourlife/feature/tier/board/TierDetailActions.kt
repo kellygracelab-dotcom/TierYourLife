@@ -4,6 +4,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardWords
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.ReaderThoughts
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.Thoughts
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.StarterTray
@@ -90,6 +92,10 @@ data class TierDetailActions(
     val onRenameList: (title: String) -> Unit = {},
     /** The words on the cards, which only one's own board has: a card opens its page there, its details or picture elsewhere. */
     val words: CardWords? = null,
+    /** Who else reads them, on one's own board. */
+    val thoughts: Thoughts? = null,
+    /** What the author lets others read, on a list read in the Community. */
+    val readerThoughts: ReaderThoughts? = null,
     /** Only one's own board renames its cards; a reader's and the game's have no such row. */
     val onRenameItem: ((itemId: Long, title: String) -> Unit)? = null,
     val onOpenAiStudio: (listTitle: String) -> Unit = {},

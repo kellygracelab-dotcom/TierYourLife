@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.core.settings.SessionAsks
 import com.artiuillab.tieryourlife.core.settings.notePublished
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Carried
@@ -14,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Carrying
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
 import com.artiuillab.tieryourlife.feature.community.domain.repository.newUpdateKey
 import com.artiuillab.tieryourlife.feature.tier.data.sync.Connection
@@ -64,6 +66,7 @@ class BackgroundPublishCarrier internal constructor(
     private val scope: CoroutineScope,
     private val pauses: Pauses,
     private val session: SessionAsks = SessionAsks.None,
+    private val notes: PublishedNotes = PublishedNotes.None,
 ) : PublishCarrier {
 
     @Inject constructor(
@@ -76,9 +79,10 @@ class BackgroundPublishCarrier internal constructor(
         backup: CarryBackup,
         lookout: StrayLookout,
         session: SessionAsks,
+        notes: PublishedNotes,
     ) : this(
         boards, community, accounts, preferences, pictures, connection, backup, lookout,
-        CoroutineScope(SupervisorJob() + Dispatchers.IO), Pauses(), session,
+        CoroutineScope(SupervisorJob() + Dispatchers.IO), Pauses(), session, notes,
     )
 
     /** How long it waits; shorter in tests. */
@@ -113,9 +117,12 @@ class BackgroundPublishCarrier internal constructor(
     /** Guarded by itself: a Take it down a moment after the tap must find the trip already there. */
     private val trips = mutableMapOf<Long, Trip>()
 
-    private val record = RecordPublished(boards, community, goesOver = preferences::setUpdateGoesOver) {
-        preferences.notePublished(it.id, it.awaitingApproval, it.updateUnderReview)
-    }
+    private val record = RecordPublished(
+        boards, community,
+        goesOver = preferences::setUpdateGoesOver,
+        standing = { preferences.notePublished(it.id, it.awaitingApproval, it.updateUnderReview) },
+        notes = notes,
+    )
 
     override fun send(request: CarryRequest) {
         synchronized(trips) {
@@ -145,7 +152,9 @@ class BackgroundPublishCarrier internal constructor(
             return
         }
         val board = boards.getTierListById(note.boardId)
-        if (board == null || !PublishFingerprint.holds(note.fingerprint, board, pictures::pictureIdOf) || !signedInAs(note.owner)) {
+            ?.takeIf { PublishFingerprint.holds(note.fingerprint, it, pictures::pictureIdOf) && signedInAs(note.owner) }
+        val words = note.words?.let { seal -> board?.let { wordsSealed(seal, it) } }
+        if (board == null || (note.words != null && words == null)) {
             Timber.i("Not resuming the publish of board %d: changed or gone since", note.boardId)
             backup.drop(note.boardId)
             return
@@ -157,10 +166,17 @@ class BackgroundPublishCarrier internal constructor(
                     // The same press as before the app was closed: written once, however often it is sent.
                     updateKey = note.updateKey ?: newUpdateKey(),
                     replacing = note.replacing,
+                    notes = words,
                 ),
             )
         }
         trip.job.join()
+    }
+
+    /** The words the tap sent, while they and the choice to show them still stand: none later is ever shown by itself. */
+    private suspend fun wordsSealed(seal: String, board: TierList): NotesToSend? {
+        val choice = board.publishedId?.let { notes.read(it).getOrNull() ?: return null }
+        return NotesToSend.sealed(seal, board, choice)
     }
 
     private suspend fun carry(trip: Trip) {
@@ -177,6 +193,7 @@ class BackgroundPublishCarrier internal constructor(
                     id, request.owner, fingerprintOf(request.board), request.originVersion, request.categoryIfNone,
                     updateKey = request.updateKey,
                     replacing = request.replacing,
+                    words = request.notes?.seal,
                 ),
             )
             ending = attempts(trip)
@@ -200,7 +217,7 @@ class BackgroundPublishCarrier internal constructor(
         while (ending == null && !trip.stopping && signedInAs(request.owner)) {
             trip.unanswered = true
             trip.onTheWire = true
-            val answer = community.publishOwned(request.sending, request.owner, request.updateKey)
+            val answer = community.publishOwned(request.sending, request.owner, request.updateKey, request.notes)
             trip.onTheWire = false
             ending = endingOf(request, answer)
             trip.unanswered = ending == null
@@ -287,6 +304,8 @@ data class BackupNote(
     val categoryIfNone: String?,
     val updateKey: String? = null,
     val replacing: Long? = null,
+    /** The seal of the words that went with it, never the words. */
+    val words: String? = null,
 )
 
 /** Keeps a trip until it ends, so the system finishes it if the app is closed meanwhile. */

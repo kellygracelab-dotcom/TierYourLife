@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="action_done">Done</string>
     <string name="action_follow">Follow</string>
     <string name="action_following">Following</string>
@@ -593,4 +593,11 @@
     <string name="link_off_body">The ranking no longer opens here. You can still open the list and rank it yourself.</string>
     <string name="link_off_open_list">Open the original list</string>
     <string name="link_off_body_gone">The ranking no longer opens here, and the original list isn’t available anymore. There are other lists in Community.</string>
+    <string name="queue_texts_title">Card texts · %1$d</string>
+    <string name="queue_why_texts">Card texts: %1$s sexual</string>
+    <string name="queue_why_texts_unchecked">Card texts were not checked automatically</string>
+    <string name="queue_text_before">Before</string>
+    <string name="queue_text_after">After</string>
+    <string name="queue_whole_text">Show the whole text</string>
+    <string name="queue_show_more" tools:ignore="PluralsCandidate">Show %1$d more</string>
 </resources>

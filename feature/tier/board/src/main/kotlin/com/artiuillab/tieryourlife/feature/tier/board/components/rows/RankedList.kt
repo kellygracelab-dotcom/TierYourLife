@@ -157,7 +157,7 @@ private fun RankedItemRow(entry: RankedEntry, onSelect: (itemId: Long) -> Unit) 
 private val TIER_BADGE_MAX_WIDTH = 96.dp
 
 @Composable
-internal fun TierBadge(tier: Tier, height: Dp = 24.dp) {
+fun TierBadge(tier: Tier, height: Dp = 24.dp) {
     val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     Box(
         modifier = Modifier

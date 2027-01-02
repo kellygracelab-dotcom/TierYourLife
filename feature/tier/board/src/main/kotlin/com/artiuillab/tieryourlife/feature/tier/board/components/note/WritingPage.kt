@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
+import com.artiuillab.tieryourlife.core.theme.ui.asWritten
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.core.theme.ui.wholeNumber
 import com.artiuillab.tieryourlife.feature.tier.board.R
@@ -65,7 +66,7 @@ import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
 /** The words being written, all of one look however many there are, so that nothing jumps on the way. */
 @Composable
-internal fun WritingPage(item: TierItem, field: NoteField, short: Boolean, onDone: () -> Unit) {
+internal fun WritingPage(item: TierItem, field: NoteField, short: Boolean, who: WhoReads?, onDone: () -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
     val done = {
         keyboard?.hide()
@@ -81,7 +82,7 @@ internal fun WritingPage(item: TierItem, field: NoteField, short: Boolean, onDon
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        WritingBar(item, field, short, done)
+        WritingBar(item, field, short, who, done)
         NoteInput(item, field, Modifier.weight(1f).widthIn(max = WIDEST_TEXT).fillMaxWidth().padding(start = SIDE, end = SIDE, top = 4.dp, bottom = UNDER_THE_LINE))
     }
 }
@@ -96,7 +97,7 @@ private fun WhenTheKeyboardLeaves(onLeft: () -> Unit) {
 }
 
 @Composable
-private fun WritingBar(item: TierItem, field: NoteField, short: Boolean, onDone: () -> Unit) {
+private fun WritingBar(item: TierItem, field: NoteField, short: Boolean, who: WhoReads?, onDone: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = if (short) 48.dp else BAR_HEIGHT).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -121,21 +122,29 @@ private fun WritingBar(item: TierItem, field: NoteField, short: Boolean, onDone:
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            HowItStands(field)
+            HowItStands(field, who)
         }
         TextButton(onDone, Modifier.testTag(TierDetailTestTags.NOTE_DONE)) { Text(stringResource(R.string.note_done), maxLines = 1, softWrap = false) }
     }
 }
 
-/** Who sees the words, then that they are kept on this device; near the end of the room, how much of it is left. */
+/**
+ * Who sees the words; that they are kept on this device only where nobody else will read them, for that matters more.
+ * Near the end of the room, how much of it is left.
+ */
 @Composable
-private fun HowItStands(field: NoteField) {
+private fun HowItStands(field: NoteField, who: WhoReads?) {
     val style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp)
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val length = field.value.text.length
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = stringResource(if (field.saved) R.string.note_saved else R.string.note_only_you),
+            text = when {
+                who != null && who.words != R.string.note_only_you -> stringResource(who.words)
+                field.saved -> stringResource(R.string.note_saved)
+                who != null -> stringResource(who.words)
+                else -> ""
+            },
             modifier = Modifier.weight(1f).testTag(TierDetailTestTags.NOTE_STATE),
             style = style,
             color = quiet,
@@ -164,12 +173,12 @@ private fun NoteInput(item: TierItem, field: NoteField, modifier: Modifier) {
         keyboard?.show()
     }
     val name = stringResource(R.string.note_field_name, item.spokenName())
-    val style = plainWords().saying(field.value.text)
+    val style = plainWords()
     BasicTextField(
         value = field.value,
         onValueChange = field::typed,
         modifier = modifier.focusRequester(focus).semantics { contentDescription = name }.testTag(TierDetailTestTags.NOTE_FIELD),
-        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface),
+        textStyle = style.asWritten().copy(color = MaterialTheme.colorScheme.onSurface),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { input ->

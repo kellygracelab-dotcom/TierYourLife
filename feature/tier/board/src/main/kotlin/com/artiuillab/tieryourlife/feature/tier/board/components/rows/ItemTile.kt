@@ -237,11 +237,11 @@ private fun TileName(title: String) {
     )
 }
 
-/** What a screen reader says for a card: its name, or the word for a card that shows only its picture; on one's own rows, that it has words. */
+/** What a screen reader says for a card: its name, or the word for a card that shows only its picture; on rows that show it, that it has words. */
 @Composable
 internal fun TierItem.spokenName(): String {
     val name = title.ifBlank { stringResource(R.string.card_unnamed) }
-    return if (LocalNoteMarks.current == null || note == null) name else stringResource(R.string.card_has_words, name)
+    return if (LocalNoteMarks.current?.on(this) != true) name else stringResource(R.string.card_has_words, name)
 }
 
 /**

@@ -48,6 +48,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.Thoughts
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -91,6 +92,8 @@ fun TierListSettingsScreenContent(
     onDeleteList: (() -> Unit)? = null,
     /** Some card of some list has words of the person's own: its corner has a switch then. */
     hasWords: Boolean = false,
+    /** Who reads the words on this list's cards; its switch is there once the list is out and has any. */
+    thoughts: Thoughts? = null,
 ) {
     var deleteVisible by rememberSaveable { mutableStateOf(false) }
     var tierEditorVisible by rememberSaveable { mutableStateOf(false) }
@@ -139,6 +142,7 @@ fun TierListSettingsScreenContent(
                         onChooseTopic = onChooseTopic,
                         onChooseCover = onChooseCover,
                         onAdjustCover = onAdjustCover,
+                        thoughts = thoughts,
                     )
 
                     SettingsGroup(stringResource(R.string.list_settings_group_list)) {

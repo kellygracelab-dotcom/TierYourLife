@@ -9,6 +9,7 @@ import com.artiuillab.tieryourlife.core.theme.messages.guard
 import com.artiuillab.tieryourlife.core.theme.messages.picturesDroppedMessage
 import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.core.usage.UsageStep
+import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
@@ -18,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Community
 import com.artiuillab.tieryourlife.feature.community.domain.repository.InlinePublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPublished
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
@@ -25,6 +27,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.withoutNotes
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationController
+import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardThoughts
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheetController
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.publishedByAnotherAccount
 import com.artiuillab.tieryourlife.feature.tier.presentation.trash.withListSent
@@ -60,6 +63,9 @@ internal class BoardPublishing(
     private val shown: () -> TierList?,
     private val edit: ((TierList) -> TierList) -> Unit,
     private val reload: suspend () -> Unit,
+    private val notes: PublishedNotes = PublishedNotes.None,
+    /** A board with the words as they are typed, which the one on screen may not have yet. */
+    private val typed: (TierList) -> TierList = { it },
 ) {
     private var publishing: Boolean
         get() = screen.value.publish.publishing
@@ -73,7 +79,7 @@ internal class BoardPublishing(
 
     private fun update(change: (PublishState) -> PublishState) = screen.update { it.copy(publish = change(it.publish)) }
 
-    private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences.setUpdateGoesOver(uid, over) }, standing = ::storeStanding)
+    private val record = RecordPublished(repository, community, goesOver = { uid, over -> preferences.setUpdateGoesOver(uid, over) }, standing = ::storeStanding, notes = notes)
 
     private val moments = UpdateMoments(scope, community, repository) { done ->
         update { it.copy(done = done, changedElsewhere = it.changedElsewhere && done == null) }
@@ -173,6 +179,15 @@ internal class BoardPublishing(
         carrier = carrier,
         couldNotUpdate = { messages.send(UserMessage.CouldNotUpdate) },
         couldNotCheck = { messages.send(UserMessage.CouldNotCheck) },
+        words = { list -> thoughts.toSend(typed(list), first = sheet.state.value?.showThoughts) },
+    )
+
+    val thoughts: BoardThoughts = BoardThoughts(
+        notes, scope,
+        board = { shown()?.let(typed) },
+        owner = { (accounts.current() as? Account.SignedIn)?.recordKey },
+        update = { setPublic(true) },
+        onChosenElsewhere = { scope.launch { messages.send(UserMessage.ThoughtsChosenElsewhere) } },
     )
 
     val sheet = PublishSheetController(
@@ -193,7 +208,10 @@ internal class BoardPublishing(
     }
 
     /** From the publish buttons, which say beforehand what will happen: no panel to confirm. */
-    fun setPublic(public: Boolean) = publication.setPublic(public, direct = true)
+    fun setPublic(public: Boolean) {
+        val go = { publication.setPublic(public, direct = true) }
+        if (public && !publishing) thoughts.gate(go) else go()
+    }
 
     /** A copy of someone's list goes out as this person's ranking of it, at once. */
     fun shareRanking() = publication.setPublic(public = true, asRanking = true, direct = true)
@@ -253,6 +271,7 @@ internal class BoardPublishing(
     /** The board as just shown, for the controller's offers and the Update's base. */
     fun shown(list: TierList, owner: String?, byGame: Boolean) {
         if (list.publishedId != null) refreshStanding(list)
+        thoughts.seen()
         publication.loaded(list, byGame)
         moments.learnBase(list, owner, list.id in carrier.going.value)
     }
@@ -322,7 +341,7 @@ internal class BoardPublishing(
         val publishedId = list.publishedId
         return when {
             rankingOf != null -> community.withdrawRanking(rankingOf).map { null }
-            publishedId != null -> community.unpublish(publishedId).map { null }
+            publishedId != null -> community.unpublish(publishedId).map { null }.onSuccess { notes.forget(publishedId) }
             else -> Result.success(null)
         }
     }
@@ -354,6 +373,8 @@ internal class BoardPublishing(
                 updateFilled = everyCardPlaced(list),
             )
         }
+        thoughts.answeredFor()
+        if (published.notes == null && !published.ranking) thoughts.refresh()
         // Out on the screen: the switch may stop pending now, not after the board is read back.
         endingHeard()
         announcePublished(list, published)

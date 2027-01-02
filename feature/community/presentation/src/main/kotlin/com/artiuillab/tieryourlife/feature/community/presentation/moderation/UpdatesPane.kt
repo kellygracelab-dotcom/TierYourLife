@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -148,10 +149,11 @@ private fun UpdateCard(
             )
             Sides(update.before, update.after)
             Why(update.why)
+            LaunchedEffect(update.id, compared == null) { if (compared == null) queue.onCompare(update.id) }
+            CardTextsBlock(compared.texts(), count = null, onRetry = { queue.onCompare(update.id) }, Modifier.padding(top = 12.dp))
             TextButton(
                 onClick = {
                     comparing = !comparing
-                    if (comparing) queue.onCompare(update.id)
                 },
                 modifier = Modifier.heightIn(min = 48.dp).testTag(UpdatesTestTags.compare(update.id)),
             ) { Text(stringResource(if (comparing) R.string.admin_hide_cards else R.string.admin_compare_cards)) }
@@ -172,6 +174,8 @@ private fun UpdateCard(
                 Decisions(
                     acting = acting,
                     busy = busy,
+                    // Nothing goes out with words nobody has read.
+                    wordsRead = compared is VersionsState.Ready,
                     updateId = update.id,
                     onApprove = { queue.onApprove(update) },
                     onRefuse = { reason = "" },
@@ -286,16 +290,26 @@ private fun SideFacts(list: PublishedListSummary, previews: Boolean, modifier: M
     }
 }
 
-/** Why it waits: its words' score, and each picture on the edge with SafeSearch's words. */
+private fun VersionsState?.texts(): CardTextsState = when (this) {
+    null, VersionsState.Loading -> CardTextsState.Loading
+    VersionsState.Failed -> CardTextsState.Failed
+    is VersionsState.Ready -> CardTextsState.Ready(versions.texts)
+}
+
+/** Why it waits: its words' score, its cards' words, and each picture on the edge with SafeSearch's words. */
 @Composable
 private fun Why(why: HeldWhy) {
-    if (why.wordsSexual == null && why.pictures.isEmpty()) return
+    if (why.wordsSexual == null && why.pictures.isEmpty() && why.texts == null) return
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         why.wordsSexual?.let { score ->
             Text(
                 stringResource(R.string.admin_update_why_words, String.format(Locale.ROOT, "%.2f", score)),
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+        why.texts?.let { texts ->
+            texts.sexual?.let { Text(stringResource(R.string.queue_why_texts, String.format(Locale.ROOT, "%.2f", it)), style = MaterialTheme.typography.bodyMedium) }
+            if (texts.unchecked) Text(stringResource(R.string.queue_why_texts_unchecked), style = MaterialTheme.typography.bodyMedium)
         }
         why.pictures.forEach { picture ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -412,7 +426,7 @@ private fun RefuseReason(text: String, onText: (String) -> Unit, onCancel: () ->
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Decisions(acting: Boolean, busy: Boolean, updateId: String, onApprove: () -> Unit, onRefuse: () -> Unit, onOpen: () -> Unit) {
+private fun Decisions(acting: Boolean, busy: Boolean, wordsRead: Boolean, updateId: String, onApprove: () -> Unit, onRefuse: () -> Unit, onOpen: () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -420,7 +434,7 @@ private fun Decisions(acting: Boolean, busy: Boolean, updateId: String, onApprov
     ) {
         FilledTonalButton(
             onClick = onApprove,
-            enabled = !busy,
+            enabled = !busy && wordsRead,
             modifier = Modifier.heightIn(min = 48.dp).testTag(UpdatesTestTags.approve(updateId)),
         ) {
             CheckIcon(18.dp, MaterialTheme.colorScheme.onSecondaryContainer)

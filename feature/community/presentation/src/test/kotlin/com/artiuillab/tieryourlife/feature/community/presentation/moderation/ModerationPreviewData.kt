@@ -85,3 +85,18 @@ internal fun previewUpdates(now: Long = System.currentTimeMillis()) = listOf(
         publishedBy = "Taras",
     ),
 )
+
+/** Both versions of [update], with one text changed and one new. */
+internal fun previewVersions(update: com.artiuillab.tieryourlife.feature.community.domain.model.HeldUpdate): com.artiuillab.tieryourlife.feature.community.domain.model.HeldVersions {
+    val tier = com.artiuillab.tieryourlife.feature.tier.domain.model.Tier(1, "S", "#B03A32", "#F1948C", emptyList())
+    fun card(id: Long, title: String) = com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem(id, title, "https://img.test/600x900/$id.jpg")
+    fun list(summary: com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary) =
+        com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList(summary, listOf(tier), listOf(card(0, "Hereditary"), card(1, "Moonlight")))
+    return com.artiuillab.tieryourlife.feature.community.domain.model.HeldVersions(
+        list(update.before), list(update.after),
+        listOf(
+            com.artiuillab.tieryourlife.feature.community.domain.model.StaffCardText(card(0, "Hereditary"), tier, "The quietest horror there is. I left the light on for a week.", was = "Scary."),
+            com.artiuillab.tieryourlife.feature.community.domain.model.StaffCardText(card(1, "Moonlight"), null, "Three people, one life."),
+        ),
+    )
+}

@@ -340,4 +340,72 @@
     <string name="ranking_link_failed">No se pudo crear el enlace. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="original_link_sub">Abre la lista sin tu clasificación</string>
     <string name="original_link">Enlace a la lista</string>
+    <string name="thoughts_title">Mostrar lo que pienso</string>
+    <plurals name="thoughts_off">
+        <item quantity="one">%1$d tarjeta tiene texto. Solo lo ves tú.</item>
+        <item quantity="many">%1$d tarjetas tienen texto. Solo lo ves tú.</item>
+        <item quantity="other">%1$d tarjetas tienen texto. Solo lo ves tú.</item>
+    </plurals>
+    <plurals name="thoughts_first">
+        <item quantity="one">Todos verán el texto de %1$d tarjeta.</item>
+        <item quantity="many">Todos verán el texto de %1$d tarjetas.</item>
+        <item quantity="other">Todos verán el texto de %1$d tarjetas.</item>
+    </plurals>
+    <plurals name="thoughts_seen">
+        <item quantity="one">Todos ven el texto de %1$d tarjeta.</item>
+        <item quantity="many">Todos ven el texto de %1$d tarjetas.</item>
+        <item quantity="other">Todos ven el texto de %1$d tarjetas.</item>
+    </plurals>
+    <plurals name="thoughts_next">
+        <item quantity="one">El texto de %1$d tarjeta saldrá con la próxima actualización.</item>
+        <item quantity="many">El texto de %1$d tarjetas saldrá con la próxima actualización.</item>
+        <item quantity="other">El texto de %1$d tarjetas saldrá con la próxima actualización.</item>
+    </plurals>
+    <plurals name="thoughts_check">
+        <item quantity="one">El texto de %1$d tarjeta se está revisando.</item>
+        <item quantity="many">El texto de %1$d tarjetas se está revisando.</item>
+        <item quantity="other">El texto de %1$d tarjetas se está revisando.</item>
+    </plurals>
+    <plurals name="thoughts_hidden_count">
+        <item quantity="one">El texto de %1$d tarjeta está oculto.</item>
+        <item quantity="many">El texto de %1$d tarjetas está oculto.</item>
+        <item quantity="other">El texto de %1$d tarjetas está oculto.</item>
+    </plurals>
+    <string name="thoughts_off_failed">No se pudo desactivar. Los demás aún ven lo que piensas. Inténtalo de nuevo.</string>
+    <plurals name="thoughts_ask_title">
+        <item quantity="one">Todos verán %1$d texto nuevo</item>
+        <item quantity="many">Todos verán %1$d textos nuevos</item>
+        <item quantity="other">Todos verán %1$d textos nuevos</item>
+    </plurals>
+    <string name="thoughts_ask_more">y %1$d más</string>
+    <string name="thoughts_ask_keep_one">O guárdatelo para ti: la lista se actualiza sin él.</string>
+    <string name="thoughts_ask_keep_many">O guárdatelos para ti: la lista se actualiza sin ellos.</string>
+    <string name="thoughts_first_title">¿Mostrar lo que piensas en esta lista?</string>
+    <string name="thoughts_first_keep">O guárdatelo para ti: la lista se actualiza sin tus textos. Puedes cambiarlo en Ajustes de la lista.</string>
+    <plurals name="thoughts_first_sends">
+        <item quantity="one">La lista se actualizará y todos verán el texto de %1$d tarjeta.</item>
+        <item quantity="many">La lista se actualizará y todos verán el texto de %1$d tarjetas.</item>
+        <item quantity="other">La lista se actualizará y todos verán el texto de %1$d tarjetas.</item>
+    </plurals>
+    <string name="thoughts_show_others">Mostrar a los demás</string>
+    <string name="thoughts_keep">Solo para mí</string>
+    <string name="thoughts_everyone">Lo ven todos</string>
+    <string name="thoughts_after_update">Lo verán todos cuando actualices</string>
+    <string name="thoughts_older">Todos ven el texto anterior. Este saldrá con la próxima actualización</string>
+    <string name="thoughts_older_check">Todos ven el texto anterior. Este saldrá tras una revisión</string>
+    <string name="thoughts_after_check">Lo verán todos tras una revisión</string>
+    <string name="thoughts_hidden">Oculto para los demás</string>
+    <string name="thoughts_hide_failed">No se pudo ocultar. Todos aún lo ven</string>
+    <string name="thoughts_erased">Todos ven aún el texto anterior. Desaparecerá con la próxima actualización</string>
+    <string name="thoughts_not_saved">No se pudo guardar. No ha cambiado nada. Inténtalo de nuevo.</string>
+    <string name="thoughts_changed">Lo cambiaste en otro dispositivo. Así está ahora.</string>
+    <string name="thoughts_too_much">Demasiado texto para una lista. Oculta algunos textos y actualiza de nuevo.</string>
+    <string name="thoughts_load_failed">No se pudo cargar el texto</string>
+    <string name="thoughts_hide">Ocultar</string>
+    <string name="thoughts_show">Mostrar</string>
+    <string name="thoughts_again">Reintentar</string>
+    <string name="thoughts_hide_name">Ocultar a los demás tu texto de %1$s</string>
+    <string name="thoughts_show_name">Mostrar a los demás tu texto de %1$s</string>
+    <string name="thoughts_report">Denunciar este texto</string>
+    <string name="thoughts_report_note">Texto de la tarjeta «%1$s»</string>
 </resources>

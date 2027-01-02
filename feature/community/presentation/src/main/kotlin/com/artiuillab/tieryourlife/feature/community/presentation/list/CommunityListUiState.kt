@@ -120,6 +120,8 @@ sealed interface CommunityListUiState {
         val draftId: String = "",
         /** The draft that last became the saved copy on this page. */
         val savedDraft: SavedDraft? = null,
+        /** What the author lets everybody read about the cards. */
+        val thoughts: AuthorsThoughts? = null,
     ) : CommunityListUiState {
         /** What the board area is drawing right now. */
         val shown: TierList get() = if (showing == Showing.Theirs) theirs else mine
@@ -130,6 +132,9 @@ sealed interface CommunityListUiState {
          * starts the reader's own version.
          */
         val readOnly: Boolean get() = own || showing == Showing.Theirs
+
+        /** Over the author's own arrangement alone: not over the reader's, nor over another reader's. */
+        val thoughtsShown: AuthorsThoughts? get() = thoughts?.takeIf { showing == Showing.Theirs && chosenRanking == null }
         val namedAuthor: String? get() = authorName.takeUnless { editorial || anonymous || authorUid.isBlank() || it.isBlank() }
 
         /** Their own list with no board here: the way to get it back. A board that is here opens instead of this page. */

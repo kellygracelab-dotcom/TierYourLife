@@ -58,6 +58,8 @@ data class PublishedListSummary(
     val staffPick: Boolean = false,
     /** In the approval queue: the adult topic whose words the server found, as a hint for staff. */
     val adultTopic: AdultTopic? = null,
+    /** In the approval queue: how many cards have words for staff to read. */
+    val noteCards: Int = 0,
 ) {
     /** Shown without its author, and leading to no profile. */
     val editorial: Boolean get() = EditorialAuthors.isEditorial(authorUid, anonymous)
@@ -90,7 +92,12 @@ data class PublishedList(
     val coverAttribution: PictureAttribution? = null,
     /** Where a house list's ranking came from, as its editor named it. */
     val source: ListSource? = null,
+    /** The cards whose author lets others read what they wrote; null when there are none. */
+    val noted: NotedCards? = null,
 )
+
+/** Places among [PublishedList.items]; the words themselves are read apart and told by the same [version]. */
+data class NotedCards(val version: Long, val cards: Set<Int>)
 
 /** A house list's source: what the page calls it, and the https address a tap opens. */
 data class ListSource(val label: String, val url: String)

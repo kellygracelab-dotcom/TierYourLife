@@ -19,6 +19,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.FakeCommunityReposit
 import com.artiuillab.tieryourlife.feature.community.domain.FakeOpenedLists
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDraft
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingLinkUpkeep
@@ -127,7 +128,7 @@ class RankingChoiceUiJourneyTest {
             vm = CommunityListViewModel(
                 service, boards, FakeAppPreferences(), SavedStateHandle(mapOf("publishedId" to "native-source")),
                 accounts, FakeOpenedLists(), FollowAfterSignIn(accounts), drafts, UnsavedRankings.None,
-                BoardSync.None, ReviewMoments.None, Usage.None, PushAsks.None,
+                BoardSync.None, ReviewMoments.None, Usage.None, PushAsks.None, PublishedNotes.None,
             )
         }
         compose.setContent {

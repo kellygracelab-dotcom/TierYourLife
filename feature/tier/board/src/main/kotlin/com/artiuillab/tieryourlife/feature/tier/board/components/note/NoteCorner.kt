@@ -24,9 +24,18 @@ import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 
 /** How a card with the person's own words is marked; [folded] as the switch in List settings has it. */
-internal class NoteMarks(val folded: Boolean)
+internal class NoteMarks(
+    val folded: Boolean,
+    /** On somebody else's board, the cards its author lets others read about; null on one's own, whose cards hold their words. */
+    val cards: Set<Long>? = null,
+) {
+    fun on(item: TierItem): Boolean = if (cards == null) item.note != null else item.id in cards
 
-/** Null on everything but the rows and the pool of one's own list: a screen reader says nothing of words there either. */
+    /** Whether a tap leads to a page of the card's own. */
+    fun hasPage(item: TierItem): Boolean = cards == null || item.id in cards
+}
+
+/** Null where words are never shown, as in a reader's own version: a screen reader says nothing of them there either. */
 internal val LocalNoteMarks = compositionLocalOf<NoteMarks?> { null }
 
 /** The side of the folded corner of a card [width] wide. */
@@ -42,7 +51,7 @@ internal fun noteCornerOf(width: Dp): Dp = when {
 /** The corner [item] has folded here, or none. */
 @Composable
 internal fun noteCornerFor(item: TierItem, width: Dp): Dp =
-    if (LocalNoteMarks.current?.folded == true && item.note != null) noteCornerOf(width) else 0.dp
+    if (LocalNoteMarks.current?.let { it.folded && it.on(item) } == true) noteCornerOf(width) else 0.dp
 
 /**
  * The card's top corner at the line's end folded over by [corner]: cut out, so that what is under the card shows, and

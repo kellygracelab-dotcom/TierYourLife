@@ -340,4 +340,72 @@
     <string name="ranking_link_failed">Impossible de créer le lien. Vérifiez la connexion et réessayez.</string>
     <string name="original_link_sub">Ouvre la liste sans votre classement</string>
     <string name="original_link">Lien vers la liste</string>
+    <string name="thoughts_title">Afficher mes pensées</string>
+    <plurals name="thoughts_off">
+        <item quantity="one">%1$d carte a du texte. Vous seul le voyez.</item>
+        <item quantity="many">%1$d cartes ont du texte. Vous seul le voyez.</item>
+        <item quantity="other">%1$d cartes ont du texte. Vous seul le voyez.</item>
+    </plurals>
+    <plurals name="thoughts_first">
+        <item quantity="one">Tout le monde verra le texte de %1$d carte.</item>
+        <item quantity="many">Tout le monde verra le texte de %1$d cartes.</item>
+        <item quantity="other">Tout le monde verra le texte de %1$d cartes.</item>
+    </plurals>
+    <plurals name="thoughts_seen">
+        <item quantity="one">Tout le monde voit le texte de %1$d carte.</item>
+        <item quantity="many">Tout le monde voit le texte de %1$d cartes.</item>
+        <item quantity="other">Tout le monde voit le texte de %1$d cartes.</item>
+    </plurals>
+    <plurals name="thoughts_next">
+        <item quantity="one">Le texte de %1$d carte partira avec la prochaine mise à jour.</item>
+        <item quantity="many">Le texte de %1$d cartes partira avec la prochaine mise à jour.</item>
+        <item quantity="other">Le texte de %1$d cartes partira avec la prochaine mise à jour.</item>
+    </plurals>
+    <plurals name="thoughts_check">
+        <item quantity="one">Le texte de %1$d carte est en cours de vérification.</item>
+        <item quantity="many">Le texte de %1$d cartes est en cours de vérification.</item>
+        <item quantity="other">Le texte de %1$d cartes est en cours de vérification.</item>
+    </plurals>
+    <plurals name="thoughts_hidden_count">
+        <item quantity="one">Le texte de %1$d carte est masqué.</item>
+        <item quantity="many">Le texte de %1$d cartes est masqué.</item>
+        <item quantity="other">Le texte de %1$d cartes est masqué.</item>
+    </plurals>
+    <string name="thoughts_off_failed">Impossible de désactiver. Les autres voient encore vos pensées. Réessayez.</string>
+    <plurals name="thoughts_ask_title">
+        <item quantity="one">Tout le monde verra %1$d nouvelle pensée</item>
+        <item quantity="many">Tout le monde verra %1$d nouvelles pensées</item>
+        <item quantity="other">Tout le monde verra %1$d nouvelles pensées</item>
+    </plurals>
+    <string name="thoughts_ask_more">et %1$d de plus</string>
+    <string name="thoughts_ask_keep_one">Ou gardez-la pour vous : la liste se met à jour sans elle.</string>
+    <string name="thoughts_ask_keep_many">Ou gardez-les pour vous : la liste se met à jour sans elles.</string>
+    <string name="thoughts_first_title">Afficher vos pensées dans cette liste ?</string>
+    <string name="thoughts_first_keep">Ou gardez-les pour vous : la liste se met à jour sans elles. Vous pouvez changer cela dans Paramètres de la liste.</string>
+    <plurals name="thoughts_first_sends">
+        <item quantity="one">La liste sera mise à jour, et tout le monde verra le texte de %1$d carte.</item>
+        <item quantity="many">La liste sera mise à jour, et tout le monde verra le texte de %1$d cartes.</item>
+        <item quantity="other">La liste sera mise à jour, et tout le monde verra le texte de %1$d cartes.</item>
+    </plurals>
+    <string name="thoughts_show_others">Montrer aux autres</string>
+    <string name="thoughts_keep">Garder pour moi</string>
+    <string name="thoughts_everyone">Visible par tous</string>
+    <string name="thoughts_after_update">Visible par tous après votre mise à jour</string>
+    <string name="thoughts_older">Tout le monde voit l’ancien texte. Celui-ci partira avec la prochaine mise à jour</string>
+    <string name="thoughts_older_check">Tout le monde voit l’ancien texte. Celui-ci paraîtra après vérification</string>
+    <string name="thoughts_after_check">Visible par tous après vérification</string>
+    <string name="thoughts_hidden">Masqué aux autres</string>
+    <string name="thoughts_hide_failed">Impossible de masquer. Tout le monde le voit encore</string>
+    <string name="thoughts_erased">Tout le monde voit encore l’ancien texte. Il disparaîtra avec la prochaine mise à jour</string>
+    <string name="thoughts_not_saved">Enregistrement impossible. Rien n’a changé. Réessayez.</string>
+    <string name="thoughts_changed">Vous avez modifié cela sur un autre appareil. Voici l’état actuel.</string>
+    <string name="thoughts_too_much">Trop de texte pour une seule liste. Masquez certaines pensées et mettez à jour à nouveau.</string>
+    <string name="thoughts_load_failed">Impossible de charger le texte</string>
+    <string name="thoughts_hide">Masquer</string>
+    <string name="thoughts_show">Afficher</string>
+    <string name="thoughts_again">Réessayer</string>
+    <string name="thoughts_hide_name">Masquer aux autres votre texte sur %1$s</string>
+    <string name="thoughts_show_name">Montrer aux autres votre texte sur %1$s</string>
+    <string name="thoughts_report">Signaler ce texte</string>
+    <string name="thoughts_report_note">Texte de la carte « %1$s »</string>
 </resources>

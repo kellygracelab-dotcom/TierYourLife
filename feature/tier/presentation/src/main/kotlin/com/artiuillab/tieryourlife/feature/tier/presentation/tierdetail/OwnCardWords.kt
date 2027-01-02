@@ -74,6 +74,18 @@ class OwnCardWords internal constructor(
         },
     )
 
+    /** [list] with every card's words as they stand on its page; the pages themselves are left as they are. */
+    internal fun typed(list: TierList): TierList = list.copy(
+        tiers = list.tiers.map { tier ->
+            tier.copy(
+                items = tier.items.map { item ->
+                    val words = fields[item.id]?.words
+                    if (words == null || words == item.note?.text.orEmpty()) item else item.copy(note = if (words.isEmpty()) null else CardNote(words, 0, 0))
+                },
+            )
+        },
+    )
+
     internal suspend fun findAny() {
         runSuspendCatching { notes.any() }.onSuccess { any = it }.onFailure { Timber.w("Looking for cards with words failed: ${it.javaClass.simpleName}") }
     }

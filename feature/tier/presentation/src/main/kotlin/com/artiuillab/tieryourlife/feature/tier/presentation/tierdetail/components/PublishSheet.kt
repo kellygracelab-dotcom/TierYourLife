@@ -54,6 +54,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.tier.board.common.choosableSections
 import com.artiuillab.tieryourlife.feature.tier.board.common.label
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.ThoughtsBlock
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.hasThoughtsToShow
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.publishErrorText
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.UntitledNames
@@ -88,6 +90,7 @@ data class PublishSheetCalls(
     val onProposeTopic: (String) -> Unit = {},
     /** The section proposal form with this name, the board's section to file under meanwhile; null where it cannot open. */
     val onProposeSection: ((String) -> Unit)? = null,
+    val onShowThoughts: (Boolean) -> Unit = {},
     val onPublish: () -> Unit = {},
     /** A guest's button: sign in, then publish what the sheet holds. */
     val onSignInAndPublish: () -> Unit = {},
@@ -150,6 +153,7 @@ fun PublishSheet(
                 }
                 SectionBlock(list.category, state.sectionWanted, enabled = !busy, onSection = calls.onSection)
                 TopicBlock(list, state.topics, enabled = !busy, calls = calls)
+                if (list.hasThoughtsToShow()) ThoughtsBlock(list, state.showThoughts, enabled = !busy, onTurn = calls.onShowThoughts)
                 Explanation()
                 if (error != null) {
                     Text(

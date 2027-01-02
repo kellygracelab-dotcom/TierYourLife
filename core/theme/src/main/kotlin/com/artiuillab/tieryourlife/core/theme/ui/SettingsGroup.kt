@@ -49,11 +49,11 @@ fun SettingsCard(modifier: Modifier = Modifier, outlined: Boolean = false, conte
     )
 }
 
-/** Starts where the words of a row with an icon do. */
+/** Starts where the words of the rows beside it do; [icons] is false beside a row without one. */
 @Composable
-fun SettingsGroupDivider() {
+fun SettingsGroupDivider(icons: Boolean = true) {
     HorizontalDivider(
-        modifier = Modifier.padding(start = 56.dp),
+        modifier = Modifier.padding(start = if (icons) 56.dp else 16.dp),
         color = MaterialTheme.colorScheme.outlineVariant,
         thickness = 1.dp,
     )

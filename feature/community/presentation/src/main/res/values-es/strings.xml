@@ -604,4 +604,11 @@
     <string name="link_off_body">La clasificación ya no se abre aquí, pero puedes abrir la lista y clasificarla tú.</string>
     <string name="link_off_open_list">Abrir la lista original</string>
     <string name="link_off_body_gone">La clasificación ya no se abre aquí y la lista original tampoco está disponible. Hay otras listas en la comunidad.</string>
+    <string name="queue_texts_title">Textos de las tarjetas · %1$d</string>
+    <string name="queue_why_texts">Textos: %1$s sexual</string>
+    <string name="queue_why_texts_unchecked">Los textos no se revisaron automáticamente</string>
+    <string name="queue_text_before">Antes</string>
+    <string name="queue_text_after">Después</string>
+    <string name="queue_whole_text">Mostrar todo el texto</string>
+    <string name="queue_show_more">Mostrar %1$d más</string>
 </resources>

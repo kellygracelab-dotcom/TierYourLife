@@ -38,10 +38,24 @@ internal data class HeldUpdateDto(
 )
 
 @Serializable
-internal data class HeldVersionsDto(val before: PublishedListDto, val after: PublishedListDto)
+internal data class HeldVersionsDto(val before: PublishedListDto, val after: PublishedListDto, val notes: HeldNotesDto? = null)
+
+/** The words on the Update's cards, by place, each beside what everybody reads there now. */
+@Serializable
+internal data class HeldNotesDto(val after: List<HeldNoteDto> = emptyList()) {
+    override fun toString(): String = "HeldNotesDto"
+}
 
 @Serializable
-internal data class HeldWhyDto(val words: HeldWordsDto? = null, val pictures: List<EdgePictureDto> = emptyList())
+internal data class HeldNoteDto(val at: Int = -1, val text: String = "", val was: String? = null) {
+    override fun toString(): String = "HeldNoteDto"
+}
+
+@Serializable
+internal data class HeldWhyDto(val words: HeldWordsDto? = null, val pictures: List<EdgePictureDto> = emptyList(), val texts: HeldTextsDto? = null)
+
+@Serializable
+internal data class HeldTextsDto(val sexual: Double? = null, val unchecked: Boolean = false)
 
 @Serializable
 internal data class HeldWordsDto(val sexual: Double? = null)

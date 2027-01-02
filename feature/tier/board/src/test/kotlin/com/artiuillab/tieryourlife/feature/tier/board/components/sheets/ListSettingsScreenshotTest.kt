@@ -40,10 +40,16 @@ import com.artiuillab.tieryourlife.core.theme.layout.LocalBoardLayoutMemory
 import com.artiuillab.tieryourlife.core.theme.layout.LocalShortWindow
 import com.artiuillab.tieryourlife.core.theme.layout.LocalWindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
+import com.artiuillab.tieryourlife.feature.community.domain.model.ListNotes
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.NoCalls
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.Thoughts
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.ThoughtsState
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.ThoughtsTrouble
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -73,6 +79,7 @@ class ListSettingsScreenshotTest {
     private var review: UpdateReview? = null
     private var error: PublishError? = null
     private var original: (() -> Unit)? = null
+    private var thoughts: ThoughtsState? = null
 
     @Test
     fun upToDate_dark() = capture("list_settings_up_to_date_dark", dark = true)
@@ -122,6 +129,28 @@ class ListSettingsScreenshotTest {
         composeRule.onNodeWithTag(TierDetailTestTags.SETTINGS_PUBLISH).assertIsNotEnabled()
         composeRule.onNodeWithText("Not published").assertHasClickAction().performTouchInput { click(Offset(centerX, 20.dp.toPx())) }
         assertEquals(1, added)
+    }
+
+    @Test
+    fun thoughtsOff() {
+        list = WRITTEN
+        thoughts = ThoughtsState(ListNotes(version = 1, show = false))
+        capture("list_settings_thoughts_off")
+    }
+
+    @Test
+    fun thoughtsShown_dark() {
+        list = WRITTEN
+        behind = true
+        thoughts = ThoughtsState(ListNotes(version = 1, show = true, hidden = setOf("w2"), out = mapOf("w0" to "Words 0")), behind = true)
+        capture("list_settings_thoughts_shown_dark", dark = true)
+    }
+
+    @Test
+    fun thoughtsNotTurnedOff() {
+        list = WRITTEN
+        thoughts = ThoughtsState(ListNotes(version = 1, show = true, out = mapOf("w0" to "Words 0")), trouble = ThoughtsTrouble.StillShown)
+        capture("list_settings_thoughts_off_failed")
     }
 
     @Test
@@ -276,6 +305,7 @@ class ListSettingsScreenshotTest {
                                 onReturnAllToPool = {},
                                 onDeleteList = {},
                                 hasWords = true,
+                                thoughts = thoughts?.let { Thoughts(it, NoCalls) },
                             )
                         }
                     }
@@ -298,6 +328,11 @@ class ListSettingsScreenshotTest {
     private companion object {
         val OPTIONS = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01F))
         val OUT: TierList = previewTierList.copy(publishedId = "p", category = "film_tv")
+        val WRITTEN: TierList = OUT.copy(
+            tiers = OUT.tiers.map { tier ->
+                tier.copy(items = tier.items.map { if (it.id < 3) it.copy(uid = "w${it.id}", note = CardNote("Words ${it.id}", 1, 1)) else it })
+            },
+        )
         val MATCHA: ThemeColour = ReadyColours.colourOf(ReadyColours.MATCHA, 0)
     }
 }

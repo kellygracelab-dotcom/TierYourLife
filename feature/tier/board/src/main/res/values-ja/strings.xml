@@ -312,4 +312,56 @@
     <string name="ranking_link_failed">リンクを作成できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="original_link_sub">あなたのランキングなしでリストを開きます</string>
     <string name="original_link">リストへのリンク</string>
+    <string name="thoughts_title">自分の感想を見せる</string>
+    <plurals name="thoughts_off">
+        <item quantity="other">カード %1$d 枚に文章があります。見えるのは自分だけです。</item>
+    </plurals>
+    <plurals name="thoughts_first">
+        <item quantity="other">カード %1$d 枚の文章が全員に表示されます。</item>
+    </plurals>
+    <plurals name="thoughts_seen">
+        <item quantity="other">カード %1$d 枚の文章が全員に表示されています。</item>
+    </plurals>
+    <plurals name="thoughts_next">
+        <item quantity="other">カード %1$d 枚の文章は次の更新で公開されます。</item>
+    </plurals>
+    <plurals name="thoughts_check">
+        <item quantity="other">カード %1$d 枚の文章を確認中です。</item>
+    </plurals>
+    <plurals name="thoughts_hidden_count">
+        <item quantity="other">カード %1$d 枚の文章は非表示です。</item>
+    </plurals>
+    <string name="thoughts_off_failed">オフにできませんでした。感想はまだ他の人に見えています。もう一度お試しください。</string>
+    <plurals name="thoughts_ask_title">
+        <item quantity="other">新しい感想 %1$d 件が全員に表示されます</item>
+    </plurals>
+    <string name="thoughts_ask_more">ほか %1$d 件</string>
+    <string name="thoughts_ask_keep_one">自分だけのものにもできます。その場合、リストはこの感想なしで更新されます。</string>
+    <string name="thoughts_ask_keep_many">自分だけのものにもできます。その場合、リストは感想なしで更新されます。</string>
+    <string name="thoughts_first_title">このリストで感想を見せますか？</string>
+    <string name="thoughts_first_keep">自分だけのものにもできます。その場合、リストは感想なしで更新されます。リストの設定でいつでも変更できます。</string>
+    <plurals name="thoughts_first_sends">
+        <item quantity="other">リストが更新され、カード %1$d 枚の文章が全員に表示されます。</item>
+    </plurals>
+    <string name="thoughts_show_others">他の人に見せる</string>
+    <string name="thoughts_keep">自分だけにする</string>
+    <string name="thoughts_everyone">全員に表示されています</string>
+    <string name="thoughts_after_update">更新すると全員に表示されます</string>
+    <string name="thoughts_older">全員に見えているのは前の文章です。この文章は次の更新で公開されます</string>
+    <string name="thoughts_older_check">全員に見えているのは前の文章です。この文章は確認後に公開されます</string>
+    <string name="thoughts_after_check">確認後に全員に表示されます</string>
+    <string name="thoughts_hidden">他の人には非表示です</string>
+    <string name="thoughts_hide_failed">非表示にできませんでした。まだ全員に見えています</string>
+    <string name="thoughts_erased">前の文章がまだ全員に見えています。次の更新で消えます</string>
+    <string name="thoughts_not_saved">保存できませんでした。何も変わっていません。もう一度お試しください。</string>
+    <string name="thoughts_changed">別の端末で変更されています。これが今の状態です。</string>
+    <string name="thoughts_too_much">1つのリストには文章が多すぎます。感想をいくつか非表示にして、もう一度更新してください。</string>
+    <string name="thoughts_load_failed">文章を読み込めませんでした</string>
+    <string name="thoughts_hide">非表示にする</string>
+    <string name="thoughts_show">見せる</string>
+    <string name="thoughts_again">もう一度</string>
+    <string name="thoughts_hide_name">%1$sの文章を他の人に見せない</string>
+    <string name="thoughts_show_name">%1$sの文章を他の人に見せる</string>
+    <string name="thoughts_report">この文章を通報</string>
+    <string name="thoughts_report_note">カード「%1$s」の文章</string>
 </resources>

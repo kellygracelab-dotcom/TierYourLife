@@ -84,6 +84,7 @@ private fun Throwable.tooLarge(): PublishError {
         isTooManyWebPictures() -> PublishError.TooManyWebPictures
         said.contains(OWN_PHOTOGRAPHS, ignoreCase = true) -> PublishError.TooManyPhotos
         said.equals(TOO_MANY_ITEMS, ignoreCase = true) -> PublishError.TooManyCards
+        said.equals(TOO_MUCH_TEXT, ignoreCase = true) -> PublishError.TooMuchText
         else -> PublishError.TooLarge
     }
 }
@@ -111,6 +112,7 @@ private const val CATEGORY = "category"
 private const val TOPIC_UNAVAILABLE = "TOPIC_UNAVAILABLE"
 private const val TOO_MANY_TIERS = "TOO_MANY_TIERS"
 private const val TOO_MANY_ITEMS = "Too many items"
+private const val TOO_MUCH_TEXT = "Too much text on the cards"
 private const val OWN_PHOTOGRAPHS = "own photographs"
 private const val HTTP_BAD_REQUEST = 400
 private const val HTTP_FORBIDDEN = 403

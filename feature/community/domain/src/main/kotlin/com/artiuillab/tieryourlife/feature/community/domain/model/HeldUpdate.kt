@@ -12,8 +12,11 @@ data class EdgePicture(
     val violence: Likelihood,
 )
 
-/** Why an Update waits: its words' sexual score, when that was it, and each picture on the edge. */
-data class HeldWhy(val wordsSexual: Double? = null, val pictures: List<EdgePicture> = emptyList())
+/** Why an Update waits: its words' sexual score, when that was it, each picture on the edge, and the words on its cards. */
+data class HeldWhy(val wordsSexual: Double? = null, val pictures: List<EdgePicture> = emptyList(), val texts: HeldTexts? = null)
+
+/** [sexual] is the highest score among the cards' words; [unchecked] when the check could not be done. */
+data class HeldTexts(val sexual: Double? = null, val unchecked: Boolean = false)
 
 /**
  * An author's Update of a list people see, held for staff (proxy CONTRACT, Updates held for staff):
@@ -32,8 +35,8 @@ data class HeldUpdate(
     val publishedBy: String?,
 )
 
-/** Both versions read whole, for comparing their cards. */
-data class HeldVersions(val before: PublishedList, val after: PublishedList)
+/** Both versions read whole, for comparing their cards; [texts] are the words the Update adds or changes. */
+data class HeldVersions(val before: PublishedList, val after: PublishedList, val texts: List<StaffCardText> = emptyList())
 
 enum class UpdateDecision {
     Done,

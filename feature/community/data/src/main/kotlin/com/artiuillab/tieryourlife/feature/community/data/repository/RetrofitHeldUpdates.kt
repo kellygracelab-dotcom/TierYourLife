@@ -8,11 +8,13 @@ import com.artiuillab.tieryourlife.feature.community.data.remote.api.HeldUpdates
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.HeldWhyDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.RefuseUpdateDto
 import com.artiuillab.tieryourlife.feature.community.domain.model.EdgePicture
+import com.artiuillab.tieryourlife.feature.community.domain.model.HeldTexts
 import com.artiuillab.tieryourlife.feature.community.domain.model.HeldUpdate
 import com.artiuillab.tieryourlife.feature.community.domain.model.HeldVersions
 import com.artiuillab.tieryourlife.feature.community.domain.model.HeldWhy
 import com.artiuillab.tieryourlife.feature.community.domain.model.Likelihood
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateDecision
+import com.artiuillab.tieryourlife.feature.community.domain.model.staffText
 import com.artiuillab.tieryourlife.feature.community.domain.repository.HeldUpdates
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import retrofit2.HttpException
@@ -26,7 +28,10 @@ internal class RetrofitHeldUpdates @Inject constructor(private val api: HeldUpda
     override suspend fun queue(): Result<List<HeldUpdate>> = runSuspendCatching { api.queue().updates.map { it.toDomain() } }
 
     override suspend fun versions(id: String): Result<HeldVersions> = runSuspendCatching {
-        api.versions(id).let { HeldVersions(it.before.toDomain(), it.after.toDomain()) }
+        val answer = api.versions(id)
+        val after = answer.after.toDomain()
+        val changed = answer.notes?.after.orEmpty().filter { it.text.isNotBlank() && it.text != it.was }
+        HeldVersions(answer.before.toDomain(), after, changed.mapNotNull { after.staffText(it.at, it.text, it.was) })
     }
 
     override suspend fun approve(id: String, revision: Long): UpdateDecision = decided { api.approve(id, ApproveUpdateDto(revision)) }
@@ -57,6 +62,7 @@ internal fun HeldUpdateDto.toDomain() = HeldUpdate(
 private fun HeldWhyDto.toDomain(listId: String) = HeldWhy(
     wordsSexual = words?.sexual?.takeIf { it.isFinite() },
     pictures = pictures.filter { it.name.isNotBlank() }.map { it.toDomain(listId) },
+    texts = texts?.let { HeldTexts(it.sexual?.takeIf(Double::isFinite), it.unchecked) },
 )
 
 private fun EdgePictureDto.toDomain(listId: String) =

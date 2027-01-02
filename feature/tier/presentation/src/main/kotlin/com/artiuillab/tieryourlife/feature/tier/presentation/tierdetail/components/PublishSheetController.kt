@@ -23,6 +23,8 @@ data class PublishSheetState(
     val away: Boolean = false,
     /** A guest asked to sign in and publish: it goes out once the account is there. */
     val afterSignIn: Boolean = false,
+    /** Show my thoughts, off until it is turned on here. */
+    val showThoughts: Boolean = false,
 )
 
 /**
@@ -50,12 +52,13 @@ internal class PublishSheetController(
         current()?.category?.let(::loadTopics)
     }
 
-    fun leaveForCover() {
-        mutable.update { it?.copy(away = true) }
+    /** Out to the cover picker, and back from it. */
+    fun stepAside(away: Boolean) {
+        mutable.update { it?.copy(away = away) }
     }
 
-    fun back() {
-        mutable.update { it?.copy(away = false) }
+    fun showThoughts(show: Boolean) {
+        mutable.update { it?.copy(showThoughts = show) }
     }
 
     fun close() {

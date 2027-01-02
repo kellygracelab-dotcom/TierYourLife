@@ -8,6 +8,7 @@ import com.artiuillab.tieryourlife.core.usage.Usage
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.CardNotes
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
@@ -28,4 +29,5 @@ internal fun testTierDetailViewModel(
     publishCarrier: PublishCarrier? = null,
     pushAsks: PushAsks = PushAsks.None,
     notes: CardNotes = FakeCardNotes(),
-) = TierDetailViewModel(repository, community, accountRepository, savedStateHandle, boardSync, reviewMoments, uploads, usage, preferences, publishCarrier, pushAsks, OwnCardWords(notes, usage))
+    publishedNotes: PublishedNotes = PublishedNotes.None,
+) = TierDetailViewModel(repository, community, accountRepository, savedStateHandle, boardSync, reviewMoments, uploads, usage, preferences, publishCarrier, pushAsks, OwnCardWords(notes, usage), publishedNotes)

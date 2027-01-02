@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 internal object CommunityListTestTags {
+    const val THOUGHTS_AUTHOR = "community_list_thoughts_author"
     const val SEE_THEIRS = "community_list_see_theirs"
     const val THEIRS_RANKING = "community_list_theirs_ranking"
     const val BACK_TO_YOURS = "community_list_back_to_yours"

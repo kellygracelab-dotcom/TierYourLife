@@ -593,4 +593,11 @@
     <string name="link_off_body">Sıralama artık burada açılmıyor. Yine de listeyi açıp kendiniz sıralayabilirsiniz.</string>
     <string name="link_off_open_list">Asıl listeyi aç</string>
     <string name="link_off_body_gone">Sıralama artık burada açılmıyor, asıl liste de artık kullanılamıyor. Toplulukta başka listeler var.</string>
+    <string name="queue_texts_title">Kart metinleri · %1$d</string>
+    <string name="queue_why_texts">Kart metinleri: %1$s cinsel</string>
+    <string name="queue_why_texts_unchecked">Kart metinleri otomatik olarak kontrol edilmedi</string>
+    <string name="queue_text_before">Önce</string>
+    <string name="queue_text_after">Sonra</string>
+    <string name="queue_whole_text">Metnin tamamını göster</string>
+    <string name="queue_show_more">%1$d tane daha göster</string>
 </resources>
