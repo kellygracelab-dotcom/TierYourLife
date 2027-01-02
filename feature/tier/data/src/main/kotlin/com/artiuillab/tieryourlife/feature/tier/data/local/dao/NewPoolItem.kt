@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.data.local.dao
 
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 
@@ -12,6 +13,8 @@ data class NewPoolItem(
     val focus: CoverFocus? = null,
     /** The card's lasting name, when it was given one before it was saved. */
     val uid: String = "",
+    val note: CardNote? = null,
+    val catalogueId: String? = null,
 )
 
 data class NewTemplateTier(

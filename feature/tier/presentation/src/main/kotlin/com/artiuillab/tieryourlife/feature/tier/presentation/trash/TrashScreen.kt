@@ -156,6 +156,7 @@ internal fun TrashScreenContent(
     if (emptyDialogVisible) {
         EmptyTrashDialog(
             entryCount = entries.size,
+            cardsWithNotes = entries.filterIsInstance<TrashEntry.DeletedList>().sumOf { it.cardsWithNotes },
             onDismiss = { emptyDialogVisible = false },
             onConfirm = {
                 onEmptyTrash()

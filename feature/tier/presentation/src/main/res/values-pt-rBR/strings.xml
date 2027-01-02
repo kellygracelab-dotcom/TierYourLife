@@ -132,6 +132,11 @@
     <string name="action_remove">Remover</string>
     <string name="remove_dialog_title">Remover permanentemente?</string>
     <string name="remove_dialog_body_list">%1$s e seus %2$s serão excluídos deste dispositivo. Isso não pode ser desfeito.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">Seu texto em %1$d cartão também será excluído.</item>
+        <item quantity="many">Seu texto em %1$d cartões também será excluído.</item>
+        <item quantity="other">Seu texto em %1$d cartões também será excluído.</item>
+    </plurals>
     <string name="menu_empty_trash">Esvaziar lixeira</string>
     <string name="action_empty_trash">Esvaziar lixeira</string>
     <string name="empty_trash_dialog_title">Esvaziar a lixeira?</string>

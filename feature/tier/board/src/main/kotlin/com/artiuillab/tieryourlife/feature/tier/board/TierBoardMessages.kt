@@ -136,6 +136,7 @@ internal fun BoardListSettings(
         onDeleteList = actions.onDeleteList,
         onSeeInCommunity = actions.onSeeInCommunity?.let { open -> list.publishedId?.let { id -> { open(id) } } },
         onOpenOriginal = actions.onOpenOriginal,
+        hasWords = actions.words?.any == true,
     )
     DeletedItemSnackbarHost(
         hostState = snackbarHostState,

@@ -86,7 +86,18 @@ data class KeptItemDto(
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val pictureFocus: CoverFocusDto? = null,
-)
+    /** What the card is at its catalogue; left out, the account keeps its own. */
+    val catalogueId: String? = null,
+    /** The person's own words, a [KeptNoteDto]; sent as `JsonNull` once taken away, and left out when none were ever here: the account keeps its own. */
+    val note: JsonElement? = null,
+) {
+    override fun toString(): String = "KeptItemDto(uid=$uid)"
+}
+
+@Serializable
+data class KeptNoteDto(val text: String, val createdAt: Long = 0, val updatedAt: Long = 0) {
+    override fun toString(): String = "KeptNoteDto"
+}
 
 /** What a board looks like in the index: enough to decide whether to fetch it. */
 @Serializable

@@ -22,6 +22,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.RecordPub
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.UpdateDone
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.everyCardPlaced
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.withoutNotes
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.BoardPublicationController
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components.PublishSheetController
@@ -310,7 +311,7 @@ internal class BoardPublishing(
             val behind = runSuspendCatching { repository.isKnownBehind(list) }
                 .onFailure { Timber.w(it, "Comparing the published copy failed") }
                 .getOrNull()
-            if (shown()?.tiers != list.tiers) return@launch
+            if (shown()?.tiers?.withoutNotes() != list.tiers.withoutNotes()) return@launch
             update { it.copy(publishedIsBehind = behind ?: it.publishedIsBehind, updateFilled = everyCardPlaced(list)) }
         }
     }

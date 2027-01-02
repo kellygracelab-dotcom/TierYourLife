@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.artiuillab.tieryourlife.core.settings.AppPreferences
+import com.artiuillab.tieryourlife.core.settings.NoteCornerChoice
 import com.artiuillab.tieryourlife.core.settings.ReviewMoments
 import com.artiuillab.tieryourlife.core.settings.ThemeChoice
 import com.artiuillab.tieryourlife.core.usage.UsageFeature
@@ -44,6 +46,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var publicRules: PublicRulesConsent
+
+    @Inject
+    lateinit var noteCorner: NoteCornerChoice
 
     private val appPreferences: AppPreferences by lazy(LazyThreadSafetyMode.NONE) {
         EntryPointAccessors.fromApplication(
@@ -96,7 +101,8 @@ class MainActivity : AppCompatActivity() {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val colour by viewModel.colour.collectAsStateWithLifecycle()
 
-            val boardLayoutMemory = remember { PreferencesBoardLayoutMemory(appPreferences) }
+            val boardLayoutMemory = remember { PreferencesBoardLayoutMemory(appPreferences, noteCorner) }
+            LaunchedEffect(boardLayoutMemory) { boardLayoutMemory.followNoteCorner() }
             val tipMemory = remember { PreferencesTipMemory(appPreferences) }
 
             AppRoot(

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.toSize
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.LocalNoteMarks
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.onPress
@@ -168,6 +169,7 @@ fun DraggableTile(
                                     height = height,
                                     textRoom = textRoom,
                                     focus = item.focus,
+                                    note = item.note,
                                 ),
                                 rootPosition = rootPosition + offsetInTile,
                                 homeCentre = rootPosition + sizePx / 2f,
@@ -200,7 +202,7 @@ fun DraggableTile(
     }
 }
 
-/** What a tap on a card does: [pick] takes it up where cards are placed; [open] shows its picture, or its details. */
+/** What a tap on a card does: [pick] takes it up where cards are placed; [open] shows its picture, its page or its details. */
 private class TileTaps(
     val open: () -> Unit,
     val openLabel: String,
@@ -221,7 +223,13 @@ private fun rememberTileTaps(item: TierItem, onDetails: (itemId: Long) -> Unit):
     val currentOpen by rememberUpdatedState(view ?: onDetails)
     return TileTaps(
         open = { currentOpen(item.id) },
-        openLabel = stringResource(if (view != null) R.string.view_picture else R.string.tier_detail_card_details),
+        openLabel = stringResource(
+            when {
+                view != null -> R.string.view_picture
+                LocalNoteMarks.current != null -> R.string.card_open
+                else -> R.string.tier_detail_card_details
+            },
+        ),
         showsPicture = view != null,
         pick = if (picking == null) null else ({ currentPicking?.onPick(item.id) }),
         // A screen reader picks the card the way a tap does (Codex AU03); the tier then takes it with its own action.
@@ -290,7 +298,7 @@ fun FloatingDragTile(dragController: TierDragController) {
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides readingDirection, LocalTextCardRoom provides payload.textRoom) {
                 ItemTile(
-                    item = TierItem(id = payload.itemId, title = payload.title, imageUrl = payload.imageUrl, focus = payload.focus),
+                    item = TierItem(id = payload.itemId, title = payload.title, imageUrl = payload.imageUrl, focus = payload.focus, note = payload.note),
                     width = payload.width,
                     height = payload.height,
                 )

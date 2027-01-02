@@ -284,6 +284,17 @@
     <string name="ranking_offer_google">Google でログイン</string>
     <string name="tray_all_placed">すべて配置済み</string>
     <string name="view_picture">画像を見る</string>
+    <string name="card_open">開く</string>
+    <string name="note_empty">あなたの感想…</string>
+    <string name="note_field_name">%1$sへの感想</string>
+    <string name="note_only_you">自分だけに表示されます</string>
+    <string name="note_saved">保存済み</string>
+    <string name="note_done">完了</string>
+    <string name="card_has_words">%1$s、文章あり</string>
+    <string name="card_page_previous">前のカード</string>
+    <string name="card_page_next">次のカード</string>
+    <string name="board_corner_on_cards">文章のあるカードの角</string>
+    <string name="board_corner_on_cards_sub">感想を書いたカードの角を折って表示します</string>
     <string name="picture_position">%2$d中%1$d番目</string>
     <string name="picture_count">%1$d / %2$d</string>
     <string name="picture_previous">前の画像</string>

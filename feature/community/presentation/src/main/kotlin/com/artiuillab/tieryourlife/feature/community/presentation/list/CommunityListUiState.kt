@@ -9,6 +9,7 @@ import com.artiuillab.tieryourlife.feature.community.presentation.components.Lis
 import com.artiuillab.tieryourlife.feature.tier.board.share.SavedDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.withoutNotes
 
 /** Whose arrangement is on screen. */
 enum class Showing { Theirs, Mine }
@@ -163,7 +164,7 @@ sealed interface CommunityListUiState {
         val canShowRanking: Boolean get() = !own && arranged
 
         /** Shown, and changed since (Designer, reader brief 09.12): only then is there something to update in Rankings. */
-        val rankingBehind: Boolean get() = rankingShown && (rankingAt?.let { it.tiers != mine.tiers } ?: unsaved)
+        val rankingBehind: Boolean get() = rankingShown && (rankingAt?.let { it.tiers.withoutNotes() != mine.tiers.withoutNotes() } ?: unsaved)
 
         /**
          * Save my list, and the sentence that it is not saved, wait for the first

@@ -23,11 +23,13 @@ import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.BoardOrder
 import com.artiuillab.tieryourlife.feature.tier.domain.lists.withItemMoved
 import com.artiuillab.tieryourlife.feature.tier.domain.model.BoardFull
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PoolItemDraft
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListDisplayMode
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierListSummary
+import com.artiuillab.tieryourlife.feature.tier.domain.model.withNote
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.fits
@@ -60,6 +62,7 @@ class TierDetailViewModel @Inject constructor(
     private val preferences: AppPreferences,
     publishCarrier: PublishCarrier?,
     pushAsks: PushAsks,
+    internal val words: OwnCardWords,
 ) : ViewModel() {
 
     private val tierListId = savedStateHandle.tierDetailRoute().tierListId
@@ -165,6 +168,8 @@ class TierDetailViewModel @Inject constructor(
     fun closePublishSheet() = publishing.closeSheet()
 
     init {
+        words.onMarked = ::wordsMarked
+        viewModelScope.launch { words.findAny() }
         publishing.start()
         // What the website or another phone did since shows on the board that is open, not the next time it opens.
         viewModelScope.launch {
@@ -412,6 +417,13 @@ class TierDetailViewModel @Inject constructor(
         }
     }
 
+    /** Only the mark: what the words say is the page's to hold, and the board need not be drawn again for each letter. */
+    private fun wordsMarked(itemId: Long, note: CardNote?) {
+        val current = board as? TierDetailUiState.Success ?: return
+        val item = current.list.tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == itemId } } ?: return
+        if ((item.note == null) != (note == null)) board = current.copy(list = current.list.withNote(itemId, note))
+    }
+
     private fun changedHere() = _screen.update { it.copy(changes = it.changes + 1) }
 
     private var changesInFlight = 0
@@ -430,6 +442,15 @@ class TierDetailViewModel @Inject constructor(
         }
     }
 
+    /** Read again if words were kept meanwhile: the read may be from before them. */
+    private suspend fun readWithWords(): TierList? {
+        while (true) {
+            val kept = words.kept
+            val list = repository.getTierListById(tierListId)
+            if (kept == words.kept) return list?.let(words::over)
+        }
+    }
+
     private var loadRevision = 0
 
     private suspend fun reloadTierList(byGame: Boolean = false) {
@@ -437,7 +458,7 @@ class TierDetailViewModel @Inject constructor(
         val owner = (accountRepository.current() as? Account.SignedIn)?.recordKey
         val hasVisibleList = board is TierDetailUiState.Success
         runSuspendCatching {
-            val list = repository.getTierListById(tierListId)
+            val list = readWithWords()
             if (changesInFlight > 0 || revision != loadRevision || owner != (accountRepository.current() as? Account.SignedIn)?.recordKey) return
             board = if (list != null) {
                 publishing.read(list)

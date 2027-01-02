@@ -171,6 +171,7 @@ fun TierDetailScreen(
                 onEditTier = viewModel::editTier,
                 onSetDisplayMode = viewModel::setDisplayMode,
                 onRenameList = viewModel::renameTierList,
+                words = viewModel.words,
                 onRenameItem = viewModel::renameItem,
                 onOpenAiStudio = onOpenAiStudio,
                 onConsumeAddedItem = {

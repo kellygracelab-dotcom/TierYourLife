@@ -78,6 +78,16 @@ interface AppPreferences {
 
     fun setCoverIdsLearned(account: String) = Unit
 
+    /** Whether the boards a build before cards had words took down were read again for them. */
+    fun notesLearned(account: String): Boolean = false
+
+    fun setNotesLearned(account: String) = Unit
+
+    /** Null until the person chooses: shown. */
+    fun noteCorner(): NoteCornerSetting? = null
+
+    fun setNoteCorner(setting: NoteCornerSetting) = Unit
+
     /**
      * The one switch from before it was per account goes to [account], whoever
      * is signed in when this first runs; to nobody when nobody is. Once.

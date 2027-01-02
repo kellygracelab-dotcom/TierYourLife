@@ -132,6 +132,11 @@
     <string name="action_remove">Quitar</string>
     <string name="remove_dialog_title">¿Eliminar definitivamente?</string>
     <string name="remove_dialog_body_list">%1$s y sus %2$s se eliminarán de este dispositivo. Esto no se puede deshacer.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">También se eliminará tu texto en %1$d tarjeta.</item>
+        <item quantity="many">También se eliminará tu texto en %1$d tarjetas.</item>
+        <item quantity="other">También se eliminará tu texto en %1$d tarjetas.</item>
+    </plurals>
     <string name="menu_empty_trash">Vaciar la papelera</string>
     <string name="action_empty_trash">Vaciar la papelera</string>
     <string name="empty_trash_dialog_title">¿Vaciar la papelera?</string>

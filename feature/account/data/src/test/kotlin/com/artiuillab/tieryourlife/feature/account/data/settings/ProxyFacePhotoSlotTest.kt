@@ -3,6 +3,8 @@ package com.artiuillab.tieryourlife.feature.account.data.settings
 import com.artiuillab.tieryourlife.feature.account.data.remote.ColourDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.ColourWriteDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.FacePhotoApi
+import com.artiuillab.tieryourlife.feature.account.data.remote.NoteCornerDto
+import com.artiuillab.tieryourlife.feature.account.data.remote.NoteCornerWriteDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.PhotoSlotDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.RemovedPhotoDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.RestoredPhotoDto
@@ -25,6 +27,8 @@ class ProxyFacePhotoSlotTest {
         override suspend fun settings() = SettingsDto(photo = photo)
 
         override suspend fun keepColour(colour: ColourWriteDto): ColourDto = error("not asked")
+
+        override suspend fun keepNoteCorner(corner: NoteCornerWriteDto): NoteCornerDto = error("not asked")
 
         override suspend fun removePhoto(): RemovedPhotoDto {
             photo = null

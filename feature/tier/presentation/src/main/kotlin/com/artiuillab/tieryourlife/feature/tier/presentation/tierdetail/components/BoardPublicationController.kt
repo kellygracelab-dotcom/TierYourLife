@@ -15,6 +15,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.repository.Published
 import com.artiuillab.tieryourlife.feature.tier.board.components.sheets.fixedInSettings
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.withoutNotes
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.BoardPublicationState
 import com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.PublicationPreview
@@ -64,7 +65,10 @@ internal class BoardPublicationController(
 
     private fun owner(): String? = (accounts.current() as? Account.SignedIn)?.recordKey
     private fun same(left: TierList, right: TierList): Boolean =
-        left.copy(rankingChoice = null, editedAt = null, favouritedAt = null) == right.copy(rankingChoice = null, editedAt = null, favouritedAt = null)
+        left.asPublished() == right.asPublished()
+
+    /** Without what no publish carries: words on the cards written meanwhile do not make it another list. */
+    private fun TierList.asPublished(): TierList = withoutNotes().copy(rankingChoice = null, editedAt = null, favouritedAt = null)
     private fun present(list: TierList, who: String?): Boolean = who == owner() && current()?.let { same(it, list) } == true
 
     fun accountChanged() {

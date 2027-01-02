@@ -5,6 +5,16 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 
+/** A person's own words about a card: nobody has written any yet, and every card stays as it was. */
+val MIGRATION_25_26 = object : Migration(25, 26) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE tier_items ADD COLUMN catalogueId TEXT")
+        db.execSQL("ALTER TABLE tier_items ADD COLUMN note TEXT")
+        db.execSQL("ALTER TABLE tier_items ADD COLUMN noteCreatedAt INTEGER")
+        db.execSQL("ALTER TABLE tier_items ADD COLUMN noteChangedAt INTEGER")
+    }
+}
+
 /** No board knows its list's revision yet: its next Update goes unchecked, as every one did, and learns it. */
 val MIGRATION_24_25 = object : Migration(24, 25) {
     override fun migrate(db: SupportSQLiteDatabase) {

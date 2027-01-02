@@ -49,4 +49,13 @@ data class TierItemEntity(
     val focusX: Float? = null,
     val focusY: Float? = null,
     val focusZoom: Float? = null,
-)
+    /** What the card is at its catalogue, `tmdb:movie:603`, from the search it was added by; stays when its picture changes. */
+    val catalogueId: String? = null,
+    /** The person's own words; [noteChangedAt] without them says they were taken away here, which the account has to hear. */
+    val note: String? = null,
+    val noteCreatedAt: Long? = null,
+    val noteChangedAt: Long? = null,
+) {
+    /** What a person wrote never reaches a log. */
+    override fun toString(): String = "TierItemEntity(id=$id, uid=$uid)"
+}

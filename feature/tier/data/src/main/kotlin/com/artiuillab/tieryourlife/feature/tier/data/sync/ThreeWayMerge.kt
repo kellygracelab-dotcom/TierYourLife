@@ -4,6 +4,8 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.dao.IncomingTier
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierItemEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
+import com.artiuillab.tieryourlife.feature.tier.domain.model.joinNotes
 import kotlinx.serialization.Serializable
 
 /**
@@ -29,11 +31,13 @@ internal class BoardSide(val board: TierListEntity, val tiers: List<TierEntity>,
 /** The merged board, ready for `replaceContents`; the star and this phone's own fields are the caller's. */
 internal class MergedBoard(val board: TierListEntity, val tiers: List<IncomingTier>)
 
-/** [settle] decides a field changed on both sides, where that is never a second board. */
+/** [settle] decides a field changed on both sides, where that is never a second board; [join] keeps both. */
 private class Field<E>(
     val name: String,
     val read: (E) -> String?,
     val settle: ((here: String?, there: String?) -> Pick)? = null,
+    /** Changed on both sides and both are kept, in one; null when they do not fit together. */
+    val join: ((ours: E, theirs: E) -> E?)? = null,
     val take: (into: E, from: E) -> E,
 )
 
@@ -88,10 +92,11 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
 
     /**
      * No last agreement to merge from: one board still when nothing but the
-     * game differs, the newer game on it (Coordinator and Web, 29.11).
+     * game and the person's own words differ: the newer game on it (Coordinator
+     * and Web, 29.11) and every word of both.
      */
-    fun mergeGameOnly(ours: BoardSide, theirs: BoardSide): MergedBoard? {
-        val bare = { side: BoardSide -> agreedOf("", BoardSide(side.board.copy(play = null), side.tiers, side.items)) }
+    fun mergeWithoutBase(ours: BoardSide, theirs: BoardSide): MergedBoard? {
+        val bare = { side: BoardSide -> agreedOf("", BoardSide(side.board.copy(play = null), side.tiers, side.items.map { it.copy(note = null) })) }
         val base = bare(ours)
         return if (base == bare(theirs)) merge(base, ours, theirs) else null
     }
@@ -157,7 +162,8 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
     /** A thing on one side only: new there, kept; or removed on the other, gone unless it changed meanwhile. */
     private fun keptBeside(before: Map<String, String?>?, now: Map<String, String?>): Unit? = when {
         before == null -> Unit
-        before == now -> null
+        // An agreement from before a field was kept says nothing of it, as a field with nothing in it does.
+        before.filterValues { it != null } == now.filterValues { it != null } -> null
         else -> throw Conflict()
     }
 
@@ -167,6 +173,11 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
             val there = field.read(theirs)
             val was = before[field.name]
             val settle = field.settle
+            val join = field.join
+            val oneSideAlone = field.name in before && here != there && (here == was || there == was)
+            if (join != null && !oneSideAlone) {
+                return@fold join(merged, theirs) ?: throw Conflict()
+            }
             val decided = when {
                 settle == null || here == there -> pick(was, here, there, field.name in before)
                 field.name in before && here == was -> Pick.THEIRS
@@ -225,10 +236,15 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
         Field("focus", { listOf(it.focusX, it.focusY, it.focusZoom).joinToString() }) { into, from ->
             into.copy(focusX = from.focusX, focusY = from.focusY, focusZoom = from.focusZoom)
         },
+        Field("note", { it.note }, join = ::joinedNotes) { into, from -> into.withNoteOf(from) },
     )
 
     private val placedFields: List<Field<PlacedCard>> = cardFields.map { field ->
-        Field<PlacedCard>(field.name, { field.read(it.item) }) { into, from -> into.copy(item = field.take(into.item, from.item)) }
+        Field<PlacedCard>(
+            field.name,
+            { field.read(it.item) },
+            join = field.join?.let { join -> { ours, theirs -> join(ours.item, theirs.item)?.let { ours.copy(item = it) } } },
+        ) { into, from -> into.copy(item = field.take(into.item, from.item)) }
     } + Field(TIER, { it.tier }) { into, from -> into.copy(tier = from.tier) }
 
     /**
@@ -248,4 +264,22 @@ internal class ThreeWayMerge(private val pictureIdOf: (String?) -> String?) {
         const val TIER = "tier"
         val SHARED_COPIES = listOf("published%2Fcatalogue%2F", "/published/catalogue/")
     }
+}
+
+private fun TierItemEntity.withNoteOf(from: TierItemEntity) =
+    copy(note = from.note, noteCreatedAt = from.noteCreatedAt, noteChangedAt = from.noteChangedAt)
+
+/** Words taken away on one side and changed on the other stay; changed on both, both stay, the newer first. */
+internal fun joinedNotes(ours: TierItemEntity, theirs: TierItemEntity): TierItemEntity? {
+    val here = ours.note ?: return ours.withNoteOf(theirs)
+    val there = theirs.note ?: return ours
+    // At the same moment the account's goes first, so that every device comes to the same text.
+    val oursNewer = (ours.noteChangedAt ?: 0) > (theirs.noteChangedAt ?: 0)
+    val text = if (oursNewer) joinNotes(here, there) else joinNotes(there, here)
+    if (text.length > CardNote.LONGEST_JOINED) return null
+    return ours.copy(
+        note = text,
+        noteCreatedAt = listOfNotNull(ours.noteCreatedAt, theirs.noteCreatedAt).minOrNull(),
+        noteChangedAt = listOfNotNull(ours.noteChangedAt, theirs.noteChangedAt).maxOrNull(),
+    )
 }

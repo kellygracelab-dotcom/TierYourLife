@@ -120,6 +120,13 @@ class BoardSyncEngine @Inject constructor(
             local = library.boards
             fingerprints = fingerprintsOf(library)
         }
+        if (!preferences.notesLearned(account)) {
+            runSuspendCatching { learnNotes(account, remote) }
+                .onFailure { failure -> Timber.w(failure, "Not every kept text was read") }
+            library = dao.libraryOf(account)
+            local = library.boards
+            fingerprints = fingerprintsOf(library)
+        }
         val records = dao.syncRecordsOf(account)
         val recorded = records.associateBy { it.listUid }
         val steps = planSync(
@@ -258,14 +265,8 @@ class BoardSyncEngine @Inject constructor(
      * field, which keeps the account's cover (coverAsLearned).
      */
     private suspend fun learnCoverIds(account: String, remote: Map<String, RemoteBoard>, fingerprints: Map<String, String>) {
-        val records = dao.syncRecordsOf(account).filter { it.listUid in fingerprints && remote[it.listUid]?.deleted == false }
-        val gate = Semaphore(COVER_READS_AT_ONCE)
-        val read = coroutineScope {
-            records.map { record ->
-                async { gate.withPermit { runSuspendCatching { api.board(record.listUid) }.getOrNull() } }
-            }.awaitAll()
-        }
-        records.zip(read).forEach { (record, theirs) ->
+        val read = readAgain(dao.syncRecordsOf(account).filter { it.listUid in fingerprints && remote[it.listUid]?.deleted == false })
+        read.forEach { (record, theirs) ->
             if (lock.stopAsked) return
             val incoming = theirs?.takeUnless { it.deleted } ?: return@forEach
             val pictureId = incoming.coverPictureId ?: return@forEach
@@ -275,7 +276,39 @@ class BoardSyncEngine @Inject constructor(
                 dao.learnCover(record.listUid, images.pathFor(pictureId))
             }
         }
-        if (null !in read) preferences.setCoverIdsLearned(account)
+        if (read.none { it.second == null }) preferences.setCoverIdsLearned(account)
+    }
+
+    /**
+     * A build before cards had words read past them, so a board it took down holds none here and a record saying the
+     * two agree. What it read and what it wrote down then differ: each such board is read once more, and its words
+     * are put on the cards, beside any written here since.
+     */
+    private suspend fun learnNotes(account: String, remote: Map<String, RemoteBoard>) {
+        val read = readAgain(
+            dao.syncRecordsOf(account).filter { it.remoteFingerprint != null && it.remoteFingerprint != it.fingerprint && remote[it.listUid]?.deleted == false },
+        )
+        read.forEach { (_, theirs) ->
+            if (lock.stopAsked) return
+            val incoming = theirs?.takeUnless { it.deleted } ?: return@forEach
+            dao.together {
+                val here = dao.boardByUid(incoming.uid)?.let { dao.itemsOf(it.id) }.orEmpty().associateBy { it.uid }
+                incoming.tiers(images::pathFor).flatMap { it.items }.filter { it.note != null }.forEach { theirs ->
+                    here[theirs.uid]?.let { ours -> joinedNotes(ours, theirs) }?.let { dao.updateItem(it) }
+                }
+            }
+        }
+        if (read.none { it.second == null }) preferences.setNotesLearned(account)
+    }
+
+    /** Each record's board as the account has it now; null where it did not come. */
+    private suspend fun readAgain(records: List<BoardSyncEntity>): List<Pair<BoardSyncEntity, KeptBoardDto?>> {
+        val gate = Semaphore(READS_AT_ONCE)
+        return coroutineScope {
+            records.map { record ->
+                async { record to gate.withPermit { runSuspendCatching { api.board(record.listUid) }.getOrNull() } }
+            }.awaitAll()
+        }
     }
 
     private suspend fun claimUnclaimed(
@@ -695,7 +728,7 @@ class BoardSyncEngine @Inject constructor(
     private fun keptTitleOf(item: TierItemEntity): String = keptCardTitle(item, images::pictureIdOf)
 
     private companion object {
-        const val COVER_READS_AT_ONCE = 4
+        const val READS_AT_ONCE = 4
 
         /** For [remember]: this write tells nothing of the account's star. */
         const val UNHEARD = Long.MIN_VALUE

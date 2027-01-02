@@ -326,6 +326,17 @@
     <string name="ranking_offer_google">Увійти через Google</string>
     <string name="tray_all_placed">Усі розкладено</string>
     <string name="view_picture">Відкрити картинку</string>
+    <string name="card_open">Відкрити</string>
+    <string name="note_empty">Ваші думки…</string>
+    <string name="note_field_name">Ваші думки: %1$s</string>
+    <string name="note_only_you">Бачите лише ви</string>
+    <string name="note_saved">Збережено</string>
+    <string name="note_done">Готово</string>
+    <string name="card_has_words">%1$s, є текст</string>
+    <string name="card_page_previous">Попередня картка</string>
+    <string name="card_page_next">Наступна картка</string>
+    <string name="board_corner_on_cards">Куточок на картках із текстом</string>
+    <string name="board_corner_on_cards_sub">Загнутий куточок там, де є ваші думки</string>
     <string name="picture_position">%1$d з %2$d</string>
     <string name="picture_count">%1$d з %2$d</string>
     <string name="picture_previous">Попередня картинка</string>

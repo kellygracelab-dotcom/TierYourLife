@@ -122,6 +122,10 @@
     <string name="action_remove">Entfernen</string>
     <string name="remove_dialog_title">Endgültig entfernen?</string>
     <string name="remove_dialog_body_list">%1$s und die %2$s werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">Dein Text auf %1$d Karte wird ebenfalls gelöscht.</item>
+        <item quantity="other">Dein Text auf %1$d Karten wird ebenfalls gelöscht.</item>
+    </plurals>
     <string name="menu_empty_trash">Papierkorb leeren</string>
     <string name="action_empty_trash">Papierkorb leeren</string>
     <string name="empty_trash_dialog_title">Papierkorb leeren?</string>

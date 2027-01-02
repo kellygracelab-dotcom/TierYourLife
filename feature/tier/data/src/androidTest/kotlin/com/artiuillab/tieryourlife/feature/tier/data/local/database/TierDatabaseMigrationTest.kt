@@ -88,6 +88,32 @@ class TierDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun migration25To26_keepsEveryCard_withNoWordsYet() {
+        helper.createDatabase(TEST_DB, 25).apply {
+            execSQL("INSERT INTO tier_lists (id, title, uid, ownerUid) VALUES (1, 'Films', 'board-1', 'alice')")
+            execSQL("INSERT INTO tiers (id, tierListId, position, label, colorLight, colorDark, isPool, uid) VALUES (1, 1, 0, 'S', '#111111', '#EEEEEE', 0, 'tier-1')")
+            execSQL(
+                "INSERT INTO tier_items (id, tierId, position, title, imageUrl, source, uid, focusX, focusY, focusZoom) " +
+                    "VALUES (1, 1, 0, 'Dune', 'https://i/dune.jpg', 'TMDB', 'card-1', 0.5, 0.2, 1.5)",
+            )
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, 26, true, MIGRATION_25_26)
+
+        // Through the view, which has to show the new columns too.
+        migrated.query("SELECT title, imageUrl, uid, focusZoom, note, noteCreatedAt, noteChangedAt, catalogueId FROM active_tier_items").use {
+            assertEquals(1, it.count)
+            check(it.moveToFirst())
+            assertEquals("Dune", it.getString(0))
+            assertEquals("https://i/dune.jpg", it.getString(1))
+            assertEquals("card-1", it.getString(2))
+            assertEquals(1.5, it.getDouble(3), 0.0)
+            assertTrue((4..7).all(it::isNull))
+        }
+    }
+
     // Codex AD07: no board knows its list's revision yet; its published id and fingerprint stay.
     @Test
     fun migration24To25_keepsEveryPublishedList_withNoRevisionYet() {

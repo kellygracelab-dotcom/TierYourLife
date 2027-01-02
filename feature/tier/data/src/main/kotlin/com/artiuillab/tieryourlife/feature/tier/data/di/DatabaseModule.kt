@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.data.di
 import android.content.Context
 import androidx.room.Room
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
+import com.artiuillab.tieryourlife.feature.tier.data.local.dao.CardNoteDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.GuestBoardsDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.OwnerDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.TierDao
@@ -22,6 +23,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_21
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_22_23
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_23_24
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_24_25
+import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_25_26
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_2_3
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_3_4
 import com.artiuillab.tieryourlife.feature.tier.data.local.database.MIGRATION_4_5
@@ -60,6 +62,7 @@ object DatabaseModule {
             MIGRATION_22_23,
             MIGRATION_23_24,
             MIGRATION_24_25,
+            MIGRATION_25_26,
         )
         .addCallback(FORGET_GALLERY_COVERS)
         // No destructive fallback of any kind. Opening a newer database with an
@@ -86,6 +89,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideGuestBoardsDao(database: TierDatabase): GuestBoardsDao = database.guestBoardsDao()
+
+    @Provides
+    @Singleton
+    fun provideCardNoteDao(database: TierDatabase): CardNoteDao = database.cardNoteDao()
 
     private const val DATABASE_NAME = "tier_your_life.db"
 }

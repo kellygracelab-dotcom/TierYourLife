@@ -56,7 +56,7 @@ internal class Agreements(
      * Changed here and in the account since the last agreement: the account's
      * changes are taken into the board here, as long as no field of one thing
      * changed on both sides. With no agreement to merge from, only a board that
-     * differs in nothing but its game is one board still, the newer game on it.
+     * differs in nothing but its game and the words on its cards is one board still, the newer game and all the words on it.
      * False leaves the board as it was, for a second one.
      * [settle] writes the text as the account keeps it first, as a write would.
      */
@@ -69,7 +69,7 @@ internal class Agreements(
         dao.together {
             val here = dao.boardByUid(theirs.uid) ?: return@together
             val ours = sideOf(here)
-            val result = (if (base != null) merger.merge(base, ours, sideOf(theirs)) else merger.mergeGameOnly(ours, sideOf(theirs))) ?: return@together
+            val result = (if (base != null) merger.merge(base, ours, sideOf(theirs)) else merger.mergeWithoutBase(ours, sideOf(theirs))) ?: return@together
             val star = laterStar(here.star, theirs.star)
             val board = result.board.copy(favouritedAt = star.at, favouriteChangedAt = star.changedAt, publishedRevision = lowerBase(here, sideOf(theirs).board))
             dao.replaceContents(board, result.tiers)

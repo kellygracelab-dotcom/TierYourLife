@@ -62,6 +62,9 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.LocalTileReveal
 import com.artiuillab.tieryourlife.feature.tier.board.components.LocalTileShimmer
 import com.artiuillab.tieryourlife.feature.tier.board.components.TileReveal
 import com.artiuillab.tieryourlife.feature.tier.board.components.isOffline
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.LocalNoteMarks
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.folded
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.noteCornerFor
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CardPicturePreviews
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import kotlinx.coroutines.delay
@@ -89,7 +92,7 @@ fun ItemTile(
     LaunchedEffect(item.id) { drawn(item.id) }
     if (item.imageUrl == null && width >= TEXT_CARD_MIN_WIDTH) {
         val bordered = width == COMPACT_TILE_WIDTH || width == ROOMY_TILE_WIDTH
-        TextCard(title = item.title, width = width, height = height, bordered = bordered, ownBackground = background)
+        TextCard(title = item.title, width = width, height = height, bordered = bordered, ownBackground = background, corner = noteCornerFor(item, width))
         return
     }
     val surface = background.takeOrElse { tileSurface() }
@@ -97,6 +100,7 @@ fun ItemTile(
         modifier = Modifier
             .width(width)
             .height(height)
+            .folded(noteCornerFor(item, width), width)
             .clip(RoundedCornerShape(6.dp))
             .background(surface),
         contentAlignment = Alignment.Center,
@@ -233,9 +237,12 @@ private fun TileName(title: String) {
     )
 }
 
-/** What a screen reader says for a card: its name, or the word for a card that shows only its picture. */
+/** What a screen reader says for a card: its name, or the word for a card that shows only its picture; on one's own rows, that it has words. */
 @Composable
-internal fun TierItem.spokenName(): String = title.ifBlank { stringResource(R.string.card_unnamed) }
+internal fun TierItem.spokenName(): String {
+    val name = title.ifBlank { stringResource(R.string.card_unnamed) }
+    return if (LocalNoteMarks.current == null || note == null) name else stringResource(R.string.card_has_words, name)
+}
 
 /**
  * White on a shade that darkens toward the foot, so a light poster still

@@ -142,6 +142,12 @@
     <string name="action_remove">Видалити</string>
     <string name="remove_dialog_title">Видалити назавжди?</string>
     <string name="remove_dialog_body_list">«%1$s» та його %2$s буде видалено з цього пристрою. Це неможливо скасувати.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">Разом із цим видалиться ваш текст у %1$d картки.</item>
+        <item quantity="few">Разом із цим видалиться ваш текст у %1$d карток.</item>
+        <item quantity="many">Разом із цим видалиться ваш текст у %1$d карток.</item>
+        <item quantity="other">Разом із цим видалиться ваш текст у %1$d картки.</item>
+    </plurals>
     <string name="menu_empty_trash">Очистити кошик</string>
     <string name="action_empty_trash">Очистити кошик</string>
     <string name="empty_trash_dialog_title">Очистити кошик?</string>

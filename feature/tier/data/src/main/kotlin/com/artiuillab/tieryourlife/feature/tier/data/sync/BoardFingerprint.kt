@@ -80,6 +80,7 @@ object BoardFingerprint {
         // Last, and only on a cover with a focus chosen, in whole steps as the site writes it.
         board.coverFocus()?.let { focus -> digest.write(COVER_FOCUS, *focus.fingerprintParts.toTypedArray()) }
         digest.writePictureFocus(items, pictureIdOf)
+        items.filter { it.note != null }.sortedBy { it.uid }.forEach { digest.write(NOTE, it.uid, it.note) }
 
         return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
     }
@@ -96,6 +97,7 @@ object BoardFingerprint {
     private const val ANONYMOUS = "anonymous"
     private const val COVER_FOCUS = "coverFocus"
     private const val PICTURE_FOCUS = "pictureFocus"
+    private const val NOTE = "note"
 
     /**
      * The saved game as both clients write it, not as the server's bytes

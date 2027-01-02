@@ -300,6 +300,17 @@
     <string name="ranking_offer_google">Sign in with Google</string>
     <string name="tray_all_placed">All placed</string>
     <string name="view_picture">View picture</string>
+    <string name="card_open">Open</string>
+    <string name="note_empty">Your thoughts…</string>
+    <string name="note_field_name">Your thoughts on %1$s</string>
+    <string name="note_only_you">Only you see this</string>
+    <string name="note_saved">Saved</string>
+    <string name="note_done">Done</string>
+    <string name="card_has_words">%1$s, has text</string>
+    <string name="card_page_previous">Previous card</string>
+    <string name="card_page_next">Next card</string>
+    <string name="board_corner_on_cards">Corner on cards with text</string>
+    <string name="board_corner_on_cards_sub">A folded corner where you wrote your thoughts</string>
     <string name="picture_position">%1$d of %2$d</string>
     <string name="picture_count">%1$d of %2$d</string>
     <string name="picture_previous">Previous picture</string>

@@ -6,6 +6,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.mapper.toDomain
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.withoutNotes
 
 /**
  * Called inside the DAO transaction. Existing cards keep database and sync identities. Saved over a copy of
@@ -14,7 +15,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
  */
 internal suspend fun TierDao.reconcileReaderCopy(previous: TierList, board: TierList, owner: String?, version: Long) {
     val actual = getTierListWithTiers(previous.id, owner)?.toDomain()
-    check(actual != null && actual.uid == previous.uid && actual.tiers == previous.tiers && actual.originVersion == previous.originVersion)
+    check(actual != null && actual.uid == previous.uid && actual.tiers.withoutNotes() == previous.tiers.withoutNotes() && actual.originVersion == previous.originVersion)
     val renumbered = actual.originVersion != version
     if (renumbered) {
         clearSourceIndices(actual.id)
@@ -75,6 +76,7 @@ private suspend fun TierDao.putCard(old: TierItem?, card: TierItem, tierId: Long
             uid = freeUid(card.uid.takeIf { card.sourceIndex == null }.orEmpty()),
             credit = card.credit, attribution = card.attribution, sourceIndex = card.sourceIndex,
             focusX = card.focus?.x, focusY = card.focus?.y, focusZoom = card.focus?.zoom,
+            note = card.note?.text, noteCreatedAt = card.note?.createdAt, noteChangedAt = card.note?.changedAt,
         ),
     )
 }

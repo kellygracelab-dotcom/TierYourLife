@@ -57,3 +57,16 @@ internal const val BOARDS_WITH_IGDB = """
     WHERE l.ownerUid IS :owner AND i.deletedAt IS NULL
         AND (i.attribution LIKE '%"source":"igdb"%' OR (i.attribution IS NULL AND i.imageUrl LIKE 'https://images.igdb.com/%'))
 """
+
+/** The trash, the last deleted first. */
+internal const val DELETED_BOARDS = """
+    SELECT l.id AS id, l.title AS title, l.deletedAt AS deletedAt, l.publishedId AS publishedId, l.rankingOf AS rankingOf,
+        l.coverImageUrl AS coverImageUrl, l.coverImageUrls AS coverImageUrls, l.uid AS uid,
+        (SELECT COUNT(*) FROM tier_items i
+            JOIN tiers t ON i.tierId = t.id
+            WHERE t.tierListId = l.id AND i.deletedAt IS NULL) AS itemCount,
+        (SELECT COUNT(*) FROM tier_items i JOIN tiers t ON i.tierId = t.id WHERE t.tierListId = l.id AND i.note IS NOT NULL) AS notes
+    FROM tier_lists l
+    WHERE l.deletedAt IS NOT NULL AND l.ownerUid IS :owner
+    ORDER BY l.deletedAt DESC
+"""

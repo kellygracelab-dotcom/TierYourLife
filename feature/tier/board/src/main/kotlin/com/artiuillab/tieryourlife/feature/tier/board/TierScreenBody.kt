@@ -64,9 +64,15 @@ import com.artiuillab.tieryourlife.feature.tier.board.components.cardsInShownOrd
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.FloatingDragTile
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TierDragController
 import com.artiuillab.tieryourlife.feature.tier.board.components.drag.TrashTarget
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardScreens
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.LocalNoteMarks
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.NoteMarks
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.rememberCardScreens
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPickedCard
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalPictureTap
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.itemOf
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.pictureOf
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.rememberLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.rememberPickedCard
@@ -140,6 +146,8 @@ internal fun TierScreenBody(
     footer: (@Composable () -> Unit)? = null,
     indexBeside: Boolean = false,
     picturesAhead: List<String> = emptyList(),
+    cardScreens: CardScreens = rememberCardScreens(),
+    largePictures: LargePictures = rememberLargePictures(),
 ) {
     val onBack = actions.onBack
     val onAddClick = actions.onAddClick
@@ -206,9 +214,9 @@ internal fun TierScreenBody(
     }
     val layoutDirection = LocalLayoutDirection.current
     val dragController = remember { TierDragController() }
-    val chooser = rememberSaveable { mutableStateOf<Long?>(null) }
-    val viewing = rememberSaveable { mutableStateOf<Long?>(null) }
-    val largePictures = rememberLargePictures()
+    val chooser = cardScreens.details
+    val viewing = cardScreens.picture
+    val openPage: ((Long) -> Unit)? = actions.words?.let { words -> { id -> list.itemOf(id)?.let { cardScreens.openPage(it, words) } } }
     val renamingItem = rememberSaveable { mutableStateOf<Long?>(null) }
     val onCardLifted by rememberUpdatedState(actions.onCardLifted)
     LaunchedEffect(dragController) {
@@ -371,7 +379,7 @@ internal fun TierScreenBody(
         }
         // Nothing to place here, on someone's own order or a cover: a tap opens the picture.
         val pictureTap: ((Long) -> Unit)? = if (arrangeable && !glanceable) null else ({ viewing.value = it })
-        val pickedCard = rememberPickedCard(list, if (tapOffered) tapPlacing.picked(list) else null) { viewing.value = it }
+        val pickedCard = rememberPickedCard(list, if (tapOffered) tapPlacing.picked(list) else null, hasPage = openPage != null) { openPage?.invoke(it) ?: run { viewing.value = it } }
         // Back lets the picked card go before it leaves the board.
         BackHandler(enabled = tapOffered && tapPlacing.picked(list) != null) { tapPlacing.letGo() }
         val placing: ((Long) -> Unit)? = if (tapPicked != null) {
@@ -424,7 +432,11 @@ internal fun TierScreenBody(
                     onPick = { itemId ->
                         // The details show the picture and open it: it is on its way before they are drawn.
                         val picture = list.pictureOf(itemId)?.also(largePictures::ask)
-                        if (pictureTap != null && picture != null) pictureTap(itemId) else chooser.value = itemId
+                        when {
+                            pictureTap != null && picture != null -> pictureTap(itemId)
+                            openPage != null && !glanceable -> openPage(itemId)
+                            else -> chooser.value = itemId
+                        }
                     },
                     onEditTier = { tierId -> if (onReaderMoreClick == null || actions.readerTierEditable) editingTierId = tierId },
                     onGenerateClick = onGenerateClick,
@@ -436,6 +448,7 @@ internal fun TierScreenBody(
 
         val headerFolded by remember(headerState) { derivedStateOf { headerState.collapsedFraction > FOLDED_TITLE_FROM } }
         val scrollSpot = remember { mutableStateOf<BoardScrollSpot?>(null) }
+        val noteMarks = if (openPage == null) null else NoteMarks(folded = layoutMemory.cornerOnCards)
         CompositionLocalProvider(
             LocalTierRowDensity provides rowDensity,
             LocalCardDrawn provides cardDrawn,
@@ -452,6 +465,7 @@ internal fun TierScreenBody(
             LocalPictureTap provides pictureTap,
             LocalLargePictures provides largePictures,
             LocalPickedCard provides pickedCard,
+            LocalNoteMarks provides noteMarks,
             LocalReturnToPool provides if (tapPicked != null && pool != null && pool.items.none { it.id == tapPicked }) {
                 { tapPlacing.place(list, pool.id) }
             } else {
@@ -500,7 +514,7 @@ internal fun TierScreenBody(
                     )
                 }
             }
-            FloatingDragTile(dragController)
+            CompositionLocalProvider(LocalNoteMarks provides noteMarks) { FloatingDragTile(dragController) }
         }
 
         val poolTop = pool?.id?.takeUnless { poolBeside }?.let { dragController.tierBounds(it)?.top }

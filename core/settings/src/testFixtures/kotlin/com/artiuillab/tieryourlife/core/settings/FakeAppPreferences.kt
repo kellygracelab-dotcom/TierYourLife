@@ -7,6 +7,8 @@ class FakeAppPreferences(
     private var trashCount: Int = 0,
     /** Learned unless a test says otherwise: the one-time cover pass is its own tests' business. */
     private val coverIdsLearned: Boolean = true,
+    /** The same for the one-time pass for the words on cards. */
+    private var notesLearned: Boolean = true,
 ) : AppPreferences {
     private val hiddenLists = mutableMapOf<String, String>()
     private val hiddenAuthors = mutableMapOf<String, String>()
@@ -89,6 +91,20 @@ class FakeAppPreferences(
 
     override fun setCoverIdsLearned(account: String) {
         learnedCoverIds += account
+    }
+
+    override fun notesLearned(account: String): Boolean = notesLearned
+
+    override fun setNotesLearned(account: String) {
+        notesLearned = true
+    }
+
+    var corner: NoteCornerSetting? = null
+
+    override fun noteCorner(): NoteCornerSetting? = corner
+
+    override fun setNoteCorner(setting: NoteCornerSetting) {
+        corner = setting
     }
 
     var reviewAsked = false

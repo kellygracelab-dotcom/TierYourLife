@@ -20,18 +20,23 @@ internal fun TierList.pictures(): List<ShownPicture> {
     return (ranked + pool).flatMap { tier -> tier.items.filter { it.imageUrl != null }.map { ShownPicture(it, tier) } }
 }
 
-internal fun TierList.pictureOf(itemId: Long): String? = tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == itemId } }?.imageUrl
+internal fun TierList.itemOf(itemId: Long): TierItem? = tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == itemId } }
 
-/** The card a tap picked, for the panel that says what to do with it; [onView] is null for a card without a picture. */
-internal class PickedCard(val item: TierItem, val onView: (() -> Unit)?)
+internal fun TierList.pictureOf(itemId: Long): String? = itemOf(itemId)?.imageUrl
+
+/**
+ * The card a tap picked, for the panel that says what to do with it. [onView] opens its page on one's own list, and its
+ * picture elsewhere: null there for a card without one.
+ */
+internal class PickedCard(val item: TierItem, val hasPage: Boolean, val onView: (() -> Unit)?)
 
 /** The card with [id] as the panel shows it; nothing while a tip only rings one. */
 @Composable
-internal fun rememberPickedCard(list: TierList, id: Long?, onView: (Long) -> Unit): PickedCard? {
+internal fun rememberPickedCard(list: TierList, id: Long?, hasPage: Boolean, onView: (Long) -> Unit): PickedCard? {
     val view by rememberUpdatedState(onView)
-    return remember(list, id) {
+    return remember(list, id, hasPage) {
         val item = id?.let { picked -> list.tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == picked } } }
-        item?.let { card -> PickedCard(card, onView = if (card.imageUrl == null) null else ({ view(card.id) })) }
+        item?.let { card -> PickedCard(card, hasPage, onView = if (card.imageUrl == null && !hasPage) null else ({ view(card.id) })) }
     }
 }
 

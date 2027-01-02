@@ -29,6 +29,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.CardNotes
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
 import kotlinx.coroutines.cancel
@@ -93,7 +94,7 @@ class PublicationPreviewUiTest {
         compose.runOnUiThread {
             vm = TierDetailViewModel(
             boards, service, accounts, SavedStateHandle(mapOf("tierListId" to 1L)),
-            BoardSync.None, ReviewMoments.None, UploadAllowance.None, Usage.None, FakeAppPreferences(), null, PushAsks.None,
+            BoardSync.None, ReviewMoments.None, UploadAllowance.None, Usage.None, FakeAppPreferences(), null, PushAsks.None, OwnCardWords(NoNotes, Usage.None),
         )
         }
         val links = OriginalLinkViewModel(FakeAppPreferences())
@@ -109,4 +110,9 @@ class PublicationPreviewUiTest {
         compose.waitUntil(5_000) { vm.screen.value.board is TierDetailUiState.Success }
         return boards
     }
+}
+
+private object NoNotes : CardNotes {
+    override suspend fun keep(itemId: Long, text: String, seen: String) = text
+    override suspend fun any() = false
 }

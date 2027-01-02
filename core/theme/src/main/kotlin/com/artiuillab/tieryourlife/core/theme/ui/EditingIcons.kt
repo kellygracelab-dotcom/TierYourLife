@@ -104,6 +104,21 @@ fun ChevronRightIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize, autoMirr
 }
 
 @Composable
+fun LockIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
+    val stroke = 1.7f * scale
+    drawRoundRect(
+        color,
+        topLeft = Offset(5f * scale, 10.5f * scale),
+        size = Size(14f * scale, 10f * scale),
+        cornerRadius = CornerRadius(2f * scale),
+        style = Stroke(stroke),
+    )
+    drawArc(color, 180f, 180f, false, Offset(8f * scale, 4f * scale), Size(8f * scale, 8f * scale), style = Stroke(stroke))
+    drawLine(color, Offset(8f * scale, 8f * scale), Offset(8f * scale, 10.5f * scale), stroke)
+    drawLine(color, Offset(16f * scale, 8f * scale), Offset(16f * scale, 10.5f * scale), stroke)
+}
+
+@Composable
 fun TuneIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize, autoMirror = true) { scale ->
     val trackStroke = 1.3f * scale
     val knobStroke = 1.8f * scale

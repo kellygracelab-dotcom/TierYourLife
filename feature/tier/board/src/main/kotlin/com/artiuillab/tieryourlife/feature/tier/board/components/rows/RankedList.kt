@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.settings.Features
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -117,7 +118,7 @@ private fun RankedItemRow(entry: RankedEntry, onSelect: (itemId: Long) -> Unit) 
     val description = String.format(
         stringResource(R.string.tier_detail_ranked_row_description),
         entry.position,
-        entry.item.title,
+        entry.item.spokenName(),
         entry.tier.label,
     )
 
@@ -156,12 +157,12 @@ private fun RankedItemRow(entry: RankedEntry, onSelect: (itemId: Long) -> Unit) 
 private val TIER_BADGE_MAX_WIDTH = 96.dp
 
 @Composable
-internal fun TierBadge(tier: Tier) {
+internal fun TierBadge(tier: Tier, height: Dp = 24.dp) {
     val colors = tierRowColors(tier.colorLight, tier.colorDark).forSmallText()
     Box(
         modifier = Modifier
-            .height(24.dp)
-            .widthIn(min = 24.dp, max = TIER_BADGE_MAX_WIDTH)
+            .height(height)
+            .widthIn(min = height, max = TIER_BADGE_MAX_WIDTH)
             .clip(RoundedCornerShape(6.dp))
             .background(colors.band)
             .padding(horizontal = 6.dp),

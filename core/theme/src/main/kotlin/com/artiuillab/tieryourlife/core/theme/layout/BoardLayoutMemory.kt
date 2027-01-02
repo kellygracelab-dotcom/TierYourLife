@@ -24,6 +24,9 @@ interface BoardLayoutMemory {
     /** Each picture's name on a strip along its foot; on unless turned off, for every list. */
     var namesOnCards: Boolean
 
+    /** A folded corner on the cards the person wrote about; on unless turned off, on every device of the account. */
+    var cornerOnCards: Boolean
+
     companion object {
         val DockRowChoices = listOf(1, 2, 4)
         const val DEFAULT_DOCK_ROWS = 2
@@ -36,6 +39,7 @@ class InMemoryBoardLayoutMemory : BoardLayoutMemory {
     override var poolDockRows: Int by mutableStateOf(BoardLayoutMemory.DEFAULT_DOCK_ROWS)
     override var oneCardAtATime: Boolean by mutableStateOf(false)
     override var namesOnCards: Boolean by mutableStateOf(true)
+    override var cornerOnCards: Boolean by mutableStateOf(true)
 }
 
 val LocalBoardLayoutMemory = staticCompositionLocalOf<BoardLayoutMemory> { InMemoryBoardLayoutMemory() }

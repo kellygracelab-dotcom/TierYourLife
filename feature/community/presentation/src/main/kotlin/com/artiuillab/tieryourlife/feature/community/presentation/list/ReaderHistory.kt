@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.presentation.list
 
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
+import com.artiuillab.tieryourlife.feature.tier.domain.model.withoutNotes
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.UUID
 
@@ -23,7 +24,7 @@ internal class ReaderHistory(private val state: MutableStateFlow<CommunityListUi
             val current = state.value as? CommunityListUiState.Success ?: return null
             val baseline = if (current.peeking) current.mine else current.shown
             if (current.own || current.arriving || current.saving) return null
-            if (board.tiers == baseline.tiers) return null
+            if (board.tiers.withoutNotes() == baseline.tiers.withoutNotes()) return null
             // What Rankings has, when this is the first change to it seen here.
             val rankingAt = current.rankingAt ?: current.mine.takeIf { current.rankingShown && !current.unsaved }
             val replaced = anew && current.hasDraft

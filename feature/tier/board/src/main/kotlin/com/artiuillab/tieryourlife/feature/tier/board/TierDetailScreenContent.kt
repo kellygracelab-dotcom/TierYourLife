@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
@@ -34,6 +36,12 @@ import com.artiuillab.tieryourlife.core.theme.messages.UserMessage
 import com.artiuillab.tieryourlife.core.theme.preview.TierYourLifeDevicePreviews
 import com.artiuillab.tieryourlife.core.theme.ui.text
 import com.artiuillab.tieryourlife.feature.tier.board.components.BoardIndex
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardPageLayer
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardScreens
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.rememberCardScreens
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LargePictures
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
+import com.artiuillab.tieryourlife.feature.tier.board.components.picture.rememberLargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.previewTierList
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ProvideTextCardFitters
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.ReaderHeaderActions
@@ -95,8 +103,13 @@ fun TierDetailScreenContent(
         val wantBoardsBeside by rememberUpdatedState(onBoardsBesideWanted)
         LaunchedEffect(roomForIndex) { if (roomForIndex) wantBoardsBeside() }
         val showsIndex = roomForIndex && allLists.size > 1
+        val cardScreens = rememberCardScreens()
+        val largePictures = rememberLargePictures()
+        val list = (state as? TierDetailUiState.Success)?.list
+        val pageOpen = list != null && actions.words != null && cardScreens.page.value != null
 
-        Row(Modifier.fillMaxSize()) {
+        // Under a card's page the board keeps its place, and a screen reader does not go there.
+        Row(Modifier.fillMaxSize().then(if (pageOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
             if (showsIndex) {
                 BoardIndex(
                     lists = allLists,
@@ -126,8 +139,13 @@ fun TierDetailScreenContent(
                     footer = footer,
                     indexBeside = showsIndex,
                     picturesAhead = picturesAhead,
+                    cardScreens = cardScreens,
+                    largePictures = largePictures,
                 )
             }
+        }
+        if (list != null && actions.words != null) {
+            CompositionLocalProvider(LocalLargePictures provides largePictures) { CardPageLayer(list, actions.words, cardScreens) }
         }
     }
 }
@@ -156,6 +174,8 @@ private fun TierDetailPane(
     footer: (@Composable () -> Unit)?,
     indexBeside: Boolean,
     picturesAhead: List<String>,
+    cardScreens: CardScreens,
+    largePictures: LargePictures,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         when (state) {
@@ -202,6 +222,8 @@ private fun TierDetailPane(
                     footer = footer,
                     indexBeside = indexBeside,
                     picturesAhead = picturesAhead,
+                    cardScreens = cardScreens,
+                    largePictures = largePictures,
                 )
             }
 
