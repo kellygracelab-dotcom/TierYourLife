@@ -55,6 +55,7 @@ class CardPageScreenshotTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val pictures = DrawnPictures()
+    private var list = LIST
 
     @Before
     fun drawPictures() = pictures.install(composeRule.activity)
@@ -118,6 +119,18 @@ class CardPageScreenshotTest {
     @Config(sdk = [35], qualifiers = FOLD)
     fun fold() = page("note_page_fold", FEW)
 
+    /** As wide as the column of words, and no wider. */
+    @Test
+    @Config(sdk = [35], qualifiers = FOLD)
+    fun fold_veryWidePicture() = page("note_page_fold_wide", WIDE)
+
+    @Test
+    @Config(sdk = [35], qualifiers = PHONE)
+    fun long_listNameInTwoLines() {
+        list = LIST.copy(title = "Films that stayed with me for a very long time")
+        page("note_page_long_list_name", MANY)
+    }
+
     @Test
     @Config(sdk = [35], qualifiers = TABLET_LANDSCAPE)
     fun tablet() = page("note_page_tablet", MANY)
@@ -154,7 +167,7 @@ class CardPageScreenshotTest {
                 ) {
                     TierYourLifeTheme(darkTheme = dark) {
                         Box(Modifier.fillMaxSize()) {
-                            TierDetailScreenContent(state = TierDetailUiState.Success(LIST), actions = TierDetailActions(words = WordsInMemory()))
+                            TierDetailScreenContent(state = TierDetailUiState.Success(list), actions = TierDetailActions(words = WordsInMemory()))
                         }
                     }
                 }
@@ -181,6 +194,7 @@ class CardPageScreenshotTest {
         const val FEW = 2L
         const val MANY = 3L
         const val PLAIN = 4L
+        const val WIDE = 7L
 
         val LONG = """
             I saw it in the cinema the week it came out and did not sleep that night. The docking scene is the loudest silence I have heard.
@@ -210,7 +224,7 @@ class CardPageScreenshotTest {
                     TierItem(5, "Portrait of a Lady on Fire", null),
                 ),
                 ),
-                Tier(3, "B", "#B88A00", "#D8C05A", emptyList()),
+                Tier(3, "B", "#B88A00", "#D8C05A", listOf(TierItem(WIDE, "Dunkirk", "https://img.test/1800x600/7.jpg"))),
                 Tier(4, "Pool", "#000000", "#000000", listOf(TierItem(6, "Stalker", "https://img.test/600x900/6.jpg", note = note("Rain."))), isPool = true),
             ),
         )

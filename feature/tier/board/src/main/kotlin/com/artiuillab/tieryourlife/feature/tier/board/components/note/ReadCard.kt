@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.navigationBarBottom
@@ -73,6 +74,9 @@ internal class PageRoom(val width: Dp, val height: Dp) {
     val short: Boolean get() = WindowShape.isShort(height)
     val wide: Boolean get() = width >= WindowShape.WideFrom
     val column: Dp get() = if (wide || short) WIDEST_TEXT else if (width >= WindowShape.MediumFrom) MEDIUM_COLUMN else Dp.Unspecified
+
+    /** What a picture over the words may take of it. */
+    val frameWidth: Dp get() = (if (column.isSpecified) minOf(width, column) else width) - SIDE * 2
 }
 
 /** How the words are set, by how many there are; only while they are read. */
@@ -133,7 +137,7 @@ private fun StackedPage(
 
                 centred -> {
                     Spacer(Modifier.height(8.dp))
-                    Poster(card.item, DpSize(room.width - SIDE * 2, minOf(POSTER_HIGHEST, room.height * POSTER_SHARE)), onPicture)
+                    Poster(card.item, DpSize(room.frameWidth, minOf(POSTER_HIGHEST, room.height * POSTER_SHARE)), onPicture)
                     Spacer(Modifier.height(22.dp))
                     CardName(card, listName, NameSize(26, 32), centred = true)
                 }
@@ -203,9 +207,10 @@ private fun CardName(card: PlacedCard, listName: String, name: NameSize, centred
             if (!card.tier.isPool) TierBadge(card.tier, height = 26.dp)
             Text(
                 text = listName,
+                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp).saying(listName),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -325,10 +330,10 @@ internal fun String.passages(): List<Passage> {
 }
 
 @Composable
-internal fun plainWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 28.sp)
+internal fun plainWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 28.sp, letterSpacing = 0.sp)
 
 @Composable
-private fun largeWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 24.sp, lineHeight = 33.sp)
+private fun largeWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 24.sp, lineHeight = 33.sp, letterSpacing = 0.sp)
 
 internal const val SHORT_UP_TO = 100
 private val EMPTY_LINES = Regex("""\n[^\S\n]*\n\s*""")
