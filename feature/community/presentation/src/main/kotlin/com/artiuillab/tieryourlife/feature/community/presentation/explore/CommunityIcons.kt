@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import com.artiuillab.tieryourlife.core.theme.ui.VectorIcon
 
-/** The few signs Community needs that the app had not drawn yet: cloud_off, refresh, arrow_upward, schedule, group, open_in_full, remove, arrow_forward. */
+/** The few signs Community needs that the app had not drawn yet: cloud_off, refresh, arrow_upward, group, open_in_full, remove, arrow_forward. */
 private const val STROKE = 1.8f
 
 private fun line(scale: Float) = Stroke(width = STROKE * scale, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -60,17 +60,6 @@ internal fun ArrowForwardIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize,
         lineTo(13.5f * s, 17.5f * s)
     }
     drawPath(head, color, style = line(s))
-}
-
-@Composable
-internal fun ScheduleIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { s ->
-    drawCircle(color, 8.5f * s, Offset(12f * s, 12f * s), style = line(s))
-    val hands = Path().apply {
-        moveTo(12f * s, 7.5f * s)
-        lineTo(12f * s, 12f * s)
-        lineTo(15f * s, 14f * s)
-    }
-    drawPath(hands, color, style = line(s))
 }
 
 @Composable

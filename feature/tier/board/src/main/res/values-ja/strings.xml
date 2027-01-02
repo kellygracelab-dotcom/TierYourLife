@@ -23,7 +23,6 @@
     <string name="list_settings_public">公開</string>
     <string name="list_settings_public_banned_forever">モデレーターがあなたのリストを1つ取り下げたため、今後は公開できません。</string>
     <string name="list_settings_public_banned_until">モデレーターがあなたのリストを1つ取り下げました。%1$s から再び公開できます。</string>
-    <string name="list_settings_public_body">誰でもこのリストを開いて、自分で並べられます。</string>
     <string name="list_settings_public_failed">このリストを公開できませんでした。もう一度お試しください。</string>
     <string name="list_settings_public_images">公開すると、自分で撮った写真や生成した画像も含め、リストの画像も一緒に送られます。どれも先に確認されます。</string>
     <string name="list_settings_public_needs_account">公開するには Google でログインしてください。読むことと保存はアカウントなしでできます。</string>
@@ -169,8 +168,9 @@
     <string name="board_publish">公開</string>
     <string name="board_publish_update">更新</string>
     <string name="board_publish_ranking">ランキングに表示</string>
-    <string name="list_settings_published_status">公開中 ✓</string>
-    <string name="list_settings_ranked_status">ランキングに表示中 ✓</string>
+    <string name="list_settings_published_status">公開中</string>
+    <string name="list_settings_not_published">未公開</string>
+    <string name="list_settings_not_published_body">自分だけに表示されます。公開すると、誰でも開いて自分で並べられます</string>
     <string name="list_settings_take_down">取り下げる</string>
     <string name="list_settings_publication">公開</string>
     <string name="list_settings_group_list">リスト</string>

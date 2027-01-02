@@ -75,6 +75,8 @@ import com.artiuillab.tieryourlife.core.theme.ui.FlagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.HideIcon
 import com.artiuillab.tieryourlife.core.theme.ui.IgdbNotice
 import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroup
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroupDivider
 import com.artiuillab.tieryourlife.core.theme.ui.TmdbNotice
 import com.artiuillab.tieryourlife.core.theme.ui.WaitingBadge
 import com.artiuillab.tieryourlife.core.theme.ui.waitingText
@@ -86,8 +88,6 @@ import com.artiuillab.tieryourlife.feature.settings.presentation.components.Colo
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.HowItWorksSheet
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.LanguageRow
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.OpenOutsideIcon
-import com.artiuillab.tieryourlife.feature.settings.presentation.components.SettingsGroup
-import com.artiuillab.tieryourlife.feature.settings.presentation.components.SettingsGroupDivider
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.StopBackingUpDialog
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.SwitchRow
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.ThemeSection

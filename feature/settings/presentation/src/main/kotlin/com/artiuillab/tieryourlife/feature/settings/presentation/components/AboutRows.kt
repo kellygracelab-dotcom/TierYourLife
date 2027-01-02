@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.artiuillab.tieryourlife.core.settings.AppLinks
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroupDivider
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.core.theme.ui.StarIcon
 import com.artiuillab.tieryourlife.feature.settings.presentation.LeadsTo

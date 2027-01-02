@@ -1,34 +1,44 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.sheets
 
 import android.content.res.Resources
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.artiuillab.tieryourlife.core.theme.ui.OpenInNewIcon
+import androidx.compose.ui.unit.sp
+import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
+import com.artiuillab.tieryourlife.core.theme.ui.CloudDoneIcon
+import com.artiuillab.tieryourlife.core.theme.ui.CloudUploadIcon
+import com.artiuillab.tieryourlife.core.theme.ui.LockIcon
+import com.artiuillab.tieryourlife.core.theme.ui.ScheduleIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ShareIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
@@ -45,9 +55,8 @@ import java.util.Locale
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
 /**
- * One Publication row (Danylo, 16.11.2026). Before: a line saying what will
- * happen, then Publish or Show in Rankings, which go at once. Once out: the
- * status, then Update (filled while the board has moved on), View and Take down.
+ * How the list stands with others, then the one thing to do about it. Before: Publish or Show in Rankings,
+ * which go at once. Once out: Update, filled while the board has moved on, and Share beside it.
  */
 @Composable
 internal fun PublishSection(
@@ -61,179 +70,177 @@ internal fun PublishSection(
     updateReview: UpdateReview?,
     onPublish: (Publishing) -> Unit,
     onAddCards: () -> Unit,
-    onOpenInCommunity: (() -> Unit)?,
     onShareLink: (() -> Unit)?,
-) = PublishSection(
-    published = published,
-    asRankingOf = if (list.rankingOf != null) list.authorName.orEmpty() else null,
-    signedIn = signedIn,
-    hasItems = list.tiers.any { it.items.isNotEmpty() },
-    busy = busy,
-    error = error,
-    kind = publishingOf(list, behind) ?: if (list.takenFrom != null) Publishing.ShareRanking else Publishing.Publish,
-    onPublish = onPublish,
-    onAddCards = onAddCards,
-    behind = behind,
-    awaiting = awaiting,
-    updateReview = updateReview,
-    onOpenInCommunity = onOpenInCommunity,
-    onShareLink = onShareLink,
-)
-
-@Composable
-internal fun PublishSection(
-    published: Boolean,
-    /** The author of the list this board is out as a ranking of, when it is. */
-    asRankingOf: String?,
-    signedIn: Boolean,
-    hasItems: Boolean,
-    busy: Boolean,
-    error: PublishError?,
-    kind: Publishing,
-    onPublish: (Publishing) -> Unit,
-    onAddCards: () -> Unit,
-    behind: Boolean,
-    awaiting: Boolean = false,
-    updateReview: UpdateReview? = null,
-    onOpenInCommunity: (() -> Unit)? = null,
-    onShareLink: (() -> Unit)? = null,
 ) {
-    Column(
-        Modifier
-            // An empty list: the button cannot go, and the row leads to the cards it is asking for.
-            .then(if (!published && !hasItems) Modifier.clickable(onClick = onAddCards) else Modifier)
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
-    ) {
-        if (published) {
-            PublishedStatus(asRankingOf = asRankingOf, behind = behind)
-            if (awaiting && asRankingOf == null) {
+    val hasItems = list.tiers.any { it.items.isNotEmpty() }
+    val kind = publishingOf(list, behind) ?: if (list.takenFrom != null) Publishing.ShareRanking else Publishing.Publish
+    // An empty list: the button cannot go, and the block leads to the cards it is asking for.
+    Column(if (!published && !hasItems) Modifier.clickable(onClick = onAddCards) else Modifier) {
+        when {
+            !published -> UnpublishedStatus(kind, hasItems = hasItems, signedIn = signedIn)
+            list.rankingOf != null -> RankingStatus(list.authorName.orEmpty(), behind = behind)
+            else -> PublishedStatus(behind = behind, awaiting = awaiting, review = updateReview)
+        }
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (published) {
+                PublishedActions(behind = behind, busy = busy, onUpdate = { onPublish(Publishing.Update) }, onShareLink = onShareLink)
+            } else {
+                PublishButton(kind, enabled = hasItems && !busy, onPublish = onPublish)
+            }
+            if (error != null) {
                 Text(
-                    text = stringResource(R.string.list_awaiting_approval),
-                    modifier = Modifier.testTag(TierDetailTestTags.AWAITING_APPROVAL),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = error.message(),
+                    modifier = Modifier.testTag(TierDetailTestTags.PUBLISH_ERROR),
+                    style = TierYourLifeType.current.supportingLabel,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
-            if (updateReview != null && asRankingOf == null) UpdateReviewLine(updateReview)
-            PublishedActions(
-                behind = behind,
-                busy = busy,
-                calls = PublishedCalls(onUpdate = { onPublish(Publishing.Update) }, onShareLink, onOpenInCommunity),
+            Text(
+                text = stringResource(R.string.list_settings_public_images),
+                style = MaterialTheme.typography.bodySmall.copy(letterSpacing = 0.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else {
-            PublishLine(
+        }
+    }
+}
+
+@Composable
+private fun StatusRow(icon: @Composable () -> Unit, @StringRes title: Int, lines: @Composable () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        icon()
+        Column(Modifier.weight(1f)) {
+            Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            lines()
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(text = text, modifier = modifier, style = TierYourLifeType.current.supportingLabel, color = color)
+}
+
+@Composable
+private fun UnpublishedStatus(kind: Publishing, hasItems: Boolean, signedIn: Boolean) {
+    StatusRow(icon = { LockIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) }, title = R.string.list_settings_not_published) {
+        StatusLine(
+            stringResource(
                 when {
                     !hasItems -> R.string.list_settings_public_needs_items
                     kind == Publishing.ShareRanking -> ThemeR.string.publication_preview_ranking
                     !signedIn -> R.string.list_settings_public_needs_account
-                    else -> R.string.list_settings_public_body
+                    else -> R.string.list_settings_not_published_body
                 },
-            )
-            PublishButtonRow(kind, enabled = hasItems && !busy, onPublish = onPublish, tag = TierDetailTestTags.SETTINGS_PUBLISH)
-        }
-        if (error != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = error.message(),
-                modifier = Modifier.testTag(TierDetailTestTags.PUBLISH_ERROR),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        if (published) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.list_settings_public_images),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-            )
-        }
+            ),
+        )
     }
 }
 
 @Composable
-private fun PublishedStatus(asRankingOf: String?, behind: Boolean) {
-    Text(
-        text = stringResource(if (asRankingOf != null) R.string.list_settings_ranked_status else R.string.list_settings_published_status),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-    if (asRankingOf != null) {
-        Text(
-            text = stringResource(R.string.list_settings_public_ranking_body, asRankingOf),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    if (behind) {
-        Text(
-            text = stringResource(R.string.list_settings_unpublished_changes),
-            modifier = Modifier.testTag(TierDetailTestTags.UNPUBLISHED_CHANGES),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
+private fun RankingStatus(author: String, behind: Boolean) {
+    StatusRow(icon = { OutIcon(behind = behind, waiting = false) }, title = R.string.board_ranked_short) {
+        StatusLine(stringResource(R.string.list_settings_public_ranking_body, author))
+        if (behind) ChangesLine()
     }
 }
 
-private class PublishedCalls(
-    val onUpdate: () -> Unit,
-    val onShareLink: (() -> Unit)?,
-    val onOpenInCommunity: (() -> Unit)?,
+@Composable
+private fun PublishedStatus(behind: Boolean, awaiting: Boolean, review: UpdateReview?) {
+    val waiting = awaiting || review == UpdateReview.Waiting
+    StatusRow(
+        icon = { OutIcon(behind = behind || review is UpdateReview.Refused, waiting = waiting) },
+        title = R.string.list_settings_published_status,
+    ) {
+        if (behind) ChangesLine()
+        if (awaiting) StatusLine(stringResource(R.string.list_awaiting_approval), Modifier.testTag(TierDetailTestTags.AWAITING_APPROVAL))
+        if (review != null) UpdateReviewLine(review)
+        if (!behind && !awaiting && review == null) StatusLine(stringResource(R.string.update_btn_up_to_date))
+    }
+}
+
+/** Something to send first, then something being checked, and only then all is well. */
+@Composable
+private fun OutIcon(behind: Boolean, waiting: Boolean) {
+    val color = MaterialTheme.colorScheme.primary
+    when {
+        behind -> CloudUploadIcon(24.dp, color)
+        waiting -> ScheduleIcon(24.dp, color)
+        else -> CloudDoneIcon(24.dp, color)
+    }
+}
+
+@Composable
+private fun ChangesLine() = StatusLine(
+    text = stringResource(R.string.list_settings_unpublished_changes),
+    modifier = Modifier.testTag(TierDetailTestTags.UNPUBLISHED_CHANGES),
+    color = MaterialTheme.colorScheme.primary,
 )
 
-/** Update (filled only when there is something to send) · Share · Open in Community; taking it down is under Careful. */
-@OptIn(ExperimentalLayoutApi::class)
+private val BUTTON = Modifier.heightIn(min = 48.dp)
+private val BUTTON_PADDING = PaddingValues(horizontal = 16.dp)
+
+/** Update, filled only when there is something to send, and Share; taking it down is under Careful. */
 @Composable
-private fun PublishedActions(behind: Boolean, busy: Boolean, calls: PublishedCalls) {
-    val onUpdate = calls.onUpdate
-    Spacer(Modifier.height(10.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        val update = Modifier.testTag(TierDetailTestTags.UPDATE_PUBLISHED)
-        val padding = PaddingValues(start = 14.dp, end = 18.dp)
+private fun PublishedActions(behind: Boolean, busy: Boolean, onUpdate: () -> Unit, onShareLink: (() -> Unit)?) {
+    EvenButtons {
+        val update = BUTTON.testTag(TierDetailTestTags.UPDATE_PUBLISHED)
         val content: @Composable RowScope.() -> Unit = {
             PublishingIcon(Publishing.Update, LocalContentColor.current)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.board_publish_update))
         }
         if (behind) {
-            Button(onClick = onUpdate, enabled = !busy, modifier = update, contentPadding = padding, content = content)
+            Button(onClick = onUpdate, enabled = !busy, modifier = update, contentPadding = BUTTON_PADDING, content = content)
         } else {
-            FilledTonalButton(onClick = onUpdate, enabled = !busy, modifier = update, contentPadding = padding, content = content)
+            FilledTonalButton(onClick = onUpdate, enabled = !busy, modifier = update, contentPadding = BUTTON_PADDING, content = content)
         }
-        calls.onShareLink?.let { share ->
-            TextButton(onClick = share, modifier = Modifier.testTag(TierDetailTestTags.SETTINGS_SHARE_LINK)) {
+        if (onShareLink != null) {
+            OutlinedButton(
+                onClick = onShareLink,
+                modifier = BUTTON.testTag(TierDetailTestTags.SETTINGS_SHARE_LINK),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                contentPadding = BUTTON_PADDING,
+            ) {
                 ShareIcon(18.dp, LocalContentColor.current)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.share_button))
             }
         }
-        calls.onOpenInCommunity?.let { open ->
-            TextButton(onClick = open, modifier = Modifier.testTag(TierDetailTestTags.SETTINGS_OPEN_IN_COMMUNITY)) {
-                OpenInNewIcon(18.dp, LocalContentColor.current)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.list_live_open))
+    }
+}
+
+/** In one row, equally wide, while each keeps its word on one line; else one under another, each the whole width. */
+@Composable
+private fun EvenButtons(buttons: @Composable () -> Unit) {
+    Layout(buttons, Modifier.fillMaxWidth()) { measurables, constraints ->
+        val gap = 8.dp.roundToPx()
+        val share = (constraints.maxWidth - gap * (measurables.size - 1)) / measurables.size
+        val inRow = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= share }
+        val width = if (inRow) share else constraints.maxWidth
+        val placed = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+        val height = if (inRow) placed.maxOf { it.height } else placed.sumOf { it.height } + gap * (placed.size - 1)
+        layout(constraints.maxWidth, height) {
+            var at = 0
+            placed.forEach { button ->
+                if (inRow) button.placeRelative(at, 0) else button.placeRelative(0, at)
+                at += gap + if (inRow) button.width else button.height
             }
         }
     }
 }
 
 @Composable
-private fun PublishLine(text: Int) {
-    Text(
-        text = stringResource(text),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun PublishButtonRow(kind: Publishing, enabled: Boolean, onPublish: (Publishing) -> Unit, tag: String) {
-    Spacer(Modifier.height(10.dp))
+private fun PublishButton(kind: Publishing, enabled: Boolean, onPublish: (Publishing) -> Unit) {
     Button(
         onClick = { onPublish(kind) },
         enabled = enabled,
-        modifier = Modifier.testTag(tag),
-        contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
+        modifier = BUTTON.fillMaxWidth().testTag(TierDetailTestTags.SETTINGS_PUBLISH),
+        contentPadding = BUTTON_PADDING,
     ) {
         PublishingIcon(kind, LocalContentColor.current)
         Spacer(Modifier.width(8.dp))
@@ -309,14 +316,13 @@ private fun PublishError.messageRes(): Int = when (this) {
 @Composable
 private fun UpdateReviewLine(review: UpdateReview) {
     val refused = review as? UpdateReview.Refused
-    Text(
+    StatusLine(
         text = when {
             refused == null -> stringResource(R.string.list_update_under_review)
             refused.reason.isEmpty() -> stringResource(R.string.list_update_refused)
             else -> stringResource(R.string.list_update_refused_because, refused.reason)
         },
         modifier = Modifier.testTag(TierDetailTestTags.UPDATE_REVIEW),
-        style = MaterialTheme.typography.bodySmall,
         color = if (refused != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
