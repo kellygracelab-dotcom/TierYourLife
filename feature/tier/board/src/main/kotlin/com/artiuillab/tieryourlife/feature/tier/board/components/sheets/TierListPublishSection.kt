@@ -292,6 +292,7 @@ private fun PublishError.messageRes(): Int = when (this) {
     PublishError.TopicUnavailable -> R.string.list_settings_public_topic_unavailable
     PublishError.TooLarge -> R.string.list_settings_public_too_large
     PublishError.TooManyTiers -> R.string.list_settings_public_too_many_tiers
+    PublishError.TooMuchText -> R.string.thoughts_too_much
     PublishError.TooManyCards -> R.string.list_settings_public_too_many_cards
     PublishError.TooManyPhotos -> R.string.list_settings_public_too_many_photos
     PublishError.NotYours -> R.string.list_settings_public_not_yours

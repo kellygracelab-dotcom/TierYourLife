@@ -54,6 +54,7 @@ internal class ApprovalCalls(
     val onOpen: (String) -> Unit,
     val onRetry: () -> Unit,
     val onRefresh: () -> Unit = onRetry,
+    val texts: CardTextsQueue = CardTextsQueue(),
 )
 
 @Composable
@@ -143,6 +144,8 @@ private fun AwaitingCard(list: PublishedListSummary, busy: Boolean, calls: Appro
                 )
             }
         }
+        ListCardTexts(list.id, list.noteCards, calls.texts, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        val mayApprove = !busy && calls.texts.state[list.id].mayApprove(list.noteCards)
         // Three buttons are wider than a phone: the row wraps, the last staying at the end.
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
@@ -156,12 +159,12 @@ private fun AwaitingCard(list: PublishedListSummary, busy: Boolean, calls: Appro
             ) { Text(stringResource(R.string.approvals_remove)) }
             OutlinedButton(
                 onClick = { calls.onApproveOffHome(list.id) },
-                enabled = !busy,
+                enabled = mayApprove,
                 modifier = Modifier.heightIn(min = 48.dp).testTag(ApprovalTestTags.approveOffHome(list.id)),
             ) { Text(stringResource(R.string.approvals_approve_off_home)) }
             FilledTonalButton(
                 onClick = { calls.onApprove(list.id) },
-                enabled = !busy,
+                enabled = mayApprove,
                 modifier = Modifier.heightIn(min = 48.dp).testTag(ModerationTestTags.approve(list.id)),
             ) { Text(stringResource(R.string.moderation_approve)) }
         }

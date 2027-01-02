@@ -38,6 +38,9 @@ sealed interface PublishError {
     /** More cards than one list publishes. */
     data object TooManyCards : PublishError
 
+    /** More of the person's own words than one list shows others: some of them can be hidden. */
+    data object TooMuchText : PublishError
+
     /** More of the person's own photographs than one list publishes. */
     data object TooManyPhotos : PublishError
 

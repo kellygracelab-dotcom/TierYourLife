@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.presentation.tierdetail.components
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CarryRequest
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
@@ -24,6 +25,7 @@ internal class UpdateComparison(
     private val owner: () -> String?,
     /** Where the comparison is worked out: once, off the main thread. */
     private val compute: CoroutineDispatcher,
+    private val words: (TierList) -> NotesToSend?,
 ) {
     private val mutable = MutableStateFlow<CompareWindow?>(null)
     val window: StateFlow<CompareWindow?> = mutable.asStateFlow()
@@ -56,7 +58,7 @@ internal class UpdateComparison(
         val who = owner() ?: return
         if (window.replacing || list.id in carrier.going.value) return
         mutable.value = window.copy(replacing = true)
-        carrier.send(CarryRequest(list, who, replacing = version.revision))
+        carrier.send(CarryRequest(list, who, replacing = version.revision, notes = words(list)))
     }
 
     /** Closed, by any of its ways: nothing is decided and nothing sent. The dot on Update stays. */

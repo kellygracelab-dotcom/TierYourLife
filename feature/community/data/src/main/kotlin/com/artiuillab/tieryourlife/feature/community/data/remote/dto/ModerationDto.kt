@@ -22,6 +22,7 @@ data class ModerationReportDto(
     val hidden: Boolean = false,
     /** Looked at once and kept, so later complaints no longer hide it. */
     val reviewed: Boolean = false,
+    val noteCards: Int = 0,
 )
 
 /** GET lists/admin/counts. Fields after the first two came later; an older proxy leaves them out. */

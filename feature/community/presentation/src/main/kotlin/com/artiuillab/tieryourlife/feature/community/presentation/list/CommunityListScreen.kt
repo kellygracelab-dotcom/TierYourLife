@@ -162,6 +162,7 @@ fun CommunityListScreen(
         ownLink = viewModel.ownLink(ownLinks.link, signedIn = loaded?.signedIn == true, onSignIn = onSignInAtOnce),
         shareAsked = shareAsked,
         onShareShown = { shareAsked = false },
+        onReadThoughts = viewModel.thoughts::read,
     )
     if (showRanking && loaded != null) {
         MyRankingSheet(loaded, viewModel, onSignInAtOnce) { showRanking = false }
@@ -253,6 +254,8 @@ fun CommunityListScreenContent(
     /** Share asked for from outside, as at a game's end. */
     shareAsked: Boolean = false,
     onShareShown: () -> Unit = {},
+    /** The words on the cards, asked for again. */
+    onReadThoughts: () -> Unit = {},
 ) {
     var actionsVisible by remember { mutableStateOf(false) }
     // A card in the air on Theirs: the strip says what dropping it will do.
@@ -269,7 +272,8 @@ fun CommunityListScreenContent(
             null -> Unit
         }
     }
-    var reportVisible by remember { mutableStateOf(false) }
+    // What the report's note begins with; null while there is no report to write.
+    var reportAbout by remember { mutableStateOf<String?>(null) }
     var coverVisible by remember { mutableStateOf(false) }
     var reportRankingFor by remember { mutableStateOf<Ranking?>(null) }
     var rankingsVisible by rememberSaveable { mutableStateOf(false) }
@@ -369,6 +373,9 @@ fun CommunityListScreenContent(
                                 emptyPoolCounted = false,
                                 poolCountsCardsLeft = !loaded.own,
                                 placedTray = placedTray(loaded, lifted, onTurnGame, shareOwn),
+                                readerThoughts = readerThoughts(loaded, onReadThoughts, onReport = { reportAbout = it }) { name ->
+                                    onAuthorClick(loaded.authorUid, name, loaded.authorPhotoUrl)
+                                },
                             ),
                             // Theirs is theirs, and their own list changes on its board; a move
                             // on Theirs still arrives, and starts the reader's own version from it.
@@ -472,7 +479,7 @@ fun CommunityListScreenContent(
                     onDismiss = { actionsVisible = false },
                     onOpenAuthor = { onAuthorClick(loaded.authorUid, loaded.authorName, loaded.authorPhotoUrl) },
                     onHide = onHide,
-                    onReport = { reportVisible = true },
+                    onReport = { reportAbout = "" },
                     onSaveCopy = { loaded.savedId?.takeUnless { loaded.unsaved }?.let(onOpenSaved) ?: onSaveClick() },
                     onShare = shareOwn,
                     onOpenRankings = openRankings,
@@ -496,8 +503,8 @@ fun CommunityListScreenContent(
             CoverSheet(loaded.list.title, loaded.cover.takeIf { coverVisible }, onDismiss = { coverVisible = false })
 
             ListReport(
-                asking = reportVisible,
-                onDismiss = { reportVisible = false },
+                about = reportAbout,
+                onDismiss = { reportAbout = null },
                 authorName = loaded.authorName.takeUnless { loaded.editorial },
                 onReport = onReport,
                 onBack = onBack,

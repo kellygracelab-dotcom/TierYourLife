@@ -615,4 +615,11 @@
     <string name="link_off_body">Рейтинг здесь больше не открывается. Но можно открыть список и разложить его по-своему.</string>
     <string name="link_off_open_list">Открыть исходный список</string>
     <string name="link_off_body_gone">Рейтинг здесь больше не открывается, и исходный список тоже недоступен. Другие списки есть в сообществе.</string>
+    <string name="queue_texts_title">Тексты к карточкам · %1$d</string>
+    <string name="queue_why_texts">Тексты: %1$s сексуальное</string>
+    <string name="queue_why_texts_unchecked">Тексты не проверены автоматически</string>
+    <string name="queue_text_before">Было</string>
+    <string name="queue_text_after">Стало</string>
+    <string name="queue_whole_text">Показать весь текст</string>
+    <string name="queue_show_more">Показать ещё %1$d</string>
 </resources>

@@ -28,6 +28,8 @@ data class ModerationReport(
     val hidden: Boolean,
     /** Kept once already, so further complaints no longer take it out. */
     val reviewed: Boolean,
+    /** How many cards have words for staff to read. */
+    val noteCards: Int = 0,
 ) {
     /** The one to lead with. There is always at least one. */
     val reason: ReportReason get() = reasons.firstOrNull() ?: ReportReason.Other

@@ -66,6 +66,7 @@ class UpdatesViewModel @Inject constructor(
     val compared: StateFlow<Map<String, VersionsState>> = versions.asStateFlow()
 
     private var reading: Job? = null
+    private val comparing = mutableMapOf<String, Job>()
 
     init {
         load()
@@ -74,6 +75,10 @@ class UpdatesViewModel @Inject constructor(
     fun load() {
         if (reading?.isActive == true) return
         mutable.value = UpdatesState.Loading
+        // An Update sent meanwhile has other words: what was read is read again.
+        comparing.values.forEach { it.cancel() }
+        comparing.clear()
+        versions.value = emptyMap()
         reading = viewModelScope.launch {
             mutable.value = held.queue().fold({ UpdatesState.Ready(it) }, { UpdatesState.Failed })
         }
@@ -97,7 +102,7 @@ class UpdatesViewModel @Inject constructor(
     fun compare(id: String) {
         if (versions.value[id].let { it is VersionsState.Ready || it is VersionsState.Loading }) return
         versions.update { it + (id to VersionsState.Loading) }
-        viewModelScope.launch {
+        comparing[id] = viewModelScope.launch {
             val read = held.versions(id).fold({ VersionsState.Ready(it) }, { VersionsState.Failed })
             versions.update { it + (id to read) }
         }
@@ -116,7 +121,6 @@ class UpdatesViewModel @Inject constructor(
                 }
                 // The author sent a newer one meanwhile: read the queue again, nothing decided.
                 UpdateDecision.Changed -> {
-                    versions.update { it - update.id }
                     said.send(R.string.admin_update_changed)
                     load()
                 }

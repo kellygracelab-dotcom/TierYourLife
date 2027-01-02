@@ -373,7 +373,7 @@ fun SettingsScreenContent(
                                 // Under the account because that is what it is about:
                                 // no account, no copy, nothing to switch.
                                 if (backupSettings != null) {
-                                    SettingsGroupDivider()
+                                    SettingsGroupDivider(icons = false)
                                     BackupSection(
                                         settings = backupSettings,
                                         stuckSince = stuckSince(backupSettings),
@@ -384,13 +384,13 @@ fun SettingsScreenContent(
                             }
                             SettingsGroup(title = stringResource(R.string.settings_group_appearance)) {
                                 ThemeSection(themeChoice = themeChoice, onThemeChoiceChange = onThemeChoiceChange)
-                                SettingsGroupDivider()
+                                SettingsGroupDivider(icons = false)
                                 ColourSection(
                                     setting = colour,
                                     onChoose = { name -> onColourChoose(name, null) },
                                     onOwnColour = { choosingOwn = true },
                                 )
-                                SettingsGroupDivider()
+                                SettingsGroupDivider(icons = false)
                                 LanguageRow(languageTag = languageTag, onLanguageTagChange = onLanguageTagChange)
                                 SettingsGroupDivider()
                                 NotificationsRow(allowed = notificationsAllowed, onClick = onNotificationsClick)
@@ -401,7 +401,7 @@ fun SettingsScreenContent(
                                 HiddenRow(onClick = onHiddenClick)
                                 SettingsGroupDivider()
                                 ExportRow(onClick = onExportClick)
-                                SettingsGroupDivider()
+                                SettingsGroupDivider(icons = false)
                                 SwitchRow(
                                     label = stringResource(R.string.settings_send_usage),
                                     supporting = stringResource(R.string.settings_send_usage_sub),
@@ -410,7 +410,7 @@ fun SettingsScreenContent(
                                     onCheckedChange = onSendUsageChange,
                                 )
                                 if (pendingReports != null) {
-                                    SettingsGroupDivider()
+                                    SettingsGroupDivider(icons = false)
                                     ModerationRow(waiting = pendingReports, onClick = onModerationClick)
                                 }
                             }

@@ -12,6 +12,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedList
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedListSummary
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.follow.FollowAfterSignIn
@@ -153,6 +154,7 @@ class FollowingAnAuthorTest {
         reviewMoments = ReviewMoments.None,
         usage = Usage.None,
         pushAsks = PushAsks.None,
+        publishedNotes = PublishedNotes.None,
     )
 }
 

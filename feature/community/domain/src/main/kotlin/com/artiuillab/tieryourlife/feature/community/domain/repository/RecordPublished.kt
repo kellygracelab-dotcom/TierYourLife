@@ -19,6 +19,7 @@ class RecordPublished(
     private val goesOver: (String, Boolean) -> Unit = { _, _ -> },
     /** What the answer said of a list's standing: approval before the feed, an Update waiting for staff. */
     private val standing: (Published) -> Unit = {},
+    private val notes: PublishedNotes = PublishedNotes.None,
 ) {
     suspend operator fun invoke(sent: TierList, published: Published, originVersion: Long?) {
         if (sent.takenFrom != null) {
@@ -40,6 +41,7 @@ class RecordPublished(
         if (!published.ranking) {
             if (sent.uid.isNotBlank()) goesOver(sent.uid, false)
             standing(published)
+            published.notes?.let { notes.sent(published.id, it) }
         }
     }
 

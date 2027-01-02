@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.community.domain.repository
 
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishedVersion
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
@@ -43,6 +44,8 @@ data class CarryRequest(
     val updateKey: String = newUpdateKey(),
     /** «Replace published version»: the revision the author saw and chose to go over. */
     val replacing: Long? = null,
+    /** The words that go with it; null says nothing about them. */
+    val notes: NotesToSend? = null,
 ) {
     /** What goes out. */
     val sending: TierList

@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.feature.account.domain.model.Account
 import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepository
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublicationKind
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishRefused
@@ -51,9 +52,11 @@ internal class BoardPublicationController(
     private val couldNotCheck: suspend () -> Unit = {},
     /** Where the comparison is worked out: once, off the main thread. */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
+    /** The words on the cards that go with a list of one's own. */
+    private val words: (TierList) -> NotesToSend? = { null },
 ) {
     /** The published list beside the board, when the server showed it. */
-    val comparison = UpdateComparison(carrier, current, ::owner, compute)
+    val comparison = UpdateComparison(carrier, current, ::owner, compute, words)
 
     private val mutable = MutableStateFlow(BoardPublicationState())
     val state = mutable.asStateFlow()
@@ -374,8 +377,8 @@ internal class BoardPublicationController(
 
     private fun carryRequest(list: TierList, kind: PublicationKind?, who: String): CarryRequest = when (kind) {
         is PublicationKind.Ranking -> CarryRequest(list, who, originVersion = kind.version, categoryIfNone = "other")
-        is PublicationKind.NewList -> CarryRequest(list, who, originVersion = kind.sourceVersion)
-        null -> CarryRequest(list, who)
+        is PublicationKind.NewList -> CarryRequest(list, who, originVersion = kind.sourceVersion, notes = words(list))
+        null -> CarryRequest(list, who, notes = words(list))
     }
 
     private fun finish(ticket: Int) {

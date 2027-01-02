@@ -62,7 +62,10 @@ class ModerationScreenshotTest {
                             counts = AdminCounts(reports = 3, subjectReports = 1, awaitingApproval = 2, updatesAwaiting = 2),
                             startPane = pane,
                             askToNotify = ask,
-                            updates = UpdatesQueue.None.copy(state = UpdatesState.Ready(previewUpdates(), failed = failed)),
+                            updates = UpdatesQueue.None.copy(
+                                state = UpdatesState.Ready(previewUpdates(), failed = failed),
+                                compared = previewUpdates().associate { it.id to VersionsState.Ready(previewVersions(it)) },
+                            ),
                         )
                         SystemBarBands(STATUS_BAR_DP, THREE_BUTTON_BAR_DP)
                     }

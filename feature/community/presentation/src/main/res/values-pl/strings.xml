@@ -615,4 +615,11 @@
     <string name="link_off_body">Ranking już się tu nie otwiera, ale możesz otworzyć listę i ocenić po swojemu.</string>
     <string name="link_off_open_list">Otwórz pierwotną listę</string>
     <string name="link_off_body_gone">Ranking już się tu nie otwiera, a pierwotna lista też nie jest dostępna. Inne listy znajdziesz w społeczności.</string>
+    <string name="queue_texts_title">Teksty na kartach · %1$d</string>
+    <string name="queue_why_texts">Teksty: %1$s seksualne</string>
+    <string name="queue_why_texts_unchecked">Teksty nie zostały sprawdzone automatycznie</string>
+    <string name="queue_text_before">Przed</string>
+    <string name="queue_text_after">Po</string>
+    <string name="queue_whole_text">Pokaż cały tekst</string>
+    <string name="queue_show_more">Pokaż jeszcze %1$d</string>
 </resources>

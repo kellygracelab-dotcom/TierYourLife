@@ -354,4 +354,80 @@
     <string name="ranking_link_failed">Не удалось создать ссылку. Проверьте соединение и попробуйте ещё раз.</string>
     <string name="original_link_sub">Откроет список без вашего рейтинга</string>
     <string name="original_link">Ссылка на список</string>
+    <string name="thoughts_title">Показать мои мысли</string>
+    <plurals name="thoughts_off">
+        <item quantity="one">Текст есть у %1$d карточки. Его видите только вы.</item>
+        <item quantity="few">Текст есть у %1$d карточек. Его видите только вы.</item>
+        <item quantity="many">Текст есть у %1$d карточек. Его видите только вы.</item>
+        <item quantity="other">Текст есть у %1$d карточки. Его видите только вы.</item>
+    </plurals>
+    <plurals name="thoughts_first">
+        <item quantity="one">Текст у %1$d карточки увидят все.</item>
+        <item quantity="few">Текст у %1$d карточек увидят все.</item>
+        <item quantity="many">Текст у %1$d карточек увидят все.</item>
+        <item quantity="other">Текст у %1$d карточки увидят все.</item>
+    </plurals>
+    <plurals name="thoughts_seen">
+        <item quantity="one">Все видят текст у %1$d карточки.</item>
+        <item quantity="few">Все видят текст у %1$d карточек.</item>
+        <item quantity="many">Все видят текст у %1$d карточек.</item>
+        <item quantity="other">Все видят текст у %1$d карточки.</item>
+    </plurals>
+    <plurals name="thoughts_next">
+        <item quantity="one">У %1$d карточки текст уйдёт с обновлением.</item>
+        <item quantity="few">У %1$d карточек текст уйдёт с обновлением.</item>
+        <item quantity="many">У %1$d карточек текст уйдёт с обновлением.</item>
+        <item quantity="other">У %1$d карточки текст уйдёт с обновлением.</item>
+    </plurals>
+    <plurals name="thoughts_check">
+        <item quantity="one">У %1$d карточки текст на проверке.</item>
+        <item quantity="few">У %1$d карточек текст на проверке.</item>
+        <item quantity="many">У %1$d карточек текст на проверке.</item>
+        <item quantity="other">У %1$d карточки текст на проверке.</item>
+    </plurals>
+    <plurals name="thoughts_hidden_count">
+        <item quantity="one">У %1$d карточки текст скрыт.</item>
+        <item quantity="few">У %1$d карточек текст скрыт.</item>
+        <item quantity="many">У %1$d карточек текст скрыт.</item>
+        <item quantity="other">У %1$d карточки текст скрыт.</item>
+    </plurals>
+    <string name="thoughts_off_failed">Не удалось выключить. Ваши мысли ещё видны другим. Попробуйте ещё раз.</string>
+    <plurals name="thoughts_ask_title">
+        <item quantity="one">%1$d новую мысль увидят все</item>
+        <item quantity="few">%1$d новые мысли увидят все</item>
+        <item quantity="many">%1$d новых мыслей увидят все</item>
+        <item quantity="other">%1$d новой мысли увидят все</item>
+    </plurals>
+    <string name="thoughts_ask_more">и ещё %1$d</string>
+    <string name="thoughts_ask_keep_one">Или оставьте её себе: список обновится без неё.</string>
+    <string name="thoughts_ask_keep_many">Или оставьте их себе: список обновится без них.</string>
+    <string name="thoughts_first_title">Показать ваши мысли в этом списке?</string>
+    <string name="thoughts_first_keep">Или оставьте их себе: список обновится без них. Изменить можно в настройках списка.</string>
+    <plurals name="thoughts_first_sends">
+        <item quantity="one">Список обновится, и текст у %1$d карточки увидят все.</item>
+        <item quantity="few">Список обновится, и текст у %1$d карточек увидят все.</item>
+        <item quantity="many">Список обновится, и текст у %1$d карточек увидят все.</item>
+        <item quantity="other">Список обновится, и текст у %1$d карточки увидят все.</item>
+    </plurals>
+    <string name="thoughts_show_others">Показать другим</string>
+    <string name="thoughts_keep">Оставить себе</string>
+    <string name="thoughts_everyone">Видят все</string>
+    <string name="thoughts_after_update">Увидят все после обновления</string>
+    <string name="thoughts_older">Пока все видят прежний текст. Новый уйдёт с обновлением</string>
+    <string name="thoughts_older_check">Пока все видят прежний текст. Новый выйдет после проверки</string>
+    <string name="thoughts_after_check">Увидят все после проверки</string>
+    <string name="thoughts_hidden">Скрыто от других</string>
+    <string name="thoughts_hide_failed">Не удалось скрыть. Текст ещё видят все</string>
+    <string name="thoughts_erased">Пока все видят прежний текст. Он пропадёт с обновлением</string>
+    <string name="thoughts_not_saved">Не удалось сохранить. Ничего не изменилось. Попробуйте ещё раз.</string>
+    <string name="thoughts_changed">Вы изменили это на другом устройстве. Сейчас всё так, как здесь.</string>
+    <string name="thoughts_too_much">Слишком много текста для одного списка. Скройте часть мыслей и обновите ещё раз.</string>
+    <string name="thoughts_load_failed">Не удалось загрузить текст</string>
+    <string name="thoughts_hide">Скрыть</string>
+    <string name="thoughts_show">Показать</string>
+    <string name="thoughts_again">Ещё раз</string>
+    <string name="thoughts_hide_name">Скрыть от других ваш текст: %1$s</string>
+    <string name="thoughts_show_name">Показать другим ваш текст: %1$s</string>
+    <string name="thoughts_report">Пожаловаться на текст</string>
+    <string name="thoughts_report_note">Текст к карточке «%1$s»</string>
 </resources>

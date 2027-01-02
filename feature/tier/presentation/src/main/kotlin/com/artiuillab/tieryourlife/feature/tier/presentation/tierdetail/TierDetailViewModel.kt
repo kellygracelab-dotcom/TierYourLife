@@ -17,6 +17,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.model.Topic
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
 import com.artiuillab.tieryourlife.feature.tier.board.ListFinishing
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailUiState
@@ -63,6 +64,7 @@ class TierDetailViewModel @Inject constructor(
     publishCarrier: PublishCarrier?,
     pushAsks: PushAsks,
     internal val words: OwnCardWords,
+    publishedNotes: PublishedNotes,
 ) : ViewModel() {
 
     private val tierListId = savedStateHandle.tierDetailRoute().tierListId
@@ -96,7 +98,10 @@ class TierDetailViewModel @Inject constructor(
         shown = ::shownList,
         edit = { change -> (board as? TierDetailUiState.Success)?.let { board = it.copy(list = change(it.list)) } },
         reload = { reloadTierList() },
+        notes = publishedNotes,
+        typed = words::typed,
     )
+    internal val thoughts get() = publishing.thoughts
     private val publication get() = publishing.publication
     private val sheet get() = publishing.sheet
     internal val publicationState = publishing.publication.state
@@ -131,12 +136,13 @@ class TierDetailViewModel @Inject constructor(
 
     fun openPublishSheet() = sheet.open()
 
-    fun leavePublishSheetForCover() = sheet.leaveForCover()
+    fun leavePublishSheetForCover() = sheet.stepAside(away = true)
 
-    fun backToPublishSheet() = sheet.back()
+    fun backToPublishSheet() = sheet.stepAside(away = false)
     fun chooseSection(section: String) = sheet.chooseSection(section)
     fun chooseTopic(topic: Topic?) = sheet.chooseTopic(topic)
     fun proposeTopic(name: String) = sheet.proposeTopic(name)
+    fun showThoughtsFromSheet(show: Boolean) = sheet.showThoughts(show)
     fun publishFromSheet() = sheet.publish()
     fun publishFromSheetAfterSignIn() = sheet.publishAfterSignIn()
     fun signedInForSheet() = sheet.signedIn()
@@ -146,7 +152,10 @@ class TierDetailViewModel @Inject constructor(
     private var syncing: Job? = null
 
     /** Back on the board: what the website did meanwhile comes in, as on the boards screen (QA 15.12, N1). */
-    fun screenResumed() = syncHere()
+    fun screenResumed() {
+        syncHere()
+        thoughts.refresh()
+    }
 
     private var readIn: String? = null
 
@@ -191,6 +200,7 @@ class TierDetailViewModel @Inject constructor(
                     _screen.update { it.copy(addedPoolCard = null) }
                     publication.accountChanged()
                     board = TierDetailUiState.Loading
+                    thoughts.seen()
                     reloadTierList()
                 }
             }
@@ -422,6 +432,7 @@ class TierDetailViewModel @Inject constructor(
         val current = board as? TierDetailUiState.Success ?: return
         val item = current.list.tiers.firstNotNullOfOrNull { tier -> tier.items.firstOrNull { it.id == itemId } } ?: return
         if ((item.note == null) != (note == null)) board = current.copy(list = current.list.withNote(itemId, note))
+        thoughts.seen()
     }
 
     private fun changedHere() = _screen.update { it.copy(changes = it.changes + 1) }

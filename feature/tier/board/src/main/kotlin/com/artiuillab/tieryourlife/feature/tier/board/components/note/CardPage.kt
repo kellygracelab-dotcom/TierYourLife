@@ -63,13 +63,18 @@ import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.tierRowColors
+import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import kotlinx.coroutines.launch
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 
 /** The page of the card [CardScreens.page] names, over the board it stands on and over whatever is beside that. */
 @Composable
-internal fun BoxScope.CardPageLayer(list: TierList, words: CardWords, screens: CardScreens) {
+internal fun BoxScope.CardPageLayer(list: TierList, words: CardWords, screens: CardScreens, thoughts: Thoughts? = null) =
+    PageLayer(screens) { CardPage(list, it, words, screens, thoughts) }
+
+@Composable
+internal fun BoxScope.PageLayer(screens: CardScreens, page: @Composable (Long) -> Unit) {
     val open = screens.page.value
     var last by remember { mutableStateOf(open) }
     if (open != null) last = open
@@ -78,16 +83,16 @@ internal fun BoxScope.CardPageLayer(list: TierList, words: CardWords, screens: C
         modifier = Modifier.matchParentSize(),
         enter = fadeIn(tween(FADE_MILLIS)),
         exit = fadeOut(tween(FADE_MILLIS)),
-    ) { last?.let { CardPage(list, it, words, screens) } }
+    ) { last?.let { page(it) } }
 }
 
 /**
  * A card with what the person wrote about it (Designer, 02.01). Read, it has the picture, the name and the words, and
  * the list's other cards a swipe or an arrow away; the keyboard comes only for a tap on the words, which are then written
- * on a page of their own look. Only its owner ever sees it.
+ * on a page of their own look. Under the words it says who reads them.
  */
 @Composable
-internal fun CardPage(list: TierList, openedId: Long, words: CardWords, screens: CardScreens) {
+internal fun CardPage(list: TierList, openedId: Long, words: CardWords, screens: CardScreens, thoughts: Thoughts? = null) {
     val cards = remember(list) { list.placedCards() }
     val at = cards.indexOfFirst { it.item.id == openedId }
     val close = { screens.page.value = null }
@@ -110,21 +115,20 @@ internal fun CardPage(list: TierList, openedId: Long, words: CardWords, screens:
                 label = "reading and writing",
             ) { written ->
                 if (written) {
-                    WritingPage(shown.item, field, short = room.short, onDone = { writing = false })
+                    WritingPage(shown.item, field, short = room.short, who = whoReads(list, shown.item, field.value.text, thoughts), onDone = { writing = false })
                 } else {
                     ReadingPage(
-                        list, cards, at, words, room,
+                        cards, at,
                         PageCalls(
                             onShown = { id -> if (!screens.writing.value) screens.page.value = id },
-                            onWrite = { offset ->
-                                field.cursorAt(offset)
-                                writing = true
-                            },
-                            onPicture = { screens.picture.value = it },
-                            onMore = { screens.details.value = it },
                             onBack = close,
-                        ),
-                    )
+                        ) { card -> DetailsButton { screens.details.value = card.id } },
+                    ) { card ->
+                        OwnCard(card, list, words.of(card.item), room, thoughts, onPicture = { screens.picture.value = it }) { offset ->
+                            field.cursorAt(offset)
+                            writing = true
+                        }
+                    }
                 }
             }
             FailedToKeep(field, Modifier.align(Alignment.BottomCenter))
@@ -132,17 +136,36 @@ internal fun CardPage(list: TierList, openedId: Long, words: CardWords, screens:
     }
 }
 
+/** [onWrite]: where in the words the finger came down. */
+@Composable
+private fun OwnCard(
+    card: PlacedCard,
+    list: TierList,
+    field: NoteField,
+    room: PageRoom,
+    thoughts: Thoughts?,
+    onPicture: (Long) -> Unit,
+    onWrite: (offset: Int) -> Unit,
+) {
+    val text = field.value.text
+    val look = NoteLook.of(text)
+    ReadCard(card, list.title, look, room, onPicture) { centred ->
+        Column {
+            NoteWords(card.item, text, look, centred, onWrite)
+            whoReads(list, card.item, text, thoughts)?.let { WhoReadsLine(it, card.item, thoughts?.calls, centred, Modifier.padding(top = ABOVE_READERS)) }
+        }
+    }
+}
+
 internal class PageCalls(
     val onShown: (Long) -> Unit,
-    /** Where in the words the finger came down. */
-    val onWrite: (offset: Int) -> Unit,
-    val onPicture: (Long) -> Unit,
-    val onMore: (Long) -> Unit,
     val onBack: () -> Unit,
+    /** At the end of the bar, for the card on the page. */
+    val more: @Composable (TierItem) -> Unit,
 )
 
 @Composable
-private fun ReadingPage(list: TierList, cards: List<PlacedCard>, at: Int, words: CardWords, room: PageRoom, calls: PageCalls) {
+internal fun ReadingPage(cards: List<PlacedCard>, at: Int, calls: PageCalls, page: @Composable (PlacedCard) -> Unit) {
     val pager = rememberPagerState(initialPage = at) { cards.size }
     val scope = rememberCoroutineScope()
     val leaf: (Int) -> Unit = { by -> scope.launch { pager.animateScrollToPage((pager.targetPage + by).coerceIn(cards.indices)) } }
@@ -162,10 +185,10 @@ private fun ReadingPage(list: TierList, cards: List<PlacedCard>, at: Int, words:
             hasNext = pager.currentPage < cards.lastIndex,
             onLeaf = leaf,
             onBack = calls.onBack,
-            onMore = { calls.onMore(current.item.id) },
+            more = { calls.more(current.item) },
         )
-        HorizontalPager(pager, Modifier.fillMaxSize().reachingUp(UNDER_BAR), key = { order.getOrElse(it) { _ -> it } }, verticalAlignment = Alignment.Top) { page ->
-            cards.getOrNull(page)?.let { card -> ReadCard(card, list.title, words.of(card.item), room, calls) }
+        HorizontalPager(pager, Modifier.fillMaxSize().reachingUp(UNDER_BAR), key = { order.getOrElse(it) { _ -> it } }, verticalAlignment = Alignment.Top) { at ->
+            cards.getOrNull(at)?.let { card -> page(card) }
         }
     }
 }
@@ -178,16 +201,21 @@ private fun Modifier.reachingUp(more: Dp) = layout { measurable, constraints ->
 }
 
 @Composable
-private fun ReadingBar(hasPrevious: Boolean, hasNext: Boolean, onLeaf: (Int) -> Unit, onBack: () -> Unit, onMore: () -> Unit) {
+private fun ReadingBar(hasPrevious: Boolean, hasNext: Boolean, onLeaf: (Int) -> Unit, onBack: () -> Unit, more: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().height(BAR_HEIGHT).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         val back = stringResource(ThemeR.string.tier_detail_content_description_back)
         IconButton(onBack, Modifier.semantics { contentDescription = back }.testTag(TierDetailTestTags.CARD_PAGE_BACK)) { BackIcon() }
         Spacer(Modifier.weight(1f))
         LeafButton(stringResource(R.string.card_page_previous), TierDetailTestTags.CARD_PAGE_PREVIOUS, back = true, hasPrevious) { onLeaf(-1) }
         LeafButton(stringResource(R.string.card_page_next), TierDetailTestTags.CARD_PAGE_NEXT, back = false, hasNext) { onLeaf(1) }
-        val more = stringResource(R.string.tier_detail_card_details)
-        IconButton(onMore, Modifier.semantics { contentDescription = more }.testTag(TierDetailTestTags.CARD_PAGE_MORE)) { MoreIcon() }
+        more()
     }
+}
+
+@Composable
+private fun DetailsButton(onClick: () -> Unit) {
+    val details = stringResource(R.string.tier_detail_card_details)
+    IconButton(onClick, Modifier.semantics { contentDescription = details }.testTag(TierDetailTestTags.CARD_PAGE_MORE)) { MoreIcon() }
 }
 
 @Composable
@@ -223,6 +251,9 @@ private fun FailedToKeep(field: NoteField, modifier: Modifier) {
 }
 
 internal const val FADE_MILLIS = 200
+
+/** The line's words stand 18 under the text: the rest is the height of its button. */
+private val ABOVE_READERS = 4.dp
 internal val BAR_HEIGHT = 56.dp
 
 /** What of the bar's height is free under its icons. */

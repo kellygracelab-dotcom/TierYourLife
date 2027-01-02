@@ -225,8 +225,8 @@ private fun rememberTileTaps(item: TierItem, onDetails: (itemId: Long) -> Unit):
         open = { currentOpen(item.id) },
         openLabel = stringResource(
             when {
-                view != null -> R.string.view_picture
-                LocalNoteMarks.current != null -> R.string.card_open
+                view != null && LocalNoteMarks.current?.cards?.contains(item.id) != true -> R.string.view_picture
+                LocalNoteMarks.current?.hasPage(item) == true -> R.string.card_open
                 else -> R.string.tier_detail_card_details
             },
         ),

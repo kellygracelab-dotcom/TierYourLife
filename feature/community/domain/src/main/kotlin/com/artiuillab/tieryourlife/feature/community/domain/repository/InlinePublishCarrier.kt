@@ -47,7 +47,7 @@ class InlinePublishCarrier(
     private suspend fun carry(request: CarryRequest, update: Boolean): Carried {
         val id = request.board.id
         unanswered += id
-        val published = community.publishOwned(request.sending, request.owner, request.updateKey).getOrElse { failure ->
+        val published = community.publishOwned(request.sending, request.owner, request.updateKey, request.notes).getOrElse { failure ->
             val reason = (failure as? PublishRefused)?.error ?: PublishError.Unknown
             if (reason != PublishError.Offline) unanswered -= id
             runCatching { record.refused(request.sending, failure) }

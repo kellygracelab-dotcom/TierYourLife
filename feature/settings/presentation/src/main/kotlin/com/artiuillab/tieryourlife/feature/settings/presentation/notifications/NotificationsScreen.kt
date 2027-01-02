@@ -86,7 +86,7 @@ fun NotificationsScreenContent(
                         SettingsGroup(title = stringResource(R.string.settings_notifications)) {
                             val shown = PushChannel.entries.filter { it != PushChannel.Admin || state.owner }
                             shown.forEachIndexed { index, channel ->
-                                if (index > 0) SettingsGroupDivider()
+                                if (index > 0) SettingsGroupDivider(icons = false)
                                 SwitchRow(
                                     label = stringResource(channel.nameRes),
                                     supporting = stringResource(channel.aboutRes),

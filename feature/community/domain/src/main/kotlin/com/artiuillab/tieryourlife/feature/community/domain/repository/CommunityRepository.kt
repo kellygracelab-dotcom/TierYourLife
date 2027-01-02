@@ -8,6 +8,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.FollowState
 import com.artiuillab.tieryourlife.feature.community.domain.model.Following
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
 import com.artiuillab.tieryourlife.feature.community.domain.model.Moderator
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesSent
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PendingTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.ProposalError
@@ -211,6 +213,10 @@ interface CommunityRepository {
     suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> =
         publishOwned(list, expectedOwnerUid)
 
+    /** The same with the words of its cards; the answer about them is in [Published.notes]. */
+    suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?, notes: NotesToSend?): Result<Published> =
+        publishOwned(list, expectedOwnerUid, updateKey)
+
     /**
      * The base of a list out without one, asked quietly (Proxy 14.12): an
      * Update with no base is answered «unchanged», with the revision to keep,
@@ -280,4 +286,6 @@ data class Published(
     val revision: Long? = null,
     /** The list already said what was sent: nothing was written, and the board is up to date. */
     val unchanged: Boolean = false,
+    /** What became of the words sent with it; null when none of this was said. */
+    val notes: NotesSent? = null,
 )

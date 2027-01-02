@@ -637,4 +637,11 @@
     <string name="link_off_body">لم يعد الترتيب يُفتح هنا، لكن يمكنك فتح القائمة وترتيبها بنفسك.</string>
     <string name="link_off_open_list">فتح القائمة الأصلية</string>
     <string name="link_off_body_gone">لم يعد الترتيب يُفتح هنا، والقائمة الأصلية لم تعد متاحة أيضًا. ستجد قوائم أخرى في المجتمع.</string>
+    <string name="queue_texts_title">نصوص البطاقات · %1$d</string>
+    <string name="queue_why_texts">نصوص البطاقات: %1$s جنسي</string>
+    <string name="queue_why_texts_unchecked">لم تُفحص نصوص البطاقات تلقائيًا</string>
+    <string name="queue_text_before">قبل</string>
+    <string name="queue_text_after">بعد</string>
+    <string name="queue_whole_text">إظهار النص كاملًا</string>
+    <string name="queue_show_more">إظهار %1$d أخرى</string>
 </resources>

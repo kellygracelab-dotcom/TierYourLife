@@ -382,4 +382,96 @@
     <string name="ranking_link_failed">تعذّر إنشاء الرابط. تحقّق من الاتصال وحاول مرة أخرى.</string>
     <string name="original_link_sub">يفتح القائمة من دون ترتيبك</string>
     <string name="original_link">رابط القائمة</string>
+    <string name="thoughts_title">إظهار أفكاري</string>
+    <plurals name="thoughts_off">
+        <item quantity="zero">يوجد نص على %1$d بطاقة. أنت وحدك تراه.</item>
+        <item quantity="one">يوجد نص على بطاقة واحدة. أنت وحدك تراه.</item>
+        <item quantity="two">يوجد نص على بطاقتين. أنت وحدك تراه.</item>
+        <item quantity="few">يوجد نص على %1$d بطاقات. أنت وحدك تراه.</item>
+        <item quantity="many">يوجد نص على %1$d بطاقة. أنت وحدك تراه.</item>
+        <item quantity="other">يوجد نص على %1$d بطاقة. أنت وحدك تراه.</item>
+    </plurals>
+    <plurals name="thoughts_first">
+        <item quantity="zero">سيرى الجميع النص على %1$d بطاقة.</item>
+        <item quantity="one">سيرى الجميع النص على بطاقة واحدة.</item>
+        <item quantity="two">سيرى الجميع النص على بطاقتين.</item>
+        <item quantity="few">سيرى الجميع النص على %1$d بطاقات.</item>
+        <item quantity="many">سيرى الجميع النص على %1$d بطاقة.</item>
+        <item quantity="other">سيرى الجميع النص على %1$d بطاقة.</item>
+    </plurals>
+    <plurals name="thoughts_seen">
+        <item quantity="zero">يرى الجميع النص على %1$d بطاقة.</item>
+        <item quantity="one">يرى الجميع النص على بطاقة واحدة.</item>
+        <item quantity="two">يرى الجميع النص على بطاقتين.</item>
+        <item quantity="few">يرى الجميع النص على %1$d بطاقات.</item>
+        <item quantity="many">يرى الجميع النص على %1$d بطاقة.</item>
+        <item quantity="other">يرى الجميع النص على %1$d بطاقة.</item>
+    </plurals>
+    <plurals name="thoughts_next">
+        <item quantity="zero">سيُنشر مع التحديث القادم النص على %1$d بطاقة.</item>
+        <item quantity="one">سيُنشر مع التحديث القادم النص على بطاقة واحدة.</item>
+        <item quantity="two">سيُنشر مع التحديث القادم النص على بطاقتين.</item>
+        <item quantity="few">سيُنشر مع التحديث القادم النص على %1$d بطاقات.</item>
+        <item quantity="many">سيُنشر مع التحديث القادم النص على %1$d بطاقة.</item>
+        <item quantity="other">سيُنشر مع التحديث القادم النص على %1$d بطاقة.</item>
+    </plurals>
+    <plurals name="thoughts_check">
+        <item quantity="zero">قيد المراجعة الآن النص على %1$d بطاقة.</item>
+        <item quantity="one">قيد المراجعة الآن النص على بطاقة واحدة.</item>
+        <item quantity="two">قيد المراجعة الآن النص على بطاقتين.</item>
+        <item quantity="few">قيد المراجعة الآن النص على %1$d بطاقات.</item>
+        <item quantity="many">قيد المراجعة الآن النص على %1$d بطاقة.</item>
+        <item quantity="other">قيد المراجعة الآن النص على %1$d بطاقة.</item>
+    </plurals>
+    <plurals name="thoughts_hidden_count">
+        <item quantity="zero">النص مخفي على %1$d بطاقة.</item>
+        <item quantity="one">النص مخفي على بطاقة واحدة.</item>
+        <item quantity="two">النص مخفي على بطاقتين.</item>
+        <item quantity="few">النص مخفي على %1$d بطاقات.</item>
+        <item quantity="many">النص مخفي على %1$d بطاقة.</item>
+        <item quantity="other">النص مخفي على %1$d بطاقة.</item>
+    </plurals>
+    <string name="thoughts_off_failed">تعذّر الإيقاف. لا يزال الآخرون يرون أفكارك. حاول مرة أخرى.</string>
+    <plurals name="thoughts_ask_title">
+        <item quantity="zero">سيرى الجميع %1$d فكرة جديدة</item>
+        <item quantity="one">سيرى الجميع فكرة جديدة واحدة</item>
+        <item quantity="two">سيرى الجميع فكرتين جديدتين</item>
+        <item quantity="few">سيرى الجميع %1$d أفكار جديدة</item>
+        <item quantity="many">سيرى الجميع %1$d فكرة جديدة</item>
+        <item quantity="other">سيرى الجميع %1$d فكرة جديدة</item>
+    </plurals>
+    <string name="thoughts_ask_more">و%1$d أخرى</string>
+    <string name="thoughts_ask_keep_one">أو احتفظ بها لنفسك: ستُحدَّث القائمة بدونها.</string>
+    <string name="thoughts_ask_keep_many">أو احتفظ بها لنفسك: ستُحدَّث القائمة بدونها.</string>
+    <string name="thoughts_first_title">هل تريد إظهار أفكارك في هذه القائمة؟</string>
+    <string name="thoughts_first_keep">أو احتفظ بها لنفسك: ستُحدَّث القائمة بدونها. يمكنك تغيير ذلك من إعدادات القائمة.</string>
+    <plurals name="thoughts_first_sends">
+        <item quantity="zero">ستُحدَّث القائمة، وسيرى الجميع النص على %1$d بطاقة.</item>
+        <item quantity="one">ستُحدَّث القائمة، وسيرى الجميع النص على بطاقة واحدة.</item>
+        <item quantity="two">ستُحدَّث القائمة، وسيرى الجميع النص على بطاقتين.</item>
+        <item quantity="few">ستُحدَّث القائمة، وسيرى الجميع النص على %1$d بطاقات.</item>
+        <item quantity="many">ستُحدَّث القائمة، وسيرى الجميع النص على %1$d بطاقة.</item>
+        <item quantity="other">ستُحدَّث القائمة، وسيرى الجميع النص على %1$d بطاقة.</item>
+    </plurals>
+    <string name="thoughts_show_others">إظهار للآخرين</string>
+    <string name="thoughts_keep">الاحتفاظ بها لنفسي</string>
+    <string name="thoughts_everyone">يرى الجميع هذا</string>
+    <string name="thoughts_after_update">سيرى الجميع هذا بعد التحديث</string>
+    <string name="thoughts_older">يرى الجميع النص السابق. سيُنشر هذا النص مع التحديث القادم</string>
+    <string name="thoughts_older_check">يرى الجميع النص السابق. سيُنشر هذا النص بعد المراجعة</string>
+    <string name="thoughts_after_check">سيرى الجميع هذا بعد المراجعة</string>
+    <string name="thoughts_hidden">مخفي عن الآخرين</string>
+    <string name="thoughts_hide_failed">تعذّر الإخفاء. لا يزال الجميع يرى هذا</string>
+    <string name="thoughts_erased">لا يزال الجميع يرى النص السابق. سيختفي مع التحديث القادم</string>
+    <string name="thoughts_not_saved">تعذّر الحفظ. لم يتغيّر شيء. حاول مرة أخرى.</string>
+    <string name="thoughts_changed">غيّرتَ هذا على جهاز آخر. هذه هي الحالة الآن.</string>
+    <string name="thoughts_too_much">النص أطول من اللازم لقائمة واحدة. أخفِ بعض أفكارك ثم حدِّث مرة أخرى.</string>
+    <string name="thoughts_load_failed">تعذّر تحميل النص</string>
+    <string name="thoughts_hide">إخفاء</string>
+    <string name="thoughts_show">إظهار</string>
+    <string name="thoughts_again">حاول مرة أخرى</string>
+    <string name="thoughts_hide_name">إخفاء نصك على %1$s عن الآخرين</string>
+    <string name="thoughts_show_name">إظهار نصك على %1$s للآخرين</string>
+    <string name="thoughts_report">الإبلاغ عن هذا النص</string>
+    <string name="thoughts_report_note">النص على بطاقة «%1$s»</string>
 </resources>

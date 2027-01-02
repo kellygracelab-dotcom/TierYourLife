@@ -38,6 +38,7 @@ import com.artiuillab.tieryourlife.core.theme.ui.text
 import com.artiuillab.tieryourlife.feature.tier.board.components.BoardIndex
 import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardPageLayer
 import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardScreens
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.ReaderPageLayer
 import com.artiuillab.tieryourlife.feature.tier.board.components.note.rememberCardScreens
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LargePictures
 import com.artiuillab.tieryourlife.feature.tier.board.components.picture.LocalLargePictures
@@ -106,7 +107,7 @@ fun TierDetailScreenContent(
         val cardScreens = rememberCardScreens()
         val largePictures = rememberLargePictures()
         val list = (state as? TierDetailUiState.Success)?.list
-        val pageOpen = list != null && actions.words != null && cardScreens.page.value != null
+        val pageOpen = list != null && (actions.words != null || actions.readerThoughts != null) && cardScreens.page.value != null
 
         // Under a card's page the board keeps its place, and a screen reader does not go there.
         Row(Modifier.fillMaxSize().then(if (pageOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
@@ -144,8 +145,13 @@ fun TierDetailScreenContent(
                 )
             }
         }
-        if (list != null && actions.words != null) {
-            CompositionLocalProvider(LocalLargePictures provides largePictures) { CardPageLayer(list, actions.words, cardScreens) }
+        if (list != null) {
+            CompositionLocalProvider(LocalLargePictures provides largePictures) {
+                when {
+                    actions.words != null -> CardPageLayer(list, actions.words, cardScreens, actions.thoughts)
+                    actions.readerThoughts != null -> ReaderPageLayer(list, actions.readerThoughts, cardScreens)
+                }
+            }
         }
     }
 }

@@ -45,9 +45,11 @@ fun ReportDialog(
     onDismiss: () -> Unit,
     onSend: (ReportReason, String?) -> Unit,
     title: String = stringResource(R.string.report_title),
+    /** Already in the note, for the person to change or take out. */
+    about: String = "",
 ) {
     var reason by remember { mutableStateOf<ReportReason?>(null) }
-    var note by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf(about.take(REPORT_NOTE_MAX_LENGTH)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

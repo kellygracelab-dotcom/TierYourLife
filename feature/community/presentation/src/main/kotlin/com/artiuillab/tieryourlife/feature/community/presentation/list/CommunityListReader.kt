@@ -330,7 +330,8 @@ internal fun RankingReport(target: Ranking?, onDismiss: () -> Unit, reports: Ran
 /** The list reported from its menu; once the server took it, the reader is back where they came from after reading the receipt. */
 @Composable
 internal fun ListReport(
-    asking: Boolean,
+    /** What its note begins with; null while nothing is being reported. */
+    about: String?,
     onDismiss: () -> Unit,
     authorName: String?,
     onReport: (ReportReason, String?, OnFiled) -> Unit,
@@ -338,8 +339,9 @@ internal fun ListReport(
     onHideAuthor: () -> Unit,
 ) {
     val receipt = remember { mutableStateOf<ReportReceipt<Unit>?>(null) }
-    if (asking) {
+    if (about != null) {
         ReportDialog(
+            about = about,
             onDismiss = onDismiss,
             onSend = { reason, note ->
                 onDismiss()

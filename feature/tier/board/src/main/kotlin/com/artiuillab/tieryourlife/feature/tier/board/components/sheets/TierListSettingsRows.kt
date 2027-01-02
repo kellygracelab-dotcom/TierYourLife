@@ -41,6 +41,9 @@ import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.board.common.LocalSections
 import com.artiuillab.tieryourlife.feature.tier.board.common.sectionLabel
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.Thoughts
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.ThoughtsRow
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.hasThoughtsToShow
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
@@ -197,6 +200,7 @@ internal fun PublicationGroup(
     onChooseTopic: () -> Unit,
     onChooseCover: () -> Unit,
     onAdjustCover: () -> Unit,
+    thoughts: Thoughts?,
 ) {
     SettingsGroup(stringResource(R.string.list_settings_publication)) {
         PublishSection(
@@ -216,6 +220,11 @@ internal fun PublicationGroup(
         onSeeInCommunity.takeIf { published && list.rankingOf == null }?.let { open ->
             SettingsGroupDivider()
             OpenInCommunityRow(onClick = open)
+        }
+        thoughts.takeIf { published && list.hasThoughtsToShow() }?.let { shown ->
+            val notes = shown.state.notes ?: return@let
+            SettingsGroupDivider()
+            ThoughtsRow(list, notes, shown.state, shown.calls::turn)
         }
         if (onOpenOriginal != null) {
             SettingsGroupDivider()

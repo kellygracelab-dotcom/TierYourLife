@@ -1,5 +1,8 @@
 package com.artiuillab.tieryourlife.feature.community.data.remote.dto
 
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.NotedCardsDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.NotesAnswerDto
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.NotesRequestDto
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -32,6 +35,8 @@ data class PublishedListSummaryDto(
     val staffPick: Boolean = false,
     /** In the approval queue: the words of an adult topic the server found in it, a hint for staff. */
     val hint: TopicHintDto? = null,
+    /** In the approval queue too: how many cards have words. */
+    val noteCards: Int = 0,
     /** To its author alone: their last Update waits for staff, and this is that Update. */
     val updateUnderReview: Boolean = false,
     /** To its author alone, until they publish again: staff refused their last Update. */
@@ -169,6 +174,8 @@ data class PublishedListDto(
     val featured: Boolean = false,
     /** The Staff pick chip, on a person's list shown on the home page. */
     val staffPick: Boolean = false,
+    /** Which cards have words to read; the words come by themselves. */
+    val notes: NotedCardsDto? = null,
 )
 
 @Serializable
@@ -199,6 +206,8 @@ data class PublishListRequestDto(
     val baseRevision: Long? = null,
     /** One per press of Update; the same press sent again carries the same, and is written once. */
     val updateKey: String? = null,
+    /** The words its author shows others, apart from [items], which never carry any. */
+    val notes: NotesRequestDto? = null,
 )
 
 @Serializable
@@ -230,6 +239,8 @@ data class PublishedIdDto(
     val revision: Long? = null,
     /** An Update's outcome: "updated", or "unchanged" when the list said this already and nothing was written. */
     val outcome: String? = null,
+    /** Absent while the author has neither chosen nor hidden anything. */
+    val notes: NotesAnswerDto? = null,
 )
 
 @Serializable

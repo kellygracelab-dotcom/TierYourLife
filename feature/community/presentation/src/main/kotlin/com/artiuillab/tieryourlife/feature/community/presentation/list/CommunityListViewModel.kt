@@ -23,6 +23,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ReportReason
 import com.artiuillab.tieryourlife.feature.community.domain.model.ReportSubject
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.OpenedLists
+import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishedNotes
 import com.artiuillab.tieryourlife.feature.community.domain.repository.RankingDrafts
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRankings
 import com.artiuillab.tieryourlife.feature.community.presentation.components.ListMark
@@ -75,6 +76,7 @@ class CommunityListViewModel @Inject constructor(
     reviewMoments: ReviewMoments,
     private val usage: Usage,
     pushAsks: PushAsks,
+    publishedNotes: PublishedNotes,
 ) : ViewModel() {
 
     private val route = savedStateHandle.communityListRoute()
@@ -144,6 +146,8 @@ class CommunityListViewModel @Inject constructor(
     internal val finishing = ListFinishing(reviewMoments, usage, viewModelScope, pushAsks::listFinished) {
         (_state.value as? CommunityListUiState.Success)?.mine
     }
+
+    internal val thoughts = AuthorsThoughtsReader(publishedId, publishedNotes, _state, viewModelScope) { open(quietly = true) }
 
     private val timing = OpenTiming()
 
@@ -245,6 +249,7 @@ class CommunityListViewModel @Inject constructor(
                 if (givesWayToBoard(answer)) return
                 val loaded = timing.phase("own copy") { present(answer, fromServer = true, followTapped = followTaps != tapsBefore) }
                 timing.shown()
+                thoughts.read()
                 rankings.peek()
                 if (!loaded.own && !quietly) usage.step(UsageStep.OpenList)
                 if (loaded.own) {
@@ -262,6 +267,7 @@ class CommunityListViewModel @Inject constructor(
                 when {
                     error is ListGone -> _state.value = CommunityListUiState.Gone
                     onScreen == null || onScreen.arriving -> _state.value = CommunityListUiState.Error
+                    else -> thoughts.read()
                 }
             },
         )
@@ -349,6 +355,7 @@ class CommunityListViewModel @Inject constructor(
             ownBoardLookedUp = before?.ownBoardLookedUp == true,
             translations = answer.translations,
             language = answer.language,
+            thoughts = answer.thoughtsAfter(before?.thoughts),
             cover = answer.summary.coverImageUrl?.let { url -> answer.coverAttribution?.let { CoverCredit(url, it) } },
         )
     }

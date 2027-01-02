@@ -4,6 +4,7 @@ import com.artiuillab.tieryourlife.core.logging.runSuspendCatching
 import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.core.network.ExpectedUserMismatch
 import com.artiuillab.tieryourlife.feature.community.data.remote.api.CommunityApi
+import com.artiuillab.tieryourlife.feature.community.data.remote.api.NotedCardsDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.AppointModeratorRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.ApproveListRequestDto
 import com.artiuillab.tieryourlife.feature.community.data.remote.dto.BasedOnDto
@@ -58,6 +59,8 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ListGone
 import com.artiuillab.tieryourlife.feature.community.domain.model.ListTranslations
 import com.artiuillab.tieryourlife.feature.community.domain.model.ModerationReport
 import com.artiuillab.tieryourlife.feature.community.domain.model.Moderator
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotedCards
+import com.artiuillab.tieryourlife.feature.community.domain.model.NotesToSend
 import com.artiuillab.tieryourlife.feature.community.domain.model.OpenedFrom
 import com.artiuillab.tieryourlife.feature.community.domain.model.PendingTopic
 import com.artiuillab.tieryourlife.feature.community.domain.model.PicturesCheckedToday
@@ -366,19 +369,27 @@ class RetrofitCommunityRepository @Inject constructor(
     override suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?): Result<Published> =
         publishForOwner(list, expectedOwnerUid, updateKey)
 
+    override suspend fun publishOwned(list: TierList, expectedOwnerUid: String, updateKey: String?, notes: NotesToSend?): Result<Published> =
+        publishForOwner(list, expectedOwnerUid, updateKey, notes)
+
     override suspend fun learnBase(list: TierList, expectedOwnerUid: String): Long? =
         publishForOwner(list.copy(publishedRevision = null), expectedOwnerUid, newUpdateKey()).getOrNull()?.takeIf { it.unchanged }?.revision
 
-    private suspend fun publishForOwner(list: TierList, expectedOwnerUid: String?, updateKey: String? = null): Result<Published> = runSuspendCatching {
+    private suspend fun publishForOwner(
+        list: TierList,
+        expectedOwnerUid: String?,
+        updateKey: String? = null,
+        notes: NotesToSend? = null,
+    ): Result<Published> = runSuspendCatching {
         // The server copies pictures out of this account's folder, so they
         // must be there first. Sent now rather than by the background trickle:
         // publishing is a button somebody pressed.
         if (expectedOwnerUid == null) throw ExpectedUserMismatch()
-        val owned = ownedPublication(list, expectedOwnerUid, { me }, pictures, api, updateKey)
+        val owned = ownedPublication(list, expectedOwnerUid, { me }, pictures, api, updateKey, notes)
         val answer = owned.answer
         val learned = list.topicToLearn(answer)?.let { id -> nameOfTopic(id) }
         val recorded = if (learned == null) list else list.copy(topicName = learned)
-        Result.success(answer.toPublished(owned.fingerprintOf(recorded, pictures::pictureIdOf)).copy(topicName = learned))
+        Result.success(answer.toPublished(owned.fingerprintOf(recorded, pictures::pictureIdOf)).copy(topicName = learned, notes = answer.sentNotes(list, notes)))
     }.getOrElse { e ->
         Timber.w(e, "Publishing failed")
         Result.failure(if (e is PublishRefused) e else PublishRefused(e.asPublishError(), e.proxyRevision(), e.publishedNow(me)))
@@ -470,6 +481,7 @@ class RetrofitCommunityRepository @Inject constructor(
         newestAtMillis = newestAtMs,
         hidden = hidden,
         reviewed = reviewed,
+        noteCards = noteCards,
     )
 }
 
@@ -598,6 +610,7 @@ internal fun PublishedListSummaryDto.toSummary(me: String? = null) = PublishedLi
     featured = featured,
     staffPick = staffPick,
     adultTopic = AdultTopic.of(hint?.topic),
+    noteCards = noteCards,
 )
 
 /** Old lists stored the word "null" as a cover; only a web address is a picture. */
@@ -653,6 +666,7 @@ internal fun PublishedListDto.toDomain(me: String? = null) = PublishedList(
     language = language,
     coverAttribution = coverAttribution?.takeIf { coverImageUrl.webPictureOrNull() != null }?.toDomain(),
     source = listSource?.toDomain(),
+    noted = notes?.takeIf { it.cards.isNotEmpty() }?.let { NotedCards(it.version, it.cards.toSet()) },
 )
 
 internal fun BasedOnDto.toDomain() = BasedOn(id = id, title = title, authorName = authorName.orEmpty(), authorUid = authorUid)
@@ -724,4 +738,5 @@ internal fun PublishedList.toDto() = PublishedListDto(
     names = summary.names,
     translations = translations.byLocale,
     language = language,
+    notes = noted?.let { NotedCardsDto(it.version, it.cards.sorted()) },
 )

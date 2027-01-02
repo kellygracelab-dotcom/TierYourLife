@@ -11,7 +11,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.artiuillab.tieryourlife.core.theme.TierYourLifeTheme
+import com.artiuillab.tieryourlife.feature.community.domain.model.HeldTexts
 import com.artiuillab.tieryourlife.feature.community.domain.model.HeldUpdate
+import com.artiuillab.tieryourlife.feature.community.domain.model.HeldWhy
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,12 +34,16 @@ class UpdatesPaneTest {
     private val compared = mutableListOf<String>()
     private val opened = mutableListOf<String>()
 
-    private fun setPane(state: UpdatesState = UpdatesState.Ready(previewUpdates())) {
+    private fun setPane(
+        state: UpdatesState = UpdatesState.Ready(previewUpdates()),
+        versions: Map<String, VersionsState> = previewUpdates().associate { it.id to VersionsState.Ready(previewVersions(it)) },
+    ) {
         composeRule.setContent {
             TierYourLifeTheme {
                 UpdatesPane(
                     queue = UpdatesQueue.None.copy(
                         state = state,
+                        compared = versions,
                         onApprove = { approved += it.id },
                         onRefuse = { update: HeldUpdate, reason: String -> refused += update.id to reason },
                         onAgain = { again += it.id },
@@ -52,14 +58,14 @@ class UpdatesPaneTest {
     @Test
     fun approve_sendsThatUpdate() {
         setPane()
-        composeRule.onNodeWithTag(UpdatesTestTags.approve("u1")).performClick()
+        composeRule.onNodeWithTag(UpdatesTestTags.approve("u1")).performScrollTo().performClick()
         assertEquals(listOf("u1"), approved)
     }
 
     @Test
     fun refuse_asksWhy_andSendsOnlyAReason() {
         setPane()
-        composeRule.onNodeWithTag(UpdatesTestTags.refuse("u1")).performClick()
+        composeRule.onNodeWithTag(UpdatesTestTags.refuse("u1")).performScrollTo().performClick()
         composeRule.onNodeWithTag(UpdatesTestTags.send("u1")).assertIsNotEnabled()
         composeRule.onNodeWithTag(UpdatesTestTags.reason("u1")).performTextInput("A card's words")
         composeRule.onNodeWithTag(UpdatesTestTags.send("u1")).assertIsEnabled().performClick()
@@ -79,11 +85,27 @@ class UpdatesPaneTest {
     }
 
     @Test
-    fun compareCards_asksForBothVersions() {
+    fun compareCards_opensThem() {
         setPane()
-        composeRule.onNodeWithTag(UpdatesTestTags.compare("u1")).performClick()
-        assertEquals(listOf("u1"), compared)
+        composeRule.onNodeWithTag(UpdatesTestTags.compare("u1")).performScrollTo().performClick()
         composeRule.onNodeWithText("Hide cards").assertExists()
+    }
+
+    // What its cards say is read as it comes on the screen: nobody approves words they have not seen.
+    @Test
+    fun anUpdate_isNotApprovedBeforeItsTextsAreHere_butCanBeRefused() {
+        setPane(versions = emptyMap())
+        composeRule.waitForIdle()
+        assertEquals("u1", compared.first())
+        composeRule.onNodeWithTag(UpdatesTestTags.approve("u1")).performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag(UpdatesTestTags.refuse("u1")).assertIsEnabled()
+    }
+
+    @Test
+    fun whyItWaits_namesTheTexts() {
+        val scored = previewUpdates().first().copy(why = HeldWhy(texts = HeldTexts(sexual = 0.814)))
+        setPane(UpdatesState.Ready(listOf(scored, previewUpdates()[1].copy(why = HeldWhy(texts = HeldTexts(unchecked = true))))))
+        composeRule.onNodeWithText("0.81", substring = true).assertExists()
     }
 
     @Test

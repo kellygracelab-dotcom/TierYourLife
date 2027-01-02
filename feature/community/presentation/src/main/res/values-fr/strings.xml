@@ -604,4 +604,11 @@
     <string name="link_off_body">Le classement ne s’ouvre plus ici, mais vous pouvez ouvrir la liste et la classer vous-même.</string>
     <string name="link_off_open_list">Ouvrir la liste d’origine</string>
     <string name="link_off_body_gone">Le classement ne s’ouvre plus ici et la liste d’origine n’est plus disponible non plus. D’autres listes vous attendent dans la communauté.</string>
+    <string name="queue_texts_title">Textes des cartes · %1$d</string>
+    <string name="queue_why_texts">Textes : %1$s sexuel</string>
+    <string name="queue_why_texts_unchecked">Les textes n’ont pas été vérifiés automatiquement</string>
+    <string name="queue_text_before">Avant</string>
+    <string name="queue_text_after">Après</string>
+    <string name="queue_whole_text">Afficher tout le texte</string>
+    <string name="queue_show_more">Afficher %1$d de plus</string>
 </resources>

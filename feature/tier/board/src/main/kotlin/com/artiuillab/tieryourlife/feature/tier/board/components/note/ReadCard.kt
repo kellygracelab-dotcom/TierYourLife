@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.navigationBarBottom
-import com.artiuillab.tieryourlife.core.theme.ui.LockIcon
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
@@ -99,14 +98,18 @@ internal enum class NoteLook {
 }
 
 @Composable
-internal fun ReadCard(card: PlacedCard, listName: String, field: NoteField, room: PageRoom, calls: PageCalls) {
-    val text = field.value.text
-    val look = NoteLook.of(text)
-    val words: @Composable (Boolean) -> Unit = { centred -> NoteWords(card.item, text, look, centred, calls.onWrite) }
+internal fun ReadCard(
+    card: PlacedCard,
+    listName: String,
+    look: NoteLook,
+    room: PageRoom,
+    onPicture: (Long) -> Unit,
+    words: @Composable (centred: Boolean) -> Unit,
+) {
     if (card.item.imageUrl != null && (room.wide || room.short)) {
-        BesidePage(card, listName, room, calls.onPicture) { words(false) }
+        BesidePage(card, listName, room, onPicture) { words(false) }
     } else {
-        StackedPage(card, listName, look, room, calls.onPicture) { words(look != NoteLook.Long) }
+        StackedPage(card, listName, look, room, onPicture) { words(look != NoteLook.Long) }
     }
 }
 
@@ -249,7 +252,7 @@ private fun Poster(item: TierItem, frame: DpSize, onPicture: (Long) -> Unit) {
 
 /** The words as they are read, or that there is room for them; a tap anywhere on them begins the writing there. */
 @Composable
-private fun NoteWords(item: TierItem, text: String, look: NoteLook, centred: Boolean, onWrite: (Int) -> Unit) {
+internal fun NoteWords(item: TierItem, text: String, look: NoteLook, centred: Boolean, onWrite: (Int) -> Unit) {
     val write by rememberUpdatedState(onWrite)
     val name = stringResource(R.string.note_field_name, item.spokenName())
     val end by rememberUpdatedState(text.length)
@@ -267,7 +270,13 @@ private fun NoteWords(item: TierItem, text: String, look: NoteLook, centred: Boo
             },
     ) {
         when (look) {
-            NoteLook.Empty -> NoWordsYet(centred)
+            NoteLook.Empty -> Text(
+                text = stringResource(R.string.note_empty),
+                modifier = Modifier.fillMaxWidth(),
+                style = largeWords(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (centred) TextAlign.Center else TextAlign.Start,
+            )
             NoteLook.Short -> Text(
                 text = text.trim(),
                 modifier = Modifier.fillMaxWidth(),
@@ -278,18 +287,6 @@ private fun NoteWords(item: TierItem, text: String, look: NoteLook, centred: Boo
             NoteLook.Long -> Column(verticalArrangement = Arrangement.spacedBy(BETWEEN_PASSAGES)) {
                 remember(text) { text.passages() }.forEach { passage -> PassageText(passage) { write(it) } }
             }
-        }
-    }
-}
-
-@Composable
-private fun NoWordsYet(centred: Boolean) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (centred) Alignment.CenterHorizontally else Alignment.Start) {
-        Text(stringResource(R.string.note_empty), style = largeWords(), color = quiet, textAlign = if (centred) TextAlign.Center else TextAlign.Start)
-        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            LockIcon(14.dp, quiet)
-            Text(stringResource(R.string.note_only_you), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp), color = quiet)
         }
     }
 }
@@ -333,7 +330,7 @@ internal fun String.passages(): List<Passage> {
 internal fun plainWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 28.sp, letterSpacing = 0.sp)
 
 @Composable
-private fun largeWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 24.sp, lineHeight = 33.sp, letterSpacing = 0.sp)
+internal fun largeWords(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 24.sp, lineHeight = 33.sp, letterSpacing = 0.sp)
 
 internal const val SHORT_UP_TO = 100
 private val EMPTY_LINES = Regex("""\n[^\S\n]*\n\s*""")
@@ -349,5 +346,5 @@ private val SMALL_POSTER = DpSize(120.dp, 180.dp)
 
 /** Width to height, until the picture says its own. */
 private const val USUAL_SHAPE = 2f / 3f
-private val BETWEEN_PASSAGES = 14.dp
-private val TOUCHED_AT_LEAST = 120.dp
+internal val BETWEEN_PASSAGES = 14.dp
+private val TOUCHED_AT_LEAST = 48.dp

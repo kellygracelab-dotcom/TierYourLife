@@ -593,4 +593,11 @@
     <string name="link_off_body">Die Rangliste ist hier nicht mehr zu sehen. Du kannst aber die Liste öffnen und sie selbst einordnen.</string>
     <string name="link_off_open_list">Ursprüngliche Liste öffnen</string>
     <string name="link_off_body_gone">Die Rangliste ist hier nicht mehr zu sehen, und auch die ursprüngliche Liste ist nicht mehr verfügbar. Andere Listen findest du in der Community.</string>
+    <string name="queue_texts_title">Kartentexte · %1$d</string>
+    <string name="queue_why_texts">Kartentexte: %1$s sexuell</string>
+    <string name="queue_why_texts_unchecked">Kartentexte wurden nicht automatisch geprüft</string>
+    <string name="queue_text_before">Vorher</string>
+    <string name="queue_text_after">Nachher</string>
+    <string name="queue_whole_text">Ganzen Text zeigen</string>
+    <string name="queue_show_more">%1$d weitere zeigen</string>
 </resources>

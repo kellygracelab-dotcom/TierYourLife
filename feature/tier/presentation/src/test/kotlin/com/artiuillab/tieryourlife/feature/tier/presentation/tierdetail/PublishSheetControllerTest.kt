@@ -150,14 +150,29 @@ class PublishSheetControllerTest {
         assertEquals(listOf("film", "film"), h.community.asked)
     }
 
+    // Nothing becomes public by accident: a window opened again starts with the words kept.
+    @Test
+    fun showingThoughts_isOffAtFirst_andForgottenWithTheWindow() = runTest {
+        val h = Harness(this, board().copy(category = "film"))
+        h.sheet.open()
+        assertFalse(h.sheet.state.value!!.showThoughts)
+        h.sheet.showThoughts(true)
+        h.sheet.stepAside(away = true)
+        h.sheet.stepAside(away = false)
+        assertTrue(h.sheet.state.value!!.showThoughts)
+        h.sheet.close()
+        h.sheet.open()
+        assertFalse(h.sheet.state.value!!.showThoughts)
+    }
+
     @Test
     fun outToTheCoverPicker_itStepsAside_andComesBackAsItWas() = runTest {
         val h = Harness(this, board().copy(category = "film"))
         h.sheet.open()
         advanceUntilIdle()
-        h.sheet.leaveForCover()
+        h.sheet.stepAside(away = true)
         assertTrue(h.sheet.state.value!!.away)
-        h.sheet.back()
+        h.sheet.stepAside(away = false)
         val back = h.sheet.state.value!!
         assertFalse(back.away)
         assertEquals(listOf("A24"), back.topics!!.map { it.name })
