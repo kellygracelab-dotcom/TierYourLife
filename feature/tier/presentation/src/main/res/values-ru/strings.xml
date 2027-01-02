@@ -142,6 +142,12 @@
     <string name="action_remove">Удалить</string>
     <string name="remove_dialog_title">Удалить навсегда?</string>
     <string name="remove_dialog_body_list">«%1$s» и его %2$s будут удалены с этого устройства. Это нельзя отменить.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">Вместе с этим удалится ваш текст у %1$d карточки.</item>
+        <item quantity="few">Вместе с этим удалится ваш текст у %1$d карточек.</item>
+        <item quantity="many">Вместе с этим удалится ваш текст у %1$d карточек.</item>
+        <item quantity="other">Вместе с этим удалится ваш текст у %1$d карточки.</item>
+    </plurals>
     <string name="menu_empty_trash">Очистить корзину</string>
     <string name="action_empty_trash">Очистить корзину</string>
     <string name="empty_trash_dialog_title">Очистить корзину?</string>

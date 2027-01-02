@@ -53,7 +53,7 @@ private const val SHARPEN_MILLIS = 180
  * comes, and the small one alone if it never does. The large one fades in where the small one stands and keeps that
  * room, though it be a little soft: a jump is worse (Designer, 26.12). Nobody having seen the small one [onScreen], or
  * once it is seen again, it has its own size. [closer] asks for that many times the frame's pixels, for a picture
- * zoomed into. [over] stands on the picture itself rather than on the frame around it.
+ * zoomed into. [onDrawn] is told the room the picture takes, in pixels. [over] stands on the picture itself rather than on the frame around it.
  */
 @Composable
 internal fun LargePicture(
@@ -61,6 +61,7 @@ internal fun LargePicture(
     modifier: Modifier = Modifier,
     closer: Int = 1,
     onScreen: Boolean = true,
+    onDrawn: (Size) -> Unit = {},
     over: @Composable BoxScope.() -> Unit = {},
 ) {
     val address = item.imageUrl ?: return
@@ -116,6 +117,7 @@ internal fun LargePicture(
             )
         }
         sharpening.drawn?.let { drawn ->
+            SideEffect { onDrawn(drawn) }
             Box(with(LocalDensity.current) { Modifier.size(drawn.width.toDp(), drawn.height.toDp()) }, content = over)
         }
     }

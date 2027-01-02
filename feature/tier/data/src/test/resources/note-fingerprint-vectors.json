@@ -1,0 +1,379 @@
+{
+  "about": "A card's own text inside a board's fingerprint (02.01.2027): shared by Proxy, Android and Web, which copy this file into their tests unchanged. `board` is the content as the API answers it (fields not named here are absent or null), `boardText` the whole text the digest runs over, `sha256` its digest in hex. Each card with a text adds three fields after everything else, by card uid: \"note\", the card's uid, the text exactly as stored. The times stay out.",
+  "cases": [
+    {
+      "about": "no card has a text: the fingerprint is the one before the field",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "a",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Dune",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null
+          },
+          {
+            "uid": "b",
+            "tierUid": "t-pool",
+            "position": 0,
+            "title": "Alien",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|1:b|1:0|5:Alien|~|6:MANUAL|~|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:a|1:0|4:Dune|~|6:MANUAL|~|",
+      "sha256": "7654e208710d545bc389cf77c3f44d903f83a2c607f8ddd39f5e84b7734bdc66"
+    },
+    {
+      "about": "one short text",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "a",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Dune",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null,
+            "note": {
+              "text": "Loved it",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798850000000
+            }
+          },
+          {
+            "uid": "b",
+            "tierUid": "t-pool",
+            "position": 0,
+            "title": "Alien",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|1:b|1:0|5:Alien|~|6:MANUAL|~|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:a|1:0|4:Dune|~|6:MANUAL|~|4:note|1:a|8:Loved it|",
+      "sha256": "1f028b4625fb3b5dc32e71fcd7075cb91df5e554032e23fe4d87ce600a4b8ce0"
+    },
+    {
+      "about": "the same text written at another time: the same fingerprint",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "a",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Dune",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null,
+            "note": {
+              "text": "Loved it",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798859999000
+            }
+          },
+          {
+            "uid": "b",
+            "tierUid": "t-pool",
+            "position": 0,
+            "title": "Alien",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|1:b|1:0|5:Alien|~|6:MANUAL|~|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:a|1:0|4:Dune|~|6:MANUAL|~|4:note|1:a|8:Loved it|",
+      "sha256": "1f028b4625fb3b5dc32e71fcd7075cb91df5e554032e23fe4d87ce600a4b8ce0"
+    },
+    {
+      "about": "paragraphs, Cyrillic and an emoji: lengths are UTF-16 units, as String.length in both languages",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "a",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Дюна",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null,
+            "note": {
+              "text": "Смотрел дважды.\n\nВо второй раз лучше 🙂",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798850000000
+            }
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:a|1:0|4:Дюна|~|6:MANUAL|~|4:note|1:a|39:Смотрел дважды.\n\nВо второй раз лучше 🙂|",
+      "sha256": "52037b9c072c17791c95308d2785a85dda5c14c3067c4f4987b06f4344351229"
+    },
+    {
+      "about": "texts go by card uid, whatever tier and order the cards are in, the trash's too",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "b",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Alien",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null,
+            "note": {
+              "text": "second",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798850000000
+            }
+          },
+          {
+            "uid": "a",
+            "tierUid": "t-pool",
+            "position": 3,
+            "title": "Dune",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": 1798850000001,
+            "note": {
+              "text": "first",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798850000000
+            }
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|1:a|1:3|4:Dune|~|6:MANUAL|13:1798850000001|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:b|1:0|5:Alien|~|6:MANUAL|~|4:note|1:a|5:first|4:note|1:b|6:second|",
+      "sha256": "1c23c49b9e7df3503601afb2de448477b451675570a10aa9395858646c6e7b6d"
+    },
+    {
+      "about": "after the pictures' focuses, last of all",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "a",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Dune",
+            "pictureId": null,
+            "imageUrl": "https://example.com/a.jpg",
+            "source": "MANUAL",
+            "deletedAt": null,
+            "pictureFocus": {
+              "x": 0.25,
+              "y": 0.5,
+              "zoom": 1.5
+            },
+            "note": {
+              "text": "Loved it",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798850000000
+            }
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:a|1:0|4:Dune|25:https://example.com/a.jpg|6:MANUAL|~|12:pictureFocus|1:a|4:2500|4:5000|3:150|4:note|1:a|8:Loved it|",
+      "sha256": "d9d7b35f174e095a7a45deb2828a35af7bcc910b252553c89550ea7bab1b160c"
+    },
+    {
+      "about": "spaces at the ends are kept as typed",
+      "board": {
+        "uid": "u",
+        "title": "T",
+        "displayMode": "WRAP",
+        "tiers": [
+          {
+            "uid": "t-pool",
+            "position": 1,
+            "label": "Pool",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": true
+          },
+          {
+            "uid": "t-s",
+            "position": 0,
+            "label": "S",
+            "caption": null,
+            "colorLight": "#112233",
+            "colorDark": "#445566",
+            "isPool": false
+          }
+        ],
+        "items": [
+          {
+            "uid": "a",
+            "tierUid": "t-s",
+            "position": 0,
+            "title": "Dune",
+            "pictureId": null,
+            "imageUrl": null,
+            "source": "MANUAL",
+            "deletedAt": null,
+            "note": {
+              "text": "  two spaces, a line\n",
+              "createdAt": 1798850000000,
+              "updatedAt": 1798850000000
+            }
+          }
+        ]
+      },
+      "boardText": "1:u|1:T|4:WRAP|~|~|~|~|~|6:t-pool|1:1|4:Pool|~|7:#112233|7:#445566|4:true|3:t-s|1:0|1:S|~|7:#112233|7:#445566|5:false|1:a|1:0|4:Dune|~|6:MANUAL|~|4:note|1:a|21:  two spaces, a line\n|",
+      "sha256": "7ccc39d6d3bacb202d6d26dd5aade3c79091e9ec44a0e01bad48d50c5a941981"
+    }
+  ]
+}

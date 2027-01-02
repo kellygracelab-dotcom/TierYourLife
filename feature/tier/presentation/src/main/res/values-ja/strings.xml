@@ -112,6 +112,9 @@
     <string name="action_remove">削除</string>
     <string name="remove_dialog_title">完全に削除しますか？</string>
     <string name="remove_dialog_body_list">%1$s とその %2$s がこの端末から削除されます。これは元に戻せません。</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="other">%1$d枚のカードに書いた文章も削除されます。</item>
+    </plurals>
     <string name="menu_empty_trash">ゴミ箱を空にする</string>
     <string name="action_empty_trash">ゴミ箱を空にする</string>
     <string name="empty_trash_dialog_title">ゴミ箱を空にしますか？</string>

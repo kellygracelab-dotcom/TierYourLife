@@ -1,5 +1,6 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.sheets
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -108,6 +109,8 @@ fun TierListSettingsScreenContent(
     onReturnAllToPool: (() -> Unit)? = null,
     /** Into the trash after asking; null where there is no deleting from here. */
     onDeleteList: (() -> Unit)? = null,
+    /** Some card of some list has words of the person's own: its corner has a switch then. */
+    hasWords: Boolean = false,
 ) {
     var deleteVisible by rememberSaveable { mutableStateOf(false) }
     var tierEditorVisible by rememberSaveable { mutableStateOf(false) }
@@ -164,7 +167,7 @@ fun TierListSettingsScreenContent(
                         hasRoom = list.hasRoomForATier,
                         onClick = { tierEditorVisible = true },
                     )
-                    DisplayModeSection(selected = list.displayMode, onSelect = onSetDisplayMode)
+                    DisplayModeSection(selected = list.displayMode, hasWords = hasWords, onSelect = onSetDisplayMode)
 
                     CarefulGroup(
                         onReturnAllToPool = onReturnAllToPool?.let { { returnToPoolVisible = true } },
@@ -272,6 +275,7 @@ private fun ListSettingsTopBar(onBack: () -> Unit) {
 @Composable
 private fun DisplayModeSection(
     selected: TierListDisplayMode,
+    hasWords: Boolean,
     onSelect: (TierListDisplayMode) -> Unit,
 ) {
     Column {
@@ -313,32 +317,39 @@ private fun DisplayModeSection(
                 testTag = TierDetailTestTags.LIST_SETTINGS_MODE_RANKED,
             )
         }
-        NamesOnCardsRow()
+        val memory = LocalBoardLayoutMemory.current
+        // Under the three ways to show the tiers: both are for every list.
+        CardsSwitchRow(R.string.board_names_on_cards, R.string.board_names_on_cards_sub, memory.namesOnCards, TierDetailTestTags.NAMES_ON_CARDS) {
+            memory.namesOnCards = it
+        }
+        if (hasWords) {
+            CardsSwitchRow(R.string.board_corner_on_cards, R.string.board_corner_on_cards_sub, memory.cornerOnCards, TierDetailTestTags.CORNER_ON_CARDS) {
+                memory.cornerOnCards = it
+            }
+        }
     }
 }
 
-/** Under the three ways to show the tiers: the names on the pictures, on or off for every list on this device. */
 @Composable
-private fun NamesOnCardsRow() {
-    val memory = LocalBoardLayoutMemory.current
+private fun CardsSwitchRow(@StringRes title: Int, @StringRes about: Int, on: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = memory.namesOnCards, role = Role.Switch, onValueChange = { memory.namesOnCards = it })
-            .testTag(TierDetailTestTags.NAMES_ON_CARDS)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .testTag(tag)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.board_names_on_cards), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(
-                text = stringResource(R.string.board_names_on_cards_sub),
+                text = stringResource(about),
                 style = TierYourLifeType.current.supportingLabel,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = memory.namesOnCards, onCheckedChange = null)
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 

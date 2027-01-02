@@ -57,6 +57,7 @@ interface TierDao {
                     source = sourceOf(item),
                     credit = item.credit,
                     attribution = item.attribution,
+                    catalogueId = item.catalogueId,
                 ),
             )
         }
@@ -138,6 +139,10 @@ interface TierDao {
         focusX = item.focus?.x,
         focusY = item.focus?.y,
         focusZoom = item.focus?.zoom,
+        catalogueId = item.catalogueId,
+        note = item.note?.text,
+        noteCreatedAt = item.note?.createdAt,
+        noteChangedAt = item.note?.changedAt,
     )
 
     /** The card's own lasting name; another when it has none, or a board already has a card by it. */
@@ -389,18 +394,7 @@ interface TierDao {
     @Query("UPDATE tier_lists SET title = :title WHERE id = :id")
     suspend fun updateTierListTitle(id: Long, title: String)
 
-    @Query(
-        """
-        SELECT l.id AS id, l.title AS title, l.deletedAt AS deletedAt, l.publishedId AS publishedId, l.rankingOf AS rankingOf,
-            l.coverImageUrl AS coverImageUrl, l.coverImageUrls AS coverImageUrls, l.uid AS uid,
-            (SELECT COUNT(*) FROM tier_items i
-                JOIN tiers t ON i.tierId = t.id
-                WHERE t.tierListId = l.id AND i.deletedAt IS NULL) AS itemCount
-        FROM tier_lists l
-        WHERE l.deletedAt IS NOT NULL AND l.ownerUid IS :owner
-        ORDER BY l.deletedAt DESC
-        """,
-    )
+    @Query(DELETED_BOARDS)
     suspend fun getDeletedTierLists(owner: String?): List<DeletedTierListRow>
 
     /**

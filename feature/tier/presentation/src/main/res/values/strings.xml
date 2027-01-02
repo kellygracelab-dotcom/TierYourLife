@@ -122,6 +122,10 @@
     <string name="action_remove">Remove</string>
     <string name="remove_dialog_title">Remove permanently?</string>
     <string name="remove_dialog_body_list">%1$s and its %2$s will be deleted from this device. This can’t be undone.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">Your text on %1$d card will be deleted too.</item>
+        <item quantity="other">Your text on %1$d cards will be deleted too.</item>
+    </plurals>
     <string name="menu_empty_trash">Empty trash</string>
     <string name="action_empty_trash">Empty trash</string>
     <string name="empty_trash_dialog_title">Empty the trash?</string>

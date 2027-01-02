@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
@@ -36,10 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.ui.saying
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.folded
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
 
 /** What a picture-less card may borrow from where it sits: the gap beside it, and the size its row's names share. */
@@ -67,30 +70,42 @@ internal fun ProvideTextCardRoom(items: List<TierItem>, width: Dp, height: Dp, g
  * its row allows and never smaller than [CARD_TITLE_SMALLEST_SP]. A word too
  * long for that takes a little of the gap beside the card rather than being
  * cut in two; "Interstellar" split as "Interste / llar" read as two words.
+ * Where its top line would run into a folded [corner], the name stands under it, smaller if it must.
  */
 @Composable
-internal fun TextCard(title: String, width: Dp, height: Dp, bordered: Boolean, ownBackground: Color = Color.Unspecified) {
+internal fun TextCard(
+    title: String,
+    width: Dp,
+    height: Dp,
+    bordered: Boolean,
+    ownBackground: Color = Color.Unspecified,
+    corner: Dp = 0.dp,
+) {
     val room = LocalTextCardRoom.current
     val fitter = rememberTextCardFitter(width, height, room.gap, LocalTextStyle.current.saying(title))
-    val fitted = remember(fitter, title, room.titleSize) { fitter.fit(title, room.titleSize) }
+    val underCorner = if (corner > 0.dp) with(LocalDensity.current) { (corner + UNDER_CORNER).roundToPx() } else 0
+    val (fitted, top) = remember(fitter, title, room.titleSize, underCorner) { fitter.fitUnder(underCorner, title, room.titleSize) }
     val boxWidth = fitter.tilePx + fitter.growth(fitted.extra)
     val textWidth = fitter.room.width + fitted.extra
     val lines = remember(fitter, fitted) { fitter.layOut(fitted) }
     val media = TierYourLifeMedia.current
     val background = ownBackground.takeOrElse { if (bordered) MaterialTheme.colorScheme.surfaceContainerHighest else media.tilePlaceholder }
     val color = if (bordered) MaterialTheme.colorScheme.onSurface else media.tileLabel
+    val border = MaterialTheme.colorScheme.outlineVariant
     Box(Modifier.size(width, height), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .exactly(boxWidth, fitter.heightPx)
+                .folded(corner, width, border = if (bordered) border else Color.Unspecified)
                 .clip(TEXT_CARD_SHAPE)
                 .background(background)
-                .then(if (bordered) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, TEXT_CARD_SHAPE) else Modifier),
-            contentAlignment = Alignment.Center,
+                .then(if (bordered) Modifier.border(1.dp, border, TEXT_CARD_SHAPE) else Modifier),
+            contentAlignment = if (top == null) Alignment.Center else Alignment.TopCenter,
         ) {
             // Drawn rather than composed as texts: the card is one node that reads its whole name.
             Spacer(
                 Modifier
+                    .offset { IntOffset(0, top ?: 0) }
                     .exactly(textWidth, lines.sumOf { it.size.height })
                     .semantics { text = AnnotatedString(title) }
                     .drawBehind {
@@ -174,7 +189,7 @@ internal class TextCardFitter(
         else -> ROOMY_LARGEST_SP
     }
     private val widths = HashMap<Pair<String, Float>, Int>()
-    private val fits = HashMap<Pair<String, Float?>, CardTitle>()
+    private val fits = HashMap<Triple<String, Float?, Int>, CardTitle>()
     private val layouts = LinkedHashMap<CardTitle, List<TextLayoutResult>>(LAYOUTS_KEPT, LOAD_FACTOR, true)
 
     /** How many widths were measured rather than found: what a name not seen before costs. */
@@ -222,10 +237,21 @@ internal class TextCardFitter(
         if (layouts.size > LAYOUTS_KEPT) layouts.remove(layouts.keys.first())
     }
 
-    fun fit(title: String, cap: Float? = null): CardTitle = fits.getOrPut(title to cap) {
+    /** The name as [fit] has it, and how far down it begins where [below] of the card's top corner is taken: null for the middle. */
+    fun fitUnder(below: Int, title: String, cap: Float?): Pair<CardTitle, Int?> {
+        val usual = fit(title, cap)
+        if (below == 0) return usual to null
+        val lines = layOut(usual)
+        val top = (heightPx - lines.sumOf { it.size.height }) / 2
+        val reaches = (tilePx + (lines.firstOrNull()?.size?.width ?: 0)) / 2
+        if (top >= below || reaches <= tilePx - below) return usual to null
+        return fit(title, cap, room.height - (below - (heightPx - room.height) / 2)) to below
+    }
+
+    fun fit(title: String, cap: Float? = null, height: Int = room.height): CardTitle = fits.getOrPut(Triple(title, cap, height)) {
         fitCardTitle(
             title = title,
-            room = room,
+            room = room.copy(height = height),
             largest = cap?.coerceIn(CARD_TITLE_SMALLEST_SP, largest) ?: largest,
             smallest = CARD_TITLE_SMALLEST_SP,
             lineHeight = { size -> with(density) { (size * LINE_HEIGHT).sp.roundToPx() } },
@@ -244,6 +270,9 @@ private val TEXT_PADDING = 2.dp
 private val LEANING_PADDING = 0.5.dp
 private val VERTICAL_PADDING = 4.dp
 private val GAP_KEPT = 2.dp
+
+/** Between the folded corner and a name that had to go under it. */
+private val UNDER_CORNER = 2.dp
 private val REGULAR_WIDTH = 44.dp
 private val ROOMY_WIDTH = 52.dp
 private const val SMALL_LARGEST_SP = 10f

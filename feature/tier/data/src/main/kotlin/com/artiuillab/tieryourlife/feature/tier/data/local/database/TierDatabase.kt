@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.BoardSyncDao
+import com.artiuillab.tieryourlife.feature.tier.data.local.dao.CardNoteDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.GuestBoardsDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.OwnerDao
 import com.artiuillab.tieryourlife.feature.tier.data.local.dao.TierDao
@@ -28,7 +29,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.view.ActiveTierListVi
         ActiveTierListView::class,
         ActiveTierItemView::class,
     ],
-    version = 25,
+    version = 26,
     exportSchema = true,
     // Two new columns with defaults and nothing converted: Room writes the
     // ALTER TABLEs from the exported schemas, and every board stays as it was.
@@ -44,4 +45,6 @@ abstract class TierDatabase : RoomDatabase() {
     abstract fun ownerDao(): OwnerDao
 
     abstract fun guestBoardsDao(): GuestBoardsDao
+
+    abstract fun cardNoteDao(): CardNoteDao
 }

@@ -3,6 +3,7 @@ package com.artiuillab.tieryourlife.feature.tier.board
 import com.artiuillab.tieryourlife.core.theme.ui.PushAsk
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardWords
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.PlacedTray
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.Publishing
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.StarterTray
@@ -87,6 +88,8 @@ data class TierDetailActions(
         { _, _, _, _, _ -> },
     val onSetDisplayMode: (displayMode: TierListDisplayMode) -> Unit = {},
     val onRenameList: (title: String) -> Unit = {},
+    /** The words on the cards, which only one's own board has: a card opens its page there, its details or picture elsewhere. */
+    val words: CardWords? = null,
     /** Only one's own board renames its cards; a reader's and the game's have no such row. */
     val onRenameItem: ((itemId: Long, title: String) -> Unit)? = null,
     val onOpenAiStudio: (listTitle: String) -> Unit = {},

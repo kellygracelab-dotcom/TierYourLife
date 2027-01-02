@@ -84,7 +84,7 @@ internal fun CardSlot(width: Dp, height: Dp, lifted: DragPayload?, modifier: Mod
     }
     // A picture of the card, not a second card: screen readers and tests find only the one being moved.
     Box(place.alpha(SLOT_ALPHA).clearAndSetSemantics {}) {
-        ItemTile(item = TierItem(id = lifted.itemId, title = lifted.title, imageUrl = lifted.imageUrl), width = width, height = height)
+        ItemTile(item = TierItem(id = lifted.itemId, title = lifted.title, imageUrl = lifted.imageUrl, note = lifted.note), width = width, height = height)
     }
 }
 

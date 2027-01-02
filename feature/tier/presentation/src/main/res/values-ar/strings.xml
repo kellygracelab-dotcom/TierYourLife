@@ -162,6 +162,14 @@
     <string name="action_remove">إزالة</string>
     <string name="remove_dialog_title">الإزالة نهائيًا؟</string>
     <string name="remove_dialog_body_list">سيتم حذف %1$s و%2$s من هذا الجهاز. لا يمكن التراجع عن هذا.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="zero">سيُحذف أيضًا نصك على %1$d بطاقة.</item>
+        <item quantity="one">سيُحذف أيضًا نصك على بطاقة واحدة.</item>
+        <item quantity="two">سيُحذف أيضًا نصك على بطاقتين.</item>
+        <item quantity="few">سيُحذف أيضًا نصك على %1$d بطاقات.</item>
+        <item quantity="many">سيُحذف أيضًا نصك على %1$d بطاقة.</item>
+        <item quantity="other">سيُحذف أيضًا نصك على %1$d بطاقة.</item>
+    </plurals>
     <string name="menu_empty_trash">إفراغ سلة المهملات</string>
     <string name="action_empty_trash">إفراغ سلة المهملات</string>
     <string name="empty_trash_dialog_title">إفراغ سلة المهملات؟</string>

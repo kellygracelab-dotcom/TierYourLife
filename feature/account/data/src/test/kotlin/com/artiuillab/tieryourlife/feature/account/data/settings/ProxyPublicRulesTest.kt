@@ -4,6 +4,8 @@ import com.artiuillab.tieryourlife.core.network.ExpectedUser
 import com.artiuillab.tieryourlife.feature.account.data.remote.AcceptRulesDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.ColourDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.ColourWriteDto
+import com.artiuillab.tieryourlife.feature.account.data.remote.NoteCornerDto
+import com.artiuillab.tieryourlife.feature.account.data.remote.NoteCornerWriteDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.RulesApi
 import com.artiuillab.tieryourlife.feature.account.data.remote.RulesDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.SettingsApi
@@ -40,6 +42,8 @@ class ProxyPublicRulesTest {
         }
 
         override suspend fun keepColour(colour: ColourWriteDto): ColourDto = error("not asked")
+
+        override suspend fun keepNoteCorner(corner: NoteCornerWriteDto): NoteCornerDto = error("not asked")
 
         override suspend fun accept(body: AcceptRulesDto, expectedUser: ExpectedUser): Response<RulesDto> {
             if (body.version != rules?.version) return Response.error(409, """{"code":"RULES_CHANGED"}""".toResponseBody())

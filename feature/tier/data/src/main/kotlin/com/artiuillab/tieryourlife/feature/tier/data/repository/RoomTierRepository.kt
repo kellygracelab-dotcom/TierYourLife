@@ -188,10 +188,10 @@ class RoomTierRepository internal constructor(
                 caption = tier.caption,
                 colorLight = tier.colorLight,
                 colorDark = tier.colorDark,
-                items = tier.items.map { NewPoolItem(it.title, it.imageUrl, it.credit, it.sourceIndex, it.attribution, it.focus) },
+                items = tier.items.map { NewPoolItem(it.title, it.imageUrl, it.credit, it.sourceIndex, it.attribution, it.focus, note = it.note) },
             )
         },
-        items = items.map { NewPoolItem(it.title, it.imageUrl, it.credit, it.sourceIndex, it.attribution, it.focus) },
+        items = items.map { NewPoolItem(it.title, it.imageUrl, it.credit, it.sourceIndex, it.attribution, it.focus, note = it.note) },
     )
 
     override suspend fun setPublished(id: Long, publishedId: String?, fingerprint: String?) {
@@ -300,7 +300,13 @@ class RoomTierRepository internal constructor(
                         else -> null
                     }
                     if (copy != null) copies += copy
-                    NewPoolItem(title = draft.title, imageUrl = copy ?: url, credit = draft.credit, attribution = draft.attribution)
+                    NewPoolItem(
+                        title = draft.title,
+                        imageUrl = copy ?: url,
+                        credit = draft.credit,
+                        attribution = draft.attribution,
+                        catalogueId = draft.attribution?.id,
+                    )
                 }
             }
             val added = dao.addItemsToPool(tierListId, kept)
@@ -499,4 +505,4 @@ private const val TRASH_PICTURES = 4
 
 /** Its lasting name goes along only when it is the reader's own card. */
 private fun TierItem.asNew() =
-    NewPoolItem(title, imageUrl, credit, sourceIndex, attribution, focus, uid.takeIf { sourceIndex == null }.orEmpty())
+    NewPoolItem(title, imageUrl, credit, sourceIndex, attribution, focus, uid.takeIf { sourceIndex == null }.orEmpty(), note)

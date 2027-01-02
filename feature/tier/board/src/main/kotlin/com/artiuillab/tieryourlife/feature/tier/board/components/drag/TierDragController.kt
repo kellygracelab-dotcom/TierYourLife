@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.feature.tier.board.components.rows.TextCardRoom
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 
 val TIER_LIST_ITEM_SPACING = 8.dp
@@ -26,6 +27,8 @@ data class DragPayload(
     /** A picture-less card is drawn lifted as it was in its row. */
     val textRoom: TextCardRoom = TextCardRoom(),
     val focus: CoverFocus? = null,
+    /** Lifted, a card keeps its folded corner. */
+    val note: CardNote? = null,
 )
 
 sealed interface DragTarget {

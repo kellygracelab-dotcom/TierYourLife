@@ -132,6 +132,11 @@
     <string name="action_remove">Retirer</string>
     <string name="remove_dialog_title">Supprimer définitivement ?</string>
     <string name="remove_dialog_body_list">%1$s et ses %2$s seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <plurals name="remove_dialog_notes">
+        <item quantity="one">Votre texte sur %1$d carte sera aussi supprimé.</item>
+        <item quantity="many">Votre texte sur %1$d cartes sera aussi supprimé.</item>
+        <item quantity="other">Votre texte sur %1$d cartes sera aussi supprimé.</item>
+    </plurals>
     <string name="menu_empty_trash">Vider la corbeille</string>
     <string name="action_empty_trash">Vider la corbeille</string>
     <string name="empty_trash_dialog_title">Vider la corbeille ?</string>

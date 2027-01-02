@@ -17,6 +17,8 @@ data class TierItem(
     val focus: CoverFocus? = null,
     /** A search hit from an external site gets a local copy when the reader explicitly saves it. */
     val keepWebCopyOnSave: Boolean = false,
+    /** The person's own words about the card, on their own lists only. */
+    val note: CardNote? = null,
 )
 
 /**

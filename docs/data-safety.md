@@ -71,7 +71,8 @@ is a purpose. Name and face go on everything the person publishes.
 ### Photos, Other user-generated content
 
 Own photographs on cards, covers and the face. Boards while Back up my boards
-is on. Published lists and rankings, reports, proposed sections and topics.
+is on, and with them what the person wrote about a card (`TierItem.note`): it is
+sent to their account only and is in no publish, link or shared picture. Published lists and rankings, reports, proposed sections and topics.
 All of them are the person's choice: **Optional**.
 
 ### Other actions: new

@@ -24,6 +24,9 @@ private const val KEY_LAST_ASK_DAY = "last_ask_day"
 private const val NO_DAY = Long.MIN_VALUE
 private const val KEY_PICTURES_ON_WIFI_ONLY = "pictures_on_wifi_only"
 private const val KEY_COVER_IDS_LEARNED = "cover_ids_learned"
+private const val KEY_NOTES_LEARNED = "notes_learned"
+private const val KEY_NOTE_CORNER = "note_corner"
+private const val KEY_NOTE_CORNER_CHANGED_AT = "note_corner_changed_at"
 private const val KEY_LAST_SYNCED_AT = "last_synced_at"
 private const val KEY_CONFLICTS_SEEN = "conflicts_seen"
 private const val KEY_STARTER = "starter_section"
@@ -288,6 +291,22 @@ class SharedPreferencesAppPreferences @Inject constructor(
 
     override fun setCoverIdsLearned(account: String) {
         prefs.edit { putBoolean("$KEY_COVER_IDS_LEARNED:$account", true) }
+    }
+
+    override fun notesLearned(account: String): Boolean = prefs.getBoolean("$KEY_NOTES_LEARNED:$account", false)
+
+    override fun setNotesLearned(account: String) {
+        prefs.edit { putBoolean("$KEY_NOTES_LEARNED:$account", true) }
+    }
+
+    override fun noteCorner(): NoteCornerSetting? =
+        if (prefs.contains(KEY_NOTE_CORNER)) NoteCornerSetting(prefs.getBoolean(KEY_NOTE_CORNER, true), prefs.getLong(KEY_NOTE_CORNER_CHANGED_AT, 0L)) else null
+
+    override fun setNoteCorner(setting: NoteCornerSetting) {
+        prefs.edit {
+            putBoolean(KEY_NOTE_CORNER, setting.shown)
+            putLong(KEY_NOTE_CORNER_CHANGED_AT, setting.changedAt)
+        }
     }
 
     override fun reviewAsked(): Boolean = prefs.getBoolean(KEY_REVIEW_ASKED, false)

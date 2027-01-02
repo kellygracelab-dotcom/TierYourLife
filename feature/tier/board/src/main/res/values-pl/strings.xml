@@ -326,6 +326,17 @@
     <string name="ranking_offer_google">Zaloguj się przez Google</string>
     <string name="tray_all_placed">Wszystkie umieszczone</string>
     <string name="view_picture">Zobacz obraz</string>
+    <string name="card_open">Otwórz</string>
+    <string name="note_empty">Twoje myśli…</string>
+    <string name="note_field_name">Twoje myśli: %1$s</string>
+    <string name="note_only_you">Widzisz to tylko Ty</string>
+    <string name="note_saved">Zapisano</string>
+    <string name="note_done">Gotowe</string>
+    <string name="card_has_words">%1$s, z tekstem</string>
+    <string name="card_page_previous">Poprzednia karta</string>
+    <string name="card_page_next">Następna karta</string>
+    <string name="board_corner_on_cards">Róg na kartach z tekstem</string>
+    <string name="board_corner_on_cards_sub">Zagięty róg tam, gdzie są Twoje myśli</string>
     <string name="picture_position">%1$d z %2$d</string>
     <string name="picture_count">%1$d z %2$d</string>
     <string name="picture_previous">Poprzedni obraz</string>

@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierItemEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.entity.TierListEntity
 import com.artiuillab.tieryourlife.feature.tier.data.local.relation.TierListWithTiers
 import com.artiuillab.tieryourlife.feature.tier.data.local.relation.TierWithItems
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.RankingChoice
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -135,7 +136,12 @@ private fun TierItemEntity.toDomain(): TierItem = TierItem(
     attribution = attribution,
     sourceIndex = sourceIndex,
     focus = focus(),
+    note = cardNote(),
 )
+
+/** The person's own words, where there are any. */
+internal fun TierItemEntity.cardNote(): CardNote? =
+    note?.let { text -> CardNote(text, createdAt = noteCreatedAt ?: noteChangedAt ?: 0, changedAt = noteChangedAt ?: 0) }
 
 /** A card's focus as kept: none without a picture or with a column missing. */
 internal fun TierItemEntity.focus(): CoverFocus? {

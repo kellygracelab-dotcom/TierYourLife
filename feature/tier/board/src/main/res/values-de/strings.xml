@@ -298,6 +298,17 @@
     <string name="ranking_offer_google">Mit Google anmelden</string>
     <string name="tray_all_placed">Alle platziert</string>
     <string name="view_picture">Bild ansehen</string>
+    <string name="card_open">Öffnen</string>
+    <string name="note_empty">Deine Gedanken …</string>
+    <string name="note_field_name">Deine Gedanken zu %1$s</string>
+    <string name="note_only_you">Nur du siehst das</string>
+    <string name="note_saved">Gespeichert</string>
+    <string name="note_done">Fertig</string>
+    <string name="card_has_words">%1$s, mit Text</string>
+    <string name="card_page_previous">Vorherige Karte</string>
+    <string name="card_page_next">Nächste Karte</string>
+    <string name="board_corner_on_cards">Ecke an Karten mit Text</string>
+    <string name="board_corner_on_cards_sub">Eine umgeknickte Ecke, wo du deine Gedanken notiert hast</string>
     <string name="picture_position">%1$d von %2$d</string>
     <string name="picture_count">%1$d von %2$d</string>
     <string name="picture_previous">Vorheriges Bild</string>

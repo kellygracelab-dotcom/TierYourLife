@@ -14,6 +14,9 @@ interface SettingsApi {
 
     @PUT("boards/settings/colour")
     suspend fun keepColour(@Body colour: ColourWriteDto): ColourDto
+
+    @PUT("boards/settings/note-corner")
+    suspend fun keepNoteCorner(@Body corner: NoteCornerWriteDto): NoteCornerDto
 }
 
 /** Proxy CONTRACT.md, lists, "The account's photo": the slot read with [SettingsApi.settings] is changed here. */
@@ -27,7 +30,12 @@ interface FacePhotoApi {
 }
 
 @Serializable
-data class SettingsDto(val colour: ColourDto? = null, val photo: PhotoSlotDto? = null, val rules: RulesDto? = null)
+data class SettingsDto(
+    val colour: ColourDto? = null,
+    val photo: PhotoSlotDto? = null,
+    val rules: RulesDto? = null,
+    val noteCorner: NoteCornerDto? = null,
+)
 
 /** The account's photo: the upload's id, its copy's address, when it was put there. */
 @Serializable
@@ -51,3 +59,10 @@ data class ColourDto(
 
 @Serializable
 data class ColourWriteDto(val name: String, val hue: Int?, val changedAt: Long)
+
+/** A NoteCornerSetting; [landed] as in [ColourDto]. */
+@Serializable
+data class NoteCornerDto(val shown: Boolean = true, val changedAt: Long = 0, val updatedAt: Long = 0, val landed: Boolean = true)
+
+@Serializable
+data class NoteCornerWriteDto(val shown: Boolean, val changedAt: Long)

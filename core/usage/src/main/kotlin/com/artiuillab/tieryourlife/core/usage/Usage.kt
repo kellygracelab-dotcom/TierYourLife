@@ -35,6 +35,9 @@ enum class UsageStep(val wire: String) {
     Shared("shared"),
     SignedIn("signed_in"),
     Published("published"),
+
+    /** The first words of their own on a card: that there are some, nothing of them. */
+    FirstNote("first_note"),
 }
 
 enum class GameMode(val wire: String) {

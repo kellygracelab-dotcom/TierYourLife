@@ -10,4 +10,6 @@ data class DeletedTierListRow(
     val coverImageUrl: String? = null,
     val coverImageUrls: String? = null,
     val uid: String = "",
+    /** How many of its cards carry the person's own words. */
+    val notes: Int = 0,
 )

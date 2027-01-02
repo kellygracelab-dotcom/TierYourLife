@@ -61,7 +61,7 @@ internal fun PickedCardRow(picked: PickedCard, twoLines: Boolean, modifier: Modi
     val measurer = rememberTextMeasurer()
     val hintStyle = MaterialTheme.typography.bodySmall
     val wordStyle = MaterialTheme.typography.labelLarge
-    val word = stringResource(R.string.view_picture)
+    val word = stringResource(openWord(picked))
     val (hintWidth, wordWidth) = with(LocalDensity.current) {
         measurer.measure(hint, hintStyle, maxLines = 1).size.width.toDp() to measurer.measure(word, wordStyle, maxLines = 1).size.width.toDp()
     }
@@ -127,10 +127,12 @@ private fun Thumb(item: TierItem) {
     }
 }
 
+private fun openWord(picked: PickedCard?) = if (picked?.hasPage == true) R.string.card_open else R.string.view_picture
+
 /** 40 to see, 48 to touch; without its words it still says them to a screen reader. */
 @Composable
 internal fun ViewPictureButton(onView: () -> Unit, worded: Boolean, modifier: Modifier = Modifier, touch: Dp = 48.dp) {
-    val word = stringResource(R.string.view_picture)
+    val word = stringResource(openWord(LocalPickedCard.current))
     val ground = MaterialTheme.colorScheme.primaryContainer
     val content = MaterialTheme.colorScheme.onPrimaryContainer
     val pictures = LocalLargePictures.current

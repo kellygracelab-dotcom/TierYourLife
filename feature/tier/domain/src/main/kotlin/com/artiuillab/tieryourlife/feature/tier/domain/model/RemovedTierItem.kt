@@ -16,4 +16,6 @@ data class RemovedTierItem(
     val coverBefore: List<String>? = null,
     val sourceIndex: Int? = null,
     val focus: CoverFocus? = null,
+    val catalogueId: String? = null,
+    val note: CardNote? = null,
 )

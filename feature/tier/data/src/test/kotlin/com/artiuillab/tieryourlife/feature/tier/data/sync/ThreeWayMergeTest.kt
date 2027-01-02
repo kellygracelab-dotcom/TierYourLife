@@ -103,19 +103,19 @@ class ThreeWayMergeTest {
         val site = BoardSide(board.copy(play = game(300, 0)), tiers, base.items)
         val noGame = BoardSide(board, tiers, base.items)
 
-        assertEquals(game(300, 0), merge.mergeGameOnly(phone, site)!!.board.play)
-        assertEquals(game(300, 0), merge.mergeGameOnly(site, phone)!!.board.play)
-        assertEquals(game(200, 4), merge.mergeGameOnly(noGame, phone)!!.board.play)
-        assertEquals(game(200, 4), merge.mergeGameOnly(phone, noGame)!!.board.play)
+        assertEquals(game(300, 0), merge.mergeWithoutBase(phone, site)!!.board.play)
+        assertEquals(game(300, 0), merge.mergeWithoutBase(site, phone)!!.board.play)
+        assertEquals(game(200, 4), merge.mergeWithoutBase(noGame, phone)!!.board.play)
+        assertEquals(game(200, 4), merge.mergeWithoutBase(phone, noGame)!!.board.play)
     }
 
     @Test
     fun withNoAgreement_anythingElseDiffering_stillKeepsBoth() {
         val phone = BoardSide(board.copy(play = game(200, 4)), tiers, base.items)
 
-        assertNull(merge.mergeGameOnly(phone, BoardSide(board.copy(play = game(300, 0), title = "Theirs"), tiers, base.items)))
-        assertNull(merge.mergeGameOnly(phone, side(card("alien", 1, 0), card("doom", 1, 1, title = "Doom II"), card("quake", 2, 0))))
-        assertNull(merge.mergeGameOnly(phone, side(card("alien", 1, 0), card("quake", 2, 0), card("doom", 2, 1))))
+        assertNull(merge.mergeWithoutBase(phone, BoardSide(board.copy(play = game(300, 0), title = "Theirs"), tiers, base.items)))
+        assertNull(merge.mergeWithoutBase(phone, side(card("alien", 1, 0), card("doom", 1, 1, title = "Doom II"), card("quake", 2, 0))))
+        assertNull(merge.mergeWithoutBase(phone, side(card("alien", 1, 0), card("quake", 2, 0), card("doom", 2, 1))))
     }
 
     @Test

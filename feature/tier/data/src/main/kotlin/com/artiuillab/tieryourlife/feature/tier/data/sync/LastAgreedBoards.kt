@@ -2,6 +2,7 @@ package com.artiuillab.tieryourlife.feature.tier.data.sync
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.File
@@ -20,7 +21,12 @@ class LastAgreedBoards(private val directory: File) {
 
     @Inject constructor(@ApplicationContext context: Context) : this(File(context.noBackupFilesDir, "agreed_boards"))
 
-    private val json = Json { ignoreUnknownKeys = true }
+    /** Its failures name no input: these files hold the person's own words, and a failure is reported. */
+    @OptIn(ExperimentalSerializationApi::class)
+    private val json = Json {
+        ignoreUnknownKeys = true
+        exceptionsWithDebugInfo = false
+    }
 
     internal fun read(account: String, uid: String): LastAgreed? {
         val file = fileOf(account, uid).takeIf { it.isFile } ?: return null

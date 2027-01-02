@@ -354,6 +354,17 @@
     <string name="ranking_offer_google">تسجيل الدخول بحساب Google</string>
     <string name="tray_all_placed">وُضعت كلها</string>
     <string name="view_picture">عرض الصورة</string>
+    <string name="card_open">فتح</string>
+    <string name="note_empty">أفكارك…</string>
+    <string name="note_field_name">أفكارك: %1$s</string>
+    <string name="note_only_you">أنت وحدك ترى هذا</string>
+    <string name="note_saved">تم الحفظ</string>
+    <string name="note_done">تم</string>
+    <string name="card_has_words">%1$s، عليها نص</string>
+    <string name="card_page_previous">البطاقة السابقة</string>
+    <string name="card_page_next">البطاقة التالية</string>
+    <string name="board_corner_on_cards">زاوية على البطاقات ذات النص</string>
+    <string name="board_corner_on_cards_sub">زاوية مطوية حيث كتبت أفكارك</string>
     <string name="picture_position">%1$d من %2$d</string>
     <string name="picture_count">%1$d من %2$d</string>
     <string name="picture_previous">الصورة السابقة</string>

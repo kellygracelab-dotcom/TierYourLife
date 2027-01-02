@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.community.data.cache
 
 import com.artiuillab.tieryourlife.feature.community.domain.repository.UnsavedRanking
+import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CoverFocus
 import com.artiuillab.tieryourlife.feature.tier.domain.model.PictureAttribution
 import com.artiuillab.tieryourlife.feature.tier.domain.model.Tier
@@ -43,6 +44,16 @@ class FileUnsavedRankingsTest {
         first.keep("list", null, ranking)
         assertEquals("read at once, before the write is waited for", ranking, first.read("list", null))
         assertEquals(ranking, started().read("list", null))
+    }
+
+    @Test
+    fun aPersonsOwnWords_areNotWrittenHere() = runBlocking {
+        val store = started()
+        val noted = ranking.tiers.map { tier -> tier.copy(items = tier.items.map { it.copy(note = CardNote("only for me", 1, 1)) }) }
+        store.keep("list", null, ranking.copy(tiers = noted))
+
+        assertEquals(ranking, store.read("list", null))
+        assertFalse(folder.root.walk().filter(File::isFile).any { "only for me" in it.readText() })
     }
 
     @Test

@@ -312,6 +312,17 @@
     <string name="ranking_offer_google">Entrar com o Google</string>
     <string name="tray_all_placed">Todos posicionados</string>
     <string name="view_picture">Ver imagem</string>
+    <string name="card_open">Abrir</string>
+    <string name="note_empty">O que você pensa…</string>
+    <string name="note_field_name">O que você pensa de %1$s</string>
+    <string name="note_only_you">Só você vê isto</string>
+    <string name="note_saved">Salvo</string>
+    <string name="note_done">Concluído</string>
+    <string name="card_has_words">%1$s, com texto</string>
+    <string name="card_page_previous">Cartão anterior</string>
+    <string name="card_page_next">Próximo cartão</string>
+    <string name="board_corner_on_cards">Canto nos cartões com texto</string>
+    <string name="board_corner_on_cards_sub">Um canto dobrado onde você escreveu o que pensa</string>
     <string name="picture_position">%1$d de %2$d</string>
     <string name="picture_count">%1$d de %2$d</string>
     <string name="picture_previous">Imagem anterior</string>

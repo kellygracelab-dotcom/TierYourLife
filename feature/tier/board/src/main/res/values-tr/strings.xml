@@ -298,6 +298,17 @@
     <string name="ranking_offer_google">Google ile oturum aç</string>
     <string name="tray_all_placed">Hepsi yerleştirildi</string>
     <string name="view_picture">Görseli aç</string>
+    <string name="card_open">Aç</string>
+    <string name="note_empty">Düşünceleriniz…</string>
+    <string name="note_field_name">Düşünceleriniz: %1$s</string>
+    <string name="note_only_you">Bunu yalnızca siz görürsünüz</string>
+    <string name="note_saved">Kaydedildi</string>
+    <string name="note_done">Bitti</string>
+    <string name="card_has_words">%1$s, metin var</string>
+    <string name="card_page_previous">Önceki kart</string>
+    <string name="card_page_next">Sonraki kart</string>
+    <string name="board_corner_on_cards">Metinli kartlarda köşe</string>
+    <string name="board_corner_on_cards_sub">Düşüncelerinizi yazdığınız kartlarda kıvrık köşe</string>
     <string name="picture_position">%2$d içinde %1$d</string>
     <string name="picture_count">%1$d / %2$d</string>
     <string name="picture_previous">Önceki görsel</string>

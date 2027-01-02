@@ -9,6 +9,7 @@ import com.artiuillab.tieryourlife.feature.account.domain.repository.AccountRepo
 import com.artiuillab.tieryourlife.feature.community.domain.repository.CommunityRepository
 import com.artiuillab.tieryourlife.feature.community.domain.repository.PublishCarrier
 import com.artiuillab.tieryourlife.feature.push.domain.PushAsks
+import com.artiuillab.tieryourlife.feature.tier.domain.repository.CardNotes
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.TierRepository
 import com.artiuillab.tieryourlife.feature.tier.domain.repository.UploadAllowance
 import com.artiuillab.tieryourlife.feature.tier.domain.sync.BoardSync
@@ -26,4 +27,5 @@ internal fun testTierDetailViewModel(
     preferences: AppPreferences = FakeAppPreferences(),
     publishCarrier: PublishCarrier? = null,
     pushAsks: PushAsks = PushAsks.None,
-) = TierDetailViewModel(repository, community, accountRepository, savedStateHandle, boardSync, reviewMoments, uploads, usage, preferences, publishCarrier, pushAsks)
+    notes: CardNotes = FakeCardNotes(),
+) = TierDetailViewModel(repository, community, accountRepository, savedStateHandle, boardSync, reviewMoments, uploads, usage, preferences, publishCarrier, pushAsks, OwnCardWords(notes, usage))

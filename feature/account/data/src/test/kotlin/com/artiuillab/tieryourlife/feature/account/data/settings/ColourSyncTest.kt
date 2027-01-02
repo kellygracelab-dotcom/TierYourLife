@@ -3,8 +3,12 @@ package com.artiuillab.tieryourlife.feature.account.data.settings
 import com.artiuillab.tieryourlife.core.settings.ColourChoice
 import com.artiuillab.tieryourlife.core.settings.ColourSetting
 import com.artiuillab.tieryourlife.core.settings.FakeAppPreferences
+import com.artiuillab.tieryourlife.core.settings.NoteCornerChoice
+import com.artiuillab.tieryourlife.core.settings.NoteCornerSetting
 import com.artiuillab.tieryourlife.feature.account.data.remote.ColourDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.ColourWriteDto
+import com.artiuillab.tieryourlife.feature.account.data.remote.NoteCornerDto
+import com.artiuillab.tieryourlife.feature.account.data.remote.NoteCornerWriteDto
 import com.artiuillab.tieryourlife.feature.account.data.remote.SettingsApi
 import com.artiuillab.tieryourlife.feature.account.data.remote.SettingsDto
 import com.artiuillab.tieryourlife.feature.account.domain.FakeAccountRepository
@@ -29,12 +33,21 @@ class ColourSyncTest {
 
     private class FakeSettings(var colour: ColourDto? = null, var keepsLater: Boolean = false, var refuse: Int? = null) : SettingsApi {
         val writes = mutableListOf<ColourWriteDto>()
+        var corner: NoteCornerDto? = null
+        val cornerWrites = mutableListOf<NoteCornerWriteDto>()
         var reads = 0
 
         override suspend fun settings(): SettingsDto {
             reads++
             refuse?.let { throw HttpException(Response.error<Any>(it, "{}".toResponseBody())) }
-            return SettingsDto(colour)
+            return SettingsDto(colour, noteCorner = corner)
+        }
+
+        override suspend fun keepNoteCorner(corner: NoteCornerWriteDto): NoteCornerDto {
+            cornerWrites += corner
+            val held = this.corner
+            if (keepsLater && held != null) return held.copy(landed = false)
+            return NoteCornerDto(corner.shown, corner.changedAt, updatedAt = corner.changedAt + 1).also { this.corner = it }
         }
 
         override suspend fun keepColour(colour: ColourWriteDto): ColourDto {
@@ -48,10 +61,11 @@ class ColourSyncTest {
     private val ann = Account.SignedIn(email = null, photoUrl = null, uid = "ann")
     private val preferences = FakeAppPreferences()
     private val colour = ColourChoice(preferences)
+    private val corner = NoteCornerChoice(preferences)
     private val accounts = FakeAccountRepository(ann)
 
     private fun sync(api: SettingsApi) =
-        ColourSync(api, colour, accounts, MutableSharedFlow(), CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
+        ColourSync(api, colour, corner, accounts, MutableSharedFlow(), CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
 
     @Test
     fun theAccountsLaterColour_isTaken() = runBlocking {
@@ -59,7 +73,7 @@ class ColourSyncTest {
         val choice = ColourChoice(preferences)
         val account = FakeSettings(ColourDto("custom", 300, changedAt = 200))
 
-        ColourSync(account, choice, accounts, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined)).meet()
+        ColourSync(account, choice, corner, accounts, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined)).meet()
 
         assertEquals(ColourSetting("custom", 300, 200), choice.current.value)
         assertEquals(emptyList<ColourWriteDto>(), account.writes)
@@ -71,7 +85,7 @@ class ColourSyncTest {
         val choice = ColourChoice(preferences)
         for (held in listOf(ColourDto("sky", 212, changedAt = 200), null)) {
             val account = FakeSettings(held)
-            ColourSync(account, choice, accounts, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined)).meet()
+            ColourSync(account, choice, corner, accounts, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined)).meet()
             assertEquals(listOf(ColourWriteDto("matcha", 40, 300)), account.writes)
             assertEquals(ColourSetting("matcha", 40, 300), choice.current.value)
         }
@@ -91,7 +105,7 @@ class ColourSyncTest {
     fun aChoice_goesUpAtOnce_andALaterOneElsewhere_isShownInstead() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val account = FakeSettings(ColourDto("peach", 42, changedAt = Long.MAX_VALUE / 2), keepsLater = true)
-        ColourSync(account, colour, accounts, MutableSharedFlow(), scope).start()
+        ColourSync(account, colour, corner, accounts, MutableSharedFlow(), scope).start()
 
         colour.choose("sky")
         withTimeout(WAIT) { while (colour.current.value?.name != "peach") delay(10) }
@@ -105,7 +119,7 @@ class ColourSyncTest {
     fun aGuest_keepsTheColourOnTheDevice() = runBlocking {
         val guest = FakeAccountRepository(Account.Guest)
         val account = FakeSettings(ColourDto("sky", 212, changedAt = 900))
-        val sync = ColourSync(account, colour, guest, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined))
+        val sync = ColourSync(account, colour, corner, guest, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined))
 
         colour.choose("matcha")
         sync.keep(colour.current.value!!)
@@ -122,7 +136,7 @@ class ColourSyncTest {
         val account = FakeSettings(refuse = 403)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val signIns = MutableSharedFlow<String>()
-        ColourSync(account, colour, accounts, signIns, scope).start()
+        ColourSync(account, colour, corner, accounts, signIns, scope).start()
 
         signIns.emit("ann")
 
@@ -147,7 +161,7 @@ class ColourSyncTest {
     fun backOnScreen_readsTheAccountsColour_atMostEveryHalfMinute() = runBlocking {
         var clock = 1_000_000L
         val account = FakeSettings(ColourDto("sky", 300, changedAt = 200))
-        val sync = ColourSync(account, colour, accounts, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined)) { clock }
+        val sync = ColourSync(account, colour, corner, accounts, MutableSharedFlow(), CoroutineScope(Dispatchers.Unconfined)) { clock }
 
         sync.backOnScreen()
         assertEquals(ColourSetting("sky", 300, 200), colour.current.value)
@@ -175,5 +189,34 @@ class ColourSyncTest {
 
     private companion object {
         const val WAIT = 2_000L
+    }
+
+    @Test
+    fun theCornersLaterChoice_wins_whicheverSideMadeIt() = runBlocking {
+        val account = FakeSettings().apply { corner = NoteCornerDto(shown = false, changedAt = 200) }
+        sync(account).meet()
+        assertEquals(NoteCornerSetting(shown = false, changedAt = 200), corner.current.value)
+        assertEquals(emptyList<NoteCornerWriteDto>(), account.cornerWrites)
+
+        corner.adopt(NoteCornerSetting(shown = true, changedAt = 300))
+        sync(account).meet()
+        assertEquals(listOf(NoteCornerWriteDto(shown = true, changedAt = 300)), account.cornerWrites)
+    }
+
+    @Test
+    fun aCornerTheAccountChangedLater_isShownInsteadOfTheOneSent() = runBlocking {
+        val account = FakeSettings(keepsLater = true).apply { corner = NoteCornerDto(shown = false, changedAt = 900) }
+
+        sync(account).keep(NoteCornerSetting(shown = true, changedAt = 300))
+
+        assertEquals(NoteCornerSetting(shown = false, changedAt = 900), corner.current.value)
+    }
+
+    @Test
+    fun noChoiceOfACorner_sendsNone() = runBlocking {
+        val account = FakeSettings()
+        sync(account).meet()
+        assertEquals(emptyList<NoteCornerWriteDto>(), account.cornerWrites)
+        assertNull(corner.current.value)
     }
 }

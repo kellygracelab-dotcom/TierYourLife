@@ -121,6 +121,7 @@ internal fun KeptBoardDto.tiers(
             ),
             items = itemsByTierUid[tier.uid].orEmpty().sortedBy { it.position }.map { item ->
                 val imageUrl = item.pictureId?.let(pathFor) ?: item.imageUrl
+                val note = item.keptNote()
                 val focus = item.pictureFocus?.takeIf { imageUrl != null }?.let { CoverFocus(it.x, it.y, it.zoom).inRange() }
                 TierItemEntity(
                     tierId = index.toLong(),
@@ -139,6 +140,10 @@ internal fun KeptBoardDto.tiers(
                     focusX = focus?.x,
                     focusY = focus?.y,
                     focusZoom = focus?.zoom,
+                    catalogueId = item.catalogueId,
+                    note = note?.text,
+                    noteCreatedAt = note?.createdAt,
+                    noteChangedAt = note?.updatedAt,
                 )
             },
         )
@@ -209,6 +214,8 @@ pictureIdOf: (String?) -> String?,
                 sourceIndex = item.sourceIndex?.takeIf { it in 0 until MAX_SOURCE_CARDS },
                 attribution = item.attribution?.toDto(),
                 pictureFocus = item.focus()?.let { CoverFocusDto(it.x, it.y, it.zoom) },
+                catalogueId = item.catalogueId,
+                note = item.noteToSend(),
             )
         },
     )

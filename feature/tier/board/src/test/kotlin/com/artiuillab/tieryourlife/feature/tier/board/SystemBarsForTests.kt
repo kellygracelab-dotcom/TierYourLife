@@ -51,3 +51,16 @@ internal fun SystemBarBands(statusDp: Int, navigationDp: Int) {
 
 private val STATUS_TINT = Color(0x66B03A32)
 private val NAVIGATION_TINT = Color(0x663C6E99)
+
+/** The keyboard, [heightDp] tall from the bottom of the window, under a status bar; 0 for one put away. */
+internal fun ComponentActivity.fakeKeyboard(heightDp: Int) {
+    val content = findViewById<ViewGroup>(android.R.id.content)
+    val density = content.resources.displayMetrics.density
+    val insets = WindowInsetsCompat.Builder()
+        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (STATUS_BAR_DP * density).roundToInt(), 0, 0))
+        .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (STATUS_BAR_DP * density).roundToInt(), 0, 0))
+        .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, (heightDp * density).roundToInt()))
+        .setVisible(WindowInsetsCompat.Type.ime(), heightDp > 0)
+        .build()
+    ViewCompat.dispatchApplyWindowInsets(content, insets)
+}

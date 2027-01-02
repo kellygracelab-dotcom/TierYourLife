@@ -15,4 +15,5 @@ internal fun DeletedTierListRow.toDomain(cardPictures: List<String> = emptyList(
         coverImageUrl = coverImageUrl,
         pictures = coverImageUrls.toCoverImageUrls().ifEmpty { cardPictures },
         uid = uid,
+        cardsWithNotes = notes,
     )

@@ -18,5 +18,7 @@ sealed interface TrashEntry {
         val coverImageUrl: String? = null,
         val pictures: List<String> = emptyList(),
         val uid: String = "",
+        /** How many of its cards carry the person's own words, which would go with it. */
+        val cardsWithNotes: Int = 0,
     ) : TrashEntry
 }
