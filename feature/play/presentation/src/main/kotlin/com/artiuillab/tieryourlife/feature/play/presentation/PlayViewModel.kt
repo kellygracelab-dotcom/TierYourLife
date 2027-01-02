@@ -590,9 +590,9 @@ class PlayViewModel @Inject constructor(
                 ready != null -> {
                     // Counted before the window comes up: its card may ask from this very result.
                     pushAsks.listFinished()
-                    stage = PlayStage.Ready(ready)
                     usage.count(UsageFeature.game(current.game.spec.kind.mode, done = true))
                     usage.step(UsageStep.FirstGame)
+                    stage = PlayStage.Ready(ready)
                 }
                 // Unless the picker was opened again meanwhile, to apply it once more.
                 stage == PlayStage.Closed -> _events.send(PlayEvent.Closed)
