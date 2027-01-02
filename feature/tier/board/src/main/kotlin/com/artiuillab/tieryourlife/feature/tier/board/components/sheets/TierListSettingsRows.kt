@@ -1,6 +1,7 @@
 package com.artiuillab.tieryourlife.feature.tier.board.components.sheets
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,15 +22,18 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.type.TierYourLifeType
-import com.artiuillab.tieryourlife.core.theme.ui.CategoryIcon
 import com.artiuillab.tieryourlife.core.theme.ui.ChevronRightIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CloudOffIcon
 import com.artiuillab.tieryourlife.core.theme.ui.CoverIcon
 import com.artiuillab.tieryourlife.core.theme.ui.DeleteIcon
+import com.artiuillab.tieryourlife.core.theme.ui.FolderIcon
 import com.artiuillab.tieryourlife.core.theme.ui.LeaderboardIcon
+import com.artiuillab.tieryourlife.core.theme.ui.OpenInNewIcon
 import com.artiuillab.tieryourlife.core.theme.ui.PlusIcon
 import com.artiuillab.tieryourlife.core.theme.ui.RestoreIcon
-import com.artiuillab.tieryourlife.core.theme.ui.SectionLabel
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroup
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroupDivider
+import com.artiuillab.tieryourlife.core.theme.ui.TagIcon
 import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.PublishError
 import com.artiuillab.tieryourlife.feature.community.domain.model.UpdateReview
@@ -45,7 +49,7 @@ import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 private fun SettingsActionRow(
     icon: @Composable () -> Unit,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     onClick: () -> Unit,
     testTag: String,
     enabled: Boolean = true,
@@ -53,23 +57,27 @@ private fun SettingsActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable(enabled = enabled, onClick = onClick)
             .testTag(testTag)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
-        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+        Column(Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else DISABLED_ALPHA),
             )
-            Text(
-                text = subtitle,
-                style = TierYourLifeType.current.supportingLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = TierYourLifeType.current.supportingLabel,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (enabled) ChevronRightIcon(20.dp, MaterialTheme.colorScheme.outline)
     }
@@ -80,7 +88,7 @@ private const val DISABLED_ALPHA = 0.38f
 @Composable
 private fun CategoryRow(category: String?, onClick: () -> Unit) {
     SettingsActionRow(
-        icon = { CategoryIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+        icon = { FolderIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
         title = stringResource(R.string.list_settings_category),
         subtitle = category?.let { id ->
             // Their own waiting proposal: the list waits elsewhere and says where it is going.
@@ -99,7 +107,7 @@ private fun CategoryRow(category: String?, onClick: () -> Unit) {
 @Composable
 private fun TopicRow(topicName: String?, newTopicName: String?, onClick: () -> Unit) {
     SettingsActionRow(
-        icon = { CategoryIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+        icon = { TagIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
         title = stringResource(R.string.list_settings_topic),
         subtitle = when {
             newTopicName != null -> stringResource(R.string.list_settings_topic_waiting, newTopicName)
@@ -128,7 +136,10 @@ private fun CoverRow(chosen: Boolean, onClick: () -> Unit) {
 private fun CoverRows(list: TierList, onChooseCover: () -> Unit, onAdjustCover: () -> Unit) {
     CoverRow(chosen = list.coverImageUrl != null || list.coverImageUrls.isNotEmpty(), onClick = onChooseCover)
     // Only a single picture has a part to choose; a collage and the cards' art have none.
-    if (list.coverImageUrl != null) AdjustCoverRow(onClick = onAdjustCover)
+    if (list.coverImageUrl != null) {
+        SettingsGroupDivider()
+        AdjustCoverRow(onClick = onAdjustCover)
+    }
 }
 
 @Composable
@@ -143,6 +154,17 @@ private fun AdjustCoverRow(onClick: () -> Unit) {
 }
 
 @Composable
+private fun OpenInCommunityRow(onClick: () -> Unit) {
+    SettingsActionRow(
+        icon = { OpenInNewIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
+        title = stringResource(R.string.list_live_open),
+        subtitle = null,
+        onClick = onClick,
+        testTag = TierDetailTestTags.SETTINGS_OPEN_IN_COMMUNITY,
+    )
+}
+
+@Composable
 private fun OpenOriginalRow(onClick: () -> Unit) {
     SettingsActionRow(
         icon = { LeaderboardIcon(24.dp, MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -153,16 +175,6 @@ private fun OpenOriginalRow(onClick: () -> Unit) {
     )
 }
 
-@Composable
-internal fun GroupLabel(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    SectionLabel(
-        text = text,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
-        color = color,
-    )
-}
-
-/** Last and apart: cards back to Cards left, the list out of Community, the list into the trash. */
 @Composable
 internal fun PublicationGroup(
     list: TierList,
@@ -186,36 +198,46 @@ internal fun PublicationGroup(
     onChooseCover: () -> Unit,
     onAdjustCover: () -> Unit,
 ) {
-    GroupLabel(stringResource(R.string.list_settings_publication))
-    PublishSection(
-        list = list,
-        published = published,
-        signedIn = signedIn,
-        busy = publishing,
-        error = publishError,
-        behind = publishedIsBehind,
-        awaiting = awaitingApproval,
-        updateReview = updateReview,
-        onPublish = onPublish ?: { kind -> if (kind == Publishing.Update) onUpdatePublished() else onSetPublic(true) },
-        onAddCards = onAddCards,
-        // A ranking's original has its own row just under: no second button for it here.
-        onOpenInCommunity = onSeeInCommunity.takeIf { list.rankingOf == null && publicPending != false },
-        onShareLink = onShareLink.takeIf { publicPending != false },
-    )
-    if (onOpenOriginal != null) OpenOriginalRow(onClick = onOpenOriginal)
-
-    // A category exists only for the feed; a cover is also the card's
-    // own art, so it stays available to a guest.
-    CategoryRow(category = list.category, onClick = onChooseCategory)
-    // A topic lives inside a section: with none yet, the Section sheet comes first.
-    TopicRow(
-        topicName = list.topicName,
-        newTopicName = list.newTopicName,
-        onClick = { if (list.category == null) onChooseCategory() else onChooseTopic() },
-    )
-    CoverRows(list, onChooseCover = onChooseCover, onAdjustCover = onAdjustCover)
+    SettingsGroup(stringResource(R.string.list_settings_publication)) {
+        PublishSection(
+            list = list,
+            published = published,
+            signedIn = signedIn,
+            busy = publishing,
+            error = publishError,
+            behind = publishedIsBehind,
+            awaiting = awaitingApproval,
+            updateReview = updateReview,
+            onPublish = onPublish ?: { kind -> if (kind == Publishing.Update) onUpdatePublished() else onSetPublic(true) },
+            onAddCards = onAddCards,
+            onShareLink = onShareLink.takeIf { publicPending != false },
+        )
+        // A ranking's original has its own row instead.
+        onSeeInCommunity.takeIf { published && list.rankingOf == null }?.let { open ->
+            SettingsGroupDivider()
+            OpenInCommunityRow(onClick = open)
+        }
+        if (onOpenOriginal != null) {
+            SettingsGroupDivider()
+            OpenOriginalRow(onClick = onOpenOriginal)
+        }
+        SettingsGroupDivider()
+        // A category exists only for the feed; a cover is also the card's
+        // own art, so it stays available to a guest.
+        CategoryRow(category = list.category, onClick = onChooseCategory)
+        SettingsGroupDivider()
+        // A topic lives inside a section: with none yet, the Section sheet comes first.
+        TopicRow(
+            topicName = list.topicName,
+            newTopicName = list.newTopicName,
+            onClick = { if (list.category == null) onChooseCategory() else onChooseTopic() },
+        )
+        SettingsGroupDivider()
+        CoverRows(list, onChooseCover = onChooseCover, onAdjustCover = onAdjustCover)
+    }
 }
 
+/** Last and apart: cards back to Cards left, the list out of Community, the list into the trash. */
 @Composable
 internal fun CarefulGroup(
     onReturnAllToPool: (() -> Unit)?,
@@ -225,36 +247,36 @@ internal fun CarefulGroup(
     onDelete: (() -> Unit)?,
 ) {
     if (onReturnAllToPool == null && onTakeDown == null && onDelete == null) return
-    GroupLabel(stringResource(R.string.list_settings_group_careful), MaterialTheme.colorScheme.error)
-    val plain = MaterialTheme.colorScheme.onSurface
-    if (onReturnAllToPool != null) {
-        CarefulRow(
-            icon = { RestoreIcon(24.dp, it) },
-            title = stringResource(ThemeR.string.community_return_all_to_pool),
-            color = plain,
-            onClick = onReturnAllToPool,
-            enabled = hasPlacedCards,
-            testTag = TierDetailTestTags.SETTINGS_RETURN_ALL,
-        )
-    }
-    if (onTakeDown != null) {
-        CarefulRow(
-            icon = { CloudOffIcon(24.dp, it) },
-            title = stringResource(R.string.list_settings_take_down),
-            color = plain,
-            onClick = onTakeDown,
-            enabled = takeDownEnabled,
-            testTag = TierDetailTestTags.SETTINGS_TAKE_DOWN,
-        )
-    }
-    if (onDelete != null) {
-        CarefulRow(
-            icon = { DeleteIcon(24.dp, it) },
-            title = stringResource(R.string.list_settings_delete),
-            color = MaterialTheme.colorScheme.error,
-            onClick = onDelete,
-            testTag = TierDetailTestTags.SETTINGS_DELETE_LIST,
-        )
+    SettingsGroup(stringResource(R.string.list_settings_group_careful), titleColor = MaterialTheme.colorScheme.error) {
+        if (onReturnAllToPool != null) {
+            CarefulRow(
+                icon = { RestoreIcon(24.dp, it) },
+                title = stringResource(ThemeR.string.community_return_all_to_pool),
+                onClick = onReturnAllToPool,
+                enabled = hasPlacedCards,
+                testTag = TierDetailTestTags.SETTINGS_RETURN_ALL,
+            )
+        }
+        if (onTakeDown != null) {
+            if (onReturnAllToPool != null) SettingsGroupDivider()
+            CarefulRow(
+                icon = { CloudOffIcon(24.dp, it) },
+                title = stringResource(R.string.list_settings_take_down),
+                onClick = onTakeDown,
+                enabled = takeDownEnabled,
+                testTag = TierDetailTestTags.SETTINGS_TAKE_DOWN,
+            )
+        }
+        if (onDelete != null) {
+            if (onReturnAllToPool != null || onTakeDown != null) SettingsGroupDivider()
+            CarefulRow(
+                icon = { DeleteIcon(24.dp, it) },
+                title = stringResource(R.string.list_settings_delete),
+                onClick = onDelete,
+                testTag = TierDetailTestTags.SETTINGS_DELETE_LIST,
+                warning = true,
+            )
+        }
     }
 }
 
@@ -262,12 +284,13 @@ internal fun CarefulGroup(
 private fun CarefulRow(
     icon: @Composable (Color) -> Unit,
     title: String,
-    color: Color,
     onClick: () -> Unit,
     testTag: String,
     enabled: Boolean = true,
+    warning: Boolean = false,
 ) {
-    val shown = if (enabled) color else color.copy(alpha = DISABLED_ALPHA)
+    val scheme = MaterialTheme.colorScheme
+    val alpha = if (enabled) 1f else DISABLED_ALPHA
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -277,12 +300,12 @@ private fun CarefulRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        icon(shown)
+        icon((if (warning) scheme.error else scheme.onSurfaceVariant).copy(alpha = alpha))
         Text(
             text = title,
             modifier = Modifier.padding(start = 16.dp),
             style = MaterialTheme.typography.titleMedium,
-            color = shown,
+            color = (if (warning) scheme.error else scheme.onSurface).copy(alpha = alpha),
         )
     }
 }

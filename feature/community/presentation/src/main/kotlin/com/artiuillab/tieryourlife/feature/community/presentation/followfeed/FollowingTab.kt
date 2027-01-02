@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.artiuillab.tieryourlife.core.theme.ui.ScheduleIcon
 import com.artiuillab.tieryourlife.core.theme.ui.TuneIcon
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowedAuthor
 import com.artiuillab.tieryourlife.feature.community.domain.model.FollowedSection
@@ -53,7 +54,6 @@ import com.artiuillab.tieryourlife.feature.community.presentation.explore.Dashed
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.ExploreTestTags
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedPhase
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.FeedRetries
-import com.artiuillab.tieryourlife.feature.community.presentation.explore.ScheduleIcon
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.SectionTile
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.TileRows
 import com.artiuillab.tieryourlife.feature.community.presentation.explore.TileStyle

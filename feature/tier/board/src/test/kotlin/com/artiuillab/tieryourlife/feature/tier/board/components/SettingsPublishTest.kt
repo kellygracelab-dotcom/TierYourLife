@@ -61,7 +61,7 @@ class SettingsPublishTest {
     fun published_saysSo_andTakeDownIsUnderCareful() {
         show(previewTierList.copy(publishedId = "p"))
         composeRule.onNodeWithText("PUBLICATION").assertExists()
-        composeRule.onNodeWithText("Published ✓").assertExists()
+        composeRule.onNodeWithText("Published").assertExists()
         composeRule.onNodeWithTag(TierDetailTestTags.SETTINGS_PUBLISH).assertDoesNotExist()
         composeRule.onNodeWithTag(TierDetailTestTags.UNPUBLISHED_CHANGES).assertDoesNotExist()
         composeRule.onNodeWithTag(TierDetailTestTags.SETTINGS_TAKE_DOWN).performScrollTo().performClick()
@@ -151,7 +151,7 @@ class SettingsPublishTest {
     @Config(qualifiers = "+ru")
     fun inRankings_inRussian() {
         show(previewTierList.copy(takenFrom = "source", rankingOf = "source", publishedId = "p", authorName = "Ann"))
-        composeRule.onNodeWithText("В рейтингах ✓").assertExists()
+        composeRule.onNodeWithText("В рейтингах").assertExists()
         capture("settings_ranked_ru")
     }
 

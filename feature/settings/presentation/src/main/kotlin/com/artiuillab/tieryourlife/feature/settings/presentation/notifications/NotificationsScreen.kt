@@ -31,13 +31,13 @@ import com.artiuillab.tieryourlife.core.theme.layout.ColumnAlignedTopBar
 import com.artiuillab.tieryourlife.core.theme.layout.ContentWidth
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
 import com.artiuillab.tieryourlife.core.theme.ui.OnResumeEffect
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroup
+import com.artiuillab.tieryourlife.core.theme.ui.SettingsGroupDivider
 import com.artiuillab.tieryourlife.core.theme.ui.openNotificationSettings
 import com.artiuillab.tieryourlife.core.theme.ui.rememberTurnOnNotifications
 import com.artiuillab.tieryourlife.feature.push.domain.PushChannel
 import com.artiuillab.tieryourlife.feature.push.domain.PushState
 import com.artiuillab.tieryourlife.feature.settings.presentation.R
-import com.artiuillab.tieryourlife.feature.settings.presentation.components.SettingsGroup
-import com.artiuillab.tieryourlife.feature.settings.presentation.components.SettingsGroupDivider
 import com.artiuillab.tieryourlife.feature.settings.presentation.components.SwitchRow
 import com.artiuillab.tieryourlife.core.theme.R as ThemeR
 

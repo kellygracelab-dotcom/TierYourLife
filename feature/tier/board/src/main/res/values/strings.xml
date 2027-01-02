@@ -23,7 +23,6 @@
     <string name="list_settings_public">Public</string>
     <string name="list_settings_public_banned_forever">A moderator took down one of your lists, and you can no longer publish.</string>
     <string name="list_settings_public_banned_until">A moderator took down one of your lists. You can publish again on %1$s.</string>
-    <string name="list_settings_public_body">Anyone can open this list and rank it themselves.</string>
     <string name="list_settings_public_failed">Could not publish this list. Try again.</string>
     <string name="list_settings_public_images">Publishing sends the pictures in this list with it, your own photos and generated art included. Each one is checked first.</string>
     <string name="list_settings_public_needs_account">Sign in with Google to publish. Reading and saving others’ lists needs no account.</string>
@@ -179,8 +178,9 @@
     <string name="board_publish">Publish</string>
     <string name="board_publish_update">Update</string>
     <string name="board_publish_ranking">Show in Rankings</string>
-    <string name="list_settings_published_status">Published ✓</string>
-    <string name="list_settings_ranked_status">In Rankings ✓</string>
+    <string name="list_settings_published_status">Published</string>
+    <string name="list_settings_not_published">Not published</string>
+    <string name="list_settings_not_published_body">Only you see it. Publish it, and anyone can open and rank it</string>
     <string name="list_settings_take_down">Take it down</string>
     <string name="list_settings_publication">Publication</string>
     <string name="list_settings_group_list">List</string>

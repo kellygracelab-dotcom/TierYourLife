@@ -23,7 +23,6 @@
     <string name="list_settings_public">Herkese açık</string>
     <string name="list_settings_public_banned_forever">Bir moderatör listelerinizden birini kaldırdı ve artık yayımlayamazsınız.</string>
     <string name="list_settings_public_banned_until">Bir moderatör listelerinizden birini kaldırdı. %1$s tarihinden itibaren yeniden yayımlayabilirsiniz.</string>
-    <string name="list_settings_public_body">Herkes bu listeyi açıp kendince sıralayabilir.</string>
     <string name="list_settings_public_failed">Bu liste yayımlanamadı. Yeniden deneyin.</string>
     <string name="list_settings_public_images">Yayımlarken listenin görselleri de gider; kendi fotoğraflarınız ve üretilen görseller dahil. Her biri önce denetlenir.</string>
     <string name="list_settings_public_needs_account">Yayımlamak için Google ile oturum açın. Başkalarınınkini okumak ve kaydetmek hesap istemez.</string>
@@ -178,8 +177,9 @@
     <string name="board_publish">Yayımla</string>
     <string name="board_publish_update">Güncelle</string>
     <string name="board_publish_ranking">Sıralamalarda göster</string>
-    <string name="list_settings_published_status">Yayımlandı ✓</string>
-    <string name="list_settings_ranked_status">Sıralamalarda ✓</string>
+    <string name="list_settings_published_status">Yayımlandı</string>
+    <string name="list_settings_not_published">Yayımlanmadı</string>
+    <string name="list_settings_not_published_body">Yalnızca siz görürsünüz. Yayımlayın, herkes açıp kendince sıralayabilsin</string>
     <string name="list_settings_take_down">Yayından kaldır</string>
     <string name="list_settings_publication">Yayın</string>
     <string name="list_settings_group_list">Liste</string>

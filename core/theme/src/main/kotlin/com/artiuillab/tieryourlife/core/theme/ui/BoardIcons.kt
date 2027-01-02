@@ -98,14 +98,20 @@ fun PublishIcon(iconSize: Dp, color: Color) = VectorIcon(iconSize) { scale ->
 
 /** A cloud with an arrow up: send the published copy again. */
 @Composable
-fun CloudUploadIcon(iconSize: Dp, color: Color) = CloudIcon(iconSize, color, struck = false)
+fun CloudUploadIcon(iconSize: Dp, color: Color) = CloudIcon(iconSize, color, CloudMark.Up)
 
 /** The same cloud struck through: waiting for a connection. */
 @Composable
-fun CloudOffIcon(iconSize: Dp, color: Color) = CloudIcon(iconSize, color, struck = true)
+fun CloudOffIcon(iconSize: Dp, color: Color) = CloudIcon(iconSize, color, CloudMark.Struck)
+
+/** The same cloud with a tick: everything is out. */
+@Composable
+fun CloudDoneIcon(iconSize: Dp, color: Color) = CloudIcon(iconSize, color, CloudMark.Done)
+
+private enum class CloudMark { Up, Struck, Done }
 
 @Composable
-private fun CloudIcon(iconSize: Dp, color: Color, struck: Boolean) = VectorIcon(iconSize) { scale ->
+private fun CloudIcon(iconSize: Dp, color: Color, mark: CloudMark) = VectorIcon(iconSize) { scale ->
     val stroke = 1.7f * scale
     val cloud = Path().apply {
         moveTo(7f * scale, 18.5f * scale)
@@ -118,11 +124,18 @@ private fun CloudIcon(iconSize: Dp, color: Color, struck: Boolean) = VectorIcon(
         close()
     }
     drawPath(cloud, color, style = Stroke(stroke, join = StrokeJoin.Round))
-    if (struck) {
-        drawLine(color, Offset(3.5f * scale, 3.5f * scale), Offset(20.5f * scale, 20.5f * scale), stroke, StrokeCap.Round)
-    } else {
-        drawLine(color, Offset(12f * scale, 16f * scale), Offset(12f * scale, 10f * scale), stroke, StrokeCap.Round)
-        drawLine(color, Offset(9.5f * scale, 12.5f * scale), Offset(12f * scale, 10f * scale), stroke, StrokeCap.Round)
-        drawLine(color, Offset(14.5f * scale, 12.5f * scale), Offset(12f * scale, 10f * scale), stroke, StrokeCap.Round)
+    fun line(fromX: Float, fromY: Float, toX: Float, toY: Float) =
+        drawLine(color, Offset(fromX * scale, fromY * scale), Offset(toX * scale, toY * scale), stroke, StrokeCap.Round)
+    when (mark) {
+        CloudMark.Struck -> line(3.5f, 3.5f, 20.5f, 20.5f)
+        CloudMark.Up -> {
+            line(12f, 16f, 12f, 10f)
+            line(9.5f, 12.5f, 12f, 10f)
+            line(14.5f, 12.5f, 12f, 10f)
+        }
+        CloudMark.Done -> {
+            line(9f, 13f, 11.2f, 15.2f)
+            line(11.2f, 15.2f, 15.2f, 11f)
+        }
     }
 }

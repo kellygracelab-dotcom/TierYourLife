@@ -23,7 +23,6 @@
     <string name="list_settings_public">Pública</string>
     <string name="list_settings_public_banned_forever">Un moderador retiró una de tus listas y ya no puedes publicar.</string>
     <string name="list_settings_public_banned_until">Un moderador retiró una de tus listas. Podrás volver a publicar el %1$s.</string>
-    <string name="list_settings_public_body">Cualquiera puede abrir esta lista y ordenarla a su manera.</string>
     <string name="list_settings_public_failed">No se pudo publicar la lista. Inténtalo de nuevo.</string>
     <string name="list_settings_public_images">Al publicar, las imágenes de la lista viajan con ella, incluidas tus fotos y las generadas. Cada una se revisa antes.</string>
     <string name="list_settings_public_needs_account">Inicia sesión con Google para publicar. Leer y guardar las de otros no necesita cuenta.</string>
@@ -187,8 +186,9 @@
     <string name="board_publish">Publicar</string>
     <string name="board_publish_update">Actualizar</string>
     <string name="board_publish_ranking">Mostrar en clasificaciones</string>
-    <string name="list_settings_published_status">Publicada ✓</string>
-    <string name="list_settings_ranked_status">En clasificaciones ✓</string>
+    <string name="list_settings_published_status">Publicada</string>
+    <string name="list_settings_not_published">No publicada</string>
+    <string name="list_settings_not_published_body">Solo la ves tú. Publícala y cualquiera podrá abrirla y ordenarla a su manera</string>
     <string name="list_settings_take_down">Retirar</string>
     <string name="list_settings_publication">Publicación</string>
     <string name="list_settings_group_list">Lista</string>
