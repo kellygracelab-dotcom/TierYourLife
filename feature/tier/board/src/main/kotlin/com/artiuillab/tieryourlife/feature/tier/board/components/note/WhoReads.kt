@@ -1,12 +1,8 @@
-@file:OptIn(ExperimentalLayoutApi::class)
-
 package com.artiuillab.tieryourlife.feature.tier.board.components.note
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -94,10 +91,10 @@ private fun ListNotes.stands(card: TierItem): WhoReads {
 internal fun WhoReadsLine(who: WhoReads, item: TierItem, calls: ThoughtsCalls?, centred: Boolean, modifier: Modifier = Modifier) {
     val align = if (centred) Alignment.CenterHorizontally else Alignment.Start
     Column(modifier.fillMaxWidth(), horizontalAlignment = align) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, align), itemVerticalAlignment = Alignment.CenterVertically) {
+        LineAndButton(centred) {
             Row(
                 Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag(TierDetailTestTags.NOTE_READERS),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(GAP),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 WhoMark(who.mark)
@@ -118,6 +115,32 @@ internal fun WhoReadsLine(who: WhoReads, item: TierItem, calls: ThoughtsCalls?, 
                 color = MaterialTheme.colorScheme.error,
                 textAlign = if (centred) TextAlign.Center else TextAlign.Start,
             )
+        }
+    }
+}
+
+/** The button after the words while there is room, and else under them: under the words, not under their mark. */
+@Composable
+private fun LineAndButton(centred: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val line = measurables.first().measure(loose)
+        val button = measurables.getOrNull(1)?.measure(loose)
+        val gap = GAP.roundToPx()
+        val beside = button != null && line.width + gap + button.width <= constraints.maxWidth
+        val under = button != null && !beside
+        val buttonAt = when {
+            button == null -> 0
+            beside -> line.width + gap
+            centred -> 0
+            else -> MARK.roundToPx() + gap - button.wordInset(layoutDirection)
+        }
+        val width = maxOf(line.width, if (button == null) 0 else buttonAt + button.width).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = if (under) line.height + button.height else maxOf(line.height, button?.height ?: 0)
+        layout(width, height) {
+            val stacked = centred && under
+            line.placeRelative(if (stacked) (width - line.width) / 2 else 0, if (under) 0 else (height - line.height) / 2)
+            button?.placeRelative(if (stacked) (width - button.width) / 2 else buttonAt, if (under) line.height else (height - button.height) / 2)
         }
     }
 }
@@ -154,7 +177,8 @@ private fun WhoButton(press: WhoReads.Press, item: TierItem, calls: ThoughtsCall
         },
         modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = said }.testTag(TierDetailTestTags.NOTE_READERS_BUTTON),
         contentPadding = PaddingValues(horizontal = 8.dp),
-    ) { Text(stringResource(words)) }
+    ) { Text(stringResource(words), Modifier.wordEdges()) }
 }
 
 private val MARK = 18.dp
+private val GAP = 8.dp

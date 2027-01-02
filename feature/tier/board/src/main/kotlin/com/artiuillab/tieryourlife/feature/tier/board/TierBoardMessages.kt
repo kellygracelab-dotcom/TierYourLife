@@ -153,6 +153,7 @@ internal fun BoardListSettings(
 private fun plainText(message: UserMessage, resources: Resources, underReview: String, actionFailed: String): String = when (message) {
     UserMessage.PublishedUnderReview -> underReview
     UserMessage.StillUpdating -> resources.getString(R.string.board_still_updating)
+    UserMessage.ThoughtsChosenElsewhere -> resources.getString(R.string.thoughts_changed)
     UserMessage.UploadsToday -> resources.getString(ThemeR.string.snack_uploads_today)
     UserMessage.PublishedListStillPublic -> resources.getString(ThemeR.string.snack_published_list_still_public)
     is UserMessage.PicturesDropped -> message.text(resources)

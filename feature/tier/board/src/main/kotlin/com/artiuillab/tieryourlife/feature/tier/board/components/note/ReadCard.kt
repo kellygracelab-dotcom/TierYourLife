@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.layout.WindowShape
 import com.artiuillab.tieryourlife.core.theme.layout.navigationBarBottom
+import com.artiuillab.tieryourlife.core.theme.ui.asWritten
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
@@ -280,7 +281,7 @@ internal fun NoteWords(item: TierItem, text: String, look: NoteLook, centred: Bo
             NoteLook.Short -> Text(
                 text = text.trim(),
                 modifier = Modifier.fillMaxWidth(),
-                style = largeWords().saying(text),
+                style = largeWords().asWritten(),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = if (centred) TextAlign.Center else TextAlign.Start,
             )
@@ -301,7 +302,7 @@ private fun PassageText(passage: Passage, onTap: (Int) -> Unit) {
         modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
             detectTapGestures { at -> tap(start + (laid?.getOffsetForPosition(at) ?: 0)) }
         },
-        style = plainWords().saying(passage.text),
+        style = plainWords().asWritten(),
         color = MaterialTheme.colorScheme.onSurface,
         onTextLayout = { laid = it },
     )

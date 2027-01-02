@@ -20,9 +20,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -50,6 +53,7 @@ import com.artiuillab.tieryourlife.feature.tier.domain.model.TierList
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -157,6 +161,31 @@ class ShownThoughtsScreenshotTest {
     @Config(qualifiers = "ar-ldrtl-$PHONE")
     fun reader_arabic() = reader("thoughts_reader_ar", FEW, reader())
 
+    /** Somebody's words keep their own direction, whatever the app speaks; both of them stand in one column here. */
+    @Test
+    fun reader_arabicWords_inAnEnglishApp() {
+        reader("thoughts_reader_arabic_words", FEW, reader(words = mapOf(FEW to ARABIC)))
+        assertEquals(ResolvedTextDirection.Rtl, directionOf(ARABIC))
+    }
+
+    @Test
+    @Config(qualifiers = "ar-ldrtl-$PHONE")
+    fun englishWords_inAnArabicApp_runFromTheLeft() {
+        show { Board(TierDetailActions(placesWhenReadOnly = true, readerThoughts = reader()), readOnly = true) }
+        open(FEW)
+        assertEquals(ResolvedTextDirection.Ltr, directionOf("The only film that made me call my mother."))
+    }
+
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun reader_failed_landscape() = reader("thoughts_reader_failed_landscape", MANY, reader(words = null, failed = true))
+
+    private fun directionOf(words: String): ResolvedTextDirection {
+        val laid = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(words).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+        return laid.single().getParagraphDirection(0)
+    }
+
     private fun reader(words: Map<Long, String>? = mapOf(FEW to "The only film that made me call my mother.", MANY to LONG), failed: Boolean = false) =
         ReaderThoughts(setOf(FEW, MANY), words, failed, onReport = {}, author = { Text("Olena Marchuk", style = MaterialTheme.typography.bodyMedium) })
 
@@ -230,6 +259,7 @@ class ShownThoughtsScreenshotTest {
     }
 
     private companion object {
+        const val ARABIC = "الفيلم الوحيد الذي جعلني أتصل بأمي."
         val OPTIONS = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01F))
         const val WAIT = 5_000L
         const val SETTLED = 1_000L

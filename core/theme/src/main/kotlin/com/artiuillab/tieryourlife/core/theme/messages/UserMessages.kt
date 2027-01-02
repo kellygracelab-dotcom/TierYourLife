@@ -55,6 +55,9 @@ sealed interface UserMessage {
 
     /** An Update that could not reach the server to be checked: nothing went, the board is safe. Stays until answered. */
     data object CouldNotCheck : UserMessage
+
+    /** An Update that went nowhere: whether others read one's thoughts was chosen on another device meanwhile. */
+    data object ThoughtsChosenElsewhere : UserMessage
 }
 
 /** Null when nothing was left out, which is also what an answer without the field means. */

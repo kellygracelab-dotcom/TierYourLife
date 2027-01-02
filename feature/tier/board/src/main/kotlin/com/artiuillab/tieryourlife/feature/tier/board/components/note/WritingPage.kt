@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.statusBarRoom
 import com.artiuillab.tieryourlife.core.theme.ui.BackIcon
+import com.artiuillab.tieryourlife.core.theme.ui.asWritten
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.core.theme.ui.wholeNumber
 import com.artiuillab.tieryourlife.feature.tier.board.R
@@ -172,12 +173,12 @@ private fun NoteInput(item: TierItem, field: NoteField, modifier: Modifier) {
         keyboard?.show()
     }
     val name = stringResource(R.string.note_field_name, item.spokenName())
-    val style = plainWords().saying(field.value.text)
+    val style = plainWords()
     BasicTextField(
         value = field.value,
         onValueChange = field::typed,
         modifier = modifier.focusRequester(focus).semantics { contentDescription = name }.testTag(TierDetailTestTags.NOTE_FIELD),
-        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface),
+        textStyle = style.asWritten().copy(color = MaterialTheme.colorScheme.onSurface),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { input ->

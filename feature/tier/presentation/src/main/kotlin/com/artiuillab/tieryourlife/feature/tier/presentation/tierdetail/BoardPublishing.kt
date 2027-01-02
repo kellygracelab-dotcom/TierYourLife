@@ -187,6 +187,7 @@ internal class BoardPublishing(
         board = { shown()?.let(typed) },
         owner = { (accounts.current() as? Account.SignedIn)?.recordKey },
         update = { setPublic(true) },
+        onChosenElsewhere = { scope.launch { messages.send(UserMessage.ThoughtsChosenElsewhere) } },
     )
 
     val sheet = PublishSheetController(

@@ -35,6 +35,8 @@ internal class BoardThoughts(
     private val owner: () -> String?,
     /** The button Update, as if tapped. */
     private val update: () -> Unit,
+    /** The question before an Update is gone unanswered: another device had chosen. */
+    private val onChosenElsewhere: () -> Unit,
 ) : ThoughtsCalls {
     private val mutable = MutableStateFlow(ThoughtsState())
     val state: StateFlow<ThoughtsState> = mutable.asStateFlow()
@@ -123,30 +125,38 @@ internal class BoardThoughts(
     override fun showOthers(card: TierItem) {
         val notes = mutable.value.notes ?: return
         val cards = board()?.writtenCards().orEmpty().filter { it.uid == card.uid || it.uid !in notes.hidden }
-        unhidden = card.uid.takeIf { it in notes.hidden }
+        from = card.uid
         mutable.update { it.copy(ask = ThoughtsAsk(ThoughtsAsk.Kind.FromCard, cards), card = null) }
     }
 
-    /** The card «Show to others» was tapped on, if it was hidden by itself. */
-    private var unhidden: String? = null
+    /** The card «Show to others» was tapped on. */
+    private var from: String? = null
 
     override fun answer(show: Boolean) {
         val ask = mutable.value.ask?.takeIf { !it.busy } ?: return
         val cards = ask.cards.map { it.uid }
+        val tapped = from.takeIf { ask.kind == ThoughtsAsk.Kind.FromCard }
         when {
             ask.kind == ThoughtsAsk.Kind.New -> answered(cards, show)
             ask.kind == ThoughtsAsk.Kind.FromCard && !show -> closeAsk()
             else -> {
                 mutable.update { it.copy(ask = ask.copy(busy = true, failed = false)) }
-                change(if (show) NotesChange.Show(unhidden.takeIf { ask.kind == ThoughtsAsk.Kind.FromCard }) else NotesChange.Stop) { failure ->
+                change(if (show) NotesChange.Show(tapped?.takeIf { it in mutable.value.notes?.hidden.orEmpty() }) else NotesChange.Stop) { failure ->
                     when (failure) {
                         null -> answered(cards, show)
-                        is NotesChangedElsewhere -> mutable.update { it.copy(ask = null, trouble = ThoughtsTrouble.ChangedElsewhere) }
+                        is NotesChangedElsewhere -> chosenElsewhere(tapped)
                         else -> mutable.update { it.copy(ask = it.ask?.copy(busy = false, failed = true)) }
                     }
                 }
             }
         }
+    }
+
+    /** Said where the question was asked from: on the card's page, or over the board. */
+    private fun chosenElsewhere(tapped: String?) {
+        val card = tapped?.let { CardChange(it, hiding = false, trouble = ThoughtsTrouble.ChangedElsewhere) }
+        mutable.update { it.copy(ask = null, card = card ?: it.card) }
+        if (card == null) onChosenElsewhere()
     }
 
     private fun answered(cards: List<String>, show: Boolean) {

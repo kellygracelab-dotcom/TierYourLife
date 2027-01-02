@@ -108,7 +108,7 @@ private fun SwitchRow(
             if (trouble != null) {
                 Text(
                     text = trouble,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(TierDetailTestTags.SHOW_THOUGHTS_TROUBLE),
+                    modifier = Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag(TierDetailTestTags.SHOW_THOUGHTS_TROUBLE),
                     style = TierYourLifeType.current.supportingLabel,
                     color = MaterialTheme.colorScheme.error,
                 )

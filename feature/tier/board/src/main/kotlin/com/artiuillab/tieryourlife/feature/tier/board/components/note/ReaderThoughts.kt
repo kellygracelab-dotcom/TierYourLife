@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.layout.FullScreenTask
 import com.artiuillab.tieryourlife.core.theme.ui.MoreIcon
-import com.artiuillab.tieryourlife.core.theme.ui.saying
+import com.artiuillab.tieryourlife.core.theme.ui.asWritten
 import com.artiuillab.tieryourlife.feature.tier.board.R
 import com.artiuillab.tieryourlife.feature.tier.board.TierDetailTestTags
 import com.artiuillab.tieryourlife.feature.tier.domain.model.TierItem
@@ -113,13 +113,13 @@ private fun ReadOnlyWords(text: String, look: NoteLook, centred: Boolean) {
     SelectionContainer(Modifier.testTag(TierDetailTestTags.NOTE_WORDS)) {
         if (look == NoteLook.Long) {
             Column(verticalArrangement = Arrangement.spacedBy(BETWEEN_PASSAGES)) {
-                remember(text) { text.passages() }.forEach { Text(it.text, Modifier.fillMaxWidth(), style = plainWords().saying(it.text), color = colour) }
+                remember(text) { text.passages() }.forEach { Text(it.text, Modifier.fillMaxWidth(), style = plainWords().asWritten(), color = colour) }
             }
         } else {
             Text(
                 text = text.trim(),
                 modifier = Modifier.fillMaxWidth(),
-                style = largeWords().saying(text),
+                style = largeWords().asWritten(),
                 color = colour,
                 textAlign = if (centred) TextAlign.Center else TextAlign.Start,
             )
@@ -138,7 +138,7 @@ private fun OnTheirWay(failed: Boolean, onRetry: () -> Unit, centred: Boolean) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = if (centred) TextAlign.Center else TextAlign.Start,
             )
-            TextButton(onRetry) { Text(stringResource(ThemeR.string.action_try_again)) }
+            TextButton(onRetry, if (centred) Modifier else Modifier.wordFirst()) { Text(stringResource(ThemeR.string.action_try_again), Modifier.wordEdges()) }
         } else {
             CircularProgressIndicator(Modifier.size(24.dp).testTag(TierDetailTestTags.NOTE_LOADING), strokeWidth = 2.dp)
         }

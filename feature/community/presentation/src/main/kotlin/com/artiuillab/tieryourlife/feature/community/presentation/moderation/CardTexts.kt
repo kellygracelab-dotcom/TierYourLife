@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
+import com.artiuillab.tieryourlife.core.theme.ui.asWritten
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.community.domain.model.StaffCardText
 import com.artiuillab.tieryourlife.feature.community.presentation.R
@@ -136,7 +137,7 @@ private fun Words(text: String, quiet: Boolean) {
     var cut by rememberSaveable(text) { mutableStateOf(false) }
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp).saying(text),
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp).asWritten(),
         color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         maxLines = if (whole) Int.MAX_VALUE else LINES_SHOWN,
         overflow = TextOverflow.Ellipsis,

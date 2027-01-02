@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.artiuillab.tieryourlife.core.theme.color.TierYourLifeMedia
 import com.artiuillab.tieryourlife.core.theme.layout.AdaptiveSheet
+import com.artiuillab.tieryourlife.core.theme.ui.asWritten
 import com.artiuillab.tieryourlife.core.theme.ui.saying
 import com.artiuillab.tieryourlife.feature.community.domain.model.words
 import com.artiuillab.tieryourlife.feature.tier.board.R
@@ -123,7 +124,7 @@ private fun AskedCard(item: TierItem) {
             val words = item.words.replace('\n', ' ')
             Text(
                 words,
-                style = MaterialTheme.typography.bodyMedium.saying(words),
+                style = MaterialTheme.typography.bodyMedium.asWritten(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

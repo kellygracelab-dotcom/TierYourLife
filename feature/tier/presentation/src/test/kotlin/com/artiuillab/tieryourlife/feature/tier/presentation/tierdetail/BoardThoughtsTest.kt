@@ -5,6 +5,7 @@ import com.artiuillab.tieryourlife.feature.community.domain.model.ListNotes
 import com.artiuillab.tieryourlife.feature.community.domain.model.NotesSent
 import com.artiuillab.tieryourlife.feature.community.domain.repository.NotesChange
 import com.artiuillab.tieryourlife.feature.community.domain.repository.NotesChangedElsewhere
+import com.artiuillab.tieryourlife.feature.tier.board.components.note.CardChange
 import com.artiuillab.tieryourlife.feature.tier.board.components.note.ThoughtsAsk
 import com.artiuillab.tieryourlife.feature.tier.board.components.note.ThoughtsTrouble
 import com.artiuillab.tieryourlife.feature.tier.domain.model.CardNote
@@ -31,10 +32,11 @@ class BoardThoughtsTest {
     private var board = list("a" to "First", "b" to "Second", "c" to "")
     private var account: String? = "me"
     private var updates = 0
+    private var saidElsewhere = 0
 
     private fun thoughts(notes: FakePublishedNotes): BoardThoughts {
         lateinit var made: BoardThoughts
-        made = BoardThoughts(notes, scope, board = { board }, owner = { account }, update = { made.gate { updates++ } })
+        made = BoardThoughts(notes, scope, board = { board }, owner = { account }, update = { made.gate { updates++ } }, onChosenElsewhere = { saidElsewhere++ })
         made.seen()
         return made
     }
@@ -107,7 +109,7 @@ class BoardThoughtsTest {
     }
 
     @Test
-    fun anotherDeviceChose_theWindowCloses_andNothingGoes() {
+    fun anotherDeviceChose_theWindowCloses_sayingSo_andNothingGoes() {
         val notes = FakePublishedNotes()
         val thoughts = thoughts(notes)
         thoughts.tapUpdate()
@@ -117,7 +119,28 @@ class BoardThoughtsTest {
 
         assertEquals(0, updates)
         assertNull(thoughts.asked)
-        assertEquals(ThoughtsTrouble.ChangedElsewhere, thoughts.state.value.trouble)
+        assertEquals(1, saidElsewhere)
+        assertNull(thoughts.state.value.card)
+    }
+
+    @Test
+    fun anotherDeviceChose_askedFromACard_itIsSaidOnThatCard() {
+        val notes = FakePublishedNotes(ListNotes(version = 3, show = false, hidden = setOf("a")))
+        val thoughts = thoughts(notes)
+        val card = board.tiers.single().items.first()
+        thoughts.showOthers(card)
+        notes.failure = NotesChangedElsewhere()
+
+        thoughts.answer(show = true)
+
+        assertNull(thoughts.asked)
+        assertEquals(CardChange("a", hiding = false, ThoughtsTrouble.ChangedElsewhere), thoughts.state.value.card)
+        assertEquals(0, saidElsewhere)
+        assertEquals(0, updates)
+
+        // The next try starts clean.
+        thoughts.showOthers(card)
+        assertNull(thoughts.state.value.card)
     }
 
     @Test
